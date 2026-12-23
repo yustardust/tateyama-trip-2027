@@ -8240,26 +8240,26 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
 // 每種作物：[畫法, 主色, 暗色, 亮色, 葉子/配色, 其他]
 const CPX = {
   chili: ['chili', '#E8302A', '#A81E1E', '#FF7A6A', '#3E9A3A'], tomato: ['round', '#E8402E', '#B02418', '#FF8A70', '#3E9A3A', 'stem'], pomegran: ['round', '#D8344A', '#9A1E30', '#F27A8A', '#3E8A3A', 'stem'],
-  litchi: ['round', '#D8344A', '#9A1E30', '#F27A8A', '#3E8A3A', 'bumps'], onion: ['round', '#B8506A', '#80304A', '#E08AA0', '#6AAE4A', 'sprout'], potato: ['oval', '#C8945A', '#8E6234', '#E6BC86', '#7A5230', 'eyes'],
+  litchi: ['cherry', '#D8203A', '#8A1020', '#FF7A8A', '#3E8A3A'], onion: ['round', '#B8506A', '#80304A', '#E08AA0', '#6AAE4A', 'sprout'], potato: ['oval', '#C8945A', '#8E6234', '#E6BC86', '#7A5230', 'eyes'],
   melon: ['round', '#3E9A3A', '#1E6A28', '#7AC860', '#1E5A20', 'stripes'], pumpkin: ['round', '#F2862A', '#C0581A', '#FFB060', '#3E8A3A', 'ribs'], coconut: ['round', '#7A4A2A', '#4E2C16', '#A8724A', '#4E2C16', 'stem'],
-  jackfruit: ['oval', '#3E9A3A', '#1E6A28', '#7AC860', '#1E5A20', 'stripes'], mango: ['round', '#E8C870', '#B89A4A', '#FFF0B0', '#6A4A1E', 'stem'], alphonso: ['round', '#E83A3A', '#A81E1E', '#FF8A7A', '#3E8A3A', 'spark'],
+  jackfruit: ['round', '#3E9A3A', '#1E6A28', '#7AC860', '#1A4A1A', 'stripes'], mango: ['round', '#E8C870', '#B89A4A', '#FFF0B0', '#6A4A1E', 'stem'], alphonso: ['round', '#E83A3A', '#A81E1E', '#FF8A7A', '#3E8A3A', 'spark'],
   banana: ['round', '#F2862A', '#C0581A', '#FFB060', '#3E8A3A', 'stem'], cucumber: ['long', '#4E9A3A', '#2E6A24', '#8ACC6A', '#3E8A3A', 'dots'], eggplant: ['long', '#6A3A8A', '#42205E', '#9A6AB8', '#3E8A3A', 'cap'],
   carrot: ['carrot', '#F2862A', '#C0581A', '#FFB060', '#4EAA3A'], sugarcane: ['cane', '#6AAE4A', '#3E7A2A', '#9AD87A', '#2E6A24'], vanilla: ['pods', '#4A3020', '#2A1A10', '#7A5236', '#2A1A10'],
-  cinnamon: ['sticks', '#A85A2A', '#6E3416', '#D88A4E'], dates: ['beans', '#2A2228', '#141014', '#5A4E58', 'date'], grape: ['grape', '#7A3EA8', '#4E2070', '#B07AD8', '#3E8A3A'],
-  coffee: ['beans', '#8A2A2A', '#5A1414', '#B85A5A', 'coffee'], cumin: ['beans', '#E8D28A', '#B89A4A', '#FFF0C0', 'cumin'], cardam2: ['beans', '#8ABE5A', '#4E8A2E', '#BCE08A', 'pod'], cardamom: ['root', '#7ABE5A', '#4E8A2E', '#B8E08A', '#3E7A2A'],
+  cinnamon: ['sticks', '#A85A2A', '#6E3416', '#D88A4E'], dates: ['beans', '#2A2228', '#141014', '#6A5E68', 'azuki'], grape: ['grape', '#7A3EA8', '#4E2070', '#B07AD8', '#3E8A3A'],
+  coffee: ['beans', '#8A1E2A', '#5A0E16', '#C0505A', 'azuki'], cumin: ['beans', '#E8D28A', '#B89A4A', '#FFF0C0', 'soy'], cardam2: ['beans', '#8ABE5A', '#4E8A2E', '#BCE08A', 'pod'], cardamom: ['root', '#7ABE5A', '#4E8A2E', '#B8E08A', '#3E7A2A'],
   clove: ['beans', '#4E8A2E', '#2E5A1A', '#8ABE5A', 'clove'], pista: ['beans', '#C8A070', '#8A6A40', '#E8C898', 'pista'], cashew: ['beans', '#F2E0A0', '#C8A85A', '#FFF4CC', 'pista'],
   turmeric: ['root', '#E8C87A', '#B0944A', '#FFE8A8', '#7A5A2E'], pineapple: ['carrot', '#F4F2EC', '#C8C4B8', '#FFFFFF', '#4EAA3A'], corn: ['corn', '#FFD23A', '#D8A01A', '#FFF0A0', '#7AB84A'],
   rice: ['grain', '#E8D27A', '#B89A3A', '#FFF0B0', '#6AAE4A'], wheat: ['grain', '#E0B04A', '#A87A1E', '#F8D88A', '#C89A3A', 'wheat'], blackrice: ['grain', '#F4E8B0', '#C8B060', '#FFFAD8', '#6AAE4A', 'spark'],
   tea: ['leaf', '#4EAA3A', '#2E7A24', '#8AD46A'], assam: ['leaf', '#A8782A', '#6E4A16', '#D8A85A', 'dry'], darjtea: ['leaf', '#6AA03A', '#3E6E1E', '#A2CC6A', 'bud'], darjeeling: ['leaf', '#3E9A3A', '#246E1E', '#7ACC5A', 'bud'],
   goldtip: ['leaf', '#E8B83A', '#B0821A', '#FFE48A', 'gold'], tulsi: ['leaf', '#4E9A3A', '#2E6A24', '#8ACC6A', 'tulsi'],
-  marigold: ['flower', '#E8304A', '#A81428', '#FF7A8A', 'five', '#FFE070'], jasmine: ['flower', '#FFFFFF', '#D8DCE8', '#FFFFFF', 'five', '#F2E070'], rose: ['rose', '#E8406A', '#A81E48', '#FF8AAA'],
+  marigold: ['tulip', '#E8304A', '#A81428', '#FF8A9A', '#4EAA3A'], jasmine: ['flower', '#FFFFFF', '#D8DCE8', '#FFFFFF', 'five', '#F2E070'], rose: ['rose', '#E8406A', '#A81E48', '#FF8AAA'],
   hibiscus: ['flower', '#D8203A', '#90102A', '#FF6A7A', 'hib', '#FFE070'], lotus: ['lotus', '#FF9AC4', '#D85A90', '#FFD0E4'], bluelotus: ['lotus', '#7AA8F2', '#3E6AC8', '#C8DCFF'], snowlotus: ['lotus', '#FFB0D0', '#D86A9A', '#FFE0EE', 'spark'],
   peacock: ['flower', '#FFFFFF', '#D8E0D0', '#FFFFFF', 'five', '#F2E070'], saffron: ['flower', '#5A2A4A', '#3A142E', '#8A4A72', 'saf', '#E8C860'], cotton: ['cotton', '#FFFFFF', '#D8D8E0', '#FFFFFF', '#8A6A3A'],
   rose_red: ['rose', '#D8203A', '#90102A', '#FF6A7A'], rose_moon: ['rose', '#E8EEFF', '#9AAAD8', '#FFFFFF'], rose_gold: ['rose', '#FFD84A', '#C8981A', '#FFF4A0', 0, 'spark'], rose_pink: ['rose', '#FFA8C8', '#E0709A', '#FFD8E8'],
   rose_orange: ['rose', '#FF9A3A', '#D86A1A', '#FFC88A'], rose_blue: ['rose', '#3E6AE0', '#1E3EA8', '#8AAAFF'], rose_rb: ['rose', '#E86AC8', '#8A4AD8', '#FFD0F0', 0, 'rb'],
 };
 // 長大中的樣子：照作物種類分
-const CGROW = { grain: ['rice', 'wheat', 'blackrice', 'corn', 'sugarcane'], vine: ['melon', 'pumpkin', 'cucumber', 'grape', 'vanilla'], tree: ['mango', 'alphonso', 'coconut', 'cashew', 'jackfruit', 'pomegran', 'litchi', 'dates', 'cinnamon', 'clove', 'pista', 'banana', 'coffee'],
+const CGROW = { grain: ['rice', 'wheat', 'blackrice', 'corn', 'sugarcane'], vine: ['melon', 'pumpkin', 'cucumber', 'grape', 'vanilla', 'jackfruit'], tree: ['mango', 'alphonso', 'coconut', 'cashew', 'pomegran', 'litchi', 'clove', 'pista', 'banana'],
   flower: ['marigold', 'jasmine', 'rose', 'hibiscus', 'peacock', 'saffron', 'cotton', 'lotus', 'bluelotus', 'snowlotus'], root: ['carrot', 'potato', 'onion', 'turmeric'], leaf: ['tea', 'assam', 'darjtea', 'darjeeling', 'goldtip', 'tulsi'] };
 const cGrowKind = k => Object.keys(CGROW).find(t => CGROW[t].includes(k)) || 'bush';
 // 顏色小工具：變暗、變亮
@@ -8309,7 +8309,9 @@ function cpxGrid(k) { const P = CPX[k]; if (!P) return null; const [ty, c1, c2, 
       else if (ex === 'clove') { line([[x, y + 2], [x, y - 1]], .5, c1, c2); disc(x, y - 1.6, 1.3, 1.1, c3, c2, c3); }
       else if (ex === 'pista') { disc(x, y, 2, 1.6, c1, c2, c3); px(x, y - 1, '#7AB84A'); px(x + 1, y - 1, '#5E9A3A'); }
       else if (ex === 'cashew') { line([[x - 1.5, y - 1.5], [x - 1.5, y + .5], [x, y + 1.6], [x + 1.6, y + .6]], 1, c1, c2, c3); }
-      else if (ex === 'date') disc(x, y, 1.6, 2.2, c1, c2, c3); }); }
+      else if (ex === 'date') disc(x, y, 1.6, 2.2, c1, c2, c3);
+      else if (ex === 'soy') { disc(x, y, 2, 1.8, c1, c2, c3); dot(x + .9, y + .3, c2); }
+      else if (ex === 'azuki') { disc(x, y, 2, 1.5, c1, c2, c3); dot(x - .5, y - .5, cLt(c1, .55)); dot(x + 1.1, y + .1, '#F4EEE0'); } }); }
   if (ty === 'root') { line([[3, 10], [7, 8], [12, 9]], 2, c1, c2, c3); line([[7, 8], [8, 4]], 1.2, c1, c2, c3); line([[10, 9], [12, 13]], 1.1, c1, c2, c3); [[5, 9], [9, 9], [8, 6]].forEach(([x, y]) => px(x, y, c4)); }
   if (ty === 'pine') { disc(8, 10.4, 4.6, 4.8, c1, c2, c3); for (let y = 6; y <= 15; y += 2) for (let x = 4 + (y % 4 ? 1 : 0); x <= 12; x += 2) if (G[y][x]) px(x, y, c2); [[8, 5], [8, 4], [8, 3], [7, 2], [9, 2], [6, 4], [10, 4], [5, 3], [11, 3], [8, 1]].forEach(([x, y]) => px(x, y, c4)); }
   if (ty === 'corn') { disc(8, 8.5, 3.2, 6, c1, c2, c3); for (let y = 3; y <= 14; y += 2) for (let x = 6; x <= 10; x += 2) if (G[y][x]) px(x, y, c2); line([[4, 15], [5, 9], [6, 4]], .7, c4, '#4E8A2E'); line([[12, 15], [11, 10], [11, 5]], .7, c4, '#4E8A2E'); }
@@ -8320,6 +8322,12 @@ function cpxGrid(k) { const P = CPX[k]; if (!P) return null; const [ty, c1, c2, 
   if (ty === 'leaf') { for (let y = 5; y <= 15; y++) px(8, y, '#6A4A1E'); [[5, 5.5, -1], [11, 7, 1], [5, 9.5, -1], [11, 11, 1], [8, 3, 0]].forEach(([x, y, d]) => { disc(x, y, d ? 3.2 : 2, d ? 1.7 : 2.8, c1, c2, c3); for (let i = -2; i <= 2; i++) if (d) px(x + i, y, c2); });
     if (ex === 'bud' || ex === 'gold') { px(8, 1, ex === 'gold' ? '#FFF4C0' : '#C8E89A'); px(8, 0, ex === 'gold' ? '#FFFFFF' : '#E8F8C8'); }
     if (ex === 'tulsi') [[3, 3], [13, 4], [8, 0]].forEach(([x, y]) => { px(x, y, '#9A6AB8'); px(x, y + 1, '#C8A0E0'); }); }
+  if (ty === 'tulip') { line([[8, 15], [8, 8.4]], .5, '#3E8A3A', '#2E6A2A'); line([[8, 14.6], [5.4, 11.6], [4.4, 8.6]], .9, c4, cDk(c4, .3), cLt(c4, .25)); line([[8, 14.2], [10.8, 11.2], [11.8, 8.8]], .9, c4, cDk(c4, .3), cLt(c4, .25)); // 鬱金香：長葉子、杯子形的花
+    disc(8, 6.6, 3.6, 3.2, c1, c2, c3); line([[5, 6.8], [4.8, 4.4], [5.2, 2.8]], .9, c1, c2, c3); line([[11, 6.8], [11.2, 4.4], [10.8, 2.8]], .9, c1, c2, c3); disc(8, 4.8, 1.9, 3, c3, c1, c3);
+    line([[6.3, 3.6], [6.6, 8.8]], .16, c2, c2); line([[9.7, 3.6], [9.4, 8.8]], .16, c2, c2); dot(7.4, 6, cLt(c3, .4)); }
+  if (ty === 'cherry') { line([[5.4, 9], [6.6, 5.6], [8.6, 2.8]], .32, '#6A8A2A', '#4A6A1E'); line([[10.8, 9.6], [10, 5.8], [8.6, 2.8]], .32, '#6A8A2A', '#4A6A1E'); // 櫻桃：兩顆一對
+    disc(10.2, 2.6, 2.6, 1.1, c4, cDk(c4, .3), cLt(c4, .3)); dot(9.4, 2.6, cDk(c4, .35)); dot(10.6, 2.6, cDk(c4, .35));
+    disc(5.2, 11.2, 2.9, 2.7, c1, c2, c3); disc(10.8, 11.8, 2.9, 2.7, c1, c2, c3); dot(4.2, 10.2, '#FFE0E4'); dot(9.8, 10.8, '#FFE0E4'); }
   if (ty === 'flower' || ty === 'rose' || ty === 'lotus') { line([[8, 15], [8, 10]], .6, '#3E8A3A', '#2E6A2A'); leafAt(9, 13, 1, '#4EAA3A'); leafAt(7, 12, -1, '#4EAA3A');
     if (ty === 'rose') { disc(4.6, 8.6, 2.4, 2, c1, c2, c3); disc(11.4, 8.6, 2.4, 2, c1, c2, c3); disc(8, 7, 4.6, 4.2, c1, c2, c3); disc(8, 6.4, 3, 2.6, c3, c1, c3); // 外圈花瓣、中間捲起來
       line([[5.6, 6.6], [6.6, 4.8], [9, 4.4], [10.4, 6], [9.6, 7.6], [7.6, 7.8], [6.8, 6.6], [7.8, 5.6], [8.8, 6.2]], .2, c2, c2); line([[4, 9.6], [6, 10.6], [8, 10.8], [10, 10.6], [12, 9.6]], .2, cDk(c1, .2), cDk(c1, .2)); disc(8.1, 6.2, .5, .5, cDk(c2, .2), cDk(c2, .2)); }
