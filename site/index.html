@@ -3639,6 +3639,45 @@ a.map.gm { display: inline-grid; justify-items: center; gap: 0; width: 46px; pad
 a.map.gm svg { width: 28px; height: 28px; }
 a.map.gm:active { transform: rotate(0) scale(.94); }
 .row .main > a.map.gm { float: right; margin: -4px 0 4px 8px; padding: 4px 0 3px; font-size: calc(10px * var(--fs, 1)); }
+/* 公告欄：雪白卡片＋深藍站牌標頭＋金色點綴 */
+.nbhome { margin: 14px 0 6px; }
+.nbbar { gap: 10px; min-height: 42px; padding: 6px 8px 6px 6px; background: #fff; border: 1.5px solid #D5E2EF; border-radius: 14px; box-shadow: 0 3px 10px -6px rgba(30,60,100,.35); }
+.nbtag { padding: 4px 12px 4px 10px; background: #22508A; color: #F3DFA8; box-shadow: inset 0 0 0 1.5px #C9A55A; letter-spacing: .14em; }
+.nbtag::before { width: 6px; height: 6px; background: #E9C977; box-shadow: 0 0 0 2px rgba(233,201,119,.3); }
+.nbempty { color: #7A8CA2; }
+.nbadd { background: #E6EEF7; color: #22508A; box-shadow: inset 0 0 0 1px #C8D8EA; }
+.nbadd:active { background: #D3E1F0; }
+.nbcard { background: #fff; border: 1.5px solid #CFDDEC; border-radius: 16px; padding: 0 14px 14px; box-shadow: 0 6px 16px -8px rgba(30,60,100,.4); }
+.nbcard::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 6px; background: linear-gradient(#C9A55A,#C9A55A) center/100% 1px no-repeat, radial-gradient(circle, #C9A55A 2.5px, transparent 3px) center/12px 6px no-repeat; opacity: .8; }
+.nbcard > .nbbar { margin: 0 -14px 12px; padding: 7px 10px 7px 10px; min-height: 42px; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(circle, rgba(255,255,255,.22) 1px, transparent 1.5px) 0 0/14px 14px, linear-gradient(100deg, #1E4A86, #2E64A3); border-bottom: 2px solid #C9A55A; }
+.nbcard > .nbbar .nbtag { background: #fff; color: #1E4A86; box-shadow: inset 0 0 0 1.5px #E3CF9A; }
+.nbcard > .nbbar .nbtag::before { background: #C9A55A; }
+.nbox .nbcard .nbby { color: #D7E4F3; }
+.nbcard > .nbbar .nbadd { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.nbox .nbcard .nbt { font-size: 1.36em; line-height: 1.5; color: #173A66; padding: 0 2px; }
+.nbox .nbcard .nbtx { background: linear-gradient(transparent 60%, rgba(233,201,119,.45) 60%); }
+.nbox .nbcard .nbplace { margin-top: 12px; padding: 9px 11px; border-radius: 12px; background: #EFF5FB; border: 1px dashed #BCD0E6; color: #1F2A3A; font-size: 1.06em; }
+.nbox .nbcard .nbplace span { background: #B8913A; color: #fff; margin-right: 8px; }
+.nbox .nbcard .nbplace b { color: #173A66; }
+.nbox .nbcard .nbnav { margin: 10px 0 8px; }
+.nbox .nbcard .nbmap, .nbox .nbcard .nbmap.g { background: #22508A; color: #fff; }
+.nbox .nbcard .nbmap.a { background: #fff; color: #22508A; box-shadow: inset 0 0 0 1.5px #9FBCDB; }
+.nbox .nbcard .nbmap:active { background: #173A66; color: #fff; }
+.nbcard.nbed { padding-bottom: 18px; }
+.nbcard.nbed .nbempty { color: #fff; font-weight: 800; }
+.nbcard.nbed .nbbar { margin-bottom: 14px; }
+.nbox .nbgeo small { color: #2E6F9E; }
+.nbtn { background: #22508A; color: #fff; box-shadow: 0 2px 0 #173A66; }
+.nbtn.ghost { background: #E6EEF7; color: #22508A; box-shadow: none; }
+.nbtn.del { background: #fff; color: #A3485A; border: 1.5px solid #E6C9CF; box-shadow: none; }
+.nblink { color: #22508A; }
+.nbcard > .nbbar { align-items: center; }
+.nbox .nbcard .nbby { line-height: 1.2; align-self: center; margin-top: 0; font-size: calc(12.5px * var(--fs, 1)); }
+.nbox .nbcard .nbplace span { padding: 3px 10px; line-height: 1.5; letter-spacing: .08em; }
+.nbcard { padding-bottom: 20px; }
+.nbcard .field textarea, .nbcard .field input { border-color: #C8D8EA; background: #FBFDFF; }
+.nbcard .field textarea:focus, .nbcard .field input:focus { border-color: #22508A; outline: none; box-shadow: 0 0 0 3px rgba(34,80,138,.12); }
+.nbcard .field > span { color: #4A6584; }
 .hero2.heroimg { height: auto; aspect-ratio: 2520 / 1394; background: #EEF3F8; }
 .heroimg-i { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero2.heroimg .fsc { top: auto; bottom: 8px; }
@@ -3671,7 +3710,7 @@ a.map.gm:active { transform: scale(.95); }
 svg.routemap .lb { font-size: 17px; stroke-width: 4.2px; } svg.routemap .lb2 { font-size: 15px; stroke-width: 4px; } svg.routemap .htl { font-size: 15.5px; stroke-width: 4px; }
 svg.routemap .ct { font-size: 20px; } svg.routemap .ce { font-size: 10.5px; } svg.routemap .mt { font-size: 13.5px; } svg.routemap .mt2 { font-size: 12px; } svg.routemap .pf { font-size: 17px; } svg.routemap .sea { font-size: 15px; } svg.routemap .rv { font-size: 12px; } svg.routemap .cr { font-size: 11.5px; }
 svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big .lb2 { font-size: 17px; } svg.routemap.big .htl { font-size: 17px; } svg.routemap.big .ct { font-size: 23px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
-</style><link rel="stylesheet" href="font.css?v=ce8e6ca2f2"></head><body>
+</style><link rel="stylesheet" href="font.css?v=19be114f4d"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3786,7 +3825,7 @@ svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab" id="grab"><span></span><button type="button" class="shx" data-close aria-label="關閉">✕<small>關閉</small></button></div><div class="sc" id="sheet-c"></div></div>
 <script src="core.js?v=69a5df2437"></script>
 <script>
-const DOG_SRC = ["dogimg.js?v=07d3a22861", "dogfont.js?v=8f21b7889c", "dog.js?v=26a90fddaf"];
+const DOG_SRC = ["dogimg.js?v=07d3a22861", "dogfont.js?v=8f21b7889c", "dog.js?v=5a8e3fbd8f"];
 /* ---------- trip data ---------- */
 const KC = { check: '#4B4594', sun: '#D98E12', fly: '#5B4FA0', bus: '#2E6F8E', car: '#2E6F8E', rope: '#3C6E9E', spot: '#B8325E', photo: '#D98E12', meal: '#C9761D', shop: '#3E7A55', bed: '#7A5A3C', info: '#5E6670', flag: '#1F6F6B', pass: '#2B4C7E', onsen: '#B4533A', home: '#6F6762', dot: '#8B7B6C', snow: '#3C7FB0' };
 
@@ -4395,7 +4434,7 @@ function render() {
   else if (['#prep', '#info'].includes(h)) { html = prepView(); tab = 'prep'; }
   else if (h === '#team') { html = '<div id="team" class="team"></div>'; tab = 'team'; }
   else { html = home(); tab = 'home'; }
-  $('#app').innerHTML = html; if (tab === 'home') noticeLoad();
+  $('#app').innerHTML = html; if (tab === 'home') setTimeout(noticeLoad);
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#side').innerHTML = side();
   spy();
@@ -4604,7 +4643,7 @@ window.addEventListener('load', () => { const c = navigator.connection || {}; if
 /* ---------- 首頁路線圖上方的公告欄：大家共用一則公告，可以加集合地點，點了用 Google 地圖或 Apple 地圖導航 ---------- */
 const NB = { n: null, edit: false, geo: null, sty: 'paper' };
 const NB_STY = [['paper', '便條紙'], ['arch', '拱窗'], ['post', '明信片'], ['board', '綠板'], ['tape', '貼紙便利貼'], ['ticket', '車票'], ['flag', '彩旗'], ['tile', '磁磚']]; // 公告的八種樣子，發布的人挑
-const nbId = () => { try { return JSON.parse(localStorage.getItem('dogtrip-id') || 'null'); } catch (e) { return null; } };
+const nbId = () => { try { return JSON.parse(localStorage.getItem('tydog-id') || 'null'); } catch (e) { return null; } };
 async function nbApi(body) { const id = nbId(), h = { 'content-type': 'application/json' }; if (id) { h['x-slot'] = id.slot; h['x-token'] = id.token; }
   const r = await fetch('/api/notice', body ? { method: 'POST', headers: h, body: JSON.stringify(body) } : { cache: 'no-store' }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'http'); return j; }
 async function noticeLoad() { try { const j = await nbApi(); NB.n = j.notice; try { localStorage.setItem('nb-cache', JSON.stringify(NB.n)); } catch (e) { } } catch (e) { try { NB.n = JSON.parse(localStorage.getItem('nb-cache') || 'null'); } catch (er) { } } noticePaint(); }
@@ -4618,7 +4657,7 @@ function noticePaint() { const box = document.getElementById('noticebox'); if (!
   const mp = n && (n.place || n.lat !== undefined) ? nbMaps(n) : null;
   const btn = id ? `<button type="button" class="nbadd" data-nb="edit">${n ? '修改' : '＋ 發布'}</button>` : '';
   if (!n) { box.innerHTML = `<div class="nbbar"><span class="nbtag">公告</span><span class="nbempty">${id ? '目前沒有公告' : '目前沒有公告・到狗窩認領身分就能發布'}</span>${btn}</div>`; return; }
-  box.innerHTML = `<div class="nbcard"><div class="nbbar"><span class="nbtag">公告</span><small class="nbby">${esc(n.nick || '')}・${ago(n.ts)}</small>${btn}</div><div class="nbt">${esc(n.text || '集合地點')}</div>${n.place || n.lat !== undefined ? `<div class="nbplace"><span>集合地點</span><b>${esc(n.place || '集合地點')}</b></div><div class="nbnav"><a class="nbmap g" href="${mp.g}" target="_blank" rel="noopener">Google 地圖</a><a class="nbmap a" href="${mp.a}" target="_blank" rel="noopener">Apple 地圖</a></div>` : ''}</div>`; }
+  box.innerHTML = `<div class="nbcard"><div class="nbbar"><span class="nbtag">公告</span><small class="nbby">${esc(n.nick || '')}・${ago(n.ts)}</small>${btn}</div><div class="nbt"><span class="nbtx">${esc(n.text || '集合地點')}</span></div>${n.place || n.lat !== undefined ? `<div class="nbplace"><span>集合地點</span><b>${esc(n.place || '集合地點')}</b></div><div class="nbnav"><a class="nbmap g" href="${mp.g}" target="_blank" rel="noopener">Google 地圖</a><a class="nbmap a" href="${mp.a}" target="_blank" rel="noopener">Apple 地圖</a></div>` : ''}</div>`; }
 document.addEventListener('click', async e => { const b = e.target.closest('[data-nb]'); if (!b) return; const a = b.dataset.nb;
   if (a === 'edit') { NB.edit = true; NB.sty = NB_STY.some(x => x[0] === (NB.n && NB.n.sty)) ? NB.n.sty : 'paper'; NB.geo = NB.n && NB.n.lat !== undefined ? [NB.n.lat, NB.n.lng] : null; return noticePaint(); }
   if (a === 'sty') { NB.sty = b.dataset.v; document.querySelectorAll('.nbsw').forEach(x => x.classList.toggle('on', x === b)); return; }
