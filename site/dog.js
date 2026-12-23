@@ -1349,7 +1349,7 @@ function scenePhase(d = new Date()) { const h = d.getHours() + d.getMinutes() / 
 function sceneBG(phase = 'day', trunk = 0) {
   const cv = document.createElement('canvas'); cv.width = SC.W * SC.S; cv.height = SC.H * SC.S; const sky = cv.getContext('2d');
   const lc = document.createElement('canvas'); lc.width = cv.width; lc.height = cv.height; let g = sky;
-  // 細像素工具（每格 = 半個遊戲格），給諾曼象、大樹、跑輪、餐桌用
+  // 細像素工具（每格 = 半個遊戲格），給山車、大樹、跑輪、餐桌用
   const Q = SC.S / 2;
   const f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, c) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const k = 1 - (dy * dy) / (ry * ry); if (k < 0) continue; const w = Math.round(rx * Math.sqrt(k)); f(cx - w, cy + dy, 2 * w + 1, 1, c); } };
@@ -1379,27 +1379,27 @@ function sceneBG(phase = 'day', trunk = 0) {
   for (let i = 0; i < 720; i++) px(g, rnd() * SC.W | 0, 63 + rnd() * (SC.H - 63) | 0, 1, 1, '#7EB55D');
   for (let i = 0; i < 340; i++) px(g, rnd() * SC.W | 0, 63 + rnd() * (SC.H - 63) | 0, 1, 1, '#9DCF7A');
   // ===== 花園：水池往下一條石板路、中間橫一條，交叉處是噴泉 =====
-  const STONE = '#E9DEC4', STONE2 = '#D6C6A2', HEDGE = '#3F7F42', HEDGE2 = '#55995A';
+  const STONE = '#DAD6CB', STONE2 = '#B9B3A5', HEDGE = '#3F7F42', HEDGE2 = '#55995A';
   px(g, 96, 76, 9, 168, STONE); px(g, 96, 76, 1, 168, STONE2); px(g, 104, 76, 1, 168, STONE2);
   px(g, 8, 146, 184, 9, STONE); px(g, 8, 146, 184, 1, STONE2); px(g, 8, 154, 184, 1, STONE2);
-  for (let y = 80; y < 244; y += 6) px(g, 97, y, 7, 1, 'rgba(180,160,120,.35)');
-  for (let x = 12; x < 192; x += 6) px(g, x, 147, 1, 7, 'rgba(180,160,120,.35)');
-  for (let dy = -14; dy <= 14; dy++) { const w = Math.round(Math.sqrt(196 - dy * dy) * 1.25); px(g, 100 - w, 150 + dy, 2 * w + 1, 1, '#DCCFB2'); }
+  for (let y = 80; y < 244; y += 6) px(g, 97, y, 7, 1, 'rgba(120,115,105,.35)');
+  for (let x = 12; x < 192; x += 6) px(g, x, 147, 1, 7, 'rgba(120,115,105,.35)');
+  for (let dy = -14; dy <= 14; dy++) { const w = Math.round(Math.sqrt(196 - dy * dy) * 1.25); px(g, 100 - w, 150 + dy, 2 * w + 1, 1, '#C9C4B8'); }
   for (let dy = -11; dy <= 11; dy++) { const w = Math.round(Math.sqrt(121 - dy * dy) * 1.25); px(g, 100 - w, 150 + dy, 2 * w + 1, 1, '#6FB0D4'); }
   for (let dy = -11; dy <= -8; dy++) { const w = Math.round(Math.sqrt(121 - dy * dy) * 1.25); px(g, 100 - w, 150 + dy, 2 * w + 1, 1, '#5A9CC2'); }
-  px(g, 97, 140, 7, 11, '#EFE7D6'); px(g, 96, 139, 9, 2, '#F7F2E8'); px(g, 98, 134, 5, 5, '#EFE7D6'); px(g, 99, 131, 3, 3, '#F7F2E8'); px(g, 100, 129, 1, 2, '#BFE3F2');
-  // 兩塊大花圃（矮籬笆＋一排排的花）
-  const FL = { rose: ['#E8506A', '#F58AA0'], mari: ['#F2A33A', '#FFC93A'], lav: ['#9A72D0', '#BDA0E8'], jas: ['#FFFFFF', '#F4EFE0'], sun: ['#FFD43A', '#E8A11A'] };
-  const bed = (x0, y0, w, h, rows) => { px(g, x0, y0, w, h, HEDGE); px(g, x0, y0, w, 1, HEDGE2); px(g, x0 + 2, y0 + 2, w - 4, h - 4, '#8CC46A');
-    for (let r = 0, y = y0 + 4; y < y0 + h - 4; r++, y += 4) { const c = FL[rows[r % rows.length]]; for (let x = x0 + 4 + (r % 2); x < x0 + w - 4; x += 3) { px(g, x, y + 2, 1, 1, '#4C8F4E'); px(g, x, y, 1, 2, c[0]); f(x * 2, y * 2, 1, 1, c[1]); } } };
+  px(g, 97, 140, 7, 11, '#D8D4CA'); px(g, 96, 139, 9, 2, '#ECE9E2'); px(g, 98, 134, 5, 5, '#D8D4CA'); px(g, 99, 131, 3, 3, '#ECE9E2'); px(g, 100, 129, 1, 2, '#BFE3F2');
+  // 兩塊鬱金香花田（矮籬笆＋一排排的鬱金香）
+  const FL = { rose: ['#E23A48', '#FF8A94'], mari: ['#F4C430', '#FFE680'], lav: ['#9A72D0', '#C8B0EE'], jas: ['#FFFFFF', '#E8E4DA'], sun: ['#F27AA6', '#FFC2D6'] };
+  const bed = (x0, y0, w, h, rows) => { px(g, x0, y0, w, h, HEDGE); px(g, x0, y0, w, 1, HEDGE2); px(g, x0 + 2, y0 + 2, w - 4, h - 4, '#9C7D5A'); for (let y = y0 + 6; y < y0 + h - 2; y += 4) px(g, x0 + 2, y, w - 4, 1, '#8A6C4C');
+    for (let r = 0, y = y0 + 4; y < y0 + h - 4; r++, y += 4) { const c = FL[rows[r % rows.length]]; for (let x = x0 + 4 + (r % 2); x < x0 + w - 4; x += 3) { px(g, x, y + 2, 1, 1, '#4C8F4E'); f(x * 2 - 1, y * 2 + 4, 1, 1, '#5FA858'); px(g, x, y, 1, 2, c[0]); f(x * 2, y * 2, 1, 1, c[1]); f(x * 2 + 1, y * 2 - 1, 1, 1, c[0]); f(x * 2 - 1, y * 2 + 1, 1, 1, c[0]); } } };
   bed(18, 94, 72, 44, ['rose', 'mari', 'lav', 'jas', 'sun', 'rose', 'mari']);
   bed(112, 94, 72, 44, ['lav', 'jas', 'rose', 'sun', 'mari', 'lav', 'jas']);
-  // 柏樹和圓樹
-  const cyp = (x, y) => { px(g, x, y - 2, 2, 3, '#7A5232'); px(g, x - 2, y - 16, 6, 14, '#2F6E3A'); px(g, x - 1, y - 20, 4, 4, '#3A7F44'); px(g, x, y - 22, 2, 2, '#3A7F44'); px(g, x - 1, y - 14, 1, 10, '#46904E'); px(g, x - 3, y + 1, 8, 1, 'rgba(40,70,30,.35)'); };
-  const tree = (x, y) => { px(g, x, y - 8, 2, 9, '#8A5A34'); px(g, x - 5, y - 18, 12, 9, '#4C8F4E'); px(g, x - 3, y - 21, 8, 3, '#5BA35C'); px(g, x - 6, y - 14, 1, 4, '#3F7F42'); px(g, x + 6, y - 14, 1, 4, '#3F7F42'); px(g, x - 3, y + 1, 9, 1, 'rgba(40,70,30,.35)');
-    [[x - 3, y - 16], [x + 3, y - 12], [x - 1, y - 11]].forEach(([a, b]) => px(g, a, b, 1, 1, '#F58AA0')); };
+  // 修剪成圓圓的日式庭園樹、櫻花樹
+  const cyp = (x, y) => { px(g, x - 4, y + 1, 10, 1, 'rgba(40,70,30,.35)'); px(g, x, y - 3, 2, 4, '#7A5232'); ell(x * 2 + 1, (y - 6) * 2, 11, 6, '#2F6E3A'); ell(x * 2 + 1, (y - 7) * 2, 9, 4, '#3E8445'); ell(x * 2 - 2, (y - 8) * 2, 4, 2, '#5AA05A'); ell(x * 2 + 1, (y - 13) * 2, 7, 4, '#2F6E3A'); ell(x * 2 + 1, (y - 14) * 2, 5, 3, '#3E8445'); ell(x * 2 - 1, (y - 15) * 2, 2, 1, '#5AA05A'); };
+  const tree = (x, y) => { px(g, x - 4, y + 1, 11, 1, 'rgba(40,70,30,.35)'); px(g, x, y - 8, 2, 9, '#6A4630'); px(g, x - 2, y - 10, 2, 3, '#6A4630'); px(g, x + 2, y - 11, 2, 3, '#6A4630'); // 櫻花樹
+    ell(x * 2 + 1, (y - 15) * 2, 14, 10, '#E894AE'); ell(x * 2 + 1, (y - 16) * 2, 13, 8.5, '#F4B6C8'); ell(x * 2 - 3, (y - 18) * 2, 6, 4, '#FBD4E0'); ell(x * 2 + 6, (y - 14) * 2, 4, 3, '#FBD4E0'); [[x - 4, y - 13], [x + 4, y - 17], [x, y - 20], [x + 5, y - 12]].forEach(([a, b]) => f(a * 2, b * 2, 1, 1, '#FFFFFF')); [[x - 6, y], [x + 7, y + 1], [x + 3, y - 1]].forEach(([a, b]) => f(a * 2, b * 2, 1, 1, '#F7C4D4')); };
   cyp(90, 92); cyp(110, 92); cyp(12, 144); cyp(188, 144); cyp(90, 196); cyp(110, 196);
-  tree(192, 246); tree(140, 246);
+  tree(192, 246);
   // 合掌屋（細像素）：茅草屋頂、木頭牆、白色紙窗（晚上會亮）
   const HWWIN = [];
   { const TH = ['#5E4426', '#7E5E36', '#9C7A4A', '#B8996A', '#D2B98C'], WL = ['#3A2414', '#5A3A22', '#74502E'], SN = '#F4F8FC', SN2 = '#DCE8F2';
@@ -1459,22 +1459,29 @@ function sceneBG(phase = 'day', trunk = 0) {
     const tx = x + Math.round(Math.sin(2.2) * 5 * s), ty = y - h;
     [[0, 0, 13, 5], [-11 * s, 8, 10, 4], [10 * s, 12, 11, 4], [-4 * s, 18, 8, 3]].forEach(([dx, dy, rx, ry]) => { ell(tx + dx, ty + dy, rx + 1, ry + 1, T[0]); ell(tx + dx, ty + dy, rx, ry, T[1]); ell(tx + dx - 1, ty + dy - 1, rx * .75, ry * .65, T[2]); ell(tx + dx - rx * .35, ty + dy - ry * .5, rx * .35, ry * .3, T[3]); }); };
   pine(88, 128, 26); pine(292, 128, 26, -1); pine(396, 150, 28, -1);
-  // 諾曼象腳下的泥土地
-  ell(64, 452, 54, 9, '#B48A55'); ell(64, 452, 52, 8, '#C9A26A');
-  // ===== 諾曼象（背上有轎子，可以坐上去）：先畫在另一張畫布，再縮小一半貼上 =====
-  // 諾曼象改成會走路的角色（eleArt），背景只留牠腳下的泥土地
+  // 山車腳下的泥土地
+  ell(64, 452, 54, 9, '#A9A397'); ell(64, 452, 52, 8, '#C4BFB2'); for (let i = 0; i < 40; i++) f(18 + (i * 37 % 92), 446 + (i * 13 % 12), 1, 1, i % 2 ? '#9E988A' : '#DAD6CB');
+  // ===== 山車（背上有轎子，可以坐上去）：先畫在另一張畫布，再縮小一半貼上 =====
+  // 山車改成會走路的角色（eleArt），背景只留牠腳下的泥土地
   // ===== 兩台印度嘟嘟車（可以上去坐） =====
   // ===== 跑輪的木架（輪子本身會轉，畫在場景動畫裡） =====
   { const x = WH.x * 2, y = WH.y * 2; f(x - 44, y + 34, 88, 5, WD[0]); f(x - 43, y + 34, 86, 3, WD[3]); f(x - 43, y + 34, 86, 1, WD[4]);
     line(x - 26, y + 34, x - 3, y - 2, WD[0], 4); line(x - 25, y + 33, x - 3, y - 1, WD[2], 2); line(x + 26, y + 34, x + 3, y - 2, WD[0], 4); line(x + 25, y + 33, x + 3, y - 1, WD[2], 2);
     f(x - 6, y - 6, 12, 10, WD[0]); f(x - 5, y - 5, 10, 8, WD[2]); }
-  for (let i = 0; i < 130; i++) { const x = rnd() * SC.W | 0, y = 64 + rnd() * (SC.H - 66) | 0; px(g, x, y, 1, 1, ['#F2A33A', '#FFFFFF', '#F58AA0', '#BDA0E8'][i % 4]); }
-  // ===== 廣場最下面的小河：沙岸、蓮花、小鴨、小帆船、漂著的金盞花圈（狗狗不會走進河裡） =====
+  for (let i = 0; i < 130; i++) { const x = rnd() * SC.W | 0, y = 64 + rnd() * (SC.H - 66) | 0; px(g, x, y, 1, 1, ['#F7C4D4', '#FFFFFF', '#FBD4E0', '#C9B8E8'][i % 4]); }
+  // ===== 廣場最下面是兼六園的池塘：石頭岸、睡蓮、鯉魚、小鴨、徽軫燈籠、雪吊松（狗狗不會走進水裡） =====
   { const Y = SC.RIV, F2 = (x, y, w, h, c) => f(x * 2, y * 2, w * 2, h * 2, c), E2 = (cx, cy, rx, ry, c) => ell(cx * 2, cy * 2, rx * 2, ry * 2, c);
     const top = x => Y + 7 + 1.2 * Math.sin(x / 17) + .7 * Math.sin(x / 7), bot = x => Y + 29 + Math.sin(x / 21 + 1);
-    for (let x = 0; x < SC.W; x += .5) { const t = top(x), b = bot(x); F2(x, t - 3, .5, 3, '#D9C08A'); F2(x, t - 1, .5, 1, '#C4A870'); F2(x, t, .5, b - t, '#4A9FD8'); F2(x, t, .5, 1.4, '#3A88C4'); F2(x, b, .5, SC.H - b, '#86BE64'); F2(x, b, .5, 1, '#6E9E50'); }
+    for (let x = 0; x < SC.W; x += .5) { const t = top(x), b = bot(x); F2(x, t - 3, .5, 3, '#A8A396'); F2(x, t - 1, .5, 1, '#7E7A70'); F2(x, t, .5, b - t, '#3E8C86'); F2(x, t, .5, 1.4, '#2F7470'); F2(x, b, .5, SC.H - b, '#86BE64'); F2(x, b, .5, 1, '#6E9E50'); }
     for (let i = 0; i < 45; i++) { rnd(); rnd(); } // 水紋改成會流動的（plzRiver 每一格畫）
-    for (let i = 0; i < 40; i++) { const x = rnd() * SC.W, y = bot(x) + 1; F2(x, y - 2.5, .5, 3, '#4E8A34'); F2(x + 1, y - 3.5, .5, 4, '#5E9A40'); if (i % 4 === 0) E2(x + .5, y - 4, .9, .9, ['#FFFFFF', '#F58AA0', '#F2A33A'][i % 3]); }
+    for (let i = 0; i < 40; i++) { const x = rnd() * SC.W, y = bot(x) + 1; F2(x, y - 2.5, .5, 3, '#4E8A34'); F2(x + 1, y - 3.5, .5, 4, '#5E9A40'); if (i % 4 === 0) { E2(x + .5, y - 4, .9, .9, ['#6A4AB8', '#FFFFFF', '#8A6AD0'][i % 3]); F2(x + .2, y - 5, .5, .5, '#F4E27A'); } }
+    for (let x = 2; x < SC.W; x += 7 + (x * 7 % 5)) { const t = top(x); E2(x, t - 1.6, 2.6, 1.4, '#7E7A70'); E2(x, t - 1.9, 2.3, 1.1, '#A8A396'); E2(x - .8, t - 2.4, 1, .5, '#C8C4B8'); } // 岸邊的石頭
+    { const x = 152, t = top(x); // 徽軫燈籠：兩隻腳一長一短，長腳站在水裡
+      F2(x - 5, t - 2, 1.5, 13, '#5E5A52'); F2(x + 3.5, t - 2, 1.5, 3, '#5E5A52'); E2(x - 4.2, t + 11.2, 2, .6, '#5FA8A0'); E2(x + 4.2, t + 1.2, 2.4, 1, '#7E7A70');
+      F2(x - 3, t - 6, 6, 4, '#9A968C'); F2(x - 2, t - 5, 4, 2, '#FFE9A8'); F2(x - 6, t - 8, 12, 2, '#8A867C'); F2(x - 5, t - 9, 10, 1, '#A8A396'); E2(x, t - 10, 1.2, 1, '#9A968C'); F2(x - 4, t - 2, 8, 1, '#8A867C'); }
+    { const x = 166, y = SC.RIV + 3; // 雪吊松：中間一根柱子，繩子像雨傘一樣拉到松枝上
+      F2(x - .5, y - 27, 1, 27, '#6A5A44'); F2(x - 1, y - 28, 2, 1, '#6A5A44'); for (let i = -5; i <= 5; i++) { const ex = x + i * 2.4, ey = y - 9 + Math.abs(i) * .9; for (let k = 0; k <= 12; k++) { const u = k / 12; F2(x + (ex - x) * u, y - 26 + (ey - y + 26) * u, .5, .5, '#FFF6DE'); } }
+      F2(x - 1, y - 6, 2, 6, '#6A4630'); E2(x, y - 8, 11, 2.2, '#2F6E3A'); E2(x - 4, y - 12, 7, 2, '#2F6E3A'); E2(x + 5, y - 14, 6, 1.8, '#3E8445'); E2(x, y - 17, 5, 1.6, '#2F6E3A'); E2(x - 2, y - 9, 6, 1, '#4E9A52'); E2(x + 3, y - 15, 3, .7, '#5AA05A'); }
   }
   if (phase !== 'day') {
     g.globalCompositeOperation = 'source-atop';
@@ -1583,12 +1590,13 @@ function plzRiver(g, ts) { const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t
   const F = (x, y, w, h, col) => { q.fillStyle = col; q.fillRect(Math.round(x * 2) * Q, Math.round((y - y0) * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
   const E = (cx, cy, rx, ry, col) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, col); } };
   for (let i = 0; i < 46; i++) { const h = mHash(i + 77), sp = 2.2 + (h >>> 3) % 5 * .7, x = ((h % 997) / 997 * (W + 8) + t * sp) % (W + 8) - 4, f = ((h >>> 11) % 100) / 100, tp = PLZ_RV_TOP(x), y = tp + 3 + f * (PLZ_RV_BOT(x) - tp - 5);
-    q.globalAlpha = .55 + .45 * Math.sin(t * 1.3 + i * 2.1); F(x, y, 2.6, .5, '#8ED0F2'); F(x + .6, y + .5, 1.2, .5, '#D8F2FF'); }
+    q.globalAlpha = .55 + .45 * Math.sin(t * 1.3 + i * 2.1); F(x, y, 2.6, .5, '#6CB4AC'); F(x + .6, y + .5, 1.2, .5, '#BFE4DE'); }
   q.globalAlpha = 1; const Y = SC.RIV;
-  [[30, 18], [44, 24], [70, 15], [130, 22], [172, 16], [186, 24]].forEach(([x, y], i) => { const b = Math.sin(t * 1.5 + i * 1.7) * .5, sx = Math.sin(t * .7 + i) * .4; x += sx; y += b; E(x, Y + y, 3.4, 1.8, '#3E8A3A'); F(x - .3, Y + y - .9, .6, .9, '#4A9FD8'); if (i % 2 === 0) { E(x + 1, Y + y - 1.4, 1.5, 1.1, '#FF9AB8'); F(x + .6, Y + y - 2.5, .8, 1.1, '#FFC2D6'); } });
-  [[58, 20], [114, 24], [90, 14]].forEach(([x, y], j) => { const b = Math.sin(t * 1.2 + j * 2) * .5, r0 = t * .4 + j; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + r0; E(x + Math.cos(a) * 2.4, Y + y + b + Math.sin(a) * 1.2, .8, .7, i % 2 ? '#F28C1C' : '#FFC83A'); } });
+  [[30, 18], [44, 24], [70, 15], [130, 22], [172, 16], [186, 24]].forEach(([x, y], i) => { const b = Math.sin(t * 1.5 + i * 1.7) * .5, sx = Math.sin(t * .7 + i) * .4; x += sx; y += b; E(x, Y + y, 3.4, 1.8, '#3E8A3A'); F(x - .3, Y + y - .9, .6, .9, '#3E8C86'); if (i % 2 === 0) { E(x + 1, Y + y - 1.4, 1.5, 1.1, '#FFFFFF'); F(x + .6, Y + y - 2.5, .8, 1.1, '#FFF4D0'); F(x + .8, Y + y - 1.6, .5, .5, '#F4D24A'); } });
+  [[0, 20, 3.2, '#F2742A', '#FFFFFF'], [70, 24, 2.4, '#FFFFFF', '#E23A30'], [130, 15, 2.8, '#F2A33A', '#F2742A'], [40, 27, 2, '#E8E4DA', '#2A2A2A']].forEach(([x0, y, sp, c1, c2], j) => { // 鯉魚慢慢游
+    const x = (x0 + t * sp) % (W + 16) - 8, w = Math.sin(t * 4 + j) * .5, yy = Y + y + Math.sin(t * .8 + j * 2) * 1.2; q.globalAlpha = .85; E(x - 3.6, yy + w, 1.2, .9 + Math.abs(w) * .6, c1); E(x, yy, 3, 1.1, c1); E(x + .6, yy - .2, 1.2, .6, c2); E(x - 1.4, yy + .3, .8, .4, c2); F(x + 2.4, yy - .4, .5, .5, '#1A1A1A'); q.globalAlpha = 1; });
   [[20, 22], [25, 24]].forEach(([bx, by], j) => { const ph = t * .22 + j * .9, x = bx + Math.sin(ph) * 3.5, dir = Math.cos(ph) >= 0 ? 1 : -1, y = Y + by + Math.sin(t * 2.2 + j * 1.3) * .4; // 小鴨慢慢划來划去
-    E(x - dir * 2.6, y + 1.4, 1.6 + Math.abs(Math.sin(t * 3 + j)) * .6, .4, '#D8F2FF'); E(x, y, 2.4, 1.4, '#FFFFFF'); E(x + dir * 2, y - 1.6, 1.2, 1.1, '#2E7A4A'); F(x + dir * 3 - (dir < 0 ? 1 : 0), y - 1.6, 1, .6, '#F2A33A'); E(x, y + 1.4, 3, .6, '#8ED0F2'); });
+    E(x - dir * 2.6, y + 1.4, 1.6 + Math.abs(Math.sin(t * 3 + j)) * .6, .4, '#BFE4DE'); E(x, y, 2.4, 1.4, '#FFFFFF'); E(x + dir * 2, y - 1.6, 1.2, 1.1, '#2E7A4A'); F(x + dir * 3 - (dir < 0 ? 1 : 0), y - 1.6, 1, .6, '#F2A33A'); E(x, y + 1.4, 3, .6, '#6CB4AC'); });
   const ph = SC.ph; if (ph && ph !== 'day') { q.globalAlpha = 1; q.globalCompositeOperation = 'source-atop'; // 跟背景一樣的天色
     if (ph === 'golden') { q.fillStyle = 'rgba(255,160,60,.14)'; q.fillRect(0, 0, c.width, c.height); }
     else if (ph === 'dusk') { q.fillStyle = 'rgba(255,120,60,.18)'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = 'rgba(70,40,100,.08)'; q.fillRect(0, 0, c.width, c.height); }
@@ -1597,7 +1605,7 @@ function plzRiver(g, ts) { const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t
   g.drawImage(c, 0, y0 * S);
   if (ph === 'night') for (let i = 0; i < 12; i++) { const h = mHash(i + 301), x = ((h % 991) / 991 * W + t * 1.5) % W, tp = PLZ_RV_TOP(x), y = tp + 3 + ((h >>> 9) % 100) / 100 * (PLZ_RV_BOT(x) - tp - 6), a = Math.max(0, Math.sin(t * 2.4 + i * 1.9)); // 月光在水面閃
     if (a < .05) continue; g.globalAlpha = a * .85; g.fillStyle = '#FFF4C8'; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, 3 * Q, Q); g.fillRect((Math.round(x * 2) + 1) * Q, (Math.round(y * 2) - 1) * Q, Q, 3 * Q); } g.globalAlpha = 1; }
-/* 廣場的河：家人放的河燈從左邊漂進來，花 2 小時慢慢漂到右邊離開畫面 */
+/* 廣場的河：家人放的水燈從左邊漂進來，花 2 小時慢慢漂到右邊離開畫面 */
 const PLZ_LAMP_MS = 2 * 3600e3;
 function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEAM.st) return;
   const glow = SC.ph === 'night' ? 1 : SC.ph === 'dusk' ? .75 : .35;
@@ -1620,8 +1628,8 @@ function sceneLoop(ts) {
     if (d.wheel && Date.now() > d.wheel) { d.wheel = 0; d.tx = WH_OFF[0]; d.ty = WH_OFF[1]; if (d.m && d.m.slot === TEAM.st.me) myMove(WH_OFF[0], WH_OFF[1]); }
     if (d.wheel && !d.wOn) { d.ride = 0; d.board = null; d.tx = WH.x; d.ty = WH.fy; }
     if (d.ride >= 9 && SC.ph !== 'day' && !d.hop) { if (d.m.slot === TEAM.st.me) rideOff(d, () => { myMove(d.x, d.y); tToast('下午了，飛驒牛要回家休息囉 🐄'); }); else { d.ride = 0; dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); } return; } // 下午以後：誰騎著神牛都會下來（家人沒開 app 也一樣），神牛回家
-    if (d.ride >= 1 && d.ride < 9 && d.rideT && Date.now() - d.rideT > (d.ride === 1 ? ELE_IDLE : TUK_IDLE) && Math.hypot(d.tx - d.x, d.ty - d.y) < 1) { // 嘟嘟車停太久沒開、諾曼象站太久沒走：狗狗自己下來
-      if (d.m.slot === TEAM.st.me) { const e = d.ride === 1; d.rideT = 0; rideOff(d, () => { myMove(d.x, d.y); tToast(e ? '諾曼象站太久沒走，狗狗自己爬下來了～' : '小巴士停太久沒開，狗狗自己下車了～'); }); }
+    if (d.ride >= 1 && d.ride < 9 && d.rideT && Date.now() - d.rideT > (d.ride === 1 ? ELE_IDLE : TUK_IDLE) && Math.hypot(d.tx - d.x, d.ty - d.y) < 1) { // 嘟嘟車停太久沒開、山車站太久沒走：狗狗自己下來
+      if (d.m.slot === TEAM.st.me) { const e = d.ride === 1; d.rideT = 0; rideOff(d, () => { myMove(d.x, d.y); tToast(e ? '山車停太久沒動，狗狗自己爬下來了～' : '小巴士停太久沒開，狗狗自己下車了～'); }); }
       else if (d.ride === 1) { d.rideT = 0; rideOff(d); }
       else { d.ride = 0; dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); }
       return; }
@@ -1631,7 +1639,7 @@ function sceneLoop(ts) {
     if (d.onWheel) { wheelRun(d, dt); return; }
     d.moving = false;
     if (d.ride === 1) [d.tx, d.ty] = eleClamp(d.tx, d.ty);
-    const fly = plzFly(d); if (!d.ride && !fly && ftnIn(d.tx, d.ty)) [d.tx, d.ty] = ftnSide(d.x, d.ty, d.tx); // 目標在噴水池、諾曼象上：改站到旁邊（坐魔毯的直接飛過去）
+    const fly = plzFly(d); if (!d.ride && !fly && ftnIn(d.tx, d.ty)) [d.tx, d.ty] = ftnSide(d.x, d.ty, d.tx); // 目標在噴水池、山車上：改站到旁邊（坐魔毯的直接飛過去）
     let dx = d.tx - d.x, dy = d.ty - d.y; const dist = Math.hypot(dx, dy);
     if (dist >= 0.6) {
       const fxm = (d.m && d.m.fx) || {}, nowM = Date.now(), hot = fxm.hot > nowM, fast = fxm.fast > nowM || hot, sp = (d.ride >= 9 ? (fxm.round > nowM ? 20 : 46) : d.ride >= 2 ? 44 : d.ride === 1 ? 14 : 32) * dt * (d.ride === 1 || d.ride >= 9 ? 1 : hot ? 2 : fast ? 1.7 : fxm.bubble > nowM ? .8 : 1); if (d.ride === 1) SC.noEle = 1; const [nx, ny] = fly ? [d.x + dx / dist * Math.min(sp, dist), d.y + dy / dist * Math.min(sp, dist)] : ftnStep(d.x, d.y, d.tx, d.ty, Math.min(sp, dist), d.ride === 1 ? 1.7 : 1, d); SC.noEle = 0; dx = nx - d.x; d.x = nx; d.y = ny; d.moving = true; d.ph += dt * (fast ? 1.6 : 1); if (fxm.paw > nowM && !d.ride && !fly) plzPaw(d, Math.min(sp, dist));
@@ -1697,7 +1705,7 @@ function sceneLoop(ts) {
   if (SC.horns && SC.horns.length) { SC.horns = SC.horns.filter(h => ts - h.t0 < 1400); SC.horns.forEach(h => { const d = SC.dogs[h.slot]; if (!d) return; const u = (ts - h.t0) / 1400, S = SC.S; // 叭叭！文字浮在嘟嘟車上面
     g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2); g.font = `900 ${6 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.6 * S; g.strokeStyle = '#5A2A10'; g.fillStyle = '#FFD84A';
       const tx = d.x * S, ty = (d.y - 20 - u * 8) * S; g.strokeText('叭叭！', tx, ty); g.fillText('叭叭！', tx, ty); g.restore(); }); }
-  if (SC.ph === 'night' && ds.some(d => d.ride === 1 && !d.hop)) eleHoly(g, ts); else if (SC.dogs._marnie && SC.dogs._marnie.onEle) eleRainbow(g, ts); // 瑪妮跟狗狗一起騎諾曼象：諾曼象周圍淡淡的彩色光
+  if (SC.ph === 'night' && ds.some(d => d.ride === 1 && !d.hop)) eleHoly(g, ts); else if (SC.dogs._marnie && SC.dogs._marnie.onEle) eleRainbow(g, ts); // 瑪妮跟狗狗一起騎山車：山車周圍淡淡的彩色光
   if (SC.ph === 'night') { g.fillStyle = 'rgba(16,24,66,.12)'; g.fillRect(0, 0, cv.width, cv.height);
     ffDraw(g, ts, dt, ds);
     for (let i = 0; i < 6; i++) { const fx = (i * 37 + 13 + Math.sin(ts / 1700 + i) * 6) % 200, fy = 70 + (i * 29) % 170 + Math.sin(ts / 1300 + i * 2) * 3, a = .4 + .6 * Math.max(0, Math.sin(ts / 600 + i * 1.7));
@@ -1731,7 +1739,7 @@ document.addEventListener('click', e => {
   const r = cv.getBoundingClientRect(), x = Math.min(194, Math.max(6, (e.clientX - r.left) / r.width * SC.W)), y = Math.min(SC.YMAX, Math.max(66, (e.clientY - r.top) / r.height * SC.H));
   const d = SC.dogs[TEAM.st.me]; if (!d) return;
   { const wx = (e.clientX - r.left) / r.width * SC.W, wy = (e.clientY - r.top) / r.height * SC.H;
-    { const lp = (SC.lampHit || []).find(l => Math.hypot(l.x - wx, l.y - 2 - wy) < 7); if (lp) { sfx('tap'); return tToast(`🪔 ${lp.m.nick || '家人'}：${lp.L.text}`); } }
+    { const lp = (SC.lampHit || []).find(l => Math.hypot(l.x - wx, l.y - 2 - wy) < 7); if (lp) { sfx('tap'); return tToast(`🏮 ${lp.m.nick || '家人'}：${lp.L.text}`); } }
     if (wy < 63 && wx > 58 && wx < 142 && !(d.ride >= 1)) { sfx('tap'); return ftOpen(); } // 點泰姬瑪哈陵：進占卜師的房間
     { const gr = gardenHit(wx, wy); if (gr && !(d.ride >= 2)) return rosePick(gr); }
     const gp = lawnList(Date.now()).find(p => p.pc === 'gold' && p.id && p.who !== TEAM.st.me && Math.hypot(wx - p.x, wy - (p.y - 3)) < 6); if (gp) return lawnPick(gp);
@@ -1944,7 +1952,7 @@ function mgPose(want, d, now) {
 
 const mnNight = (now = Date.now()) => { const h = new Date(now).getHours(); return h >= 22 || h < 8; };
 function mnWheelTime(now) { const m = Math.floor(now / 60000) % 15; return m >= 3 && m < 6; }
-// 瑪妮邀請陪坐諾曼象（只邀請自己這台手機上的人：狗狗在廣場、沒在玩小遊戲、沒在騎東西、諾曼象沒人騎）
+// 瑪妮邀請陪坐山車（只邀請自己這台手機上的人：狗狗在廣場、沒在玩小遊戲、沒在騎東西、山車沒人騎）
 const MNI = { with: false, seg: -1, asking: false };
 const eleDuo = R => R && R.m && (R.m.slot === TEAM.st.me ? MNI.with : !!R.mnW);
 function mnInviteTry(d, seg, now) {
@@ -1953,17 +1961,17 @@ function mnInviteTry(d, seg, now) {
   if (MNI.seg === seg || eleRider() || ELEM.moving || md.ride || md.board || md.hop || (md.wheel && md.wheel > now) || document.hidden || document.body.classList.contains('ttlock') || document.querySelector('.mngift')) return false;
   const cv = document.querySelector('#tsc'), r = cv && cv.getBoundingClientRect(); if (!r || r.bottom < 60 || r.top > innerHeight - 60) return false;
   d.tx = Math.max(8, Math.min(192, md.x + 10)); d.ty = md.y; if (Math.hypot(d.x - d.tx, d.y - d.ty) > 3) return true;
-  MNI.seg = seg; MNI.asking = true; d.tap = ['陪我坐諾曼象好不好？', now + 6000]; mnInviteAsk(d); return true; }
+  MNI.seg = seg; MNI.asking = true; d.tap = ['陪我坐山車好不好？', now + 6000]; mnInviteAsk(d); return true; }
 function mnInviteAsk(mn) { const me = mine(); if (!me) { MNI.asking = false; return; } const im = marnieImg('sit');
   const o = document.createElement('div'); o.className = 'mngift wask';
   o.innerHTML = `<div class="mgcard"><div class="waskart">${im && im.src ? `<img src="${im.src}" alt="瑪妮" style="height:64px;image-rendering:pixelated">` : ''}</div>
-    <b class="mgt">瑪妮想坐諾曼象！</b><p class="mgsay">可是諾曼象好高，瑪妮有一點點怕，想請「${esc(me.nick)}」陪她一起坐上去，好嗎？</p>
-    <div class="waskb"><button class="tbtn" data-w="yes">🐘 陪瑪妮坐諾曼象</button><button class="tbtn ghost" data-w="no">下次吧</button></div></div>`;
+    <b class="mgt">瑪妮想坐山車！</b><p class="mgsay">可是山車好高，瑪妮有一點點怕，想請「${esc(me.nick)}」陪她一起坐上去，好嗎？</p>
+    <div class="waskb"><button class="tbtn" data-w="yes">🐘 陪瑪妮坐山車</button><button class="tbtn ghost" data-w="no">下次吧</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { MNI.asking = false; clearTimeout(o.tm); o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
   o.tm = setTimeout(() => { close(); mn.act = 'walk'; mn.tap = ['好～那我先去散步囉！', Date.now() + 3500]; }, 20000);
   o.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (e.target === o && !b) return; if (!b) return; close();
-    if (b.dataset.w === 'yes') { if (eleRider()) { mn.act = 'walk'; return tToast('諾曼象被別人騎走了，下次再一起坐～'); } MNI.with = true; mn.tap = ['耶！我們一起上去～', Date.now() + 3500]; sfx('woof'); rideGo(1); }
+    if (b.dataset.w === 'yes') { if (eleRider()) { mn.act = 'walk'; return tToast('山車被別人坐走了，下次再一起坐～'); } MNI.with = true; mn.tap = ['耶！我們一起上去～', Date.now() + 3500]; sfx('woof'); rideGo(1); }
     else { mn.act = 'walk'; mn.tap = ['好～那我先去散步囉！', Date.now() + 3500]; } }); }
 function marniePlan(seg, now) {
   if (mnNight(now)) return { act: 'sleep', x: 67, y: 87 };
@@ -2036,12 +2044,12 @@ function marnieTick(d) {
   const night = mnNight(now); if (night && (d.act !== 'sleep' || d.tx !== 67)) { d.act = 'sleep'; d.tx = 67; d.ty = 87; }
   if (d.act === 'walk' && !night) { const sub = Math.floor((now % 12000) / 4000); if (sub !== d.sub) { d.sub = sub; const hh = mHash(seg * 3 + sub + 9); d.tx = 18 + hh % 164; d.ty = 86 + (hh >>> 8) % 150; } }
   if (d.act === 'wheel') { if (wheelWho()) { d.act = 'walk'; d.tx = 150; d.ty = 204; d.tap = ['換你玩～', now + 3500]; d.tx = WH_OFF[0] - 2; d.ty = WH_OFF[1] + 2; } else { d.tx = WH.x; d.ty = WH.fy; } }
-  // 諾曼象：瑪妮有點怕高，不會自己爬上去；會邀請大家陪她，有人答應就一起坐、一起下來
+  // 山車：瑪妮有點怕高，不會自己爬上去；會邀請大家陪她，有人答應就一起坐、一起下來
   { const R = eleRider(); let duo = R && !R.hop && R.ride === 1 && eleDuo(R) && !night; if (!R) d.eleDone = null; if (duo && d.eleDone === R.m.slot) duo = false; // 這次已經坐夠了：同一個人還在騎也不會再上去
     if (duo && d.onEle && now - (d.eleT || now) > 600e3) { duo = false; d.eleDone = R.m.slot; if (R.m.slot === TEAM.st.me) MNI.with = false; } // 最多坐 10 分鐘就想下來
-    if (duo) { if (!d.onEle) { d.onEle = true; d.duo = true; d.eleT = now; d.tap = [['好高喔！有你陪我就不怕了', '出發囉～', '我們是諾曼象騎士！'][mHash(seg) % 3], now + 4500]; } }
+    if (duo) { if (!d.onEle) { d.onEle = true; d.duo = true; d.eleT = now; d.tap = [['好高喔！有你陪我就不怕了', '出發囉～', '我們是山車祭典隊！'][mHash(seg) % 3], now + 4500]; } }
     else if (d.onEle) { const tired = d.eleDone && now - (d.eleT || now) > 600e3; d.onEle = false; d.duo = false; const [gx, gy] = eleGround(); d.x = Math.min(192, gx + 7); d.y = gy; d.tx = d.x; d.ty = d.y; d.act = 'walk'; d.tap = [tired ? '坐好久了，我想下來走走～謝謝你陪我！' : '好好玩！謝謝你陪我～', now + 4500];
-      if (R && R.ride === 1 && !R.hop && R.m && R.m.slot === TEAM.st.me && !R.offT) { R.offT = 1; setTimeout(() => { R.offT = 0; if (R.ride === 1 && !R.hop) rideOff(R, () => { myMove(R.x, R.y); tToast('瑪妮下來了，狗狗也陪她一起跳下諾曼象～'); }); }, 450); } } // 瑪妮下來，主人的狗狗也一起下來
+      if (R && R.ride === 1 && !R.hop && R.m && R.m.slot === TEAM.st.me && !R.offT) { R.offT = 1; setTimeout(() => { R.offT = 0; if (R.ride === 1 && !R.hop) rideOff(R, () => { myMove(R.x, R.y); tToast('瑪妮下來了，狗狗也陪她一起跳下山車～'); }); }, 450); } } // 瑪妮下來，主人的狗狗也一起下來
     if (!d.onEle && d.act === 'ele') { if (night || !mnInviteTry(d, seg, now)) d.act = 'walk'; } }
   if (d.act !== 'wheel' || mnNight(now)) d.wOn = false; else if (!d.wOn && Math.hypot(d.x - WH.x, d.y - WH.fy) < 1.2) { d.wOn = true; d.wt = 0; d.loop = 0; d.loopAt = 4 + Math.random() * 6; }
   d.onWheel = !!d.wOn;
@@ -2102,7 +2110,7 @@ function marnieDraw(g, d, ts) {
   const hl = cur.height / S;
   d.el.style.left = (d.x / SC.W * 100) + '%'; d.el.style.top = ((d.y - hl - bob) / SC.H * 100) + '%'; d.el.style.height = (hl / SC.H * 100) + '%'; d.el.style.width = (cur.width / S / SC.W * 100) + '%'; d.el.style.zIndex = 10 + Math.round(d.y);
 }
-document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="marnie"]'); if (!b) return; const d = SC.dogs._marnie; if (!d) return; if (d.onWheel && !mnNight()) return wheelBoost(); if (d.onEle) { d.tap = [['汪！我在諾曼象上面～', '嘿～看我坐得好穩', '要不要一起看風景？', '諾曼象說牠很開心喔'][Math.floor(Math.random() * 4)], Date.now() + 4000]; return; } d.tap = [(mnNight() ? ['呼…呼…', '（翻身）', '（夢到吃肉乾）', '嗯…再睡一下'] : ['汪！', '嗯？叫我嗎？', '癢癢的啦～', new Date().getHours() >= 17 ? '我很忙，在看星星' : '我很忙，在曬太陽'])[Math.floor(Math.random() * 4)], Date.now() + 4000]; });
+document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="marnie"]'); if (!b) return; const d = SC.dogs._marnie; if (!d) return; if (d.onWheel && !mnNight()) return wheelBoost(); if (d.onEle) { d.tap = [['汪！我在山車上面～', '嘿～看我坐得好穩', '要不要一起看風景？', '山車的燈籠亮起來了'][Math.floor(Math.random() * 4)], Date.now() + 4000]; return; } d.tap = [(mnNight() ? ['呼…呼…', '（翻身）', '（夢到吃肉乾）', '嗯…再睡一下'] : ['汪！', '嗯？叫我嗎？', '癢癢的啦～', new Date().getHours() >= 17 ? '我很忙，在看星星' : '我很忙，在曬太陽'])[Math.floor(Math.random() * 4)], Date.now() + 4000]; });
 
 /* ================= 小遊戲：俄羅斯方塊 ================= */
 const TT_PIECES = {
@@ -2785,7 +2793,7 @@ window.addEventListener('hashchange', () => { if (TW.on && location.hash !== '#t
 function bubbleCardHTML(me) {
   const list = ((TEAM.st.games || {}).bubble || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const dots = BB_COL.slice(0, 6).map((c, i) => `<i style="background:radial-gradient(circle at 35% 30%,#fff 0 12%,${c[0]} 13% 60%,${c[1]} 100%)">${BB_ITEM[i]}</i>`).join('');
-  return `<div class="tgcard bb"><div class="bbdots">${dots}</div><div class="tgtitle"><b>狗狗Bubble</b><small>辣椒、芒果、茶葉、諾曼象、茄子、洋蔥，3 顆以上一樣的連在一起就消掉，懸空的會一起掉下來！上面的泡泡會慢慢降下來，別讓它們碰到底線</small></div>
+  return `<div class="tgcard bb"><div class="bbdots">${dots}</div><div class="tgtitle"><b>狗狗Bubble</b><small>辣椒、芒果、茶葉、山車、茄子、洋蔥，3 顆以上一樣的連在一起就消掉，懸空的會一起掉下來！上面的泡泡會慢慢降下來，別讓它們碰到底線</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>消了 ${my.lines} 顆・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(BB, 'bbplay', '玩')}
   ${gRank('狗狗Bubble排行榜', list, me, r => `消了 ${r.lines} 顆`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>`;
@@ -2949,7 +2957,7 @@ window.addEventListener('hashchange', () => { if (BB.on && location.hash !== '#t
 /* ================= 小遊戲：印度合合樂（同樣的碰在一起變大） ================= */
 const MG_T = [
   ['🌶️', '辣椒', '#FFD9D2'], ['🍋', '檸檬', '#FFF3B8'], ['🧅', '洋蔥', '#F6DCEB'], ['🥭', '芒果', '#FFE2B0'], ['🪔', '油燈', '#FFE9C2'],
-  ['🥥', '椰子', '#EADCCB'], ['🫖', '奶茶壺', '#E2EEF8'], ['🥁', '塔布拉鼓', '#F3E0CF'], ['🐘', '諾曼象', '#E4E6EE'], ['👑', '王冠', '#FFF1B8'], ['🕌', '泰姬瑪哈陵', '#F4F1EA'],
+  ['🥥', '椰子', '#EADCCB'], ['🫖', '奶茶壺', '#E2EEF8'], ['🥁', '塔布拉鼓', '#F3E0CF'], ['🏮', '山車', '#E4E6EE'], ['👑', '王冠', '#FFF1B8'], ['🕌', '泰姬瑪哈陵', '#F4F1EA'],
 ];
 const MG_RK = [0.052, 0.066, 0.082, 0.098, 0.116, 0.136, 0.158, 0.182, 0.208, 0.236, 0.27];
 function gRank(title, list, me, meta, score, unit, empty) {
@@ -3590,8 +3598,8 @@ window.addEventListener('hashchange', () => { if (BK.on && location.hash !== '#t
 /* ================= 狗狗跑輪 ================= */
 const WH = { x: 167, y: 192, r: 17, fy: 206, off: 216, a: 0, v: 0 }, WH_OFF = [138, 198]; // 跑完下來：站在跑輪左邊，不擋到輪子
 const MN_WHEEL = ['跑跑跑～', '我是最快的狗！', '運動完要吃點心', '減肥中…才怪', '腿腿停不下來'];
-// 瑪妮坐在諾曼象上：只講坐諾曼象的感覺
-const MN_ELE = ['好高喔～看得好遠！', '諾曼象走路搖搖晃晃的', '風吹過來好舒服', '我比大家都高了耶！', '諾曼象的背暖暖的', '抓緊喔～不要掉下去', '咚、咚、咚，好有節奏', '諾曼象的耳朵在搧風', '從上面看廣場好小喔', '諾曼象你好棒！', '我是諾曼象騎士！', '晃呀晃～好像坐搖籃', '可以看到噴水池耶', '諾曼象的皮皺皺的、好好摸'];
+// 瑪妮坐在山車上：只講坐山車的感覺
+const MN_ELE = ['好高喔～看得好遠！', '山車走起來搖搖晃晃的', '風吹過來好舒服', '我比大家都高了耶！', '山車的木頭香香的', '抓緊喔～不要掉下去', '咚、咚、咚，太鼓好有節奏', '屋簷下的燈籠在搖', '從上面看廣場好小喔', '山車你好漂亮！', '我是祭典小隊長！', '晃呀晃～好像坐搖籃', '可以看到噴水池耶', '金色的雕刻亮晶晶'];
 const wheelWho = () => { const now = Date.now(); return Object.values(SC.dogs).find(d => !d.npc && d.wheel && d.wheel > now) || null; };
 function wheelDraw(g, dt, ds) {
   const busy = ds.some(d => d.onWheel);
@@ -4691,7 +4699,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
 
 /* ================= 小遊戲：恆河大胃王（大魚吃小魚：吃比你小的，躲比你大的） ================= */
 // [emoji, 名稱, 大小等級, 分數]
-const SW_T = [['🦐', '小蝦', 1, 10], ['🐟', '小魚', 2, 20], ['🐸', '青蛙', 3, 35], ['🦆', '鴨子', 4, 55], ['🐢', '烏龜', 5, 80], ['🐡', '河豚', 6, 110], ['🐬', '恆河豚', 7, 150], ['🐊', '鱷魚', 8, 220], ['🐘', '諾曼象', 9, 320]];
+const SW_T = [['🦐', '小蝦', 1, 10], ['🐟', '小魚', 2, 20], ['🐸', '青蛙', 3, 35], ['🦆', '鴨子', 4, 55], ['🐢', '烏龜', 5, 80], ['🐡', '河豚', 6, 110], ['🐬', '恆河豚', 7, 150], ['🐊', '鱷魚', 8, 220], ['🐘', '山車', 9, 320]];
 function swCardHTML(me) {
   const list = ((TEAM.st.games || {}).swim || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot);
   const art = `<svg viewBox="0 0 120 50" class="frart"><rect width="120" height="50" fill="#7FA48E"/><rect y="42" width="120" height="8" fill="#C9B48A"/><path d="M0 8q15-5 30 0t30 0t30 0t30 0" stroke="#C8DCC8" stroke-width="2" fill="none"/>
@@ -4701,7 +4709,7 @@ function swCardHTML(me) {
     <g transform="translate(52 22)"><rect x="0" y="6" width="16" height="6" fill="#D98E3A"/><rect x="12" y="2" width="6" height="7" fill="#D98E3A"/><rect x="12" y="0" width="2" height="3" fill="#D98E3A"/><rect x="16" y="0" width="2" height="3" fill="#D98E3A"/><rect x="15" y="4" width="1.4" height="1.4" fill="#2A1A0A"/><rect x="-3" y="5" width="3" height="2" fill="#D98E3A"/><rect x="1" y="12" width="2" height="3" fill="#B8702A"/><rect x="12" y="12" width="2" height="3" fill="#B8702A"/><rect x="1" y="7" width="13" height="2" fill="#F6E6C8"/></g>
     <g transform="translate(84 28)"><path d="M0 4h22q4 0 6-2v4q-2 2-6 2H2z" fill="#5E7A3A"/><rect x="2" y="2" width="16" height="3" fill="#6E8A44"/><rect x="22" y="3" width="1.4" height="1.4" fill="#F2E6A0"/><path d="M0 6l-6 2 6 1z" fill="#5E7A3A"/></g>
     <g fill="rgba(255,255,255,.6)"><circle cx="76" cy="20" r="1.2"/><circle cx="79" cy="15" r="1.6"/><circle cx="48" cy="12" r="1"/></g></svg>`;
-  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>恆河大胃王</b><small>狗狗跳進恆河游泳！手指拖著狗狗游，吃掉比你小的小蝦、小魚、青蛙…越吃越大隻；碰到比你大的鱷魚、諾曼象就會被咬一口。漂來的蓮花能讓你 4 秒無敵・小心河上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
+  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>恆河大胃王</b><small>狗狗跳進恆河游泳！手指拖著狗狗游，吃掉比你小的小蝦、小魚、青蛙…越吃越大隻；碰到比你大的鱷魚、山車就會被咬一口。漂來的蓮花能讓你 4 秒無敵・小心河上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>最大長到 ${SW_T[Math.min(8, Math.max(0, my.lines - 1))][1]} 等級・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(SW, 'swplay', '游')}
   ${gRank('恆河大胃王排行榜', list, me, r => `長到 ${SW_T[Math.min(8, Math.max(0, r.lines - 1))][1]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人下水過，搶第一名吧！')}</div>`;
@@ -4862,54 +4870,50 @@ const inUp = (x, y) => x >= UPOOL.x0 + 2 && x <= UPOOL.x1 - 2 && y >= UPOOL.y0 +
 const inPool = (x, y) => inUp(x, y);
 const onPond = (x, y) => x >= UPOOL.x0 - 1 && x <= UPOOL.x1 + 1 && y >= UPOOL.y0 && y <= UPOOL.y1 + 2;
 function bathAt(slot) { const L = (TEAM.st && TEAM.st.log) || []; const l = L.find(x => x.text === 'bath' && x.who === slot); return l ? l.ts : -1e15; }
-// ===== 諾曼象（背上有轎子，可以坐上去、騎著走）：trunk 象鼻 0 垂下 1 舉一半 2 舉高；step 0 站著 1/2 走路抬腳 =====
+// ===== 山車（背上有轎子，可以坐上去、騎著走）：trunk 象鼻 0 垂下 1 舉一半 2 舉高；step 0 站著 1/2 走路抬腳 =====
 const ELE_ART = {};
 function eleArt(trunk = 0, step = 0) { const key = trunk + '_' + step; if (ELE_ART[key]) return ELE_ART[key];
   const Q = SC.S / 2, big = document.createElement('canvas'); big.width = 170 * Q; big.height = 350 * Q; const g = big.getContext('2d');
   const f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, c) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const k = 1 - (dy * dy) / (ry * ry); if (k < 0) continue; const w = Math.round(rx * Math.sqrt(k)); f(cx - w, cy + dy, 2 * w + 1, 1, c); } };
   const line = (x0, y0, x1, y1, c, t = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0 || 1; for (let i = 0; i <= n; i++) f(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, t, t, c); };
-  { const E = ['#3A2C24', '#7A6450', '#937B64', '#B09A80'];
-    ell(86, 336, 46, 6, 'rgba(40,50,30,.3)');
-    [[52, 0], [66, 1], [100, 0], [114, 1]].forEach(([x, d]) => { const L = step && ((d === 0) === (step === 1)) ? 3 : 0; f(x - 1, 304, 12, 32 - L, E[0]); f(x, 304, 10, 31 - L, d ? E[1] : E[2]); f(x + 1, 305, 3, 28 - L, E[3]); f(x, 331 - L, 10, 4, '#E8E0D0'); f(x + 2, 331 - L, 1, 4, '#C8C0B0'); f(x + 6, 331 - L, 1, 4, '#C8C0B0'); });
-    ell(84, 296, 40, 24, E[0]); ell(84, 296, 39, 23, E[1]); ell(80, 291, 35, 19, E[2]); ell(70, 284, 16, 8, E[3]);
-    f(44, 288, 3, 18, E[0]); f(42, 304, 4, 4, E[1]);
-    // 毯子
-    const BL = ['#1A2846', '#2E4A80', '#3E6AA8', '#F4F0E4', '#24406E'];
-    f(56, 278, 48, 30, BL[0]); f(57, 279, 46, 28, BL[1]); f(60, 282, 40, 22, BL[4]); f(62, 284, 36, 18, BL[2]); f(66, 287, 28, 12, BL[1]);
-    for (let x = 58; x < 102; x += 2) { f(x, 279, 1, 1, BL[3]); f(x, 305, 1, 1, BL[3]); } for (let y = 281; y < 305; y += 2) { f(58, y, 1, 1, BL[3]); f(101, y, 1, 1, BL[3]); }
-    ell(80, 293, 6, 4, BL[3]); ell(80, 293, 3, 2, BL[1]); [[70, 290], [90, 290], [70, 298], [90, 298]].forEach(([x, y]) => f(x, y, 2, 2, BL[3]));
-    for (let x = 58; x < 104; x += 5) { f(x, 308, 1, 4, BL[3]); f(x - 1, 312, 3, 3, '#D8C9A0'); }
-    // 頭、耳朵、象鼻、象牙
-    ell(126, 290, 18, 20, E[0]); ell(126, 290, 17, 19, E[1]); ell(129, 286, 13, 15, E[2]);
-    ell(112, 292, 13, 17, E[0]); ell(112, 292, 12, 16, '#6A5644'); ell(110, 290, 8, 11, '#84705A'); f(108, 284, 3, 8, '#D89A9A');
-    if (!trunk) { for (let y = 300; y < 336; y++) { const x = 136 + Math.round(Math.sin((y - 300) / 12) * 3); f(x - 4, y, 9, 1, E[0]); f(x - 3, y, 7, 1, E[1]); f(x - 2, y, 2, 1, E[2]); if (y % 4 === 0) f(x - 3, y, 6, 1, '#6A5644'); }
-      f(136, 334, 8, 4, E[0]); f(137, 334, 6, 3, E[1]); }
-    else { // 有人坐上諾曼象：象鼻往上舉（1 舉一半、2 舉高）
-      const span = trunk === 1 ? 1.7 : 3.5, N = 36, P = []; let x = 136, y = 300, th = Math.PI / 2;
-      for (let i = 0; i < N; i++) { P.push([x, y, i / N]); th -= span / N; x += Math.cos(th); y += Math.sin(th); }
-      P.forEach(([x, y, k]) => { const r = 4.6 - k * 1.6; ell(x, y, r + .9, r + .9, E[0]); });
-      P.forEach(([x, y, k], i) => { const r = 4.6 - k * 1.6; ell(x, y, r, r, E[1]); if (i % 4 === 0) ell(x, y, r * .7, r * .7, '#6E5A48'); });
-      P.forEach(([x, y, k]) => { const r = 4.6 - k * 1.6; ell(x - .8, y - .8, r * .35, r * .35, E[2]); });
-      const [ex, ey] = P[N - 1]; ell(ex + Math.cos(th) * 1.5, ey + Math.sin(th) * 1.5, 3.4, 3.4, E[0]); ell(ex + Math.cos(th) * 1.5, ey + Math.sin(th) * 1.5, 2.4, 2.4, E[1]); ell(ex + Math.cos(th) * 2.2, ey + Math.sin(th) * 2.2, 1.2, 1.2, '#4A3A2E'); }
-    line(128, 310, 146, 318, '#5A5248', 3); line(146, 318, 150, 312, '#5A5248', 3); line(128, 309, 146, 317, '#F4EFE6', 2); line(146, 317, 149, 312, '#F4EFE6', 2);
-    f(130, 280, 4, 4, '#1E1E22'); f(131, 280, 1, 1, '#FFFFFF'); ell(136, 290, 3, 2, '#E8A0A8');
-    // 頭飾
-    f(116, 268, 26, 8, BL[0]); f(117, 269, 24, 6, BL[1]); for (let x = 118; x < 140; x += 3) f(x, 270, 1, 1, BL[3]); f(126, 262, 6, 7, BL[3]); f(127, 263, 4, 4, '#D8402E'); for (let x = 118; x < 140; x += 4) { f(x, 276, 1, 3, BL[3]); f(x - 1, 279, 3, 2, '#D8C9A0'); }
-    f(138, 284, 3, 3, '#F4F0E4'); f(139, 285, 1, 1, '#FFE27A');
-    // 轎子
-    const GD = ['#141210', '#2A2420', '#3A322A', '#C9A54A'];
-    f(56, 262, 52, 18, GD[0]); f(57, 263, 50, 16, GD[1]); f(58, 264, 48, 3, GD[2]); for (let x = 60; x < 104; x += 6) { f(x, 268, 3, 8, GD[0]); f(x + 1, 269, 1, 6, GD[2]); }
-    f(60, 270, 44, 3, '#1A2846'); f(60, 270, 44, 1, '#3E6AA8');
-    [[58, 0], [102, 0], [70, 1], [90, 1]].forEach(([x, back]) => { f(x - 1, 228, 5, 36, GD[0]); f(x, 228, 3, 35, back ? GD[1] : GD[2]); f(x, 230, 1, 30, GD[3]); });
-    f(54, 224, 56, 6, GD[0]); f(55, 225, 54, 4, GD[2]); for (let x = 56; x < 108; x += 4) ell(x, 230, 2, 2, GD[1]);
-    for (let dy = 0; dy < 16; dy++) { const w = Math.round(26 * Math.sqrt(1 - Math.pow(dy / 16, 1.6))); f(82 - w - 1, 223 - dy, 2 * w + 2, 1, GD[0]); f(82 - w, 223 - dy, 2 * w, 1, dy % 3 === 0 ? GD[1] : GD[2]); f(82 - w + 2, 223 - dy, Math.max(1, w * .5), 1, GD[3]); }
-    f(80, 200, 4, 8, GD[0]); f(81, 200, 2, 7, GD[3]); ell(82, 199, 2, 2, GD[2]); }
+  { // 高山祭的山車：大木輪、黑漆金具、紅色織錦、紫色水引幕、黑屋頂（坐的地方跟以前的轎子一樣高）
+    const K = '#141010', K2 = '#2E2424', K3 = '#3A2E2A', GO = '#C9A54A', GL = '#E8C66A', GD2 = '#8A6A24', RD = '#7E1A26', RD2 = '#9A2632', PU = '#5A2A6E';
+    ell(88, 336, 50, 6, 'rgba(40,50,30,.3)');
+    // 拉繩（前面）
+    { let px0 = 126, py0 = 300; for (let i = 0; i <= 30; i++) { const k = i / 30, x = 126 + k * 22, y = 300 + k * 30 - Math.sin(k * Math.PI) * 6; f(x, y, 2, 2, i % 3 ? '#EDE6D6' : '#C8302A'); px0 = x; py0 = y; }
+      f(px0 - 2, py0 + 1, 6, 4, '#C8302A'); f(px0 - 1, py0 + 5, 4, 3, GL); f(px0, py0 + 8, 2, 2, GO); }
+    // 台車的黑漆橫木
+    f(44, 300, 90, 10, K); f(45, 301, 88, 8, K2); f(45, 301, 88, 1, K3); for (let x = 49; x < 132; x += 10) { f(x, 303, 3, 3, GO); f(x, 303, 1, 1, GL); }
+    // 大木輪（走路時會轉）
+    [66, 110].forEach((cx, wi) => { const cy = 322, a0 = (step || 0) * Math.PI / 8 + wi * .3;
+      ell(cx, cy, 14, 14, '#24160E'); ell(cx, cy, 12.6, 12.6, '#6E4A2E'); ell(cx, cy, 10, 10, '#2E1E14');
+      for (let i = 0; i < 8; i++) { const a = a0 + i * Math.PI / 4; line(cx, cy, cx + Math.cos(a) * 10.5, cy + Math.sin(a) * 10.5, '#8A6440', 2); }
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; f(cx + Math.cos(a) * 13.2, cy + Math.sin(a) * 13.2, 1, 1, '#9A7A58'); }
+      ell(cx, cy, 3.6, 3.6, GD2); ell(cx, cy, 2.8, 2.8, GO); f(cx - 1, cy - 1, 1, 1, GL); });
+    // 車身：黑漆框、紅色織錦、金色菱紋
+    f(50, 270, 76, 30, K); f(52, 272, 72, 26, RD);
+    for (let y = 274; y < 297; y += 6) for (let x = 55 + ((y / 6) % 2 ? 3 : 0); x < 123; x += 7) { f(x, y, 1, 1, '#D8B24E'); f(x - 1, y + 1, 3, 1, '#D8B24E'); f(x, y + 2, 1, 1, '#D8B24E'); f(x, y + 1, 1, 1, RD2); }
+    [50, 87, 123].forEach(x => { f(x, 270, 3, 30, '#1E1616'); f(x + 1, 272, 1, 26, GO); });
+    for (let x = 54; x < 124; x += 5) { f(x, 298, 2, 5, '#D8B24E'); f(x - 1, 303, 4, 2, '#B8902E'); }
+    // 坐的平台（金邊）
+    f(46, 262, 84, 8, K); f(47, 263, 82, 6, K2); f(46, 262, 84, 1, GL); f(46, 269, 84, 1, GO); for (let x = 50; x < 128; x += 8) f(x, 265, 2, 2, GO);
+    // 柱子
+    [[58, 0], [102, 0], [70, 1], [90, 1]].forEach(([x, back]) => { f(x - 1, 228, 5, 36, K); f(x, 228, 3, 35, back ? K2 : K3); f(x, 230, 1, 30, GO); });
+    // 紫色水引幕＋白色家紋
+    f(50, 228, 64, 8, PU); f(50, 228, 64, 1, '#7A4A90'); f(50, 235, 64, 1, '#D8B24E'); [66, 82, 98].forEach(x => { ell(x, 231.5, 2.6, 2.6, '#F4F0E4'); ell(x, 231.5, 1.2, 1.2, PU); });
+    // 屋頂：往上收的黑瓦屋頂、兩邊翹起來、金色屋脊和寶珠
+    f(42, 222, 80, 6, K); f(43, 223, 78, 4, K2); f(43, 223, 78, 1, K3); f(38, 219, 7, 4, K); f(119, 219, 7, 4, K); f(37, 218, 3, 2, GL); f(124, 218, 3, 2, GL);
+    for (let dy = 0; dy < 16; dy++) { const w = Math.round(34 * Math.pow(1 - dy / 16, 1.7) + 6); f(82 - w, 221 - dy, 2 * w, 1, K); f(82 - w + 1, 221 - dy, 2 * w - 2, 1, dy % 3 === 0 ? K3 : '#221C1C'); }
+    f(74, 205, 16, 2, '#D8B24E'); f(74, 205, 16, 1, GL); ell(82, 201, 2.6, 3, GL); f(81, 197, 2, 3, GL); f(81, 203, 2, 2, GO);
+    // 屋簷兩邊的燈籠（有人坐上去時會亮起來）
+    [46, 118].forEach(x => { const lit = !!trunk; f(x, 224, 1, 3, K3); ell(x, 231, 3.2, 4.2, lit ? '#FFD27A' : '#F2E6CC'); ell(x - 1, 230, 1.2, 2.2, lit ? '#FFF0C0' : '#FFFFFF'); f(x - 3, 227, 7, 1, '#2A1A12'); f(x - 3, 235, 7, 1, '#2A1A12'); f(x - 1, 231, 2, 2, '#C8302A'); });
+    if (trunk === 2) [[40, 210], [124, 210], [56, 200], [108, 200], [82, 192]].forEach(([x, y]) => { f(x, y, 1, 3, GL); f(x - 1, y + 1, 3, 1, GL); }); }
   const c = document.createElement('canvas'); c.width = 130 * Q; c.height = 146 * Q; c.getContext('2d').drawImage(big, 36 * Q, 196 * Q, 130 * Q, 146 * Q, 0, 0, 130 * Q, 146 * Q);
   return ELE_ART[key] = c; }
-/* ================= 坐諾曼象、開嘟嘟車 ================= */
-// ride：0 走路、1 諾曼象背上、2 綠色嘟嘟車、3 黑黃嘟嘟車（記在位置裡，大家都看得到）
-// ELEM：諾曼象的位置（腳底中間），沒人騎就自己慢慢走回泥土地
+/* ================= 坐山車、開嘟嘟車 ================= */
+// ride：0 走路、1 山車背上、2 綠色嘟嘟車、3 黑黃嘟嘟車（記在位置裡，大家都看得到）
+// ELEM：山車的位置（腳底中間），沒人騎就自己慢慢走回泥土地
 const ELEM = { hx: 30, hy: 226.5, x: 30, y: 226.5, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
 const ELE = { seatDy: -35.5, seatDx: -2 };
 const eleRider = () => Object.values(SC.dogs).find(d => !d.npc && d.ride === 1) || null;
@@ -4929,7 +4933,7 @@ function eleDraw(g, ts) { const S = SC.S, a = SC.trunk, t = a ? (ts - a.t0) / 10
 const TUK_COL = [{ body: '#F4F4EE', hi: '#FFFFFF', dk: '#8A949C', stripe: '#3E9A5A', roof: '#F4F4EE', rhi: '#FFFFFF', rf2: '#C2C8CE' }, { body: '#2E5E9A', hi: '#4A7EBA', dk: '#1A3A66', stripe: '#F4F0E4', roof: '#F4F0E4', rhi: '#FFFFFF', rf2: '#C9C2B0' }];
 const TUKS = [{ hx: 26, hy: 90, hd: 1 }, { hx: 122, hy: 236, hd: -1 }].map((t, i) => Object.assign(t, { i, x: t.hx, y: t.hy, dir: t.hd, ph: 0 }));
 const TUK_CV = [], TUK_IDLE = 60e3; // 停著不開 1 分鐘就自動下車
-const ELE_IDLE = 180e3; // 騎在諾曼象上 3 分鐘沒走動就自己爬下來
+const ELE_IDLE = 180e3; // 騎在山車上 3 分鐘沒走動就自己爬下來
 function tukSprite(i) { if (TUK_CV[i]) return TUK_CV[i]; const Q = SC.S / 2, C = TUK_COL[i], c = document.createElement('canvas'); c.width = 70 * Q; c.height = 56 * Q; const g = c.getContext('2d');
   const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, col, top) => { for (let dy = -Math.ceil(ry); dy <= (top ? 0 : Math.ceil(ry)); dy++) { const q = 1 - dy * dy / (ry * ry); if (q < 0) continue; const w = Math.round(rx * Math.sqrt(q)); f(cx - w, cy + dy, 2 * w + 1, 1, col); } };
@@ -5024,14 +5028,14 @@ function fwDraw(g, ts) {
   g.restore(); }
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
 const FTN = { x: 100.5, y: 150, rx: 19, ry: 13.5 };
-// 障礙物（噴水池、諾曼象）：走路會沿著邊緣繞過去
-const ELEO = { x: 34, y: 197, rx: 31, ry: 33, noLeft: 1 }, OBSTS = [FTN, ELEO]; // 諾曼象左邊貼著操場邊，只能從右邊繞
+// 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
+const ELEO = { x: 34, y: 197, rx: 31, ry: 33, noLeft: 1 }, OBSTS = [FTN, ELEO]; // 山車左邊貼著操場邊，只能從右邊繞
 const obIn = (o, x, y, k = 1) => ((x - o.x) / (o.rx * k)) ** 2 + ((y - o.y) / (o.ry * k)) ** 2 < 1;
 const obsts = () => SC.noEle ? [FTN] : OBSTS;
 const ftnIn = (x, y, k = 1) => obsts().some(o => obIn(o, x, y, k));
 function obOut(o, x, y, k = 1) { const a = Math.atan2((y - o.y) / o.ry, (x - o.x) / o.rx); return [o.x + Math.cos(a) * o.rx * k * 1.04, o.y + Math.sin(a) * o.ry * k * 1.04]; }
 function ftnOut(x, y, k = 1) { const o = obsts().find(o => obIn(o, x, y, k)); return o ? obOut(o, x, y, k) : [x, y]; }
-// 目標點在障礙物上：噴水池就站到左右兩邊，諾曼象就站到最近的邊緣
+// 目標點在障礙物上：噴水池就站到左右兩邊，山車就站到最近的邊緣
 const ftnSide = (fx, ty, tx) => { if (tx !== undefined && obIn(ELEO, tx, ty)) return obOut(ELEO, tx, ty); return [FTN.x + (fx < FTN.x ? -1 : 1) * (FTN.rx + 3), Math.max(FTN.y - FTN.ry * .4, Math.min(FTN.y + FTN.ry * .4, ty))]; };
 const inField = (x, y) => x >= 6 && x <= 194 && y >= 66 && y <= SC.YMAX;
 // 走路遇到障礙物：碰到邊緣時決定往哪邊繞（記在 m.orb），一路沿著邊緣繞到看得到目標為止，不會左右來回抖
@@ -5043,7 +5047,7 @@ function ftnStep(x, y, tx, ty, st, k = 1, m) {
   let o, dir;
   if (m && m.orb) { o = m.orb.o; dir = m.orb.dir; }
   else { const nx = x + dx / d * Math.min(st, d), ny = y + dy / d * Math.min(st, d); o = obsts().find(o => obIn(o, nx, ny, k)); if (!o) return [nx, ny];
-    // 決定繞的方向：往目標比較近的那一邊；諾曼象左邊不能過
+    // 決定繞的方向：往目標比較近的那一邊；山車左邊不能過
     const a = Math.atan2((y - o.y) / o.ry, (x - o.x) / o.rx), at = Math.atan2((ty - o.y) / o.ry, (tx - o.x) / o.rx);
     let da = at - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     if (o.noLeft) { const crossLeft = (from, dd) => { const n = Math.max(2, Math.ceil(Math.abs(dd) / .1)); for (let i = 1; i <= n; i++) if (Math.cos(from + dd * i / n) < -.55) return true; return false; };
@@ -5089,12 +5093,12 @@ function eleRainbow(g, ts) { const S = SC.S, cx = ELEM.x + 3 * ELEM.dir, cy = EL
   for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2 + ts / 2200, h = (i * 45 + ts / 30) % 360, px = cx + Math.cos(a0) * 22, py = cy + Math.sin(a0) * 18;
     const q = g.createRadialGradient(px * S, py * S, 0, px * S, py * S, 22 * S); q.addColorStop(0, `hsla(${h},90%,70%,${.2 * p})`); q.addColorStop(1, `hsla(${h},90%,78%,0)`); g.fillStyle = q; g.beginPath(); g.arc(px * S, py * S, 22 * S, 0, 7); g.fill(); }
   g.restore(); for (let i = 0; i < 10; i++) { const ph = (ts / 2600 + i / 10) % 1, x = cx - 24 + ((i * 37) % 48) + Math.sin(ts / 800 + i) * 2, y = ELEM.y + 1.5 - ph * 60, a = Math.sin(ph * Math.PI) * .8; g.fillStyle = `hsla(${(i * 47 + ts / 20) % 360},100%,82%,${a})`; g.fillRect(Math.round(x) * S, Math.round(y) * S, S, S); } }
-// 晚上有人坐在諾曼象上：諾曼象周圍發出聖光
+// 晚上有人坐在山車上：山車周圍發出聖光
 function eleHoly(g, ts) { const S = SC.S, cx = ELEM.x + 3 * ELEM.dir, cy = ELEM.y - 30.5, p = .85 + .15 * Math.sin(ts / 900);
   g.save(); g.globalCompositeOperation = 'lighter';
   const r = g.createRadialGradient(cx * S, cy * S, 4 * S, cx * S, cy * S, 46 * S); r.addColorStop(0, `rgba(255,236,180,${.42 * p})`); r.addColorStop(.5, `rgba(255,220,130,${.2 * p})`); r.addColorStop(1, 'rgba(255,220,140,0)');
   g.fillStyle = r; g.beginPath(); g.ellipse(cx * S, cy * S, 46 * S, 40 * S, 0, 0, 7); g.fill();
-  // 淡淡的彩色光圈：粉、紫、藍、綠慢慢繞著諾曼象轉
+  // 淡淡的彩色光圈：粉、紫、藍、綠慢慢繞著山車轉
   for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2 + ts / 2200, h = (i * 45 + ts / 30) % 360, px = cx + Math.cos(a0) * 22, py = cy + Math.sin(a0) * 18;
     const q = g.createRadialGradient(px * S, py * S, 0, px * S, py * S, 22 * S); q.addColorStop(0, `hsla(${h},90%,68%,${.17 * p})`); q.addColorStop(1, `hsla(${h},90%,75%,0)`); g.fillStyle = q; g.beginPath(); g.arc(px * S, py * S, 22 * S, 0, 7); g.fill(); }
   g.restore();
@@ -5130,14 +5134,14 @@ function tukDraw(g, t, d, ts) {
   g.restore();
   if (d && SC.ph === 'night') (SC.lights = SC.lights || []).push(t);
   if (d) { const top = t.y - 24; d.el.style.left = (t.x / SC.W * 100) + '%'; d.el.style.top = (top / SC.H * 100) + '%'; d.el.style.height = (26 / SC.H * 100) + '%'; d.el.style.zIndex = 10 + Math.round(t.y); } }
-// 坐在諾曼象背上的轎子裡：只露出上半身，左右張望
+// 坐在山車背上的轎子裡：只露出上半身，左右張望
 function eleRiderDraw(g, d, ts, off = 0) {
   const S = SC.S, Q = S / 2, look = Math.floor((ts / 1000 + d.x) / 3.2) % 2 ? -1 : 1, pose = !d.awake ? 'z' : 'a', sp = rideSp(d, pose, 1.25, 26, 20), sway = Math.sin(ts / 700) * .35;
   g.save(); g.beginPath(); g.rect((off ? -22 : -16) * S, -58.5 * S, (off ? 38 : 28) * S, 21.5 * S); g.clip();
   g.translate(Math.round((ELE.seatDx + off) * S), Math.round((ELE.seatDy + sway) * S)); g.scale(look, 1); g.drawImage(sp.cv, Math.round(-sp.w / 2) * S, Math.round((-sp.h + 1) * S), sp.w * S, sp.h * S); g.restore();
-  const GD = ['#6A4A14', '#B8862A', '#E8B84A', '#FFE08A'], f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * Q, y * Q, w * Q, h * Q); };
+  const GD = ['#141010', '#3A2E2A', '#3A2E2A', '#C9A54A'], f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * Q, y * Q, w * Q, h * Q); };
   [-30, 14].forEach(x => { f(x - 1, -108, 5, 34, GD[0]); f(x, -108, 3, 34, GD[2]); f(x, -106, 1, 30, GD[3]); }); }
-// 有人坐上諾曼象：象鼻往上舉一下
+// 有人坐上山車：象鼻往上舉一下
 function eleTrumpet() { SC.trunk = { t0: performance.now() }; }
 // 跳上去、跳下來
 function dogHop(d, x1, y1, ride, after) { d.hop = { x0: d.x, y0: d.y, x1, y1, t: 0, dur: .45, h: Math.max(5, Math.abs(y1 - d.y) * .6), ride, after }; if (x1 !== d.x) d.dir = x1 > d.x ? 1 : -1; }
@@ -5154,8 +5158,8 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 function rideGo(r) { const me = TEAM.st.me, d = SC.dogs[me]; if (!d) return; if (d.wheel && d.wheel > Date.now()) return tToast('先從跑輪下來，再去玩吧～');
   if (r >= 9) { const o = cowRider(r - 9); if (o && o !== d) return tToast('這隻飛驒牛有人在騎了～'); const c = COWS[r - 9]; d.board = { r }; d.tx = c.x - 6; d.ty = Math.min(SC.YMAX, c.y + 2); tToast('爬上飛驒牛囉 🐄 點草地就可以騎著走'); }
-  else if (r === 1) { const o = eleRider(); if (o && o !== d) return tToast('諾曼象已經有人在騎了，等一下再來～');
-    d.board = { r: 1 }; [d.tx, d.ty] = eleGround(); tToast('爬上諾曼象囉 🐘 點草地就可以騎著走'); }
+  else if (r === 1) { const o = eleRider(); if (o && o !== d) return tToast('山車已經有人坐了，等一下再來～');
+    d.board = { r: 1 }; [d.tx, d.ty] = eleGround(); tToast('爬上山車囉 🏮 點草地就可以坐著走'); }
   else { const t = TUKS[r - 2], o = tukRider(t); if (o && o !== d) return tToast('這台小巴士有人在開，換另一台吧～');
     d.board = { r }; d.tx = t.x - 4; d.ty = Math.min(SC.YMAX, t.y + 4); tToast('坐上小巴士囉 🚌 點草地就可以開車'); }
   SC.tap = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); myMove(d.tx, d.ty); }
@@ -5169,13 +5173,13 @@ function rideOff(d, then) { const r = d.ride; if (!r) return then && then(); d.r
 function rideAsk(d) { const me = mine(); if (!me) return; const ele = d.ride === 1, cow = d.ride >= 9;
   const o = document.createElement('div'); o.className = 'mngift wask';
   o.innerHTML = `<div class="mgcard"><div class="waskart">${DOG(me.dog, 64)}</div>
-    <b class="mgt">${cow ? '要從飛驒牛上下來嗎？' : ele ? '要從諾曼象上下來嗎？' : '要下車嗎？'}</b>
-    <p class="mgsay">${cow ? '點草地就可以騎著飛驒牛散步～' : ele ? '點草地就可以騎著諾曼象慢慢走～' : '點草地就可以把小巴士開過去'}</p>
+    <b class="mgt">${cow ? '要從飛驒牛上下來嗎？' : ele ? '要從山車上下來嗎？' : '要下車嗎？'}</b>
+    <p class="mgsay">${cow ? '點草地就可以騎著飛驒牛散步～' : ele ? '點草地就可以坐著山車慢慢走～' : '點草地就可以把小巴士開過去'}</p>
     <div class="waskb"><button class="tbtn" data-w="off">${ele || cow ? '下來' : '下車'}</button><button class="tbtn ghost" data-w="no">${cow ? '繼續騎' : ele ? '繼續看風景' : '叭叭！'}</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
   o.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (e.target === o) return close(); if (!b) return; close();
-    if (b.dataset.w === 'off') rideOff(d, () => { myMove(d.x, d.y); tToast(cow ? '從飛驒牛上跳下來囉～' : ele ? '從諾曼象上跳下來囉～' : '下車囉，小巴士自己開回去了'); });
+    if (b.dataset.w === 'off') rideOff(d, () => { myMove(d.x, d.y); tToast(cow ? '從飛驒牛上跳下來囉～' : ele ? '從山車上跳下來囉～' : '下車囉，小巴士自己開回去了'); });
     else if (cow) sndMoo();
     else if (!ele) { d.rideT = Date.now(); sfx('horn'); hornFx(d.m.slot); api('horn', {}).catch(() => { }); } }); }
 // 點水池：先問要不要進去洗澡，按好就自己走過去跳進水池
@@ -5354,27 +5358,13 @@ function sndHorn(c, t) {
     g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(.38, t + at + .012); g.gain.setValueAtTime(.38, t + at + dur - .04); g.gain.linearRampToValueAtTime(0, t + at + dur);
     [[466, 0], [587, 4]].forEach(([f, det]) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .97, t + at); o.frequency.linearRampToValueAtTime(f, t + at + .03); o.detune.value = det;
       const v = c.createGain(); v.gain.value = .5; o.connect(v); v.connect(g); o.start(t + at); o.stop(t + at + dur + .02); }); }); }
-// 諾曼象叫聲：真的諾曼象叫是很刺耳、沙沙的銅管聲（聲帶不規則震動），所以用不規則抖動的音高＋次諧波的「咯咯」聲＋很多氣音，再用鼻腔共鳴濾波
+// 山車的太鼓聲
 const ELE_V = { a: { f0: 520, f1: 600, f2: 440, D: 1.05, sub: .55, noise: .5, jit: 55, drive: 6 } };
-function sndElephant(c, t, v) { const P = ELE_V[v] || ELE_V.a, D = P.D * (.92 + Math.random() * .16), k = .94 + Math.random() * .12;
-  const out = c.createGain(); out.gain.value = .1; out.connect(SND.out);
-  const env = c.createGain(); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.9, t + .03); env.gain.linearRampToValueAtTime(.62, t + .16); env.gain.setValueAtTime(.62, t + D * .7); env.gain.linearRampToValueAtTime(.45, t + D * .88); env.gain.linearRampToValueAtTime(0, t + D);
-  const sh = c.createWaveShaper(), cv = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1024 - 1; cv[i] = Math.tanh(x * P.drive); } sh.curve = cv;
-  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
-  const fm = (P.brass ? [[1200, 2, 6], [2500, 2.5, 9], [4200, 2, 7]] : [[750, 2.5, 5], [1500, 4, 10], [2900, 3.5, 8]]).map(([f, q, gn]) => { const b = c.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = f; b.Q.value = q; b.gain.value = gn; return b; });
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = P.brass ? 8500 : 5200;
-  const mix = c.createGain(); mix.connect(sh); sh.connect(hp); hp.connect(fm[0]); fm[0].connect(fm[1]); fm[1].connect(fm[2]); fm[2].connect(lp); lp.connect(env); env.connect(out);
-  // 不規則的音高抖動：用低頻雜訊推音高（不是規律的顫音）
-  const nb = c.createBuffer(1, Math.ceil(c.sampleRate * (D + .1)), c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const jn = c.createBufferSource(), jf = c.createBiquadFilter(), jg = c.createGain(); jn.buffer = nb; jf.type = 'lowpass'; jf.frequency.value = 45; jg.gain.value = P.jit * 6; jn.connect(jf); jf.connect(jg); jn.start(t);
-  const pitch = o => { o.frequency.setValueAtTime(P.f0 * k * .8, t); o.frequency.exponentialRampToValueAtTime(P.f1 * k, t + .09); o.frequency.linearRampToValueAtTime(P.f1 * k * .96, t + D * .55); o.frequency.exponentialRampToValueAtTime(P.f2 * k, t + D); jg.connect(o.frequency); };
-  [['sawtooth', 1, .6], ['square', 1.004, .25]].forEach(([ty, m, gv]) => { const o = c.createOscillator(), g = c.createGain(); o.type = ty; pitch(o); o.detune.value = (m - 1) * 1200; g.gain.value = gv; o.connect(g); g.connect(mix); o.start(t); o.stop(t + D + .05); });
-  // 次諧波（低八度）忽大忽小：諾曼象叫聲裡「咯咯咯」的粗糙感
-  { const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(P.f0 * k * .4, t); o.frequency.exponentialRampToValueAtTime(P.f1 * k / 2, t + .09); o.frequency.exponentialRampToValueAtTime(P.f2 * k / 2, t + D);
-    if (P.rollIn) { g.gain.setValueAtTime(P.sub * .9, t); g.gain.linearRampToValueAtTime(P.sub * .15, t + .22); g.gain.setValueAtTime(P.sub * .15, t + D * .75); g.gain.linearRampToValueAtTime(P.sub * .8, t + D); } else g.gain.value = P.sub * .5; lfo.type = 'square'; lfo.frequency.value = 17 + Math.random() * 9; lg.gain.value = P.sub * .5; lfo.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(mix); o.start(t); o.stop(t + D + .05); lfo.start(t); lfo.stop(t + D + .05); }
-  // 很多沙沙的氣音（鼻子噴氣）
-  { const ns = c.createBufferSource(), b1 = c.createBiquadFilter(), b2 = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = nb; b1.type = 'bandpass'; b1.frequency.value = 1400; b1.Q.value = 1.2; b2.type = 'bandpass'; b2.frequency.value = 3000; b2.Q.value = 1.5;
-    ng.gain.value = P.noise; ns.connect(b1); ns.connect(b2); b1.connect(ng); b2.connect(ng); ng.connect(env); ns.start(t); } }
+function sndElephant(c, t, v) { const out = c.createGain(); out.gain.value = .24; out.connect(SND.out); // 山車的太鼓：咚、咚、咚
+  [0, .3, .48].forEach((dt, i) => { const t0 = t + dt, o = c.createOscillator(), e = c.createGain(), hi = i === 2; o.type = 'sine'; o.frequency.setValueAtTime(hi ? 150 : 108, t0); o.frequency.exponentialRampToValueAtTime(hi ? 92 : 60, t0 + .25);
+    e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(1, t0 + .008); e.gain.exponentialRampToValueAtTime(.001, t0 + (hi ? .24 : .45)); o.connect(e); e.connect(out); o.start(t0); o.stop(t0 + .5);
+    const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * .05 | 0, c.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length);
+    const lp = c.createBiquadFilter(), ng = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 900; ng.gain.value = .3; n.buffer = b; n.connect(lp); lp.connect(ng); ng.connect(out); n.start(t0); }); }
 // 音效
 function sfx(k, n) { if (!fxOn() || !sndCtx()) return; const c = SND.ctx, t = c.currentTime + .005;
   const tone = (f0, f1, d, type = 'square', v = .12, at = 0) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + d); g.gain.setValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + d); o.connect(g); g.connect(SND.out); o.start(t + at); o.stop(t + at + d + .02); };
@@ -5575,7 +5565,7 @@ function peaDraw(g, ts, dt) { const ph = SC.ph, on = ph === 'golden' || ph === '
     if (fan) { const u = (performance.now() - PLZ.peaFan[i]) / 5000; if (u < .4) { g.globalAlpha = 1 - u / .4; g.font = `900 ${5 * S}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#E8402E'; g.fillText('!!', p.x * S, (p.y - 24) * S); g.globalAlpha = 1; } } }); }
 function peaHit(wx, wy) { return PEAS.findIndex(p => p.x > 0 && p.x < 200 && Math.abs(wx - p.x) < 9 && wy > p.y - 20 && wy < p.y + 4); }
 function peaScare(i) { const me = TEAM.st.me; sfx('woof'); (TEAM.say[me] = TEAM.say[me] || []).push([0, Date.now()]); sceneSync(); api('say', { i: 0 }).catch(() => { }); PLZ.peaFan[i] = performance.now() + 250; api('ev', { k: 'pea', n: i }).catch(() => { }); setTimeout(() => tToast('汪汪！雷鳥嚇一跳，白色翅膀整個張開了 🕊️'), 400); }
-/* ---- 螢火蟲：晚上在諾曼象右上方、噴水池左下方，狗狗經過會一起飛起來 ---- */
+/* ---- 螢火蟲：晚上在山車右上方、噴水池左下方，狗狗經過會一起飛起來 ---- */
 const FF_C = [66, 174];
 function ffDraw(g, ts, dt, ds) { const S = SC.S; if (!PLZ.ff) PLZ.ff = Array.from({ length: 18 }, (_, i) => ({ ox: Math.cos(i * 2.4) * (4 + (i % 5) * 2.6), oy: Math.sin(i * 2.4) * (3 + (i % 4) * 1.8), x: FF_C[0], y: FF_C[1], vx: 0, vy: 0, up: 0, ph: i * 1.3 }));
   const near = ds.some(d => !d.npc ? Math.hypot(d.x - FF_C[0], d.y - FF_C[1]) < 15 && (d.moving || d.hop) : Math.hypot(d.x - FF_C[0], d.y - FF_C[1]) < 12);
@@ -5606,7 +5596,7 @@ const cowRider = i => Object.values(SC.dogs).find(d => !d.npc && d.ride === 9 + 
 /* ---- 跑輪連點：越點越快，最後狗狗被輪子帶著一直轉圈圈 ---- */
 function wheelBoost() { PLZ.wb = Math.min(1, PLZ.wb + .07); PLZ.wq++; buzz(8); sfx('tap'); if (!PLZ.wqT) PLZ.wqT = setTimeout(() => { const n = PLZ.wq; PLZ.wq = 0; PLZ.wqT = 0; if (n) api('ev', { k: 'wheel', n }).catch(() => { }); }, 1200);
   if (PLZ.wb > .55 && !PLZ.wbTip) { PLZ.wbTip = 1; tToast('轉太快了！狗狗被輪子帶著轉圈圈 🌀'); } if (PLZ.wb < .3) PLZ.wbTip = 0; }
-/* ---- 瑪妮騎諾曼象：坐在轎子裡左右看 ---- */
+/* ---- 瑪妮騎山車：坐在轎子裡左右看 ---- */
 function mnEleRide(g, d, ts, off = 0) { const S = SC.S, im = marnieImg('sit'); if (!im || !im.complete || !im.width) return; const sway = Math.sin(ts / 700 + 1) * .35, k = .8;
   g.save(); g.beginPath(); g.rect((off ? -22 : -16) * S, -60 * S, (off ? 38 : 28) * S, 23 * S); g.clip(); g.translate(Math.round((ELE.seatDx + off) * S), Math.round((ELE.seatDy + 2 + sway) * S)); g.scale(Math.floor(ts / 3200) % 2 ? -k : k, k); g.drawImage(im, -im.width / 2, -im.height); g.restore();
   const GD = ['#6A4A14', '#B8862A', '#E8B84A', '#FFE08A'], Q = S / 2, f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * Q, y * Q, w * Q, h * Q); }; [-30, 14].forEach(x => { f(x - 1, -108, 5, 34, GD[0]); f(x, -108, 3, 34, GD[2]); f(x, -106, 1, 30, GD[3]); });
@@ -6091,11 +6081,11 @@ function fbgExtras(FB, f, ell, rnd, H) { const out = (x, y) => !(x > 10 && x < 1
     { const x = 140, y = 40; ell(x + 1, y + 1, 6, 1.5, 'rgba(80,100,130,.25)'); ell(x, y - 3, 5, 4.4, '#FFFFFF'); ell(x, y - 10, 3.4, 3, '#FFFFFF'); f(x - 1.6, y - 11, .8, .8, '#2A2420'); f(x + .8, y - 11, .8, .8, '#2A2420'); f(x - .2, y - 10, 1.8, .7, '#F2882A'); f(x - 3.6, y - 7.4, 7.2, 1.2, '#E8402E'); f(x + 2, y - 7, 1.2, 3, '#E8402E'); f(x - 3, y - 13.6, 6, 1, '#3A3A48'); f(x - 2, y - 17, 4, 3.6, '#3A3A48'); } }
   if (FB === 'desert') { [[84, 56], [134, 60], [6, 120], [196, 180]].forEach(([x, y]) => { f(x - 1, y - 9, 2.4, 9, '#4E8A3A'); f(x - .6, y - 9, .8, 9, '#6AAA4A'); f(x - 4, y - 6, 3, 1.6, '#4E8A3A'); f(x - 4, y - 8, 1.4, 3, '#4E8A3A'); f(x + 1.4, y - 5, 3, 1.6, '#4E8A3A'); f(x + 3, y - 7.5, 1.4, 3, '#4E8A3A'); ell(x + .2, y, 3, .8, 'rgba(120,80,30,.25)'); });
     for (let i = 0; i < 12; i++) { const x = rnd() * 200, y = 20 + rnd() * (H - 30); if (!out(x, y)) continue; ell(x, y, 2 + rnd() * 2, 1.2, '#B8925A'); ell(x - .5, y - .4, 1.2, .6, '#D8B47A'); } } }
-/* ================= 第三區：河邊浴場（諾曼象洗澡、釣魚、放河燈） ================= */
+/* ================= 第三區：河邊浴場（山車洗澡、釣魚、放水燈） ================= */
 const BIG_WX = 400; // 河邊在大畫布上的起點
 const RV_K = y => y < 70 ? 1 : y > 125 ? 0 : (1 + Math.cos((y - 70) / 55 * Math.PI)) / 2; // 上游右岸縮進去一點，讓出礦坑的位置
 const RV_C = y => 128 + 10 * Math.sin(y / 48) + 5 * Math.sin(y / 19) - 5.5 * RV_K(y), RV_W = y => 22 + 3 * Math.sin(y / 37) - 5.5 * RV_K(y); // 河中心、半寬（河邊自己的座標）
-const RV_EL = [138, 152]; // 諾曼象位置
+const RV_EL = [138, 152]; // 山車位置
 
 const LT_PAL = { forest: ['#1E4A22', '#2E7A34', '#48A04A', '#6CC060'], pine: ['#163C22', '#2A6A3A', '#3E8A4E', '#5AA866'], cypress: ['#123426', '#24583E', '#3E7A56', '#5E9A72'], sakura: ['#9A4A6A', '#EE9CBC', '#F8BCD2', '#FFE2EC'], maple: ['#7A2014', '#C8401E', '#E66A2C', '#FFA24A'], ginkgo: ['#8A5E0A', '#DDA418', '#F2C232', '#FFE47A'], rose: ['#163C1E', '#2A6A2E', '#3A823A', '#5EA44E'] };
 const LT_LAMPS = [[-12, -4], [-6, 2], [1, 4], [8, 2], [13, -3], [-9, -12], [5, -10], [-2, -16], [11, -12]];
@@ -6111,7 +6101,7 @@ function lanternTree(f, ell, tx, ty, kind, FB) { const C = LT_PAL[kind] || LT_PA
   if (FB === 'night') { ell(tx, ty - 20, 13, 3.6, '#FFFFFF'); ell(tx - 11, ty - 10, 6, 2.2, '#F4F8FC'); ell(tx + 11, ty - 11, 6, 2.2, '#F4F8FC'); }
   LT_LAMPS.forEach(([dx, dy], i) => { const x = tx + dx, y = ty + dy; f(x, y - 3, .4, 3, '#4A3420'); const col = ['#E8402E', '#F2A23A', '#E8402E', '#D8306A'][i % 4]; f(x - 1.2, y, 2.8, 3.4, '#5A2A10'); f(x - .9, y + .3, 2.2, 2.8, col); f(x - .4, y + .6, .8, 2, '#FFE08A'); f(x - .6, y + 3.4, 1.6, .6, '#F2C14E'); }); }
 /* ---- 第三區（河邊市集）的配置：座標是河邊自己的 0–200 ---- */
-// 左岸是有木樁圍籬的小市集：下面石雕大門進來，石子路串起三個攤位、四棵果樹、放河燈的岸邊；右岸是燈籠大樹、釣魚棧道、小木船
+// 左岸是有木樁圍籬的小市集：下面石雕大門進來，石子路串起三個攤位、四棵果樹、放水燈的岸邊；右岸是燈籠大樹、釣魚棧道、小木船
 const MK_GATE = [24, 282]; // 入口（下面那排圍籬中間的缺口，上面掛彩旗）
 const MK_FENCE = { x: 3, top: 26, bot: 282, right: 92 }; // 左邊、上面、下面的木樁圍籬
 const MK_PLAZA = [[32, 95, 22, 7], [56, 171, 24, 7], [74, 259, 22, 7], [24, 271, 9, 6]]; // 攤位前面鋪石子的小廣場 [x, y, 半寬, 半高]
@@ -6426,21 +6416,21 @@ function rvMine(f, ell, rnd, tree, txt) { const X = 177, Y = 40;
     f(cx - 4.6, cy - 3.6, 9.2, .4, '#74482A'); f(cx - 4.3, cy - 1.8, 8.6, .4, '#74482A'); f(cx - 5.6, cy - 6.6, 11.2, 1.3, '#3A3A42'); f(cx - 5.4, cy - 6.5, 10.8, .45, '#B4B4C0');
     [cx - 4.4, cx + 3.6].forEach(x => f(x, cy - 5.4, .8, 5, '#5A5A64'));
     [[-3, -7.4, '#A49C8A'], [-1, -8.2, '#FFD040'], [1.2, -8, '#C8C8D2'], [3.2, -7.4, '#A47CF4'], [-2, -6.8, '#E0B838'], [2, -6.8, '#FFE680'], [0, -9.4, '#FFC83A']].forEach(([dx, dy, c]) => { f(cx + dx - 1.1, cy + dy - .8, 2.2, 1.8, '#3E3A34'); f(cx + dx - .8, cy + dy - .5, 1.6, 1.3, c); f(cx + dx - .6, cy + dy - .4, .5, .35, 'rgba(255,255,255,.75)'); }); } }
-// 河邊（動態）：水波、諾曼象、河燈、釣竿。座標是河邊自己的 0–200
-/* 河燈的樣子：葉子小船、金盞花、小油燈和光暈（農場河邊、廣場的河都用這個） */
+// 河邊（動態）：水波、山車、水燈、釣竿。座標是河邊自己的 0–200
+/* 水燈的樣子：葉子小船、金盞花、小油燈和光暈（農場河邊、廣場的河都用這個） */
 function lampPaint(g, x, y, ts, hs, glow) { const S = SC.S, Q = S / 2, b = Math.sin(ts / 600 + hs) * .4, fl = Math.sin(ts / 110 + hs) * .25;
   const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
   const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
   if (glow > 0) { g.save(); g.globalAlpha = glow; const rg = g.createRadialGradient(x * S, (y - 3) * S, 0, x * S, (y - 3) * S, 14 * S); rg.addColorStop(0, 'rgba(255,214,110,.75)'); rg.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = rg; g.fillRect((x - 14) * S, (y - 17) * S, 28 * S, 28 * S); g.restore(); }
       E(x, y + 3.4, 6, 1.4, 'rgba(255,220,140,.35)'); // 水面倒影
-      E(x, y + 1.4 + b, 5.6, 2, '#2E7A34'); E(x - 1, y + .9 + b, 4.2, 1.2, '#4E9A3A'); F(x - 5.6, y + 1.2 + b, 11.2, .4, '#256A2C'); // 葉子小船
-      [[-4, 0], [4, 0], [-2.6, 1.4], [2.6, 1.4], [0, 1.8]].forEach(([dx, dy], k) => E(x + dx, y + dy + b, .9, .7, k % 2 ? '#FFC83A' : '#F28C1C')); // 金盞花
-      E(x, y - .2 + b, 2.8, 1.3, '#C8642A'); F(x - 2.2, y - .8 + b, 4.4, .7, '#E8893A'); E(x, y - 2.6 + b, 1.1 + fl * .3, 1.9 + fl, '#FFB030'); E(x, y - 2.4 + b, .6, 1.2, '#FFF0A0'); F(x - .2, y - 4.4 + b - fl, .4, .9, '#FFFBE0'); }
+      F(x - 3.6, y + .6 + b, 7.2, 1.4, '#7A5232'); F(x - 3.6, y + .6 + b, 7.2, .5, '#9A6E44'); // 木頭底座
+      F(x - 2.6, y - 4.4 + b, 5.2, 5, '#F7EEDA'); F(x - 2.6, y - 4.4 + b, .6, 5, '#E6D8B8'); F(x + 2, y - 4.4 + b, .6, 5, '#E6D8B8'); F(x - 2.6, y - 4.8 + b, 5.2, .5, '#5A3A22'); // 紙燈籠
+      E(x, y - 1.9 + b, 1.4 + fl * .3, 1.8 + fl * .4, 'rgba(255,190,90,.75)'); E(x, y - 1.8 + b, .7, 1, '#FFF4C0'); F(x - .3, y - 3.9 + b, .6, .6, '#C8302A'); }
 /* 小木船：點船，狗狗跑到岸邊跳上船；上船後自己划：點河面，船划過去；點岸上，船靠岸、狗狗跳下船（船再自己漂回岸邊停好） */
 const BOAT_DOCK = [Math.round(RV_C(252) + RV_W(252) - 13), 252], BOAT_BOARD = [Math.round(RV_C(257) + RV_W(257) + 12), 258]; // 船停在水裡、綁在右岸的小木樁上
 const BOAT_SP = 22, boatInWater = (x, y) => Math.abs(x - RV_C(y)) <= RV_W(y) + 2;
 const boatFit = (x, y) => { y = Math.max(34, Math.min(276, y)); const c = RV_C(y), m = Math.max(1, RV_W(y) - 6); x = Math.max(c - m, Math.min(c + m, x)); // 船整艘要在水裡、不能穿過木橋
-  const ex = RV_EL[0], ey = RV_EL[1] + 4, dx = x - ex, dy = (y - ey) * 1.6, d = Math.hypot(dx, dy), R = 15; if (d < R) { let a = Math.atan2(dy, dx); a += (Math.cos(a) <= .15 ? 1 : -1) * (Math.sin(a) < 0 ? -.35 : .35); x = ex + Math.cos(a) * R; y = ey + Math.sin(a) * R / 1.6; x = Math.max(c - m, Math.min(c + m, x)); } if (y > 190 && y < 218 && x > JETTY.x0 - 8) x = Math.max(c - m, JETTY.x0 - 8); return [x, y]; }; // 碰到諾曼象就從旁邊滑過去；不會撞上釣魚棧道
+  const ex = RV_EL[0], ey = RV_EL[1] + 4, dx = x - ex, dy = (y - ey) * 1.6, d = Math.hypot(dx, dy), R = 15; if (d < R) { let a = Math.atan2(dy, dx); a += (Math.cos(a) <= .15 ? 1 : -1) * (Math.sin(a) < 0 ? -.35 : .35); x = ex + Math.cos(a) * R; y = ey + Math.sin(a) * R / 1.6; x = Math.max(c - m, Math.min(c + m, x)); } if (y > 190 && y < 218 && x > JETTY.x0 - 8) x = Math.max(c - m, JETTY.x0 - 8); return [x, y]; }; // 碰到山車就從旁邊滑過去；不會撞上釣魚棧道
 function boatStart() { const RV = FMS.rv = FMS.rv || {}, o = FMS.od; if (!o || RV.boat) return; RV.boat = { x: BOAT_DOCK[0], y: BOAT_DOCK[1], dir: -1, mode: 'ride' }; RV.tap = null; o.boat = 1; o.wp = []; o.route = []; o.moving = false; sfx('jump'); tToast('上船了！點河面划船，點岸上就下船 ⛵'); }
 function boatGo(x, y) { const B = FMS.rv && FMS.rv.boat; if (!B || B.mode !== 'ride') return; [B.tx, B.ty] = boatFit(x, y); B.land = null; }
 function boatLand(x, y) { const B = FMS.rv && FMS.rv.boat; if (!B || B.mode !== 'ride') return; const side = rvSide(x, y), yy = Math.max(34, Math.min(276, y)), c = RV_C(yy), w = RV_W(yy);
@@ -6454,7 +6444,7 @@ function boatTick(B, dt) { if (B.tx == null) return false; const dx = B.tx - B.x
   if (!mv) { B.stuck = (B.stuck || 0) + dt; if (B.stuck > .4) { B.stuck = 0; if (B.land) boatHop(B); else if (B.mode === 'back') { FMS.rv.boat = null; } else { B.tx = B.ty = null; } } } else B.stuck = 0; return mv; }
 function boatDraw(g, ts, now, who, F, E) { const RV = FMS.rv = FMS.rv || {}, S = SC.S, B = RV.boat, o = FMS.od, own = who && who.slot === TEAM.st.me;
   if (B && B.mode === 'ride' && (!own || !o || !o.boat)) RV.boat = null; if (B && !own) RV.boat = null;
-  if (!RV.boat && ['dusk', 'night'].includes(farmPhase())) { RV.boatAt = null; return; } // 小船只有白天在（傍晚、晚上收起來，讓河燈漂；正在划的會等狗狗下船、船回去停好才收）
+  if (!RV.boat && ['dusk', 'night'].includes(farmPhase())) { RV.boatAt = null; return; } // 小船只有白天在（傍晚、晚上收起來，讓水燈漂；正在划的會等狗狗下船、船回去停好才收）
   let x = BOAT_DOCK[0], y = BOAT_DOCK[1], dir = 1;
   if (RV.boat) { const Bt = RV.boat, dt = Math.min(.05, (ts - (Bt.ts || ts)) / 1000); Bt.ts = ts; const mv = boatTick(Bt, dt); if (RV.boat) { x = Bt.x; y = Bt.y; dir = Bt.dir;
       if (Bt.mode === 'ride' && o) { o.x = BIG_WX + x; o.y = y + 1; o.dir = dir; o.moving = false; }
@@ -6485,7 +6475,7 @@ function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && wh
   const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
   const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
   for (let i = 0; i < 26; i++) { const y = (i * 37 + ts / 1000 * 6) % FMS.H, c = RV_C(y), w = RV_W(y), x = c - w + 4 + ((i * 53) % 100) / 100 * (w * 2 - 8); F(x, y, 2.4, .5, '#D8F2FF'); F(x + .6, y + .5, 1.2, .5, '#8ED0F2'); }
-  // 諾曼象：泡在河裡輕輕晃，點牠會噴水
+  // 山車：泡在河裡輕輕晃，點牠會噴水
   const sp = RV.spray && now < RV.spray, k = sp ? 1 - (RV.spray - now) / 2600 : 0, [ex, ey0] = RV_EL, ey = ey0 + Math.sin(ts / 900) * .6;
   E(ex + 2, ey + 9, 17, 3.2, '#3A88C4'); E(ex, ey, 14, 9, '#8E8A96'); E(ex - 3, ey - 3, 9, 5, '#A8A4B0');
   { const GD = '#F2C14E', gd = '#C8922A', RD = '#C8283A', rd = '#A01E2E'; // 背上披著印度節慶的紅色彩布：金色滾邊、金點點、中間一朵金色菱形花，下面垂著流蘇
@@ -6499,7 +6489,7 @@ function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && wh
   F(ex + 14, ey - 6, 1.4, 1.4, '#1A1416'); F(ex + 14.4, ey - 6, .6, .6, '#FFFFFF'); E(ex + 15.5, ey - 2.6, 1.2, .8, '#F2A0A8'); E(ex + 12.6, ey - 10.2, 2.4, 1.1, '#F2C14E'); F(ex + 12.2, ey - 10.4, .8, .8, '#E8402E'); for (let i = 0; i < 3; i++) F(ex + 11.2 + i * 1.2, ey - 9, .5, 1 + (i === 1 ? .6 : 0), '#F2C14E'); // 額頭的金色頭飾
   const up = sp ? Math.min(1, k * 4) : .25 + Math.sin(ts / 1300) * .1; for (let t = 0; t < 14; t++) { const a = t / 13; E(ex + 18 + a * 5, ey - 2 - a * a * 12 * up - a * (1 - up) * -3, 1.6 - a * .5, 1.6 - a * .5, '#8E8A96'); }
   E(ex + 2, ey + 7.5, 16, 2.2, '#4A9FD8'); for (let i = 0; i < 8; i++) F(ex - 14 + i * 4, ey + 6.2 + Math.sin(ts / 300 + i) * .3, 2, .5, '#D8F2FF');
-  { const od = FMS.od, dl = od && od.x >= BIG_WX ? Math.hypot(od.x - BIG_WX - ex, od.y - ey) : 999; RV.near = dl < 46; if (dl > 60) RV.auto = 0; // 狗狗跑到諾曼象旁邊（兩岸都算）：諾曼象會自己噴牠一次，離開再回來才會再噴
+  { const od = FMS.od, dl = od && od.x >= BIG_WX ? Math.hypot(od.x - BIG_WX - ex, od.y - ey) : 999; RV.near = dl < 46; if (dl > 60) RV.auto = 0; // 狗狗跑到山車旁邊（兩岸都算）：山車會自己噴牠一次，離開再回來才會再噴
     if (RV.near && !RV.auto && !od.moving && !od.wet && !(od.shake && now < od.shake) && !sp && now > (RV.next || 0)) { RV.spray = now + 2600; RV.hit = 0; RV.next = now + 6000; RV.auto = 1; } }
   if (sp) { const od = FMS.od, dogAt = od && od.x >= BIG_WX && Math.hypot(od.x - BIG_WX - ex, od.y - ey) < 72, tx = dogAt ? od.x - BIG_WX : ex - 10, tyy = dogAt ? od.y - 10 : ey - 30, sx = ex + 23, sy = ey - 14;
     for (let i = 0; i < 30; i++) { const a = Math.min(1, k * 1.6) * (i / 29), x = sx + (tx - sx) * a + Math.sin(i * 2.3) * 1.2, y = sy + (tyy - sy) * a - Math.sin(a * Math.PI) * (dogAt ? 26 : 18) + Math.cos(i * 1.7) * 1.2; if (i / 29 > k * 1.6) break; F(x, y, 1.6, 1.6, i % 3 ? '#7CC8F0' : '#FFFFFF'); F(x + .4, y + .4, .8, .8, '#FFFFFF'); }
@@ -6508,16 +6498,16 @@ function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && wh
     const fl = .8 + .2 * Math.sin(ts / 180); LT_LAMPS.forEach(([dx, dy], i) => gl(178 + dx + .3, 150 + dy + 1.8, 5, .45 * fl * (.85 + .15 * Math.sin(ts / 230 + i)))); g.restore(); } // 傍晚、晚上：燈籠大樹亮起來
   mkObjects(g, ts, now, who);
   boatDraw(g, ts, now, who, F, E);
-  // 河燈：晚上家人放的小油燈，慢慢往下漂
-  RV.lamps = []; if (rvNight(now)) { // 晚上：河邊暗下來（靠牧場那邊慢慢變暗），家人放的河燈在河上發光、慢慢往下漂
+  // 水燈：晚上家人放的小油燈，慢慢往下漂
+  RV.lamps = []; if (rvNight(now)) { // 晚上：河邊暗下來（靠牧場那邊慢慢變暗），家人放的水燈在河上發光、慢慢往下漂
         // 夜色由整個農場一起處理（farmTint）
     (TEAM.st.members || []).forEach(m => lampsOf(m).forEach((L, li) => { const hs = mHash(L.t % 100000 + m.slot.charCodeAt(0) + li * 7), y = ((now - L.t) / 1000 * 1.1 + (hs % 300) + li * 103) % (FMS.H + 20) - 10, x = RV_C(y) + ((hs >>> 4) % 13 - 6) * 1.2; if (y > 286 && y < 301) return; // 漂到木橋下面就看不到
       lampPaint(g, x, y, ts, hs, 1);
       RV.lamps.push({ x, y, m, L }); })); }
-  // 放河燈：晚上才會在左岸水邊出現一盞發光的小油燈，點了就能寫祝福
+  // 放水燈：晚上才會在左岸水邊出現一盞發光的小油燈，點了就能寫祝福
   RV.lampBtn = null; if (own && rvNight(srvNow()) && lampLeft() > 0) { const y = 118, x = RV_C(y) - RV_W(y) + 5, b = Math.sin(ts / 500) * .8;
     g.save(); g.globalAlpha = .45 + .2 * Math.sin(ts / 300); E(x, y - 2 + b, 7, 5, '#FFE08A'); g.restore(); E(x, y + 1.2, 2.8, 1, '#3A88C4'); E(x, y + b, 2.4, 1.2, '#C8642A'); F(x - 1.8, y - .5 + b, 3.6, .7, '#E8893A'); E(x, y - 2.2 + b + Math.sin(ts / 120) * .2, .9, 1.5, '#FFD84A');
-    g.font = `bold ${4.2 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.2 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#B4520A'; g.strokeText('放河燈', (x + 1) * S, (y - 8 + b) * S); g.fillText('放河燈', (x + 1) * S, (y - 8 + b) * S); RV.lampBtn = [x, y]; }
+    g.font = `bold ${4.2 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.2 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#B4520A'; g.strokeText('放水燈', (x + 1) * S, (y - 8 + b) * S); g.fillText('放水燈', (x + 1) * S, (y - 8 + b) * S); RV.lampBtn = [x, y]; }
   // 點河邊的地面：點到的地方揚起一團灰塵，留一個一閃一閃的狗腳印，狗狗跑到了才消失
   if (RV.tap) { const tp = RV.tap, u = (now - tp.t) / 1000, o2 = FMS.od, there = o2 && Math.hypot(o2.x - BIG_WX - tp.x, o2.y - tp.y) < 5 && !(o2.wp && o2.wp.length);
     if (now - tp.t > 25000 || (there && u > 1)) RV.tap = null;
@@ -6553,7 +6543,7 @@ function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && wh
       if (u < .25) for (let k = 0; k < 8; k++) F(ff.a[0] + Math.cos(k) * (3 + u * 20), ff.a[1] - Math.abs(Math.sin(k * 1.9)) * (2 + u * 18), 1.1, 1.1, '#FFFFFF');
       if (sp) { g.save(); g.translate(x * S, y * S); g.rotate((v - .5) * 2.4 + (u > 1 ? Math.sin(now / 60) * .3 : 0)); g.imageSmoothingEnabled = false; g.drawImage(sp, -sp.width * sc / 2, -sp.height * sc / 2, sp.width * sc, sp.height * sc); g.restore(); } } }
   fishTick(now, ts); fishBtnSync(); rvRunSync(); }
-function rvNight(t) { const p = FMS.phTest || scenePhase(new Date(t)); return p === 'dusk' || p === 'night'; } // 河燈跟農場天色一起：傍晚、晚上都能放（看手機當地時間）
+function rvNight(t) { const p = FMS.phTest || scenePhase(new Date(t)); return p === 'dusk' || p === 'night'; } // 水燈跟農場天色一起：傍晚、晚上都能放（看手機當地時間）
 // 釣魚（拉力戰）：拋竿 → 等魚上鉤 → 按住收線（張力上升）、放開散熱（魚會往外游一點）→ 拉上岸。張力滿了會斷線
 const FISH_POW = { rohu: 1, prawn: .72, catla: 1.15, karimeen: .9, catfish: 1.3, mahseer: 1.45, hilsa: 1.25, chappal: .5, kulhad: .5, kite: .45, cocoshell: .5, tincan: .45, oldcoin: .55 }, FISH_BITE_MS = 2200; // 「!」出現後要在 2.2 秒內點水花
 /* 三種魚的像素圖（頭朝左）：拉力戰時在水裡掙扎、拉上岸的展示卡 */
@@ -6873,7 +6863,7 @@ function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, 
     else if (fi.st === 'cast' || fi.st === 'wait' || fi.st === 'nibble') { if (now - (RV.leaveAsk || 0) < 3000) { RV.leaveAsk = 0; FMS.fish = null; fishOv(); } else { RV.leaveAsk = now; sfx('tap'); return tToast('狗狗在釣魚中，要離開的話再點一次'); } } // 等魚時點別的地方：再點一次就收竿離開
     if (FMS.fish) return; }
   if (RV.lampBtn && Math.hypot(x - RV.lampBtn[0], y - RV.lampBtn[1] + 3) < 9) { sfx('tap'); return lampAsk(); }
-  const lp = (RV.lamps || []).find(l => Math.hypot(l.x - x, l.y - y) < 7); if (lp) { sfx('tap'); return tToast(`🪔 ${lp.m.nick || '家人'}：${lp.L.text}`); }
+  const lp = (RV.lamps || []).find(l => Math.hypot(l.x - x, l.y - y) < 7); if (lp) { sfx('tap'); return tToast(`🏮 ${lp.m.nick || '家人'}：${lp.L.text}`); }
   if (Math.abs(x - RV_EL[0] - 4) < 24 && y > RV_EL[1] - 26 && y < RV_EL[1] + 10) { sfx('tap'); RV.spray = now + 2600; RV.hit = 0; RV.next = now + 11000; const od = FMS.od; return; }
   if (x > JETTY.x0 - 2 && x < JETTY.x1 + 4 && y > 184 && y < 216) { sfx('tap'); if (!own) return tToast('這是家人的釣魚棧道'); if (odCall() !== false) RV.tap = { x: JETTY.dog[0], y: JETTY.dog[1], t: now }; return; }
   sfx('tap'); if (!own) return; if (FMS.fish) { FMS.fish = null; } // 自己家：狗狗跑到點的地方（還沒拋竿就取消釣魚）
@@ -7334,14 +7324,14 @@ async function dnClick(e) { const o = DN.o; if (e.target === o) return dnClose()
   if (a === 'union') { const ans = b.dataset.a; DN.q = []; TEAM.busy = true; try { await api('dino', { act: 'union', ans }); sfx(ans === 'no' ? 'over' : 'win'); await teamLoad(); TEAM.busy = false; DN.tab = 'staff'; DN.show = 'tri'; dnRender();
       dnSayDino('tri', ans === 'yes' ? '謝謝老闆！工會同意加班，上限放寬到每月 54 小時。大家繼續加油！' : ans === 'half' ? '1.5%……好吧，先這樣，工會同意加班。明年再談！' : '那工會不同意休息日加班，三天後再來談！'); }
     catch (er) { TEAM.busy = false; tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } return; } }
-// 放河燈：寫一句祝福（30 字以內）
-const lampsOf = m => (m && (Array.isArray(m.lamps) ? m.lamps : m.lamp ? [m.lamp] : []) || []).filter(L => L && srvNow() - L.t < 13 * 3600e3); // 每個人今晚放的河燈（最多 3 盞）
+// 放水燈：寫一句祝福（30 字以內）
+const lampsOf = m => (m && (Array.isArray(m.lamps) ? m.lamps : m.lamp ? [m.lamp] : []) || []).filter(L => L && srvNow() - L.t < 13 * 3600e3); // 每個人今晚放的水燈（最多 3 盞）
 const lampLeft = () => 3 - lampsOf(mine()).filter(L => srvNow() - L.t < 12 * 3600e3).length;
 function lampAsk() { if (document.querySelector('.lampask')) return; const d = document.createElement('div'); d.className = 'lampask';
-  d.innerHTML = `<div class="lac"><b>🪔 放一盞河燈</b><p>寫一句祝福，全家都看得到（今晚還能放 ${lampLeft()} 盞）</p><input maxlength="30" placeholder="30 字以內"><div class="lab"><button type="button" class="kbtn ghost" data-v="0">取消</button><button type="button" class="kbtn" data-v="1">放到河裡</button></div></div>`;
+  d.innerHTML = `<div class="lac"><b>🏮 放一盞水燈</b><p>寫一句祝福，全家都看得到（今晚還能放 ${lampLeft()} 盞）</p><input maxlength="30" placeholder="30 字以內"><div class="lab"><button type="button" class="kbtn ghost" data-v="0">取消</button><button type="button" class="kbtn" data-v="1">放到河裡</button></div></div>`;
   document.body.appendChild(d); const inp = d.querySelector('input'); setTimeout(() => inp.focus(), 50);
   d.addEventListener('click', async e => { const b = e.target.closest('button'); if (e.target === d || (b && b.dataset.v === '0')) return d.remove(); if (!b) return; const v = inp.value.trim(); if (!v) return tToast('先寫一句祝福');
-    b.disabled = true; try { const r = await api('lamp', { text: v, tz: -new Date().getTimezoneOffset() }); sfx('coin'); d.remove(); tToast(r && r.left > 0 ? `河燈放到河裡囉 🪔 今晚還能放 ${r.left} 盞` : '河燈放到河裡囉 🪔'); await teamLoad(); } catch (er) { b.disabled = false; tToast(er.message === 'lampday' ? '傍晚 5 點半以後才能放河燈' : er.message === 'lampdone' ? '今晚的 3 盞河燈都放完了' : '沒放成功，請再試一次'); } }); }
+    b.disabled = true; try { const r = await api('lamp', { text: v, tz: -new Date().getTimezoneOffset() }); sfx('coin'); d.remove(); tToast(r && r.left > 0 ? `水燈放進池塘囉 🏮 今晚還能放 ${r.left} 盞` : '水燈放進池塘囉 🏮'); await teamLoad(); } catch (er) { b.disabled = false; tToast(er.message === 'lampday' ? '傍晚 5 點半以後才能放水燈' : er.message === 'lampdone' ? '今晚的 3 盞水燈都放完了' : '沒放成功，請再試一次'); } }); }
 /* ================= 農場的時段：黃昏、傍晚、晚上（跟廣場一樣看手機的時間） ================= */
 const NIGHT_NAP = ['chick', 'baby', 'sheep', 'goat', 'cow', 'camel', 'peacock', 'bear', 'cat', 'hedgehog', 'redpanda', 'hornbill'];
 function farmPhase() { return FMS.phTest || scenePhase(); }
@@ -7734,7 +7724,7 @@ const TAROT = `愚者|新的開始|像背著小包包出發的旅人，心裡輕
 錢幣國王|富足成功|事業和財運都很穩，是成功的象徵。|太在意得失|錢很重要，但開心更重要。|2|-1`.split('\n').map((l, i) => { const [nm, uk, ut, rk, rt, lu, lr] = l.split('|'); return { i, nm, uk, ut, rk, rt, lu: +lu, lr: +lr }; });
 const FT_Q = [['all', '整體運勢'], ['love', '愛情・家人'], ['work', '工作・學業'], ['money', '財運'], ['health', '健康'], ['trip', '旅行']];
 const FT_COL = [['紫羅蘭', '#8A5CD0'], ['孔雀藍', '#1E8AA8'], ['番紅花橘', '#F08A1E'], ['玫瑰粉', '#E86A9A'], ['薄荷綠', '#4EBE8E'], ['金黃', '#E8B830'], ['寶石紅', '#C8303E'], ['天空藍', '#5AA8E8'], ['象牙白', '#F4ECD8'], ['檀木棕', '#9A6A3E']];
-const FT_ITEM = ['一小包香料', '銅製小鈴鐺', '紅色手繩', '一杯熱奶茶（記得是瓶裝水煮的）', '孔雀羽毛圖案的小物', '諾曼象造型的鑰匙圈', '一條印花絲巾', '蓮花圖案的明信片', '幾顆芒果乾', '小鏡子', '一本小筆記本', '舒服的布鞋'];
+const FT_ITEM = ['一小包香料', '銅製小鈴鐺', '紅色手繩', '一杯熱奶茶（記得是瓶裝水煮的）', '孔雀羽毛圖案的小物', '山車造型的鑰匙圈', '一條印花絲巾', '蓮花圖案的明信片', '幾顆芒果乾', '小鏡子', '一本小筆記本', '舒服的布鞋'];
 const FT_DIR = ['東方', '南方', '西方', '北方', '東南方', '西北方', '東北方', '西南方'];
 const FT_SAY = { 5: ['星星全都站在你這邊，今天想做的事放膽去做吧！', '水晶球亮得刺眼——今天是閃閃發光的一天。', '好運像恆河的水一樣源源不絕，記得分一點給身邊的人。', '你今天就像泰姬瑪哈陵一樣耀眼，走到哪裡都有人注意到你。', '幸運之神坐在你的肩膀上，連排隊都會排到最快的那一條。', '今天的你說什麼都特別有說服力，想要的東西大膽開口吧！'], 4: ['順風順水的一天，小小的努力會有大大的回報。', '今天的你很有魅力，主動開口會有好事發生。', '好消息正在路上，耐心等一下就會到。', '今天直覺特別準，第一個念頭通常就是對的。', '有人在默默關心你，留意身邊的小驚喜。', '適合嘗試新東西，一道沒吃過的菜、一條沒走過的路都會帶來好心情。'], 3: ['平穩的一天，照著自己的步調走就好。', '不好也不壞，多喝水、早點睡，運氣會慢慢升上來。', '今天適合整理東西，清出空間，好運才進得來。', '普通的一天也有普通的幸福，一杯熱奶茶就能讓心情變好。', '事情會照計畫進行，不用想太多，跟著行程走就對了。', '今天適合當個好聽眾，聽別人說話會得到意外的收穫。'], 2: ['有點小波折，但都是可以笑著帶過的小事。', '說話前先停三秒，可以避開不必要的誤會。', '今天別急著做決定，等明天再看看。', '可能會有點小迷糊，重要的東西放在同一個口袋裡。', '計畫可能會臨時變動，保持彈性，反而會遇到更好的安排。', '今天容易累，找空檔坐下來休息一下，別硬撐。'], 1: ['水晶球有點霧霧的……今天低調一點，好好休息就是最好的開運。', '小心丟三落四，出門前再檢查一次包包。', '運氣在充電中，吃點好吃的犒賞自己吧。', '今天不適合衝第一，跟在大家後面慢慢走最安全。', '如果遇到不順，深呼吸、笑一笑，壞運氣就會被嚇跑。', '早點睡！明天的星星已經在幫你準備好運了。'] };
 // 各項運勢依星星多寡給不同的評語（高：4–5 顆、中：3 顆、低：1–2 顆）
