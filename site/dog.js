@@ -5635,7 +5635,7 @@ const PLZ_OB = [{ x: 25, y: 247, rx: 28, ry: 10 }, // 放大後的內橋亭（�
   { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
-  { x: 9, y: 162, rx: 6, ry: 11 }, { x: 66, y: 162, rx: 6, ry: 11 }, // 旗子（細細的，只圍旗桿下半段，才不會跟櫓台黏在一起把路堵住）
+  { x: 64, y: 171, rx: 2, ry: 1.8 }, // 右邊旗子只擋旗桿底座（原本的範圍跟山車連在一起，騎牛、走路會卡在中間出不去）；左邊旗子在山車範圍裡，不用另外擋
   { x: 178, y: 190, rx: 29, ry: 22 }, // 水車＋水車小屋
   { x: 80, y: 237, rx: 18, ry: 15 }, // 唐崎松（樹冠會往上長，連上面一起）
   { x: 123, y: 240, rx: 11, ry: 11 }]; // 徽軫燈籠
@@ -5790,7 +5790,7 @@ function teaDraw(g, d, ts) { const S = SC.S, dr = teaDoor(), sp = dogSprite(d.m.
   const cx = (dr.x + dr.w / 2 + (look === 1 ? .5 : look === 2 ? -.5 : 0)) * S, by = (dr.floor + .3 + bob) * S;
   g.translate(cx, by); if (look === 2) g.scale(-1, 1); g.drawImage(cv, sx, 0, sw, sh, -w * .45, -h, w, h); g.restore();
   for (let i = 0; i < 3; i++) { const u = (ts / 1600 + i / 3) % 1; g.fillStyle = `rgba(255,255,255,${.5 * (1 - u)})`; g.fillRect(Math.round((dr.x + dr.w + .6 + Math.sin(u * 6 + i) * .4) * S), Math.round((dr.floor - .6 - u * 3) * S), Math.max(1, S / 3), Math.max(1, S / 3)); }
-  if (d.el) { d.el.style.left = ((dr.x + dr.w / 2) / SC.W * 100) + '%'; d.el.style.top = ((teaFy() - 25) / SC.H * 100) + '%'; d.el.style.height = (3 / SC.H * 100) + '%'; d.el.style.zIndex = 10 + Math.round(teaFy()); } }
+  if (d.el) { d.el.style.left = ((dr.x + dr.w / 2) / SC.W * 100) + '%'; d.el.style.top = ((teaAy() + .4) / SC.H * 100) + '%'; d.el.style.height = (1 / SC.H * 100) + '%'; /* 名牌放在茶亭下方的水面，不遮住建築 */ d.el.style.zIndex = 10 + Math.round(teaFy()); } }
 function rideGo(r) { const me = TEAM.st.me, d = SC.dogs[me]; if (!d) return; if (d.wheel && d.wheel > Date.now()) return tToast('先從水車下來，再去玩吧～');
   if (r >= 9) { const o = cowRider(r - 9); if (o && o !== d) return tToast('這隻飛驒牛有人在騎了～'); const c = COWS[r - 9]; d.board = { r }; d.tx = c.x - 6; d.ty = Math.min(SC.YMAX, c.y + 2); tToast('爬上飛驒牛囉 🐄 點草地就可以騎著走'); }
   else if (r === 1) { const o = eleRider(); if (o && o !== d) return tToast('山車已經有人坐了，等一下再來～');
