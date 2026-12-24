@@ -1348,6 +1348,14 @@ const SC = { HOME: [[52, 80], [146, 82], [176, 84], [150, 164], [48, 138], [128,
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S); }
 /* 白天 / 傍晚 / 晚上（依手機時間） */
 // 白天 6:30–15:00、午後金黃 15:00–17:30、夕陽 17:30–19:00（清晨 5:00–6:30 也是）、晚上
+// 廣場的月光：月亮外圍一圈柔柔會呼吸的光、斜斜灑下來的月光、上高地池面一閃一閃的月影、星星眨眼
+function plzMoonlight(g, ts, cv) { const S = SC.S, br = .9 + .1 * Math.sin(ts / 2200);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  let q = g.createRadialGradient(170 * S, 15 * S, 4 * S, 170 * S, 15 * S, 46 * S); q.addColorStop(0, `rgba(255,244,200,${.2 * br})`); q.addColorStop(.35, `rgba(255,236,180,${.12 * br})`); q.addColorStop(1, 'rgba(255,236,180,0)'); g.fillStyle = q; g.fillRect(110 * S, 0, 90 * S, 70 * S);
+  q = g.createLinearGradient(190 * S, 0, 60 * S, 260 * S); q.addColorStop(0, 'rgba(170,190,255,.10)'); q.addColorStop(.6, 'rgba(150,170,240,.05)'); q.addColorStop(1, 'rgba(150,170,240,0)'); g.fillStyle = q; g.fillRect(0, 0, cv.width, cv.height); // 灑下來的月光
+  for (let i = 0; i < 7; i++) { const y = 64 + i * 1.6, w = 7 - i * .7 + Math.sin(ts / 500 + i * 1.7) * 1.2, a = (.35 - i * .04) * (.6 + .4 * Math.sin(ts / 380 + i * 2.3)); g.fillStyle = `rgba(255,246,210,${a})`; g.fillRect(Math.round((103 - w / 2) * 2) * S / 2, Math.round(y * 2) * S / 2, Math.max(1, Math.round(w * 2)) * S / 2, S / 2); } // 池面的月影
+  for (let i = 0; i < 14; i++) { const h = mHash(i * 7 + 911), x = h % 200, y = (h >>> 8) % 40, a = Math.max(0, Math.sin(ts / (700 + i * 37) + i * 1.3)); if (a < .2) continue; g.fillStyle = `rgba(255,252,230,${a * .9})`; g.fillRect(x * S, y * S, S / 2, S / 2); g.fillStyle = `rgba(255,252,230,${a * .3})`; g.fillRect((x - .5) * S, y * S, S * 1.5, S / 2); g.fillRect(x * S, (y - .5) * S, S / 2, S * 1.5); }
+  g.restore(); }
 function scenePhase(d = new Date()) { const h = d.getHours() + d.getMinutes() / 60; return h >= 6.5 && h < 15 ? 'day' : h >= 15 && h < 17.5 ? 'golden' : (h >= 17.5 && h < 19) || (h >= 5 && h < 6.5) ? 'dusk' : 'night'; }
 function sceneBG(phase = 'day', trunk = 0) {
   const cv = document.createElement('canvas'); cv.width = SC.W * SC.S; cv.height = SC.H * SC.S; const sky = cv.getContext('2d');
@@ -1367,9 +1375,9 @@ function sceneBG(phase = 'day', trunk = 0) {
     for (let dy = -7; dy <= 7; dy++) { const w = Math.round(Math.sqrt(50 - dy * dy)); px(g, 146 - w, 15 + dy, 2 * w, 1, dy < -2 ? '#FFD04A' : '#FFB233'); } px(g, 0, 36, SC.W, 1, 'rgba(255,236,190,.45)'); }
   if (phase === 'dusk') { for (let dy = -9; dy <= 9; dy++) { const w = Math.round(Math.sqrt(90 - dy * dy)); px(g, 160 - w, 44 + dy, 2 * w, 1, dy < -3 ? '#FFB45C' : '#FF8A3A'); } px(g, 0, 40, SC.W, 1, 'rgba(255,220,160,.5)'); px(g, 0, 33, SC.W, 1, 'rgba(255,220,170,.35)'); }
   if (phase === 'night') { for (let i = 0; i < 70; i++) { const x = rnd() * SC.W | 0, y = rnd() * 46 | 0; px(g, x, y, 1, 1, i % 5 ? 'rgba(255,255,240,.75)' : '#FFF3B0'); }
-    for (let dy = -6; dy <= 6; dy++) { const w = Math.round(Math.sqrt(37 - dy * dy)); px(g, 178 - w, 13 + dy, 2 * w, 1, '#F6F1D6'); }
-    for (let dy = -6; dy <= 6; dy++) { const w = Math.round(Math.sqrt(30 - dy * dy)); if (w > 0) px(g, 181 - w, 11 + dy, 2 * w, 1, SKY[1]); }
-    px(g, 174, 16, 2, 1, '#E2DCC0'); px(g, 175, 10, 1, 1, '#E2DCC0'); }
+    [[16, 'rgba(255,246,210,.06)'], [13, 'rgba(255,246,210,.08)'], [10.5, 'rgba(255,246,210,.12)']].forEach(([r, c]) => { for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); px(g, 170 - w, 15 + dy, 2 * w, 1, c); } }); // 月暈
+    for (let dy = -8; dy <= 8; dy++) { const w = Math.round(Math.sqrt(66 - dy * dy)); px(g, 170 - w, 15 + dy, 2 * w, 1, dy < -3 ? '#FFFBEA' : dy < 3 ? '#FFF6D8' : '#F6ECC4'); px(g, 170 + w - 2, 15 + dy, 2, 1, '#E8DCB0'); } // 明月
+    [[167, 12, 2, 1], [172, 17, 3, 2], [166, 18, 1, 1], [174, 11, 1, 1], [169, 20, 2, 1]].forEach(([x, y, w, h]) => px(g, x, y, w, h, '#E6DAB2')); px(g, 164, 10, 2, 1, '#FFFFFF'); }
   const CL = { day: ['#FFFFFF', '#E6F2FA', '#B9D6EA'], golden: ['#FFF1D6', '#F9D9AE', '#E8B888'], dusk: ['#F8C6B8', '#E7A59C', '#C88078'], night: ['#3A4678', '#2E3866', '#262E58'] }[phase];
   const cloud = (x, y, s) => { [[0, 6, 14, 7], [12, 0, 13, 11], [26, 4, 12, 9], [38, 8, 11, 6], [-10, 9, 9, 5]].forEach(([dx, dy, rx, ry]) => ell(x + dx * s, y + dy * s, rx * s + 1, ry * s + 1, CL[2]));
     [[0, 6, 14, 7], [12, 0, 13, 11], [26, 4, 12, 9], [38, 8, 11, 6], [-10, 9, 9, 5]].forEach(([dx, dy, rx, ry]) => ell(x + dx * s, y + dy * s, rx * s, ry * s, CL[0]));
@@ -1727,7 +1735,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     g.globalCompositeOperation = 'source-atop';
     if (phase === 'golden') { g.fillStyle = 'rgba(255,160,60,.14)'; g.fillRect(0, 0, lc.width, lc.height); }
     else if (phase === 'dusk') { g.fillStyle = 'rgba(255,120,60,.18)'; g.fillRect(0, 0, lc.width, lc.height); g.fillStyle = 'rgba(70,40,100,.08)'; g.fillRect(0, 0, lc.width, lc.height); }
-    else { g.fillStyle = 'rgba(16,24,66,.58)'; g.fillRect(0, 0, lc.width, lc.height); }
+    else { g.fillStyle = 'rgba(16,24,66,.40)'; g.fillRect(0, 0, lc.width, lc.height); g.fillStyle = 'rgba(120,150,220,.06)'; g.fillRect(0, 0, lc.width, lc.height); }
     g.globalCompositeOperation = 'source-over';
     if (phase !== 'golden') { const night = phase === 'night';
       // 合掌屋、町家、水車小屋的窗戶，燈籠串、屋台燈籠、徽軫燈籠，巴士大燈
@@ -1877,7 +1885,7 @@ function plzRiver(g, ts) { const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t
   const ph = SC.ph; if (ph && ph !== 'day') { q.globalAlpha = 1; q.globalCompositeOperation = 'source-atop'; // 跟背景一樣的天色
     if (ph === 'golden') { q.fillStyle = 'rgba(255,160,60,.14)'; q.fillRect(0, 0, c.width, c.height); }
     else if (ph === 'dusk') { q.fillStyle = 'rgba(255,120,60,.18)'; q.fillRect(0, 0, c.width, c.height); q.fillStyle = 'rgba(70,40,100,.08)'; q.fillRect(0, 0, c.width, c.height); }
-    else { q.fillStyle = 'rgba(16,24,66,.58)'; q.fillRect(0, 0, c.width, c.height); }
+    else { q.fillStyle = 'rgba(16,24,66,.40)'; q.fillRect(0, 0, c.width, c.height); }
     q.globalCompositeOperation = 'source-over'; }
   g.drawImage(c, 0, y0 * S);
   if (ph === 'night') for (let i = 0; i < 12; i++) { const h = mHash(i + 301), x = ((h % 991) / 991 * W + t * 1.5) % W, tp = PLZ_RV_TOP(x), y = tp + 3 + ((h >>> 9) % 100) / 100 * (PLZ_RV_BOT(x) - tp - 6), a = Math.max(0, Math.sin(t * 2.4 + i * 1.9)); // 月光在水面閃
@@ -2148,7 +2156,7 @@ function sceneLoop(ts) {
     if (k > 0) ds.forEach(o => { const n = o.el.querySelector('.snm'); if (!n) return; const r = n.getBoundingClientRect(), x1 = (r.left - cr.left) / k, x2 = (r.right - cr.left) / k, y1 = (r.top - cr.top) / k, y2 = (r.bottom - cr.top) / k;
       o.el.classList.toggle('tagdim', o.m && o.m.slot !== TEAM.st.me && ds.some(d => d !== o && d.x + 8 > x1 && d.x - 8 < x2 && d.y + 1 > y1 && d.y - 12 < y2));
       const sb = o.el.querySelector('.ssay'); if (sb) { const q = sb.getBoundingClientRect(), a1 = (q.left - cr.left) / k, a2 = (q.right - cr.left) / k, b1 = (q.top - cr.top) / k, b2 = (q.bottom - cr.top) / k; o.el.classList.toggle('saydim', ds.some(d => d !== o && d.x + 8 > a1 && d.x - 8 < a2 && d.y + 1 > b1 && d.y - 12 < b2)); } }); }
-  if (g !== main) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = SC.ph === 'night' ? 'rgba(22,30,74,.36)' : 'rgba(150,84,52,.10)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; main.drawImage(SC.fg, 0, 0); g = main; }
+  if (g !== main) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = SC.ph === 'night' ? 'rgba(22,30,74,.22)' : 'rgba(150,84,52,.10)'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; main.drawImage(SC.fg, 0, 0); g = main; }
   if (SC.neon && SC.neon.length) { SC.neon.forEach(n => neonDraw(g, n, ts)); SC.neon.length = 0; }
   if (SC.lights && SC.lights.length) { SC.lights.forEach(t => tukLight(g, t, ts)); SC.lights.length = 0; }
   if (SC.wGlow) wheelGlow(g, ts, SC.wRb);
@@ -2158,7 +2166,7 @@ function sceneLoop(ts) {
     g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2); g.font = `900 ${6 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.6 * S; g.strokeStyle = '#5A2A10'; g.fillStyle = '#FFD84A';
       const tx = d.x * S, ty = (d.y - 20 - u * 8) * S; g.strokeText('叭叭！', tx, ty); g.fillText('叭叭！', tx, ty); g.restore(); }); }
   if (SC.ph === 'night' && ds.some(d => d.ride === 1 && !d.hop)) eleHoly(g, ts); else if (SC.dogs._marnie && SC.dogs._marnie.onEle) eleRainbow(g, ts); // 瑪妮跟狗狗一起騎山車：山車周圍淡淡的彩色光
-  if (SC.ph === 'night') { g.fillStyle = 'rgba(16,24,66,.12)'; g.fillRect(0, 0, cv.width, cv.height);
+  if (SC.ph === 'night') { plzMoonlight(g, ts, cv);
     ffDraw(g, ts, dt, ds);
     for (let i = 0; i < 6; i++) { const fx = (i * 37 + 13 + Math.sin(ts / 1700 + i) * 6) % 200, fy = 70 + (i * 29) % 170 + Math.sin(ts / 1300 + i * 2) * 3, a = .4 + .6 * Math.max(0, Math.sin(ts / 600 + i * 1.7));
       g.fillStyle = `rgba(230,255,140,${a})`; g.fillRect(Math.round(fx) * SC.S, Math.round(fy) * SC.S, SC.S, SC.S); g.fillStyle = `rgba(230,255,140,${a * .25})`; g.fillRect((Math.round(fx) - 1) * SC.S, (Math.round(fy) - 1) * SC.S, 3 * SC.S, 3 * SC.S); } }
@@ -5645,7 +5653,7 @@ function fountainDraw(g, ts) { const S = SC.S, Q = S / 2, t0 = ts / 1000;
   const bub = .5 + .5 * Math.sin(t0 * 2.2); F(100, 129 - bub, '#FFFFFF'); F(100.5, 129 - bub, '#E6F6FF'); F(99.5, 129.5, '#DDF1FB'); F(101, 129.5, '#DDF1FB'); F(100, 129.5, '#FFFFFF'); F(100.5, 129.5, '#FFFFFF'); }
 // 晚上：神牛、嘟嘟車也跟花園一樣暗一點
 function nightCv(cv) { const C = SC.nightC = SC.nightC || new Map(); let n = C.get(cv); if (n) return n; n = document.createElement('canvas'); n.width = cv.width; n.height = cv.height; const g = n.getContext('2d'); g.drawImage(cv, 0, 0);
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,24,66,.42)'; g.fillRect(0, 0, n.width, n.height); C.set(cv, n); return n; }
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,24,66,.28)'; g.fillRect(0, 0, n.width, n.height); C.set(cv, n); return n; }
 function eleRainbow(g, ts) { const S = SC.S, cx = ELEM.x + 3 * ELEM.dir, cy = ELEM.y - 30.5, p = .9 + .1 * Math.sin(ts / 900); g.save(); g.globalCompositeOperation = SC.ph === 'day' ? 'source-over' : 'lighter';
   for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2 + ts / 2200, h = (i * 45 + ts / 30) % 360, px = cx + Math.cos(a0) * 22, py = cy + Math.sin(a0) * 18;
     const q = g.createRadialGradient(px * S, py * S, 0, px * S, py * S, 22 * S); q.addColorStop(0, `hsla(${h},90%,70%,${.2 * p})`); q.addColorStop(1, `hsla(${h},90%,78%,0)`); g.fillStyle = q; g.beginPath(); g.arc(px * S, py * S, 22 * S, 0, 7); g.fill(); }
