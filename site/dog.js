@@ -1407,18 +1407,20 @@ function sceneBG(phase = 'day', trunk = 0) {
     F2(cx - .8, by - bh - rh - 1, 1.6, 1.5, '#5A4028');
     for (let i = 0; i < 4; i++) F2(cx - w * .38 + i * w * .2, by - bh - rh * .3 + (i % 2) * .8, w * .12, .6, '#F4F6F8'); };
   gassho(15, 62, 25); gassho(41, 62, 19); gassho(61, 62, 12);
-  // ---- 中：黑部水壩（拱形水壩、後面碧綠的黑部湖、觀光放水和彩虹）----
-  { const xl = y => 68 + (y - 39) * .95, xr = y => 132 - (y - 39) * .95, crest = x => 39 + 2.2 * (1 - ((x - 100) / 32) ** 2);
-    for (let y = 35; y < 40; y += .5) { const hw = 30 + (y - 35) * .6; F2(100 - hw, y, hw * 2, .5, y < 36 ? '#5FB0A2' : '#3E9A8E'); } // 黑部湖
-    F2(80, 36.5, 10, .5, '#8ED0C4'); F2(108, 37.5, 12, .5, '#8ED0C4');
-    for (let x = 52; x < 148; x += .5) { const top = x < 100 ? 37 + Math.max(0, 68 - x) * .55 : 37 + Math.max(0, x - 132) * .55; for (let y = top; y < 62; y += .5) { if (x >= xl(y) && x <= xr(y)) continue; // 兩邊的山谷（岩壁＋樹林）
-        const n = (vn(x / 2.2, y / 1.4) + vn(x / .9 + 5, y / .8) * .5) * 1.4 - 1, rock = n > .62; F2(x, y, .5, .5, rock ? (x < 100 ? '#8A8A80' : '#76766E') : n > 0 ? (x < 100 ? '#557E58' : '#4C7350') : (x < 100 ? '#4A7250' : '#42684A')); } }
-    for (let x = 68; x <= 132; x += .5) { const c = crest(x), u = (x - 68) / 64; for (let y = c; y < 62; y += .5) { if (x < xl(y) || x > xr(y)) continue; const lt = u < .5 ? '#D4D8D6' : '#BCC2C0'; F2(x, y, .5, .5, ((y - c) * 2 | 0) % 6 === 0 ? (u < .5 ? '#C2C6C4' : '#AAB0AE') : lt); }
-      F2(x, c - 1, .5, 1, '#E8EAE8'); F2(x, c - 1.5, .5, .5, '#5A5E5E'); } // 水壩壩體＋壩頂步道
-    for (let y = 45.5; y < 60; y += .5) { const u = (y - 45.5) / 14.5, hw = .8 + u * 6; F2(100 - hw, y, hw * 2, .5, `rgba(255,255,255,${.9 - u * .35})`); for (let k = -2; k <= 2; k++) F2(100 + k * hw * .4, y, .5, .5, 'rgba(210,230,240,.8)'); } // 觀光放水：一道往前噴、越往下越散的水柱
-    for (let k = 0; k < 7; k++) E2(100 + (k - 3) * 3.2, 58.5 - (k % 2) * .8, 4 - Math.abs(k - 3) * .3, 2.2, 'rgba(255,255,255,.55)'); // 水霧
-    ['rgba(230,80,80,.35)', 'rgba(240,180,60,.35)', 'rgba(110,190,90,.35)', 'rgba(80,140,220,.35)'].forEach((c, i) => { for (let a = .15; a < Math.PI - .15; a += .04) F2(100 + Math.cos(a) * (9 - i * .6), 58 - Math.sin(a) * (5 - i * .4), .5, .5, c); }); // 彩虹
-    [70, 84, 100, 116, 130].forEach(x => LANT.push([x, crest(x) - 1.6])); }
+  // ---- 中：上高地・河童橋（清澈的梓川、白色河灘、落葉松林、木頭吊橋）----
+  { const cxr = y => 100 + Math.sin(y / 4.5) * 2.2, hw = y => 2.2 + (y - 38) * .62, bk = y => 1.5 + (y - 38) * .3;
+    for (let y = 38; y < 62; y += .5) { const c = cxr(y), w = hw(y), k = bk(y); F2(c - w - k, y, w * 2 + k * 2, .5, '#D9D5C9'); F2(c - w - k, y, .8, .5, '#BDB8AA'); F2(c + w + k - .8, y, .8, .5, '#BDB8AA');
+      F2(c - w, y, w * 2, .5, '#5FB8B0'); F2(c - w * .45, y, w * .9, .5, '#4AA6A2'); if (((y * 2) | 0) % 3 === 0) F2(c - w * .7 + ((y * 7) % 5) * w * .25, y, Math.min(2.5, w * .4), .5, '#A8E0D8'); }
+    for (let i = 0; i < 36; i++) { const y = 40 + rnd() * 21, s = rnd() < .5 ? -1 : 1, x = cxr(y) + s * (hw(y) + rnd() * bk(y)); F2(x, y, .5, .5, '#F2F0EA'); } // 河灘的白石頭
+    const tree = (x, by, h, larch) => { const c1 = larch ? '#7DB060' : '#3F6A48', c2 = larch ? '#97C878' : '#55845C'; F2(x - .3, by - 1.5, .8, 1.5, '#5A3A22'); for (let k = 0; k < h; k += .5) { const w = (k / h) * h * .32 + .3; F2(x - w, by - 1.5 - h + k, w * 2, .5, ((k * 2) | 0) % 3 === 0 ? c2 : c1); } };
+    const T = []; for (let i = 0; i < 26; i++) { const s = i % 2 ? -1 : 1, by = 44 + (i * 7 % 17), x = 100 + s * (12 + (i * 13 % 22)) + (by - 44) * .35 * s; T.push([x, by, 5 + (i * 5 % 6) + (by - 44) * .25, i % 3 === 0]); }
+    T.sort((p, q) => p[1] - q[1]).forEach(([x, by, h, l]) => { if (Math.abs(x - cxr(by)) > hw(by) + bk(by) + 1) tree(x, by, h, l); });
+    // 河童橋：兩邊的橋塔、吊索、木頭橋面
+    const y0 = 49, xa = cxr(y0) - hw(y0) - bk(y0) - 1, xb = cxr(y0) + hw(y0) + bk(y0) + 1;
+    [xa, xb].forEach(x => { F2(x - .8, y0 - 6, 1.6, 7, '#6A4A30'); F2(x - .8, y0 - 6, .5, 7, '#8A6440'); F2(x - 1.3, y0 - 6.5, 2.6, .8, '#4A3020'); });
+    for (let x = xa; x <= xb; x += .5) { const u = (x - xa) / (xb - xa), cy = y0 - 5.5 + Math.sin(u * Math.PI) * 4; F2(x, cy, .5, .5, '#4A3A2E'); if (((x - xa) * 2 | 0) % 4 === 0) F2(x, cy, .5, y0 - cy, 'rgba(74,58,46,.6)'); }
+    F2(xa, y0, xb - xa, 1.2, '#8A6440'); F2(xa, y0, xb - xa, .5, '#B08A5A'); F2(xa, y0 - 1.6, xb - xa, .4, '#6A4A30'); for (let x = xa; x < xb; x += 1.5) F2(x, y0 - 1.6, .4, 1.6, '#6A4A30');
+    F2(xa, y0 + 1.2, xb - xa, .5, 'rgba(40,70,70,.35)'); }
   // ---- 右：金澤東茶屋街（木虫籠格子的二層町家）----
   const machiya = (x0, w, plaster) => { F2(x0 - 1, 38.5, w + 2, 3, '#4A4E58'); F2(x0 - 1, 38.5, w + 2, .6, '#6E747E'); for (let x = x0; x < x0 + w; x += 1.5) F2(x, 39.5, .5, 2, '#3A3E46');
     F2(x0, 41.5, w, 6.5, plaster ? '#EDE6D8' : '#7A3A28'); if (!plaster) for (let x = x0 + 1; x < x0 + w - .5; x += 1) F2(x, 42.5, .5, 5, '#4A1E12'); else { F2(x0 + 2, 43, w - 4, 3.5, '#7A3A28'); for (let x = x0 + 2.5; x < x0 + w - 2; x += 1) F2(x, 43, .5, 3.5, '#4A1E12'); }
@@ -1561,7 +1563,7 @@ function dogSprite(id, pose) {
 }
 function sceneHTML() {
   const zones = [['farm', '北陸農場', 32, 90], ['wheel', '狗狗水車', 167, 117]];
-  const lm = [['合掌村', 30, 30], ['黑部水壩', 100, 30], ['東茶屋街', 166, 32], ['狗屋', 65, 62]];
+  const lm = [['合掌村', 30, 30], ['上高地・河童橋', 100, 30], ['東茶屋街', 166, 32], ['狗屋', 65, 62]];
   return `<div class="tscene" data-ph="${scenePhase()}"><canvas id="tsc" width="${SC.W * SC.S}" height="${SC.H * SC.S}"></canvas>
   <div id="sdogs"></div></div>
   <div class="shist" id="shist" hidden></div>
