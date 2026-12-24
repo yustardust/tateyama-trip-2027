@@ -753,7 +753,7 @@ async function onRequest(ctx) {
     }
     if (path === 'move' && req.method === 'POST') {
       const x = Math.round(Math.min(194, Math.max(6, +body.x || 0)) * 10) / 10, y = Math.round(Math.min(246, Math.max(66, +body.y || 0)) * 10) / 10;
-      const r = [1, 2, 3, 9, 10].includes(+body.r) ? +body.r : 0, pos = r ? (r === 1 && body.mn ? [x, y, now, 0, r, 0, 1] : [x, y, now, 0, r]) : [x, y, now]; // 第 7 格：瑪妮一起坐大象 // r：坐大象、開嘟嘟車、騎神牛
+      const r = [1, 2, 3, 5, 9, 10].includes(+body.r) ? +body.r : 0, pos = r ? (r === 1 && body.mn ? [x, y, now, 0, r, 0, 1] : [x, y, now, 0, r]) : [x, y, now]; // 第 7 格：瑪妮一起坐大象 // r：坐大象、開嘟嘟車、騎神牛
       await db.prepare('UPDATE members SET pos = ? WHERE slot = ?').bind(JSON.stringify(pos), u.slot).run();
       return json({ ok: true, pos });
     }

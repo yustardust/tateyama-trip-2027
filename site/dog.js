@@ -2071,6 +2071,7 @@ function sceneLoop(ts) {
     if (d.wheel && Date.now() > d.wheel) { d.wheel = 0; d.tx = WH_OFF[0]; d.ty = WH_OFF[1]; if (d.m && d.m.slot === TEAM.st.me) myMove(WH_OFF[0], WH_OFF[1]); }
     if (d.wheel && !d.wOn) { d.ride = 0; d.board = null; d.tx = WH.x; d.ty = WH.fy; }
     if (d.ride >= 9 && SC.ph !== 'day' && !d.hop) { if (d.m.slot === TEAM.st.me) rideOff(d, () => { myMove(d.x, d.y); tToast('下午了，飛驒牛要回家休息囉 🐄'); }); else { d.ride = 0; dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); } return; } // 下午以後：誰騎著神牛都會下來（家人沒開 app 也一樣），神牛回家
+    if (d.ride === 5 && !d.hop) { if (d.m.slot === TEAM.st.me && d.rideT && Date.now() - d.rideT > TEA.max) teaOut(d, TEA.shore[0], TEA.shore[1] - 4, '喝完茶了，從內橋亭出來囉～'); return; }
     if (d.ride >= 1 && d.ride < 9 && d.rideT && Date.now() - d.rideT > (d.ride === 1 ? ELE_IDLE : TUK_IDLE) && Math.hypot(d.tx - d.x, d.ty - d.y) < 1) { // 嘟嘟車停太久沒開、山車站太久沒走：狗狗自己下來
       if (d.m.slot === TEAM.st.me) { const e = d.ride === 1; d.rideT = 0; rideOff(d, () => { myMove(d.x, d.y); tToast(e ? '山車停太久沒動，狗狗自己爬下來了～' : '小巴士停太久沒開，狗狗自己下車了～'); }); }
       else if (d.ride === 1) { d.rideT = 0; rideOff(d); }
@@ -2112,6 +2113,7 @@ function sceneLoop(ts) {
     if (d.hx) return tukDraw(g, d, null, ts);
     if (d.npc) return marnieDraw(g, d, ts);
     if (d.onWheel) return wheelDogDraw(g, d);
+    if (d.ride === 5 && !d.hop) return teaDraw(g, d, ts);
     if (d.ride >= 2 && !d.hop && TUKS[d.ride - 2]) return tukDraw(g, TUKS[d.ride - 2], d, ts);
     const rlT = plzRolling(d) ? Date.now() - plzRolling(d) : 0, pose = rlT ? 'a' : !d.awake ? 'z' : d.moving && (d.ph * 6 | 0) % 2 ? 'b' : 'a';
     const fx = (d.m && d.m.fx) || {}, nowF = Date.now(), round = fx.round > nowF, rx = 1, ry = 1, sp0 = dogSprite(d.m.dog, pose), sp = round ? fatSprite(sp0) : sp0, wing = fx.wing > nowF, hov = wing ? Math.round(1.5 + Math.sin(ts / 260) * 1.5) : 0;
@@ -2189,6 +2191,8 @@ document.addEventListener('click', e => {
   const r = cv.getBoundingClientRect(), x = Math.min(194, Math.max(6, (e.clientX - r.left) / r.width * SC.W)), y = Math.min(SC.YMAX, Math.max(66, (e.clientY - r.top) / r.height * SC.H));
   const d = SC.dogs[TEAM.st.me]; if (!d) return;
   { const wx = (e.clientX - r.left) / r.width * SC.W, wy = (e.clientY - r.top) / r.height * SC.H;
+    if (teaHit(wx, wy) && !d.hop) { if (d.ride === 5) { sfx('tap'); return teaOut(d, TEA.shore[0] + 6, TEA.shore[1] - 4, '從內橋亭出來囉～'); } return teaGo(d); }
+    if (d.ride === 5 && !d.hop) { sfx('tap'); return teaOut(d, x, y, '從內橋亭出來囉～'); }
     { const lp = (SC.lampHit || []).find(l => Math.hypot(l.x - wx, l.y - 2 - wy) < 7); if (lp) { sfx('tap'); return tToast(`🏮 ${lp.m.nick || '家人'}：${lp.L.text}`); } }
     if (wy < 63 && wx > 58 && wx < 142 && !(d.ride >= 1)) { sfx('tap'); return ftOpen(); } // 點泰姬瑪哈陵：進占卜師的房間
     { const gr = gardenHit(wx, wy); if (gr && !(d.ride >= 2)) return rosePick(gr); }
@@ -5705,6 +5709,29 @@ function sayPull(say) { const first = !TEAM.saySeen; TEAM.saySeen = TEAM.saySeen
   if (play && sceneAudible()) sfx('woof'); }
 function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance.now() }); }
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
+/* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
+// 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
+const TEA = { shore: [30, 243], x0: 10, x1: 40, max: 20 * 60e3 };
+const teaFy = () => PLZ_RV_TOP(25) + 7, teaDoor = () => { const fy = teaFy(); return { x: TEA.x0 + 14.8, y: fy - 7.1, w: 4.4, h: 5.9, floor: fy - 2.3 }; };
+const teaHit = (wx, wy) => { const fy = teaFy(); return wx > TEA.x0 - 5 && wx < TEA.x1 + 5 && wy > fy - 22 && wy < fy + 7; };
+const teaRider = () => Object.values(SC.dogs || {}).find(o => o && o.m && !o.npc && o.ride === 5) || null;
+function teaGo(d) { const o = teaRider(); if (o && o !== d) return tToast(`${o.m.nick || '家人'} 正在內橋亭裡喝茶，等一下再來～`);
+  if (d.wheel && d.wheel > Date.now()) return tToast('先從水車下來，再去玩吧～'); if (d.ride) return tToast('先下來，再去內橋亭喝茶吧～');
+  d.board = { r: 5 }; [d.tx, d.ty] = TEA.shore; SC.tap = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); myMove(d.tx, d.ty); tToast('走去內橋亭喝茶囉 🍵'); }
+function teaBoard(d) { [d.tx, d.ty] = TEA.shore; if (Math.hypot(d.tx - d.x, d.ty - d.y) > 1.2) return; d.board = null;
+  const o = teaRider(); if (o && o !== d) return tToast('被別人搶先進去了，等一下再來～');
+  const dr = teaDoor(); dogHop(d, dr.x + dr.w / 2, dr.floor, 5, () => { d.x = d.tx = TEA.shore[0]; d.y = d.ty = TEA.shore[1]; myMove(TEA.shore[0], TEA.shore[1]); tToast('在內橋亭裡喝茶 🍵 點外面的草地就會出來'); sfx('coin'); }); }
+function teaOut(d, x, y, msg) { const dr = teaDoor(); d.ride = 0; d.board = null; d.rideT = 0; d.x = dr.x + dr.w / 2; d.y = dr.floor;
+  dogHop(d, TEA.shore[0], TEA.shore[1], 0, () => { if (x !== undefined) { d.tx = x; d.ty = y; } if (d.m && d.m.slot === TEAM.st.me) { myMove(d.tx, d.ty); if (msg) tToast(msg); } }); }
+// 畫在茶屋門口：狗狗的頭從拉開的紙門探出來，偶爾左右看、輕輕點頭，旁邊有茶的熱氣
+function teaDraw(g, d, ts) { const S = SC.S, dr = teaDoor(), sp = dogSprite(d.m.dog, d.awake ? 'a' : 'z'); if (!sp || !sp.cv) return;
+  const cv = sp.cv, sx = cv.width * .5, sw = cv.width * .5, sh = cv.height * .74, k = (dr.h - 1.6) * S / sh, w = sw * k, h = sh * k;
+  const look = Math.floor((ts / 1000 + (d.m.slot.charCodeAt(0) % 5)) / 3.4) % 3, bob = d.awake ? Math.sin(ts / 520) * .25 : 0;
+  g.save(); g.beginPath(); g.rect(dr.x * S, dr.y * S, dr.w * S, (dr.floor - dr.y + .2) * S); g.clip(); g.imageSmoothingEnabled = false;
+  const cx = (dr.x + dr.w / 2 + (look === 1 ? .5 : look === 2 ? -.5 : 0)) * S, by = (dr.floor + .3 + bob) * S;
+  g.translate(cx, by); if (look === 2) g.scale(-1, 1); g.drawImage(cv, sx, 0, sw, sh, -w * .45, -h, w, h); g.restore();
+  for (let i = 0; i < 3; i++) { const u = (ts / 1600 + i / 3) % 1; g.fillStyle = `rgba(255,255,255,${.5 * (1 - u)})`; g.fillRect(Math.round((dr.x + dr.w + .6 + Math.sin(u * 6 + i) * .4) * S), Math.round((dr.floor - .6 - u * 3) * S), Math.max(1, S / 3), Math.max(1, S / 3)); }
+  if (d.el) { d.el.style.left = ((dr.x + dr.w / 2) / SC.W * 100) + '%'; d.el.style.top = ((teaFy() - 25) / SC.H * 100) + '%'; d.el.style.height = (3 / SC.H * 100) + '%'; d.el.style.zIndex = 10 + Math.round(teaFy()); } }
 function rideGo(r) { const me = TEAM.st.me, d = SC.dogs[me]; if (!d) return; if (d.wheel && d.wheel > Date.now()) return tToast('先從水車下來，再去玩吧～');
   if (r >= 9) { const o = cowRider(r - 9); if (o && o !== d) return tToast('這隻飛驒牛有人在騎了～'); const c = COWS[r - 9]; d.board = { r }; d.tx = c.x - 6; d.ty = Math.min(SC.YMAX, c.y + 2); tToast('爬上飛驒牛囉 🐄 點草地就可以騎著走'); }
   else if (r === 1) { const o = eleRider(); if (o && o !== d) return tToast('山車已經有人坐了，等一下再來～');
@@ -5712,7 +5739,7 @@ function rideGo(r) { const me = TEAM.st.me, d = SC.dogs[me]; if (!d) return; if 
   else { const t = TUKS[r - 2], o = tukRider(t); if (o && o !== d) return tToast('這台小巴士有人在開，換另一台吧～');
     d.board = { r }; d.tx = t.x - 4; d.ty = Math.min(SC.YMAX, t.y + 4); tToast('坐上小巴士囉 🚌 點草地就可以開車'); }
   SC.tap = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); myMove(d.tx, d.ty); }
-function boardTick(d) { const b = d.board; if (!b) return; if (b.r >= 9) { const c = COWS[b.r - 9]; d.tx = c.x - 6; d.ty = Math.min(SC.YMAX, c.y + 2); if (Math.hypot(d.tx - d.x, d.ty - d.y) > 1.2) return; d.board = null; const o = cowRider(b.r - 9); if (o && o !== d) return tToast('被別人搶先騎走了～'); return dogHop(d, c.x, c.y, b.r, () => { myMove(c.x, c.y); sndMoo(); }); }
+function boardTick(d) { const b = d.board; if (!b) return; if (b.r === 5) return teaBoard(d); if (b.r >= 9) { const c = COWS[b.r - 9]; d.tx = c.x - 6; d.ty = Math.min(SC.YMAX, c.y + 2); if (Math.hypot(d.tx - d.x, d.ty - d.y) > 1.2) return; d.board = null; const o = cowRider(b.r - 9); if (o && o !== d) return tToast('被別人搶先騎走了～'); return dogHop(d, c.x, c.y, b.r, () => { myMove(c.x, c.y); sndMoo(); }); }
   if (b.r === 1) [d.tx, d.ty] = eleGround(); if (b.r >= 2) { const t = TUKS[b.r - 2], o = tukRider(t); if (o && o !== d) { d.board = null; return tToast('被別人搶先開走了～'); } d.tx = t.x - 4; d.ty = Math.min(SC.YMAX, t.y + 4); }
   if (Math.hypot(d.tx - d.x, d.ty - d.y) > 1.2) return; d.board = null;
   if (b.r === 1) { const o = eleRider(); if (o && o !== d) { MNI.with = false; return tToast('被別人搶先騎走了～'); } dogHop(d, ELEM.x + ELE.seatDx * ELEM.dir, ELEM.y + ELE.seatDy, 1, () => { d.x = d.tx = ELEM.x; d.y = d.ty = ELEM.y; myMove(ELEM.x, ELEM.y); setTimeout(() => sfx('ele'), 150); ELEM.callT = performance.now(); }); }
