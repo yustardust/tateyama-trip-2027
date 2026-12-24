@@ -1341,7 +1341,7 @@ const YORKIE = {
 };
 const SAYS = ['汪汪', '早安', '喝咖啡囉', '晚安', '出發囉', '幫我拿一下點心', '（搓手）'], SAY_KEEP = 2 * 3600e3, SAY_SHOW = 30 * 60e3;
 const sayText = v => typeof v === 'number' ? SAYS[v] : String(v);
-const SC = { HOME: [[78, 172], [124, 176], [94, 86], [150, 164], [64, 160], [40, 214]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
+const SC = { HOME: [[78, 172], [124, 176], [146, 82], [150, 164], [48, 138], [128, 224]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S); }
 /* 白天 / 傍晚 / 晚上（依手機時間） */
 // 白天 6:30–15:00、午後金黃 15:00–17:30、夕陽 17:30–19:00（清晨 5:00–6:30 也是）、晚上
@@ -1765,7 +1765,7 @@ function sceneSync() {
     let sp = (TEAM.pos && TEAM.pos[m.slot]) || m.pos; if (sp && sp[3] && sp[3] <= now) sp = [WH_OFF[0], WH_OFF[1], sp[2]]; // 跑輪時間到了：在跑輪旁邊
     const home = SC.HOME[TEAM_SLOTS.findIndex(([k]) => k === m.slot)] || [100, 100];
     if (!d) { const el = document.createElement('button'); el.className = 'sdog'; el.dataset.t = m.slot === TEAM.st.me ? 'mydog' : 'dogvisit'; el.dataset.s = m.slot; box.appendChild(el);
-      const [x0, y0] = sp ? sp : home;
+      const [x0, y0] = plzFix(sp ? sp : home);
       d = SC.dogs[m.slot] = { el, x: x0, y: y0, tx: x0, ty: y0, ride: (sp && sp[4] >= 9 && scenePhase() !== 'day') ? 0 : (sp && sp[4]) || 0, rideT: sp ? sp[2] : 0, pts: sp ? sp[2] : 0, idle: 2 + Math.random() * 5, dir: x0 > 100 ? -1 : 1, ph: 0, moving: false }; }
     if (sp && sp[2] > d.pts && !(m.slot === me && SC.mine && SC.mine > sp[2] - 1500)) { d.pts = sp[2]; const r = sp[4] >= 9 && SC.ph !== 'day' ? 0 : sp[4] || 0;
       if (r !== (d.ride || 0) && !d.hop) { const was = d.ride || 0; if (r === 1) dogHop(d, ELEM.x + ELE.seatDx * ELEM.dir, ELEM.y + ELE.seatDy, 1, () => { d.x = d.tx = sp[0]; d.y = d.ty = sp[1]; }); else if (r) dogHop(d, sp[0], sp[1], r); else { d.ride = 0; if (was === 1) { d.x = ELEM.x + ELE.seatDx * ELEM.dir; d.y = ELEM.y + ELE.seatDy; const [gx, gy] = eleGround(); dogHop(d, gx, gy, 0); } else dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); } }
@@ -1850,7 +1850,7 @@ const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 't
   { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
-  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [56, 58, 28, 56], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
+  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [60, 62, 30, 60], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
   const Q = SC.S / 2, c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q; const g = c.getContext('2d'), L = [];
   const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, col) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const q = 1 - dy * dy / (ry * ry); if (q < 0) continue; const w = Math.round(rx * Math.sqrt(q)); f(cx - w, cy + dy, 2 * w + 1, 1, col); } };
@@ -1876,11 +1876,29 @@ function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
   if (k === 'toro') { // 石燈籠
     ell(8, 27, 7, 1.5, 'rgba(40,60,20,.3)'); f(3, 23, 10, 4, '#8E8A80'); f(3, 23, 10, 1, '#B4B0A4'); f(6, 14, 4, 9, '#A8A396'); f(6, 14, 1, 9, '#C2BEB2'); f(2, 12, 12, 2, '#9A968C');
     f(4, 7, 8, 5, '#A8A396'); f(6, 8, 4, 3, '#3A3630'); L.push([8, 9.5]); f(0, 5, 16, 2, '#8A867C'); f(2, 3, 12, 2, '#9A968C'); ell(8, 2, 1.6, 1.6, '#9A968C'); f(3, 22, 2, 1, '#7A9A5A'); f(10, 6, 2, 1, '#7A9A5A'); }
-  if (k === 'torii') { // 朱紅鳥居
-    ell(28, 56, 26, 2, 'rgba(40,60,20,.25)');
-    [[8], [44]].forEach(([x]) => { f(x, 10, 4, 44, '#C8302A'); f(x, 10, 1, 44, '#E0503A'); f(x - 1, 52, 6, 4, '#1E1A1A'); });
-    f(2, 14, 52, 3, '#C8302A'); f(2, 14, 52, 1, '#E0503A'); f(26, 7, 4, 7, '#C8302A');
-    f(0, 4, 56, 4, '#C8302A'); f(-1, 1, 58, 3, '#1E1A1A'); f(-1, 0, 3, 2, '#1E1A1A'); f(54, 0, 3, 2, '#1E1A1A'); }
+  if (k === 'torii') { // 朱紅的明神鳥居：兩端上翹的黑色笠木、島木、額束和金框的匾額、穿出柱子的貫、黑色根卷、白色龜腹，貫下掛著注連繩和紙垂
+    const h2 = v => Math.round(v * 2) / 2, F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(h2(x) * Q, h2(y) * Q, Math.max(.5, h2(w)) * Q, Math.max(.5, h2(h)) * Q); };
+    const VR = '#CC3628', VL = '#E8583E', VD = '#9A2420', VDD = '#7A1A18', BK = '#1C1818', BK2 = '#3A3232', GD = '#D8B24E';
+    g.save(); g.translate(2 * Q, 4 * Q); // 笠木兩端翹起來，往下、往右挪一點才不會被切到
+    ell(28, 56, 27, 2, 'rgba(40,60,20,.25)');
+    // 柱子（下面粗一點），左邊亮、右邊暗
+    [10, 46].forEach(cx => { for (let y = 9; y < 52; y += .5) { const w = 3.8 + (y - 9) / 43 * .9, x0 = cx - w / 2; F(x0, y, w, .5, VR); F(x0, y, .5, .5, VL); F(x0 + w - 1, y, 1, .5, VD); F(x0 + w - .5, y, .5, .5, VDD); }
+      F(cx - 2.6, 49, 5.2, 3, BK); F(cx - 2.6, 49, 5.2, .5, BK2); F(cx - 2.6, 49, .5, 3, BK2); // 根卷
+      ell(cx, 54, 4, 2.2, '#C8C4B8'); ell(cx - .5, 53.5, 3, 1.5, '#ECE8DE'); F(cx - 3.5, 55.5, 7, .5, '#9A968A'); }); // 龜腹
+    // 注連繩＋紙垂（掛在貫下面，中間垂一點）
+    for (let x = 12.5; x <= 43.5; x += .5) { const u = (x - 12.5) / 31, y = 21 + Math.sin(u * Math.PI) * 2.2; F(x, y, .5, 1.4, '#D6C48A'); if (((x * 2) | 0) % 3 === 0) F(x, y + .4, .5, .6, '#A8945A'); }
+    [17, 23.5, 28, 32.5, 39].forEach((x, i) => { const u = (x - 12.5) / 31, y = 22.4 + Math.sin(u * Math.PI) * 2.2; F(x - .5, y, 1.5, 1.2, '#FFFFFF'); F(x, y + 1.2, 1.5, 1.2, '#F4F2EC'); F(x - .5, y + 2.4, 1.5, 1.2, '#FFFFFF'); F(x, y + 3.6, 1.2, 1, '#E8E4DA'); });
+    // 貫：穿過兩根柱子、兩頭露出來
+    F(3, 16.5, 50, 3, VR); F(3, 16.5, 50, .5, VL); F(3, 19, 50, .5, VD); F(3, 16.5, .5, 3, VD); F(52.5, 16.5, .5, 3, VD);
+    [10, 46].forEach(cx => { F(cx - 2.2, 16, 4.4, .5, VD); F(cx + 1.7, 16.5, .8, 3, VDD); F(cx - 1, 19.5, 2, .8, BK); }); // 楔子
+    // 額束＋匾額（黑框、金邊、金色的字畫）
+    F(26.8, 9.5, 2.4, 7, VR); F(26.8, 9.5, .5, 7, VL); F(28.7, 9.5, .5, 7, VD);
+    F(24.5, 9.8, 7, 6.4, BK); F(25, 10.3, 6, 5.4, GD); F(25.5, 10.8, 5, 4.4, '#2A2420'); F(27, 11.5, .5, 3, GD); F(28.5, 11.5, .5, 3, GD); F(26.5, 12.6, 3, .5, GD); F(24.5, 9.8, 7, .5, BK2);
+    // 島木
+    F(1.5, 7, 53, 2.6, VR); F(1.5, 7, 53, .5, VL); F(1.5, 9.1, 53, .5, VDD); F(1.5, 7, .5, 2.6, VD); F(54, 7, .5, 2.6, VD);
+    // 笠木：黑色、兩端往上翹
+    for (let x = -.5; x <= 56; x += .5) { const u = Math.abs(x + .25 - 28) / 28.5, lift = Math.pow(u, 5) * 3; F(x, 3.2 - lift, .5, 3.9, BK); F(x, 3.2 - lift, .5, .5, '#5A5050'); F(x, 6.6 - lift * .3, .5, .5, '#0E0C0C'); }
+    F(-.5, -.3, 1, 3, BK2); F(55.5, -.3, 1, 3, BK2); g.restore(); }
   if (k === 'saku') { // 櫻花樹
     ell(26, 52, 18, 2.5, 'rgba(40,70,30,.3)'); f(24, 28, 4, 24, '#6A4630'); f(25, 28, 1, 24, '#8A6448'); line(26, 34, 16, 24, '#6A4630', 2); line(26, 32, 36, 22, '#6A4630', 2);
     ell(26, 18, 24, 15, '#E894AE'); ell(26, 16, 22, 13, '#F4B6C8'); ell(17, 10, 9, 5, '#FBD4E0'); ell(34, 13, 7, 4, '#FBD4E0'); ell(26, 26, 18, 4, '#E894AE');
@@ -1903,7 +1921,39 @@ function plztGlow(g, ts) { if (SC.ph !== 'night' && SC.ph !== 'dusk') return; co
    每 14 秒一段，用時間算出來（每個人看到的都一樣）；晚上兩隻一起窩在枕頭上睡 */
 const CATS = [{ k: 'kk', name: '可可' }, { k: 'mm', name: '美美' }];
 const CAT_SEG = 14000, CAT_SPD = 13;
-const CAT_WP = [[40, 138], [70, 150], [72, 190], [126, 190], [140, 176], [150, 140], [176, 160], [100, 90], [132, 88], [160, 86], [188, 100], [14, 142], [110, 214], [76, 214], [128, 214], [176, 228], [64, 240], [132, 238], [30, 94], [84, 96], [128, 130], [172, 130], [52, 152], [150, 206]];
+// 貓咪可以待的地方：不在建築物後面、不在水車／水路／池子／溫泉／花園／枯山水上（廣場會擋住人的東西都用 OBSTS，山車停在原位時的範圍也算）
+const CAT_ZR = [[16, 88, 86, 134], [114, 88, 184, 134], [140, 201, 200, 219], [140, 201, 160, 252]], CAT_ZE = [[31, 147, 20, 11], [164, 147, 24, 13.5], [100, 70, 27, 14]];
+function catFree(x, y, m = 7) { if (x < 14 || x > 186 || y < 92 || y > 238) return false;
+  for (const dx of [-m, 0, m]) { const px = x + dx; if (OBSTS.some(o => obIn(o, px, y))) return false; if (CAT_ZR.some(([a, b, c, d]) => px >= a && px <= c && y >= b && y <= d)) return false; if (CAT_ZE.some(([cx, cy, rx, ry]) => ((px - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1)) return false; }
+  return true; }
+const catClear = (a, b, m = 6) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let i = 0; i <= n; i++) if (!catFree(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, m)) return false; return true; };
+let CAT_WP, CAT_PAIR, CAT_CHASE, CAT_NAP, CAT_G;
+function catInit() { if (CAT_WP) return; // 第一次用到才算（障礙物在後面才定義）
+CAT_WP = (() => { const L = []; for (let y = 96; y <= 236; y += 10) for (let x = 18; x <= 182; x += 12) if (catFree(x, y, 8)) L.push([x, y]); return L; })();
+// 只留下彼此走得到的那一大片（被建築物隔開、走不出來的角落不要）
+{ const n = CAT_WP.length, adj = CAT_WP.map((a, i) => CAT_WP.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 40 && catClear(a, b) ? j : -1).filter(j => j >= 0)), comp = new Array(n).fill(-1); let best = -1, bestN = 0;
+  for (let s = 0; s < n; s++) { if (comp[s] >= 0) continue; const q = [s]; comp[s] = s; let c = 0; while (q.length) { const v = q.pop(); c++; adj[v].forEach(w => { if (comp[w] < 0) { comp[w] = s; q.push(w); } }); } if (c > bestN) { bestN = c; best = s; } }
+  CAT_WP = CAT_WP.filter((_, i) => comp[i] === best); }
+// 兩隻一起玩的地方：左右各留 18 格；追著跑的地方：左右各 40 格都要是空地
+CAT_PAIR = CAT_WP.filter(([x, y]) => catFree(x - 18, y, 4) && catFree(x + 18, y, 4) && catClear([x - 6, y], [x + 6, y]));
+CAT_CHASE = CAT_PAIR.filter(([x, y]) => catClear([x - 40, y], [x + 40, y], 4));
+CAT_NAP = CAT_PAIR.slice().sort((a, b) => Math.hypot(a[0] - 132, a[1] - 226) - Math.hypot(b[0] - 132, b[1] - 226))[0] || [132, 226];
+// 兩點之間怎麼走：直走會穿過東西，就沿著空地上的點繞過去（先算好每兩點之間最短的路）
+CAT_G = (() => { const n = CAT_WP.length, D = Array.from({ length: n }, () => new Float64Array(n).fill(1e9)), N = Array.from({ length: n }, () => new Int16Array(n).fill(-1));
+  for (let i = 0; i < n; i++) { D[i][i] = 0; N[i][i] = i; for (let j = i + 1; j < n; j++) { const a = CAT_WP[i], b = CAT_WP[j], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 40 && catClear(a, b)) { D[i][j] = D[j][i] = d; N[i][j] = j; N[j][i] = i; } } }
+  for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) { const Dik = D[i][k]; if (Dik >= 1e9) continue; for (let j = 0; j < n; j++) if (Dik + D[k][j] < D[i][j]) { D[i][j] = Dik + D[k][j]; N[i][j] = N[i][k]; } }
+  return { D, N }; })(); }
+const CAT_PC = {};
+function catPath(s, e) { catInit(); const key = s.join() + '>' + e.join(); if (CAT_PC[key]) return CAT_PC[key]; let P;
+  if (catClear(s, e)) P = [s, e];
+  else { const near = p => CAT_WP.map((w, i) => [i, Math.hypot(w[0] - p[0], w[1] - p[1])]).filter(([i]) => catClear(p, CAT_WP[i])).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0]);
+    let best = null; for (const a of near(s)) for (const b of near(e)) { const c = Math.hypot(CAT_WP[a][0] - s[0], CAT_WP[a][1] - s[1]) + CAT_G.D[a][b] + Math.hypot(CAT_WP[b][0] - e[0], CAT_WP[b][1] - e[1]); if (CAT_G.D[a][b] < 1e9 && (!best || c < best[0])) best = [c, a, b]; }
+    if (!best) P = [s, e]; else { P = [s]; let i = best[1]; P.push(CAT_WP[i]); while (i !== best[2]) { i = CAT_G.N[i][best[2]]; P.push(CAT_WP[i]); } P.push(e); } }
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  return CAT_PC[key] = { P, L, len: L[L.length - 1] }; }
+function catAlong(pa, d) { const { P, L, len } = pa; if (d >= len) return [P[P.length - 1][0], P[P.length - 1][1], P.length > 1 ? Math.sign(P[P.length - 1][0] - P[P.length - 2][0]) || 1 : 1];
+  let i = 1; while (L[i] < d) i++; const u = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), a = P[i - 1], b = P[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.sign(b[0] - a[0]) || 1]; }
+function catFreeDbg() { catInit(); return { wp: CAT_WP, pair: CAT_PAIR, chase: CAT_CHASE, nap: CAT_NAP, home: SC.HOME }; }
 const CAT_LINES = {
   kk: ['喵～我是可可', '美美又跑去哪裡了？', '曬太陽好舒服', '肚子餓了，有小魚乾嗎？', '這裡的青苔軟軟的', '我是哥哥，要保護美美', '想睡午覺…', '池塘裡的鯉魚好大！', '摸我下巴～'],
   mm: ['喵！我是美美', '可可等等我～', '那隻蝴蝶好想抓！', '櫻花瓣飄下來了！', '我最小，大家要讓我', '可可的尾巴好好玩', '呼嚕呼嚕～', '溫泉好香，但我不要碰水', '抱抱～'],
@@ -1912,21 +1962,28 @@ const CAT_LINES = {
 const CATIMG = {};
 function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_' + k]; if (!src) return null;
   o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = c; }; im.src = src; return null; }
-const catWp = h => CAT_WP[h % CAT_WP.length];
-function catPlan(seg) { const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: 150, y: 176 };
-  const r = h % 100, p = catWp(h >>> 7), M = r < 8 ? 'hug' : r < 15 ? 'chase' : r < 19 ? 'eat' : r < 24 ? 'box' : r < 30 ? 'wand' : r < 35 ? 'lick' : 'solo';
+// 不要停在狗狗身上：每一段開始時看狗狗站在哪裡，把太近的點拿掉（記住結果，同一段裡不會換地方）
+const CAT_AV = {};
+function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Object.values(SC.dogs || {}).filter(d => d && d.m && !d.npc).map(d => [d.tx !== undefined ? d.tx : d.x, d.ty !== undefined ? d.ty : d.y]);
+  const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 24 && Math.abs(dy - y) < 13)); const r = ok.length ? ok : L;
+  const ks = Object.keys(CAT_AV); if (ks.length > 400) ks.slice(0, 200).forEach(k => delete CAT_AV[k]); return CAT_AV[key] = r; }
+const catWp = h => { catInit(); return CAT_WP[h % CAT_WP.length]; };
+function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: CAT_NAP[0], y: CAT_NAP[1] };
+  const r = h % 100, M = r < 8 ? 'hug' : r < 15 ? 'chase' : r < 19 ? 'eat' : r < 24 ? 'box' : r < 30 ? 'wand' : r < 35 ? 'lick' : 'solo';
+  const L0 = M === 'chase' && CAT_CHASE.length ? CAT_CHASE : CAT_PAIR.length ? CAT_PAIR : CAT_WP, L = catAvoid(L0, 'p' + seg + M), p = L[(h >>> 7) % L.length];
   return M === 'solo' ? { mode: 'solo' } : { mode: M, x: p[0], y: p[1] }; }
 const CAT_IDLE = { kk: ['sit', 'stretch', 'toy', 'knead', 'drink', 'box'], mm: ['sit', 'scratch', 'ball', 'groom', 'yawn', 'bag'] }; // 各自的小動作：伸懶腰、玩玩具、踩踩、喝水、躲紙箱…
-function catSolo(i, seg) { const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % 6];
-  if (r < 34) return { move: 1, act: idle, p: catWp(h >>> 6) }; if (r < 52) return { move: 1, act: 'walk', p: catWp(h >>> 6) };
+function catSolo(i, seg) { catInit(); const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % 6];
+  const L = catAvoid(CAT_WP, 's' + seg), tp = L[(h >>> 6) % L.length];
+  if (r < 34) return { move: 1, act: idle, p: tp }; if (r < 52) return { move: 1, act: 'walk', p: tp };
   if (r < 70) return { move: 0, act: 'sleep' }; if (r < 80) return { move: 0, act: 'eat' }; return { move: 0, act: idle }; }
 function catEnd(i, seg, depth = 0) { const pl = catPlan(seg);
   if (pl.mode !== 'solo') return [pl.x + (i ? 6 : -6), pl.y];
   const so = catSolo(i, seg); if (so.move) return so.p; if (depth > 8) return catWp(mHash(seg + i * 7)); return catEnd(i, seg - 1, depth + 1); }
 // 這一刻每隻貓（或兩隻一起）要畫什麼
 function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg * CAT_SEG) / 1000, pl = catPlan(seg), out = [];
-  const walk = (i, to, spd = CAT_SPD) => { const [sx, sy] = catEnd(i, seg - 1), d = Math.hypot(to[0] - sx, to[1] - sy), T = d / spd, u = T > 0 ? Math.min(1, t / T) : 1;
-    return { x: sx + (to[0] - sx) * u, y: sy + (to[1] - sy) * u, moving: u < 1, arr: T, dir: to[0] < sx ? -1 : 1 }; };
+  const walk = (i, to, spd = CAT_SPD) => { const pa = catPath(catEnd(i, seg - 1), to), T = pa.len / spd, [x, y, dir] = catAlong(pa, t * spd);
+    return { x, y, moving: t < T, arr: T, dir }; };
   if (pl.mode === 'solo') { CATS.forEach((c, i) => { const so = catSolo(i, seg);
       if (so.move) { const w = walk(i, so.p, so.act === 'walk' ? CAT_SPD * 1.6 : CAT_SPD); out.push({ catk: c.k, i, x: w.x, y: w.y, pose: w.moving || so.act === 'walk' && t < w.arr + .2 ? 'walk' : so.act === 'walk' ? 'sit' : so.act, dir: w.dir, moving: w.moving }); }
       else { const p = catEnd(i, seg - 1); out.push({ catk: c.k, i, x: p[0], y: p[1], pose: so.act, dir: mHash(seg + i) % 2 ? 1 : -1, moving: false }); } }); return out; }
@@ -5466,16 +5523,26 @@ function fwDraw(g, ts) {
     return alive; });
   g.restore(); }
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
-const FTN = { x: 100.5, y: 151, rx: 21, ry: 10.5 }; // 櫓台
+const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋住的地方一起圍起來）
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
-const ELEO = { x: 34, y: 197, rx: 31, ry: 33, noLeft: 1 }, OBSTS = [FTN, ELEO]; // 山車左邊貼著操場邊，只能從右邊繞
+const ELEO = { x: 34, y: 193, rx: 36, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
+// 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
+const PLZ_OB = [{ x: 100, y: 191, rx: 24, ry: 13 }, // 鳥居
+  { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
+  { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
+  { x: 9, y: 162, rx: 6, ry: 11 }, { x: 66, y: 162, rx: 6, ry: 11 }, // 旗子（細細的，只圍旗桿下半段，才不會跟櫓台黏在一起把路堵住）
+  { x: 178, y: 190, rx: 29, ry: 22 }, // 水車＋水車小屋
+  { x: 80, y: 237, rx: 18, ry: 15 }, // 唐崎松（樹冠會往上長，連上面一起）
+  { x: 123, y: 240, rx: 11, ry: 11 }]; // 徽軫燈籠
+const OBSTS = [FTN, ELEO, ...PLZ_OB];
 const obIn = (o, x, y, k = 1) => ((x - o.x) / (o.rx * k)) ** 2 + ((y - o.y) / (o.ry * k)) ** 2 < 1;
-const obsts = () => SC.noEle ? [FTN] : OBSTS;
+const PLZ_OB_NOELE = [FTN, ...PLZ_OB], obsts = () => SC.noEle ? PLZ_OB_NOELE : OBSTS;
 const ftnIn = (x, y, k = 1) => obsts().some(o => obIn(o, x, y, k));
 function obOut(o, x, y, k = 1) { const a = Math.atan2((y - o.y) / o.ry, (x - o.x) / o.rx); return [o.x + Math.cos(a) * o.rx * k * 1.04, o.y + Math.sin(a) * o.ry * k * 1.04]; }
 function ftnOut(x, y, k = 1) { const o = obsts().find(o => obIn(o, x, y, k)); return o ? obOut(o, x, y, k) : [x, y]; }
 // 目標點在障礙物上：噴水池就站到左右兩邊，山車就站到最近的邊緣
-const ftnSide = (fx, ty, tx) => { if (tx !== undefined && obIn(ELEO, tx, ty)) return obOut(ELEO, tx, ty); return [FTN.x + (fx < FTN.x ? -1 : 1) * (FTN.rx + 3), Math.max(FTN.y - FTN.ry * .4, Math.min(FTN.y + FTN.ry * .4, ty))]; };
+const ftnSide = (fx, ty, tx) => { if (tx !== undefined) { const o = obsts().find(o => o !== FTN && obIn(o, tx, ty)); if (o) return plzFix(obOut(o, tx, ty)); } return [FTN.x + (fx < FTN.x ? -1 : 1) * (FTN.rx + 3), Math.max(FTN.y - FTN.ry * .4, Math.min(FTN.y + FTN.ry * .4, ty))]; };
+function plzFix(p) { let [x, y] = p; for (let n = 0; n < 6; n++) { x = Math.max(6, Math.min(194, x)); y = Math.max(66, Math.min(SC.YMAX, y)); const o = obsts().find(o => obIn(o, x, y)); if (!o) break; [x, y] = obOut(o, x, y, 1.02); } return [x, y]; }
 const inField = (x, y) => x >= 6 && x <= 194 && y >= 66 && y <= SC.YMAX;
 // 走路遇到障礙物：碰到邊緣時決定往哪邊繞（記在 m.orb），一路沿著邊緣繞到看得到目標為止，不會左右來回抖
 const obSeg = (o, x, y, tx, ty, k) => { const n = Math.max(2, Math.ceil(Math.hypot(tx - x, ty - y) / 1.2)); for (let i = 1; i <= n; i++) { const u = i / n; if (obIn(o, x + (tx - x) * u, y + (ty - y) * u, k * 1.01)) return true; } return false; };
