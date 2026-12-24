@@ -6684,7 +6684,7 @@ function lanternTree(f, ell, tx, ty, kind, FB) { const C = LT_PAL[kind] || LT_PA
 // 左岸是有木樁圍籬的小市集：下面石雕大門進來，石子路串起三個攤位、四棵果樹、放水燈的岸邊；右岸是燈籠大樹、釣魚棧道、小木船
 const MK_GATE = [24, 282]; // 入口（下面那排圍籬中間的缺口，上面掛彩旗）
 const MK_FENCE = { x: 3, top: 26, bot: 282, right: 92 }; // 左邊、上面、下面的木樁圍籬
-const MK_PLAZA = [[32, 95, 22, 7], [56, 171, 24, 7], [74, 259, 22, 7], [24, 271, 9, 6]]; // 攤位前面鋪石子的小廣場 [x, y, 半寬, 半高]
+const MK_PLAZA = []; // 攤位前面鋪石子的小廣場 [x, y, 半寬, 半高]
 const MK_PATH = [[[24, 300], [24, 270], [44, 240], [52, 202], [56, 171], [50, 131], [40, 104], [32, 95]], [[44, 240], [74, 259]], [[32, 95], [52, 66], [48, 32]], [[52, 66], [74, 69]], [[50, 131], [102, 119]], [[56, 171], [26, 166]], [[56, 171], [86, 156]], [[44, 240], [30, 224]], [[-4, 294], [100, 294]]]; // 石子路（主路寬、支路窄）
 const FT_SPOT = [[82, 68], [17, 162], [95, 150], [24, 218]]; // 四棵果樹的位置（樹幹底部）
 const JETTY = { x0: 114, x1: 158, y0: 197, y1: 210, dog: [123, 207], bob: [107, 212] }; // 右岸的釣魚棧道：狗狗坐在最前面
@@ -6901,7 +6901,7 @@ function riverBG(f, ell, rnd, PL, tree, H, grassy, FB, RS, txt) {
   // 右岸的燈籠大樹：圓圓的大樹冠掛滿小燈籠，樹下圍一圈石頭；樹冠顏色跟外圍樹林一樣
   lanternTree(f, ell, 178, 150, (FMS.ds || {}).rtree, FB);
   // 左岸的小市集：石子路、木樁圍籬和彩旗（大門、棧道、攤位、果樹在 riverDraw 裡畫，才能跟狗狗排前後）
-  mkStones(f, ell, rnd, RS); mkFence(f, ell); rvDeco(f, ell, rnd);
+  rvVillage(f, ell, rnd, txt); mkStones(f, ell, rnd, RS);
   // 下游的小木船
   // （小木船改成在 riverDraw 裡畫，才能載狗狗遊河）
   // 最下面的小木橋：牧場下面的動物可以走過河
@@ -6985,6 +6985,46 @@ function rvDeco(f, ell, rnd) {
   ell(10, 228, 8, 1.4, 'rgba(30,50,20,.25)');
   { const x = 40, y = 280; ell(x, y + .4, 2.4, .7, 'rgba(30,50,20,.3)'); f(x - 1.6, y - 1, 3.2, 1, '#8A867C'); ell(x, y - 3, 1.6, 2.2, '#A8A396'); ell(x, y - 6, 1.3, 1.3, '#B4B0A4'); f(x - 1.4, y - 4.6, 2.8, 1.4, '#E8402E'); f(x - 1, y - 6.4, .4, .4, '#3A3630'); f(x + .6, y - 6.4, .4, .4, '#3A3630'); } // 地藏（紅色圍兜）
   [[60, 272], [70, 274], [84, 272], [8, 22], [30, 20], [64, 22]].forEach(([x, y], i) => { ell(x, y, 3, 1.8, '#3E7A42'); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 1.6 * Math.sqrt(k / 7); ell(x + Math.cos(a) * r * 1.4, y - .6 + Math.sin(a) * r, .8, .7, i % 2 ? '#8A9AE0' : '#C08AD8'); } }); } // 紫陽花
+// ===== 白川鄉合掌村（第三區整體）：田埂圍起來的水田、幾棟合掌屋、小神社，溪流從稱名瀑布流下來 =====
+function rvGassho(f, ell, rnd, x, base, w, door) { const h = w * 1.05, apex = base - 10 - h, eave = base - 10.4;
+  ell(x + .6, base + .8, w * .58, 1.6, 'rgba(30,50,20,.3)');
+  f(x - w / 2 + 2, base - 10, w - 4, 10, '#2E1E12'); f(x - w / 2 + 2.4, base - 9.6, w - 4.8, 9.2, '#ECE4D2');
+  for (let xx = x - w / 2 + 2; xx <= x + w / 2 - 2; xx += (w - 4) / 4) f(xx - .3, base - 10, .7, 10, '#3E2818'); f(x - w / 2 + 2, base - 6.4, w - 4, .5, '#3E2818');
+  [[x - w / 2 + 3.2], [x + w / 2 - 3.2 - (w - 4) / 4 + 1.4]].forEach(([wx]) => { f(wx, base - 5.6, (w - 4) / 4 - 1.4, 4.4, '#F6EEDC'); f(wx + ((w - 4) / 4 - 1.4) / 2 - .15, base - 5.6, .3, 4.4, '#B8A888'); });
+  if (door) { f(x - 2.4, base - 6, 4.8, 6, '#2A1E16'); f(x - 2.6, base - 6, 5.2, 2.6, door); f(x - .1, base - 6, .2, 2.6, '#1A1410'); }
+  for (let y = apex; y < eave; y += .5) { const k = (y - apex) / (eave - apex), hw = 1.4 + k * (w / 2 + 2.6), band = Math.floor((y - apex) / 1.4) % 4; f(x - hw, y, hw * 2, .5, ['#B8985A', '#A8884C', '#C8AA6A', '#9A7C42'][band]); f(x - hw, y, .6, .5, '#7A5E30'); f(x + hw - .6, y, .6, .5, '#7A5E30'); }
+  for (let i = -6; i <= 6; i++) for (let y = apex + 2; y < eave - 1; y += 1.2) { const k = (y - apex) / (eave - apex); f(x + i * (1.4 + k * (w / 2 + 2.6)) / 6.6, y, .5, .5, 'rgba(110,84,40,.3)'); }
+  f(x - w / 2 - 2.8, eave - .8, w + 5.6, 1.4, '#9A7C42'); f(x - w / 2 - 2.8, eave - .8, w + 5.6, .4, '#D2B878');
+  f(x - 1.2, apex + h * .35, 2.4, 2.2, '#2E2018'); f(x - .9, apex + h * .35 + .3, 1.8, 1.6, '#5A3E24'); f(x - 1.6, apex - 1, 3.2, 1.4, '#5A4422'); }
+const RV_PADDY = [[60, 78, 34, 30], [6, 102, 26, 22], [62, 178, 28, 50], [4, 228, 26, 26]]; // 水田 [x, y, 寬, 高]
+const RV_HOUSE = [[22, 88, 22, '#2E4A6A'], [66, 292, 22, '#8A2A1E'], [182, 106, 20, '#2E6A4A']]; // 合掌屋 [x, 底, 寬, 暖簾顏色]
+function rvVillage(f, ell, rnd, txt) {
+  // 水田：田埂圍起來，春天剛插秧，水面映著天空，一排排小秧苗
+  RV_PADDY.forEach(([x, y, w, h]) => { f(x - 1.2, y - 1.2, w + 2.4, h + 2.4, '#7E8A4A'); f(x - .6, y - .6, w + 1.2, h + 1.2, '#9AA45A');
+    for (let yy = y; yy < y + h; yy += .5) { const k = (yy - y) / h; f(x, yy, w, .5, k < .25 ? '#A8D2D8' : k < .6 ? '#92C2C6' : '#86B8B6'); }
+    for (let i = 0; i < 6; i++) f(x + rnd() * (w - 6), y + rnd() * h, 4 + rnd() * 3, .5, 'rgba(255,255,255,.45)');
+    for (let yy = y + 1.4; yy < y + h - .6; yy += 2.2) for (let xx = x + 1.2 + ((yy - y) / 2.2 % 2) * .8; xx < x + w - .8; xx += 1.8) { f(xx, yy, .5, .6, '#5E9A3A'); f(xx + .3, yy - .4, .4, .5, '#7AB84E'); } });
+  // 小神社：石鳥居、小祠堂、兩棵杉樹
+  { const sx = 180, sy = 278; [[sx - 9, sy - 2, 7], [sx + 9, sy - 3, 7]].forEach(([x, y, r]) => { ell(x, y + 1, 3, .8, 'rgba(30,50,20,.3)'); f(x - .5, y - 5, 1, 5, '#5A3A22'); for (let k = 0; k < 4; k++) ell(x, y - 6 - k * 3, r * (1 - k * .2) * .55, 2.4, ['#1E4A2E', '#285A36', '#2E6A3C', '#3A7A46'][k]); });
+    ell(sx, sy + .6, 6, 1.2, 'rgba(30,50,20,.3)'); f(sx - 4.4, sy - 6, 8.8, 6, '#6A4428'); f(sx - 4, sy - 5.6, 8, 5.2, '#8A5A34'); f(sx - 1.4, sy - 4.6, 2.8, 4.6, '#3A2414'); f(sx - .6, sy - 3.4, 1.2, 1, '#E8C060');
+    for (let k = 0; k < 3; k += .5) f(sx - 6 + k * 1.3, sy - 6.4 - k, 12 - k * 2.6, .5, k < .5 ? '#2E2A26' : '#4A4440'); f(sx - 6.6, sy - 6.6, 13.2, .6, '#2E2A26');
+    const tx = sx, ty = sy + 8; f(tx - 4.4, ty - 7, 1, 7, '#9E9A8E'); f(tx + 3.4, ty - 7, 1, 7, '#9E9A8E'); f(tx - 5.6, ty - 7.6, 11.2, 1, '#8A867C'); f(tx - 6, ty - 8.6, 12, 1, '#A8A396'); f(tx - 4.6, ty - 5.6, 9.2, .6, '#8A867C'); // 石鳥居
+    for (let k = 0; k < 3; k++) ell(tx, ty + 2 + k * 2.6, 1.6, .7, '#B4B0A4'); }
+  // 合掌屋
+  RV_HOUSE.forEach(([x, base, w, door]) => rvGassho(f, ell, rnd, x, base, w, door));
+  // 田邊的稻草架（はさ掛け）、小地藏
+  { const hx = 44, hy = 160; f(hx - 6, hy - 6, .6, 6, '#6A4428'); f(hx + 6, hy - 6, .6, 6, '#6A4428'); f(hx - 6.4, hy - 5.6, 13, .6, '#6A4428'); for (let x = hx - 5.6; x < hx + 5.8; x += .8) f(x, hy - 5.2, .7, 3.6 + Math.sin(x * 3) * .4, x % 1.6 < .8 ? '#D8B85A' : '#C8A44A'); }
+  { const x = 40, y = 280; ell(x, y + .4, 2.4, .7, 'rgba(30,50,20,.3)'); f(x - 1.6, y - 1, 3.2, 1, '#8A867C'); ell(x, y - 3, 1.6, 2.2, '#A8A396'); ell(x, y - 6, 1.3, 1.3, '#B4B0A4'); f(x - 1.4, y - 4.6, 2.8, 1.4, '#E8402E'); f(x - 1, y - 6.4, .4, .4, '#3A3630'); f(x + .6, y - 6.4, .4, .4, '#3A3630'); }
+  [[52, 22], [86, 20], [8, 24], [150, 290]].forEach(([x, y], i) => { ell(x, y, 3, 1.8, '#3E7A42'); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 1.6 * Math.sqrt(k / 7); ell(x + Math.cos(a) * r * 1.4, y - .6 + Math.sin(a) * r, .8, .7, i % 2 ? '#8A9AE0' : '#C08AD8'); } }); }
+// 點行會：可以進去雇用鳥、看名冊，也可以跟今天來擺攤的商人買東西
+function hallPop() { const me = mine(); if (!me) return; document.querySelectorAll('.wask').forEach(o => o.remove()); const open = stallsOpen(me.slot, srvNow());
+  const o = document.createElement('div'); o.className = 'mngift wask';
+  o.innerHTML = `<div class="mgcard"><b class="mgt">飛羽派遣行會</b><p class="mgsay">${open.length ? '今天有商人來行會擺攤喔！' : '現在沒有商人來擺攤（早上 7 點到晚上 7 點不定期會來）'}</p>
+    <div class="waskb" style="flex-direction:column;gap:8px"><button class="tbtn" data-h="in">🐦 進入行會</button>${open.map(k => `<button class="tbtn ghost" data-h="${k}">${STALL_INFO[k][0]} ${STALL_INFO[k][1]}</button>`).join('')}<button class="tbtn ghost" data-h="no">不用了</button></div></div>`;
+  document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
+  const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
+  o.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (e.target === o) return close(); if (!b) return; const h = b.dataset.h; close(); if (h === 'no') return; sfx('tap');
+    if (h === 'in') return dnOpen(); if (h === 'gem') return gemStallPop(); return stallPop(h); }); }
 function lampPaint(g, x, y, ts, hs, glow) { const S = SC.S, Q = S / 2, b = Math.sin(ts / 600 + hs) * .4, fl = Math.sin(ts / 110 + hs) * .25;
   const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
   const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
@@ -7172,7 +7212,7 @@ function stGem(slot, si, o) { if (stHash(slot + 'gem' + si) % 100 >= 30) return 
 function stallAt(slot, now, open) { const tz = -new Date().getTimezoneOffset(), si = Math.floor((now + tz * 60e3) / 7200e3), at = {}; open.forEach(k => { if (STALL_POS[k]) at[k] = STALL_POS[k]; });
   if (open.includes('gem')) { const free = Object.keys(STALL_POS).filter(k => !open.includes(k)); at.gem = STALL_POS[free[stHash(slot + 'gp' + si) % free.length]]; } return at; }
 // 流動珠寶攤：不定期出現（早上 8 點到晚上 10 點，每 90 分鐘有三成機會），用 5 倍價錢收購礦坑挖到的寶石
-const STALL_INFO = { gem: ['✨', '金澤金箔工藝店', '不定期來合掌村小街，用高價收購挖到的寶物'], fw: ['🎇', '花火屋', '夏祭的花火，比商店便宜'], food: ['🍡', '五平餅茶屋', '小街才買得到的飲料和小吃，吃了有特別效果'], cloth: ['🧣', '和風頭巾布莊', '和風頭巾，買了狗狗就能戴上，大家都看得到'] };
+const STALL_INFO = { gem: ['✨', '金澤金箔工藝店', '不定期來行會擺攤，用高價收購挖到的寶物'], fw: ['🎇', '花火屋', '夏祭的花火，比商店便宜'], food: ['🍡', '五平餅茶屋', '小街才買得到的飲料和小吃，吃了有特別效果'], cloth: ['🧣', '和風頭巾布莊', '和風頭巾，買了狗狗就能戴上，大家都看得到'] };
 const STALL_ITEMS_C = { fw: [['fw_s', '🎇', '小煙火', 40, '原價 50'], ['fw_m', '🎆', '彩色煙火', 120, '原價 150'], ['fw_l', '🎉', '大煙火秀', 400, '原價 500']],
   food: [['stsoda', '🫧', '路邊彈珠汽水', 60, '包進大泡泡'], ['stcane', '🥤', '長長竹筒冰茶', 60, '身體變長'], ['stchai', '🍵', '茶屋大叔的焙茶', 60, '戴上和風頭巾'], ['stpaan', '🌯', '辣味仙貝捲', 60, '嘴巴噴火'], ['stkulfi', '🍡', '金箔霜淇淋', 150, '全身發金光']],
   cloth: [['tb0', '🔴', '朱紅頭巾', 200, '祭典的朱紅色、金色滾邊'], ['tb1', '🟠', '柿色頭巾', 200, '像秋天柿子的橘色'], ['tb2', '🌸', '櫻花頭巾', 200, '兼六園櫻花的粉紅'], ['tb3', '🔵', '藍染頭巾', 200, '像黑部峽谷的河水'], ['tb4', '🟣', '紫藤頭巾', 200, '紫藤花的紫色']] };
@@ -7227,7 +7267,7 @@ const JETTY_SPR = {};
 function mkObjects(g, ts, now, who) { const S = SC.S, ph = farmPhase(), own = who && who.slot === TEAM.st.me, RV = FMS.rv = FMS.rv || {}, items = [];
   const blit = (spr, x, y) => { g.imageSmoothingEnabled = false; g.drawImage(spr, (x - spr.ox) * S, (y - spr.oy) * S, spr.W * S, spr.H * S); };
   items.push({ y: JETTY.y0 - 1, d: () => { const k = 'j' + S, sp = JETTY_SPR[k] || (JETTY_SPR[k] = jettySpr(S / 4)); blit(sp, 136, 214); } }); // 棧道是地板：一律畫在狗狗後面
-  const open = stallsOpen(who.slot, srvNow()), at = FMS.stallAt = stallAt(who.slot, srvNow(), open); FMS.stalls = open; open.forEach(k => { const [x, y] = at[k]; items.push({ y, d: () => stallDraw1(g, k, x, y, ts, ph) }); });
+  const open = [], at = FMS.stallAt = {}; FMS.stalls = open; open.forEach(k => { const [x, y] = at[k]; items.push({ y, d: () => stallDraw1(g, k, x, y, ts, ph) }); });
   const T = treesOf(who); FT_SPOT.forEach(([x, y], i) => { const t = T[i], z = t && ftState(t, srvNow()); items.push({ y, d: () => treeDraw1(g, i, x, y, t, z, ts, now, own) }); });
   const od = FMS.od; if (od && od.x >= BIG_WX - 4 && !(od.boat && RV.boat)) items.push({ y: od.node === 17 ? JETTY.y1 + 5 : od.y, d: () => { g.save(); g.translate(-BIG_WX * S, 0); odPaint(g, ts, od, who); g.restore(); } });
   items.sort((a, b) => a.y - b.y).forEach(it => it.d());
@@ -7374,7 +7414,7 @@ function stallPop(k, thanks) { document.querySelectorAll('.stpop').forEach(o => 
     const [id, e, nm, cost, note] = it, W = ((TEAM.st.inv || {}).wear) || { own: [], tb: -1 }, tb = k === 'cloth' ? +id.slice(2) : -1, ico = tb >= 0 ? `<span class="tbsw" style="background:linear-gradient(135deg,${TURBAN_PAL[tb][0]} 55%,${TURBAN_PAL[tb][1]} 55%)"></span>` : `<span class="cem">${e}</span>`;
     const btn = tb >= 0 && W.own.includes(tb) ? (W.tb === tb ? `<button class="kbtn ghost" data-st="wear" data-tb="-1">拿下來</button>` : `<button class="kbtn" data-st="wear" data-tb="${tb}">戴上</button>`) : `<button class="kbtn coin" data-st="buy" data-k="${k}" data-i="${id}" ${(me.coins || 0) < cost ? 'disabled' : ''}>🪙 ${cost}</button>`;
     return `<div class="stit">${ico}<div><b>${nm}</b><small>${note}</small></div>${btn}</div>`; }).join('');
-  const BS = BOSS[k]; o.innerHTML = `<div class="kbox anp stbox"><button class="fbx" data-st="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>${I[1]}</b><small>${BS.nm.split(' ')[0]}</small></div></div><div class="bsc" data-st="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><p class="tfine bnote">攤販會到處跑，過一陣子就離開</p><div class="stlist">${rows}</div><p class="tfine">🪙 你有 ${me.coins || 0} 金幣</p></div>`;
+  const BS = BOSS[k]; o.innerHTML = `<div class="kbox anp stbox"><button class="fbx" data-st="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>${I[1]}</b><small>${BS.nm.split(' ')[0]}</small></div></div><div class="bsc" data-st="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><p class="tfine bnote">商人只在行會待一陣子，過一陣子就離開</p><div class="stlist">${rows}</div><p class="tfine">🪙 你有 ${me.coins || 0} 金幣</p></div>`;
   document.body.appendChild(o);
   { const cv = o.querySelector('.bcv'), pt = o.querySelector('.bport'), g = cv.getContext('2d'), pg = pt.getContext('2d'); g.imageSmoothingEnabled = false; pg.imageSmoothingEnabled = false; o._li = -1;
     const tick = ts => { if (!o.isConnected) return; bossDraw(g, k, ts, o._talk, 'scene'); pg.fillStyle = BS.bg; pg.fillRect(0, 0, 36, 36); bossDraw(pg, k, ts, o._talk, 'face'); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
@@ -7397,7 +7437,7 @@ function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => 
     catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '珠寶商已經離開了，下次再來' : err.message === 'nogem' ? '寶石箱是空的' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「Sirf maalik ke liye!」\n（印地語：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); } }
-  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return dnOpenVisit(FMS.who); return dnOpen(); } // 右上角的礦坑：化石工坊
+  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return dnOpenVisit(FMS.who); return hallPop(); } // 右上角的飛羽派遣行會
   if (!(RV.boat && RV.boat.mode === 'ride')) { const ti = treeHit(x, y); if (ti >= 0 && (treesOf(FMS.who)[ti] || own)) return treeTap(ti); }
   if (RV.boat && RV.boat.mode === 'ride') { sfx('tap'); if (boatInWater(x, y)) boatGo(x, y); else boatLand(x, y); RV.boat.tapT = now; return; } // 坐在船上：點河面划過去，點岸上靠岸下船
   if (RV.boat && RV.boat.mode === 'back' && Math.hypot(x - RV.boat.x, y - RV.boat.y) < 16) { sfx('tap'); return tToast('小船正在漂回岸邊，等它停好再坐喔'); }
@@ -8494,8 +8534,8 @@ function odGrid() { const H = FMS.H || 318, L = rlayOf(), key = (FMS.ds || {}).r
   // 牧場：用各排版的空地（最上面那條、最下面那條、穀倉旁邊的路）＋中間的石板路，柵欄裡面不走
   const ranchZ = [...(L.top || []), { x0: -186, x1: -8, y0: 284, y1: 300 }, { x0: -12, x1: 10, y0: 288, y1: 300 }, { x0: 6, x1: L.botx ? 184 : (L.free || FREE_PEN).x1, y0: 294, y1: 302 }, ...(L.botx || []), ...(L.free && L.free.y0 < 260 ? [L.free] : []), { x0: -8, x1: 8, y0: 20, y1: 306 }, RV_BOT[0]].map(r => ({ x0: r.x0 + 200, x1: r.x1 + 200, y0: r.y0, y1: r.y1 }));
   // 河邊：陸地（扣掉圍籬、大門柱子、攤位、果樹樹幹、燈籠大樹）＋木橋＋棧道
-  const G = MK_GATE, F = MK_FENCE, rvBlock = [{ x0: 0, x1: 5.5, y0: 18, y1: 284 }, { x0: 0, x1: 102, y0: 22.5, y1: 28.5 }, { x0: 0, x1: G[0] - 8.2, y0: 277, y1: 285 }, { x0: G[0] + 8.2, x1: F.right + 1, y0: 277, y1: 285 }, { x0: 162, x1: 196, y0: 128, y1: 173 }, { x0: 140, x1: 162, y0: 194, y1: 204 },
-    ...Object.entries(STALL_POS).map(([k, [x, y]]) => { const hw = (STALL_HIT[k] || [20])[0] - 2; return { x0: x - hw, x1: x + hw, y0: y - 12, y1: y + 1.5 }; }), ...FT_SPOT.map(([x, y]) => ({ x0: x - 3.5, x1: x + 3.5, y0: y - 3, y1: y + 1.5 }))];
+  const G = MK_GATE, F = MK_FENCE, rvBlock = [{ x0: 0, x1: 2.5, y0: 18, y1: 284 }, ...RV_HOUSE.map(([x, b, w]) => ({ x0: x - w / 2 - 1, x1: x + w / 2 + 1, y0: b - 9, y1: b + .5 })), { x0: 162, x1: 196, y0: 128, y1: 173 }, { x0: 140, x1: 162, y0: 194, y1: 204 },
+    ...FT_SPOT.map(([x, y]) => ({ x0: x - 3.5, x1: x + 3.5, y0: y - 3, y1: y + 1.5 }))];
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const x = i * OD_G + 1, y = j * OD_G + 1; let v = 0;
     if (x < 200) v = x > 4 && y > 16 && y < 306 && !plots.some(p => x > p.x - 1.5 && x < p.x + p.w + 1.5 && y > p.y - 1.5 && y < p.y + p.h + 1.5) && !fenceF.some(r => inR(r, x, y)) ? 1 : 0;
     if (x >= 192 && x < 404 && ranchZ.some(r => inR(r, x, y))) v = 1;
