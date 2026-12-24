@@ -1877,6 +1877,60 @@ function plztGlow(g, ts) { if (SC.ph !== 'night' && SC.ph !== 'dusk') return; co
     const gr = g.createRadialGradient(x * S, y * S, 0, x * S, y * S, 5 * S); gr.addColorStop(0, `rgba(255,200,110,${(n ? .45 : .22) * fl})`); gr.addColorStop(1, 'rgba(255,200,110,0)');
     g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect((x - 5) * S, (y - 5) * S, 10 * S, 10 * S); g.restore();
     g.fillStyle = n ? 'rgba(255,230,160,.8)' : 'rgba(255,220,150,.55)'; g.fillRect(Math.round(x * 2 - 1) * S / 2, Math.round(y * 2 - 1) * S / 2, S, S); }); }); }
+/* ================= 可可、美美：兩隻美短在廣場各自散步、坐著、睡覺、吃飯，有時候湊在一起玩 =================
+   每 14 秒一段，用時間算出來（每個人看到的都一樣）；晚上兩隻一起窩在枕頭上睡 */
+const CATS = [{ k: 'kk', name: '可可' }, { k: 'mm', name: '美美' }];
+const CAT_SEG = 14000, CAT_SPD = 13;
+const CAT_WP = [[40, 138], [70, 150], [86, 186], [118, 186], [140, 176], [150, 140], [176, 160], [100, 90], [132, 88], [160, 86], [188, 100], [14, 142], [110, 214], [76, 214], [128, 214], [176, 228], [64, 240], [132, 238], [30, 94], [84, 96], [128, 130], [172, 130], [52, 152], [150, 206]];
+const CAT_LINES = {
+  kk: ['喵～我是可可', '美美又跑去哪裡了？', '曬太陽好舒服', '肚子餓了，有小魚乾嗎？', '這裡的青苔軟軟的', '我是哥哥，要保護美美', '想睡午覺…', '池塘裡的鯉魚好大！', '摸我下巴～'],
+  mm: ['喵！我是美美', '可可等等我～', '那隻蝴蝶好想抓！', '櫻花瓣飄下來了！', '我最小，大家要讓我', '可可的尾巴好好玩', '呼嚕呼嚕～', '溫泉好香，但我不要碰水', '抱抱～'],
+  pair: ['（兩隻蹭來蹭去）', '最喜歡你們了！', '喵喵～我們是好朋友', '一起玩！']
+};
+const CATIMG = {};
+function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_' + k]; if (!src) return null;
+  o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = c; }; im.src = src; return null; }
+const catWp = h => CAT_WP[h % CAT_WP.length];
+function catPlan(seg) { const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: 150, y: 176 };
+  const r = h % 100; if (r < 13) { const p = catWp(h >>> 7); return { mode: 'hug', x: p[0], y: p[1] }; }
+  if (r < 24) { const p = catWp(h >>> 9); return { mode: 'chase', x: p[0], y: p[1] }; }
+  if (r < 30) { const p = catWp(h >>> 11); return { mode: 'eat', x: p[0], y: p[1] }; } return { mode: 'solo' }; }
+function catSolo(i, seg) { const h = mHash(seg * 13 + i * 101 + 5), r = h % 100;
+  if (r < 34) return { move: 1, act: 'sit', p: catWp(h >>> 6) }; if (r < 52) return { move: 1, act: 'walk', p: catWp(h >>> 6) };
+  if (r < 74) return { move: 0, act: 'sleep' }; if (r < 86) return { move: 0, act: 'eat' }; return { move: 0, act: 'sit' }; }
+function catEnd(i, seg, depth = 0) { const pl = catPlan(seg);
+  if (pl.mode !== 'solo') return [pl.x + (pl.mode === 'chase' || pl.mode === 'nap' || pl.mode === 'hug' || pl.mode === 'eat' ? (i ? 6 : -6) : 0), pl.y];
+  const so = catSolo(i, seg); if (so.move) return so.p; if (depth > 8) return catWp(mHash(seg + i * 7)); return catEnd(i, seg - 1, depth + 1); }
+// 這一刻每隻貓（或兩隻一起）要畫什麼
+function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg * CAT_SEG) / 1000, pl = catPlan(seg), out = [];
+  const walk = (i, to, spd = CAT_SPD) => { const [sx, sy] = catEnd(i, seg - 1), d = Math.hypot(to[0] - sx, to[1] - sy), T = d / spd, u = T > 0 ? Math.min(1, t / T) : 1;
+    return { x: sx + (to[0] - sx) * u, y: sy + (to[1] - sy) * u, moving: u < 1, arr: T, dir: to[0] < sx ? -1 : 1 }; };
+  if (pl.mode === 'solo') { CATS.forEach((c, i) => { const so = catSolo(i, seg);
+      if (so.move) { const w = walk(i, so.p, so.act === 'walk' ? CAT_SPD * 1.6 : CAT_SPD); out.push({ catk: c.k, i, x: w.x, y: w.y, pose: w.moving || so.act === 'walk' && t < w.arr + .2 ? 'walk' : so.act === 'walk' ? 'sit' : so.act, dir: w.dir, moving: w.moving }); }
+      else { const p = catEnd(i, seg - 1); out.push({ catk: c.k, i, x: p[0], y: p[1], pose: so.act, dir: mHash(seg + i) % 2 ? 1 : -1, moving: false }); } }); return out; }
+  const meet = [pl.x, pl.y], ws = CATS.map((c, i) => walk(i, [meet[0] + (i ? 6 : -6), meet[1]], pl.mode === 'chase' ? CAT_SPD * 1.8 : CAT_SPD)), arr = Math.max(ws[0].arr, ws[1].arr);
+  if (t < arr) { CATS.forEach((c, i) => out.push({ catk: c.k, i, x: ws[i].x, y: ws[i].y, pose: ws[i].moving ? 'walk' : 'sit', dir: ws[i].dir, moving: ws[i].moving })); return out; }
+  const pose = { hug: 'pair_hug', nap: 'pair_nap', eat: 'pair_eat', chase: 'pair_run' }[pl.mode];
+  if (pl.mode === 'chase') { const run = Math.min(1, (t - arr) / 4), dx = Math.sin(run * Math.PI) * 22 * (mHash(seg) % 2 ? 1 : -1); // 兩隻一起追著跑一圈再停下來
+    return [{ catk: 'pair', pair: 1, x: meet[0] + dx, y: meet[1], pose: run < 1 ? 'pair_run' : 'pair_sit', dir: Math.cos(run * Math.PI) * (dx >= 0 ? 1 : -1) > 0 ? 1 : -1, moving: run < 1 }]; }
+  return [{ catk: 'pair', pair: 1, x: meet[0], y: meet[1], pose, dir: 1, moving: false }]; }
+let CATN = [];
+function catObjs() { CATN = catState(Date.now()); return CATN; }
+const CAT_FACE = { walk: -1, pair_run: -1 }; // 原圖的方向：跑步的圖頭朝左
+function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
+  const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' ? Math.sin(t * 1.6) * .3 : 0;
+  const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = cv.width, h = cv.height, X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
+  g.save(); g.fillStyle = 'rgba(30,50,20,.28)'; g.beginPath(); g.ellipse(X, Math.round(o.y * S), w * .34, Math.max(2, S * .9), 0, 0, 7); g.fill();
+  if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h); g.restore();
+  o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
+  const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 2.6); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
+    g.fillStyle = '#4A3A2E'; g.textBaseline = 'middle'; g.fillText(sy.text, bx + S * 1.5, by + (fs + S * 2) / 2); g.restore(); } }
+const CATSAY = {};
+function catHit(wx, wy) { for (let j = CATN.length - 1; j >= 0; j--) { const o = CATN[j], b = o.box; if (b && wx >= b[0] - 1 && wx <= b[2] + 1 && wy >= b[1] && wy <= b[3] + 2) return o; } return null; }
+function catTap(o) { const L = o.pair ? CAT_LINES.pair : CAT_LINES[o.catk], sleepy = o.pose === 'sleep' || o.pose === 'pair_nap';
+  const text = sleepy ? ['（呼嚕…呼嚕…）', '（翻身）', '（夢到小魚乾）'][Math.floor(Math.random() * 3)] : L[Math.floor(Math.random() * L.length)];
+  CATSAY[o.catk] = { text, until: Date.now() + 3200 }; try { sfx('tap'); } catch (e) { } return true; }
 function sceneLoop(ts) {
   const cv = SC.cv; if (!cv || !document.contains(cv)) { SC.raf = 0; return; }
   const dt = Math.min(0.1, (ts - SC.last) / 1000); SC.last = ts;
@@ -1925,7 +1979,8 @@ function sceneLoop(ts) {
   if (SC.dust && SC.dust.length) { const L = .85; SC.dust = SC.dust.filter(p => (p.t += dt) < L); SC.dust.forEach(p => { const S = SC.S, u = p.t / L, r = (p.big ? 2 : 1.3) + u * (p.big ? 4.5 : 3), px = (p.x + (p.vx || 0) * p.t) * S, py = (p.y + (p.vy || 0) * p.t - u * 2) * S; // 揚起的灰塵：一團一團往後散開
       g.globalAlpha = .6 * (1 - u); g.fillStyle = '#C8B48A'; g.beginPath(); g.arc(px, py + S * .4, r * S, 0, 7); g.fill(); g.fillStyle = '#EADBB8'; g.beginPath(); g.arc(px - r * .25 * S, py - r * .2 * S, r * .72 * S, 0, 7); g.fill(); }); g.globalAlpha = 1; }
   eleTick(dt);
-  ds.filter(d => !(d.ride === 1 && !d.hop)).concat(TUKS.filter(t => !tukRider(t)), [ELEM], PLZT).sort((a, b) => a.y - b.y).forEach(d => {
+  ds.filter(d => !(d.ride === 1 && !d.hop)).concat(TUKS.filter(t => !tukRider(t)), [ELEM], PLZT, catObjs()).sort((a, b) => a.y - b.y).forEach(d => {
+    if (d.catk) return catDraw(g, d);
     if (d.tp) return plztDraw(g, d);
     if (d.ele) return eleDraw(g, ts);
     if (d.npc && d.onEle) return;
@@ -2011,6 +2066,7 @@ document.addEventListener('click', e => {
     { const gr = gardenHit(wx, wy); if (gr && !(d.ride >= 2)) return rosePick(gr); }
     const gp = lawnList(Date.now()).find(p => p.pc === 'gold' && p.id && p.who !== TEAM.st.me && Math.hypot(wx - p.x, wy - (p.y - 3)) < 6); if (gp) return lawnPick(gp);
     { const pi = peaHit(wx, wy); if (pi >= 0 && !(d.ride >= 2) && Math.hypot(d.x - PEAS[pi].x, (d.y - PEAS[pi].y) * 1.3) < 36) return peaScare(pi); } // 離孔雀太遠就不能嚇，點了會走過去（跑到旁邊孔雀自己會嚇到）
+    { const ch = catHit(wx, wy); if (ch) return catTap(ch); }
     if (d.hop) return;
     if (d.ride >= 9) { const c = COWS[d.ride - 9]; if (Math.abs(wx - d.x) < 11 && wy > d.y - 22 && wy < d.y + 2) return rideAsk(d);
       d.tx = x; d.ty = y; d.rideT = Date.now(); SC.tap = { x, y, t: performance.now() }; if (Math.random() < .25) sndMoo(); else sfx('tap'); return myMove(x, y); }
@@ -2152,7 +2208,7 @@ function marnieLine(now, act) {
   if (plzSmog() > .5 && mHash(seg + 3) % 2) return ['今天空氣好差，咳咳…', '灰塵好多，記得戴口罩喔', '哈啾！鼻子好癢', '空氣霧霧的，看不清楚泰姬瑪哈陵了', '出門要戴口罩！'][mHash(seg + 11) % 5]; // 空氣不好的時候
   return L[mHash(seg + 7) % L.length];
 }
-function marnieSync() {
+function marnieSync() { const o = SC.dogs && SC.dogs._marnie; if (o) { if (o.el) o.el.remove(); delete SC.dogs._marnie; } return; // 瑪妮的 NPC 不用了，改成 catState 的可可美美
   const box = $('#sdogs'); if (!box) return;
   let d = SC.dogs._marnie;
   if (!d) { const el = document.createElement('button'); el.className = 'sdog npc'; el.dataset.t = 'marnie'; box.appendChild(el);
