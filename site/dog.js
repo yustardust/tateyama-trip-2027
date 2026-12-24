@@ -1917,7 +1917,7 @@ function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg *
 let CATN = [];
 function catObjs() { CATN = catState(Date.now()); return CATN; }
 const CAT_FACE = { walk: -1, pair_run: -1 }; // 原圖的方向：跑步的圖頭朝左
-const CAT_SC = 1.25; // 貓咪放大到跟狗狗差不多（以可可走路的大小對齊狗狗）
+const CAT_SC = 1.6; // 貓咪跟狗狗一起放大（以可可走路的大小對齊狗狗）
 function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
   const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' ? Math.sin(t * 1.6) * .3 : 0;
   const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
@@ -1925,7 +1925,7 @@ function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img 
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
   o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
-  const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 2.6); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
+  const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 3.1); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
     g.fillStyle = '#4A3A2E'; g.textBaseline = 'middle'; g.fillText(sy.text, bx + S * 1.5, by + (fs + S * 2) / 2); g.restore(); } }
 const CATSAY = {};
@@ -1993,7 +1993,7 @@ function sceneLoop(ts) {
     if (d.ride >= 2 && !d.hop && TUKS[d.ride - 2]) return tukDraw(g, TUKS[d.ride - 2], d, ts);
     const rlT = plzRolling(d) ? Date.now() - plzRolling(d) : 0, pose = rlT ? 'a' : !d.awake ? 'z' : d.moving && (d.ph * 6 | 0) % 2 ? 'b' : 'a';
     const fx = (d.m && d.m.fx) || {}, nowF = Date.now(), round = fx.round > nowF, rx = 1, ry = 1, sp0 = dogSprite(d.m.dog, pose), sp = round ? fatSprite(sp0) : sp0, wing = fx.wing > nowF, hov = wing ? Math.round(1.5 + Math.sin(ts / 260) * 1.5) : 0;
-    const pz = plzState(d, fx, nowF, ts), hv = hov + pz.lift, DK = 1.25, w = sp.w * SC.S * DK, h = sp.h * SC.S * DK, x = Math.round(d.x * SC.S - w / 2), y = Math.round((d.y + 1 - hv) * SC.S - h); // 廣場的狗狗大一點（設施不變）
+    const pz = plzState(d, fx, nowF, ts), hv = hov + pz.lift, DK = 1.6, w = sp.w * SC.S * DK, h = sp.h * SC.S * DK, x = Math.round(d.x * SC.S - w / 2), y = Math.round((d.y + 1 - hv) * SC.S - h); // 廣場的狗狗大一點（設施不變）
     g.fillStyle = 'rgba(40,60,20,.18)'; g.fillRect(x + 3 * SC.S * DK, y + h - SC.S + hv * SC.S, (round ? 18 : 12) * SC.S * DK, SC.S);
     plzBack(g, d, sp, x, y, w, h, ts, fx, nowF, pz);
     if (wing) wingDraw(g, d, sp, hv, ts, 0, DK);
@@ -5861,7 +5861,7 @@ function plzBack(g, d, sp, x, y, w, h, ts, fx, now, pz) { const S = SC.S;
     g.fillStyle = 'rgba(190,230,255,.16)'; g.beginPath(); g.ellipse(cx, cy, B.rx * S, B.ry * S, 0, 0, 7); g.fill(); } }
 // 泡泡的大小：照狗狗實際畫出來的寬高（廣場狗狗放大 1.25 倍；變長身體兩倍長；變胖用胖的圖）
 function bubGeo(d, sp, pz) { const K = 1.25, w = sp.w * K * (pz.long || 1), h = sp.h * K, long = (pz.long || 1) > 1, rx = long ? w * .58 : Math.max(w, h) * .62, ry = long ? h * .9 : rx; return { rx, ry, cy: d.y - pz.lift - h * .52 }; }
-function plzPost(g, d, sp, x, y, w, h, ts, fx, now, pz) { const S = SC.S, dir = d.dir < 0 ? -1 : 1, DK = 1.25, T = spTops(sp);
+function plzPost(g, d, sp, x, y, w, h, ts, fx, now, pz) { const S = SC.S, dir = d.dir < 0 ? -1 : 1, DK = 1.6, T = spTops(sp);
   let hx0 = Math.floor(sp.w * .58), ht = sp.h; for (let i = hx0; i < sp.w; i++) ht = Math.min(ht, T[i]); const L = pz.long ? (sp.w * DK * (pz.long - 1)) / 2 : 0;
   const headX = d.x + dir * (sp.w * DK * .3 + L), headY = d.y + 1 - pz.lift - (sp.h - ht) * DK, mouthX = d.x + dir * (sp.w * DK * .5 + L), mouthY = headY + 5.5;
   if (pz.roll) return;
