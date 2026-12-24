@@ -1191,7 +1191,7 @@ function rankHTML(me) {
   const ms = TEAM.st.members.filter(m => m.claimed && m.nick).sort((a, b) => b.coins - a.coins);
   const medal = ['🥇', '🥈', '🥉'];
   return `<div class="tranks">${farmRankHTML(me)}<div class="trank"><div class="trt">小遊戲冠軍</div>
-  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '印度找碴', r => `${r.best} 顆星`], ['masala', '🌶️', '瑪薩拉消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜印度大街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
+  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '印度找碴', r => `${r.best} 顆星`], ['masala', '🌶️', '瑪薩拉消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜高山老街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
@@ -3349,7 +3349,7 @@ window.addEventListener('hashchange', () => { if (TW.on && location.hash !== '#t
 function bubbleCardHTML(me) {
   const list = ((TEAM.st.games || {}).bubble || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const dots = BB_COL.slice(0, 6).map((c, i) => `<i style="background:radial-gradient(circle at 35% 30%,#fff 0 12%,${c[0]} 13% 60%,${c[1]} 100%)">${BB_ITEM[i]}</i>`).join('');
-  return `<div class="tgcard bb"><div class="bbdots">${dots}</div><div class="tgtitle"><b>狗狗Bubble</b><small>辣椒、芒果、茶葉、山車、茄子、洋蔥，3 顆以上一樣的連在一起就消掉，懸空的會一起掉下來！上面的泡泡會慢慢降下來，別讓它們碰到底線</small></div>
+  return `<div class="tgcard bb"><div class="bbdots">${dots}</div><div class="tgtitle"><b>狗狗Bubble</b><small>燈籠、仙貝、抹茶、風鈴、人形、櫻花，3 顆以上一樣的連在一起就消掉，懸空的會一起掉下來！上面的泡泡會慢慢降下來，別讓它們碰到底線</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>消了 ${my.lines} 顆・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(BB, 'bbplay', '玩')}
   ${gRank('狗狗Bubble排行榜', list, me, r => `消了 ${r.lines} 顆`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>`;
@@ -3391,7 +3391,7 @@ function bbPick() { const left = bbColorsLeft(); return left.length ? left[Math.
 function bbNb(r, c) { const o = bbOdd(r); return [[r, c - 1], [r, c + 1], [r - 1, o ? c : c - 1], [r - 1, o ? c + 1 : c], [r + 1, o ? c : c - 1], [r + 1, o ? c + 1 : c]]; }
 const bbAt = (r, c) => r >= 0 && r < BB.rows.length && c >= 0 && c < bbLen(r) ? BB.rows[r][c] : undefined;
 function bbHud() { const s = $('#bbscore'); if (!s) return; s.textContent = BB.score.toLocaleString(); $('#bbpop').textContent = BB.popped; $('#bbdrop').textContent = Math.max(1, Math.ceil((BB.rowH - (BB.desc || 0)) / bbSpeed())) + ' 秒'; }
-const BB_ITEM = ['🌶️', '🥭', '🍃', '🐘', '🍆', '🧅'];
+const BB_ITEM = ['🏮', '🍘', '🍵', '🎐', '🎎', '🌸'];
 function bbFace(g, x, y, R, col, a = 1) {
   const [c1, c2] = BB_COL[col]; g.save(); g.globalAlpha = a;
   const gr = g.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, c1); gr.addColorStop(1, c2);
@@ -3791,12 +3791,12 @@ function dsCardHTML(me) {
   const art = `<svg viewBox="0 0 120 44" class="dsart"><rect x="6" y="6" width="34" height="7" rx="3" fill="#D9A86A"/><rect x="6" y="6" width="34" height="2.5" rx="1.2" fill="#F2CC92"/>
     <rect x="48" y="20" width="34" height="7" rx="3" fill="#C8413A"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${50 + i * 7} 20 l3 -5 l3 5z" fill="#9AA3AE"/>`).join('')}
     <rect x="84" y="33" width="32" height="7" rx="3" fill="#E9A23B"/><path d="M88 36.5h24" stroke="#C8413A" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
-  return `<div class="tgcard ds"><div class="tgart">${art}</div><div class="tgtitle"><b>階梯井下樓梯</b><small>按左右讓狗狗往下跳，別被上面的尖刺刺到、也別掉進井底！踩到砂岩台階會回血，偶爾出現的印度零食吃了補更多血</small></div>
+  return `<div class="tgcard ds"><div class="tgart">${art}</div><div class="tgtitle"><b>黑部水壩下樓梯</b><small>按左右讓狗狗往下跳，別被上面的尖刺刺到、也別掉進黑部湖！踩到木頭台階會回血，偶爾出現的日本小吃吃了補更多血</small></div>
     <div class="tgmy">我的最深<b>${my ? '地下 ' + my.lines + ' 層' : '—'}</b>${my ? `<small>${my.best.toLocaleString()} 分・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(DS, 'dsplay', '下樓梯')}
   ${gRank('下樓梯排行榜', list, me, r => `${r.best.toLocaleString()} 分`, r => `地下 ${r.lines} 層`, '', '還沒有人下過樓梯，搶第一名吧！')}</div>`;
 }
-const DS = { on: false }, DS_HP = 12, DS_SNACK = [['🥟', '薩摩薩', 3], ['🍛', '咖哩', 4], ['☕', '日本綠茶', 2], ['🍮', '甜甜球', 3]];
+const DS = { on: false }, DS_HP = 12, DS_SNACK = [['🍙', '飯糰', 3], ['🍡', '御手洗糰子', 4], ['🍵', '抹茶', 2], ['🍦', '黑部水壩霜淇淋', 3]];
 function dsOpen() {
   if (DS.on) { if (DS.susp) gResume(DS, 'dsov'); return; } DS.susp = false; DS.on = true;
   const ov = document.createElement('div'); ov.className = 'ttov dsov'; ov.id = 'dsov';
@@ -3892,17 +3892,23 @@ function dsStep(dt) {
   DS.fx.forEach(f => { f.t += dt; f.vy += 600 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }); DS.fx = DS.fx.filter(f => f.t < .8);
 }
 const DS_THEME = [
-  { n: '階梯井', a: '#C08A56', b: '#8E5C34', d1: 'rgba(60,30,10,.16)', d2: 'rgba(60,30,10,.1)', hi: 'rgba(255,225,180,.13)' },
-  { n: '齋浦爾粉紅城', a: '#F2A7A0', b: '#C96A6A', d1: 'rgba(120,40,50,.16)', d2: 'rgba(255,255,255,.12)', hi: 'rgba(255,230,230,.25)', w: '#6FB8C8',
-    deco: (g, W, H, t, off) => { g.fillStyle = 'rgba(255,240,235,.28)'; for (let y = -(off * 1.2 % 60); y < H; y += 60) for (let x = 8; x < W; x += 46) { g.beginPath(); g.moveTo(x, y + 26); g.lineTo(x, y + 12); g.quadraticCurveTo(x + 9, y, x + 18, y + 12); g.lineTo(x + 18, y + 26); g.fill(); } } },
-  { n: '阿格拉白色大理石', a: '#F4F1EA', b: '#CFC8BC', d1: 'rgba(90,80,70,.12)', d2: 'rgba(160,140,120,.1)', hi: 'rgba(255,255,255,.5)', w: '#7CC4D8',
-    deco: (g, W, H, t, off) => { g.strokeStyle = 'rgba(170,150,120,.3)'; g.lineWidth = 1; for (let y = -(off % 40); y < H; y += 40) for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x + 20, y + 4); g.lineTo(x + 36, y + 20); g.lineTo(x + 20, y + 36); g.lineTo(x + 4, y + 20); g.closePath(); g.stroke(); } } },
-  { n: '恆河夜祭', a: '#1E2A5A', b: '#0E1636', d1: 'rgba(0,0,0,.25)', d2: 'rgba(80,100,180,.15)', hi: 'rgba(255,200,120,.12)', w: '#2A4A7A',
-    deco: (g, W, H, t, off) => { for (let i = 0; i < 14; i++) { const x = (i * 53 + 17) % W, y = ((i * 97 - off * .6) % H + H) % H, f = .6 + .4 * Math.sin(t * 5 + i); g.fillStyle = `rgba(255,190,80,${.25 * f})`; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = '#FFD27A'; g.fillRect(x - 1, y - 2, 2, 3); } } },
-  { n: '金色王宮', a: '#E8B84A', b: '#A8741E', d1: 'rgba(90,50,0,.18)', d2: 'rgba(255,240,180,.14)', hi: 'rgba(255,250,210,.3)', w: '#4FA3A0',
-    deco: (g, W, H, t, off) => { g.fillStyle = 'rgba(255,250,220,.5)'; for (let i = 0; i < 10; i++) { const x = (i * 71 + 30) % W, y = ((i * 131 - off) % H + H) % H, a = (Math.sin(t * 3 + i * 2) + 1) / 2; g.globalAlpha = a; g.fillRect(x - 1, y - 4, 2, 8); g.fillRect(x - 4, y - 1, 8, 2); } g.globalAlpha = 1; } },
-  { n: '叢林古井', a: '#6AA060', b: '#2E5E34', d1: 'rgba(10,40,10,.2)', d2: 'rgba(180,230,150,.1)', hi: 'rgba(220,255,200,.14)', w: '#3E8A7A',
-    deco: (g, W, H, t, off) => { g.strokeStyle = 'rgba(40,90,40,.7)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = 10 + i * (W - 20) / 5; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y < H * .45; y += 10) g.lineTo(x + Math.sin(y / 14 + t + i) * 4, y); g.stroke(); } } },
+  { n: '黑部水壩', a: '#C2C6CA', b: '#7E848C', d1: 'rgba(40,44,50,.16)', d2: 'rgba(40,44,50,.1)', hi: 'rgba(255,255,255,.18)', w: '#2E9A8E',
+    deco: (g, W, H, t, off) => { g.strokeStyle = 'rgba(60,66,74,.22)'; g.lineWidth = 1; for (let y = -(off % 52); y < H; y += 52) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } for (let x = 30; x < W; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      for (let i = 0; i < 3; i++) { const x = W * (.2 + i * .3), w = 10 + i * 2; g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, 0, w, H); g.fillStyle = 'rgba(255,255,255,.3)'; for (let y = ((t * 160 + i * 50) % 40) - 40; y < H; y += 40) g.fillRect(x + 2, y, w - 4, 14); } // 觀光放水
+      const a = .25 + .1 * Math.sin(t); ['255,90,90', '255,190,80', '255,240,110', '120,220,120', '110,170,255', '170,120,230'].forEach((c, k) => { g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = 3; g.beginPath(); g.arc(W * .5, H * .55, W * .5 - k * 3, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }); } }, // 水霧上的彩虹
+  { n: '關電隧道', a: '#5E626A', b: '#2A2E36', d1: 'rgba(0,0,0,.25)', d2: 'rgba(255,255,255,.06)', hi: 'rgba(255,220,150,.08)', w: '#2A4A5A',
+    deco: (g, W, H, t, off) => { for (let y = -(off * 1.3 % 70); y < H; y += 70) [16, W - 16].forEach(x => { const R = g.createRadialGradient(x, y, 1, x, y, 26); R.addColorStop(0, 'rgba(255,200,110,.55)'); R.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = R; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); g.fillStyle = '#FFD890'; g.fillRect(x - 5, y - 1.5, 10, 3); });
+      g.fillStyle = 'rgba(255,255,255,.08)'; for (let y = -(off % 30); y < H; y += 30) g.fillRect(W * .3, y, W * .4, 1); } },
+  { n: '雪之大谷', a: '#F4F8FC', b: '#C8DCEE', d1: 'rgba(110,140,180,.18)', d2: 'rgba(255,255,255,.4)', hi: 'rgba(255,255,255,.6)', w: '#5A9AC8',
+    deco: (g, W, H, t, off) => { for (let y = -(off * .8 % 18); y < H; y += 18) { g.strokeStyle = (Math.floor((y + off * .8) / 18) % 3) ? 'rgba(140,165,200,.22)' : 'rgba(120,150,190,.4)'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= W; x += 10) g.lineTo(x, y + Math.sin(x / 30 + y) * 2); g.stroke(); } } },
+  { n: '上高地的夜晚', a: '#1E2A5A', b: '#0E1636', d1: 'rgba(0,0,0,.25)', d2: 'rgba(80,100,180,.15)', hi: 'rgba(200,220,255,.1)', w: '#2A4A7A',
+    deco: (g, W, H, t, off) => { for (let i = 0; i < 24; i++) { const x = (i * 53 + 17) % W, y = ((i * 97 - off * .3) % H + H) % H, a = .4 + .6 * Math.abs(Math.sin(t * 2 + i)); g.fillStyle = `rgba(255,250,220,${a})`; g.fillRect(x, y, 1.6, 1.6); }
+      for (let i = 0; i < 10; i++) { const x = (i * 71 + Math.sin(t + i) * 14 + W) % W, y = ((i * 131 - off * .6) % H + H) % H, f = .5 + .5 * Math.sin(t * 4 + i); g.fillStyle = `rgba(200,255,140,${.3 * f})`; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.fillStyle = `rgba(230,255,170,${f})`; g.fillRect(x - .8, y - .8, 1.6, 1.6); } } },
+  { n: '金澤金箔屋', a: '#E8B84A', b: '#A8741E', d1: 'rgba(90,50,0,.18)', d2: 'rgba(255,240,180,.14)', hi: 'rgba(255,250,210,.3)', w: '#4FA3A0',
+    deco: (g, W, H, t, off) => { for (let i = 0; i < 14; i++) { const x = (i * 71 + 30) % W, y = ((i * 131 - off) % H + H) % H, a = (Math.sin(t * 3 + i * 2) + 1) / 2; g.save(); g.translate(x, y); g.rotate(t + i); g.globalAlpha = .3 + a * .5; g.fillStyle = '#FFF4C0'; g.fillRect(-4, -4, 8, 8); g.restore(); } g.globalAlpha = 1; } }, // 飄落的金箔
+  { n: '上高地的森林', a: '#6AA060', b: '#2E5E34', d1: 'rgba(10,40,10,.2)', d2: 'rgba(180,230,150,.1)', hi: 'rgba(220,255,200,.14)', w: '#3E9A8A',
+    deco: (g, W, H, t, off) => { g.strokeStyle = 'rgba(160,200,140,.55)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const x = 10 + i * (W - 20) / 5; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y < H * .4; y += 10) g.lineTo(x + Math.sin(y / 14 + t + i) * 4, y); g.stroke(); } // 樹上垂下來的松蘿
+      g.fillStyle = 'rgba(255,255,220,.06)'; for (let i = 0; i < 4; i++) { const x = W * (.1 + i * .25); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 70, H); g.lineTo(x + 40, H); g.fill(); } } },
 ];
 function dsPaint() {
   const g = DS.g, W = DS.W, H = DS.H, t = DS.t;
@@ -3916,7 +3922,7 @@ function dsPaint() {
   for (let r = -2; r < H / rh + 2; r++) { const y = r * rh - off, sh = (r & 1) ? 0 : 17;
     for (let x = -34 + sh; x < W + 34; x += 34) { g.fillStyle = th.d1; g.fillRect(x, y + 15, 28, 5); g.fillStyle = th.d2; g.fillRect(x + 5, y + 10, 18, 5); g.fillStyle = th.hi; g.fillRect(x + 10, y + 7, 8, 3); } }
   if (th.deco) th.deco(g, W, H, t, off);
-  const sg = g.createLinearGradient(0, 0, W, 0); sg.addColorStop(0, 'rgba(50,25,8,.4)'); sg.addColorStop(.1, 'rgba(50,25,8,0)'); sg.addColorStop(.9, 'rgba(50,25,8,0)'); sg.addColorStop(1, 'rgba(50,25,8,.4)'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  const sg = g.createLinearGradient(0, 0, W, 0); sg.addColorStop(0, 'rgba(20,24,30,.35)'); sg.addColorStop(.1, 'rgba(20,24,30,0)'); sg.addColorStop(.9, 'rgba(20,24,30,0)'); sg.addColorStop(1, 'rgba(20,24,30,.35)'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
   // 井底的水
   const wy = H - 14; g.fillStyle = th.w || '#4FA3A0'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, wy + Math.sin(x / 18 + t * 3) * 2.5); g.lineTo(W, H); g.fill();
   g.fillStyle = 'rgba(255,255,255,.5)'; for (let x = (t * 30) % 40; x < W; x += 40) g.fillRect(x, wy + 3 + Math.sin(x / 18 + t * 3) * 2, 10, 2);
@@ -3941,7 +3947,7 @@ function dsPlat(g, pl, t) {
   const rr = (X, Y, W2, H2, r, c, line) => { path(X, Y, W2, H2, r); g.fillStyle = c; g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = 1.6; g.stroke(); } };
   const OL = '#4A2A12';
   g.fillStyle = 'rgba(40,20,5,.3)'; g.fillRect(x + 4, y + h + 1, w - 8, 4);
-  if (pl.type === 'n') { rr(x, y, w, h, 4, '#F2CB8A', OL); rr(x + 2, y + 1.5, w - 4, 3.5, 2, '#FFE6B8'); for (let i = 1; i < 4; i++) { g.fillStyle = '#C9965A'; g.fillRect(x + i * w / 4, y + 6, 1.5, h - 8); } }
+  if (pl.type === 'n') { rr(x, y, w, h, 4, '#D8AC72', OL); rr(x + 2, y + 1.5, w - 4, 3.5, 2, '#F2D2A0'); for (let i = 1; i < 4; i++) { g.fillStyle = '#A87A46'; g.fillRect(x + i * w / 4, y + 6, 1.5, h - 8); } }
   else if (pl.type === 's') { for (let sx = x + 3; sx < x + w - 7; sx += 9) { g.fillStyle = '#E8EDF2'; g.beginPath(); g.moveTo(sx, y + 5); g.lineTo(sx + 4.5, y - 7); g.lineTo(sx + 9, y + 5); g.fill(); g.fillStyle = '#A7B0BA'; g.beginPath(); g.moveTo(sx + 4.5, y - 7); g.lineTo(sx + 9, y + 5); g.lineTo(sx + 4.5, y + 5); g.fill(); g.strokeStyle = '#5A6470'; g.lineWidth = 1; g.beginPath(); g.moveTo(sx, y + 5); g.lineTo(sx + 4.5, y - 7); g.lineTo(sx + 9, y + 5); g.stroke(); }
     rr(x, y + 3, w, h - 3, 4, '#C8413A', OL); rr(x + 2, y + 4.5, w - 4, 2.5, 1, '#EE7A6E'); }
   else if (pl.type === 'cl' || pl.type === 'cr') { const d = pl.type === 'cl' ? -1 : 1; rr(x, y, w, h, 6, '#F6B23E', OL);
@@ -3984,7 +3990,7 @@ function bkCardHTML(me) {
   const list = ((TEAM.st.games || {}).brick || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const cols = ['#E39A84', '#F2A33A', '#4FA3A0', '#8E6BB8', '#F3EEE4'];
   const art = `<svg viewBox="0 0 120 40" class="bkart">${[0, 1, 2].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${8 + c * 21}" y="${3 + r * 8}" width="19" height="6" rx="2" fill="${cols[(r + c) % 5]}" stroke="#5A3A20" stroke-width=".8"/>`).join('')).join('')}<circle cx="78" cy="33" r="3.2" fill="#E8F06A" stroke="#7A8A1A" stroke-width=".8"/></svg>`;
-  return `<div class="tgcard bk"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗接球打磚塊</b><small>左右拖動讓狗狗接住球、把磚塊打掉！掉下來的咖哩、點心吃到會變胖、更好接；芒果變多顆球，辣椒會噴火</small></div>
+  return `<div class="tgcard bk"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗接球打磚塊</b><small>左右拖動讓狗狗接住球、把磚塊打掉！掉下來的飯糰、糰子吃到會變胖、更好接；鯉魚旗變多顆球，七味辣椒會噴火</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>第 ${my.lines} 關・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(BK, 'bkplay', '打磚塊')}
   ${gRank('打磚塊排行榜', list, me, r => `第 ${r.lines} 關`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>`;
@@ -3998,7 +4004,7 @@ const BK_LV = [
   ['GpGpGpGp', 'pGpGpGpG', 'ssssssss', 'tWtWtWtW', 'vvvvvvvv', 'wwwwwwww'],
   ['v.v.v.v.', '.s.s.s.s', 'GGGGGGGG', 'tttttttt', 'p.p.p.p.', '.w.w.w.w', 'WWWWWWWW'],
 ];
-const BK_ITEM = [['🍛', 'fat', 3], ['🥟', 'fat', 3], ['🍮', 'fat', 2], ['🥭', 'multi', 2], ['🌶️', 'fire', 2]];
+const BK_ITEM = [['🍙', 'fat', 3], ['🍡', 'fat', 3], ['🍘', 'fat', 2], ['🎏', 'multi', 2], ['🌶️', 'fire', 2]];
 function bkOpen() {
   if (BK.on) { if (BK.susp) gResume(BK, 'bkov'); return; } BK.susp = false; BK.on = true;
   const ov = document.createElement('div'); ov.className = 'ttov bkov'; ov.id = 'bkov';
@@ -4059,7 +4065,7 @@ function bkEat(it) {
   BK.score += 50; buzz(20); BK.hop = BK.t; sfx(it.k === 'fire' || it.k === 'multi' ? 'power' : 'eat');
   if (it.k === 'fat') { if (BK.fat < 1.9) { BK.fat = Math.min(1.9, BK.fat + .3); bkPop(BK.fat >= 1.9 ? '吃太飽，變成圓滾滾！' : '好吃！變胖了', '#C9601A'); } else bkPop('已經圓滾滾了！', '#C9601A'); BK.fatT = 0; }
   else if (it.k === 'multi') { const add = []; BK.balls.filter(b => !b.held).slice(0, 2).forEach(b => { [-.35, .35].forEach(d => { const a = Math.atan2(b.vy, b.vx) + d; add.push({ x: b.x, y: b.y, vx: Math.cos(a) * BK.spd, vy: Math.sin(a) * BK.spd }); }); }); BK.balls.push(...add.slice(0, 4)); bkPop('芒果！球變多了', '#D98A1E'); }
-  else if (it.k === 'fire') { BK.fire = 7; bkPop('好辣！噴火球', '#C8413A'); }
+  else if (it.k === 'fire') { BK.fire = 7; bkPop('七味好辣！噴火球', '#C8413A'); }
   for (let i = 0; i < 6; i++) BK.fx.push({ x: BK.x, y: bkDogY() - 20, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 100, t: 0, c: '#E8546A', heart: 1 });
   bkHud();
 }
@@ -4105,20 +4111,21 @@ function bkStep(dt) {
 }
 function bkPaint() {
   const g = BK.g, W = BK.W, H = BK.H, t = BK.t, dy = bkDogY();
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#FBEFD9'); bg.addColorStop(1, '#F3DDBF'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  // 窗花格子底紋
-  g.strokeStyle = 'rgba(200,140,80,.13)'; g.lineWidth = 1; for (let y = 0; y < H; y += 28) for (let x = (y / 28 % 2) * 14; x < W; x += 28) { g.beginPath(); g.moveTo(x, y + 14); g.lineTo(x + 14, y); g.lineTo(x + 28, y + 14); g.lineTo(x + 14, y + 28); g.closePath(); g.stroke(); }
-  g.fillStyle = '#C9A04A'; g.fillRect(0, 26, W, 3); g.fillStyle = '#E9D2A6'; g.fillRect(0, 0, W, 26);
-  for (let x = 6; x < W; x += 18) { g.fillStyle = '#D9B26A'; g.beginPath(); g.arc(x + 3, 26, 6, Math.PI, 0); g.fill(); }
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#FBF7EC'); bg.addColorStop(1, '#F2EAD6'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // 障子的格子
+  g.fillStyle = 'rgba(150,110,70,.16)'; for (let x = 0; x < W; x += 30) g.fillRect(x, 0, 1.4, H); for (let y = 29; y < H; y += 22) g.fillRect(0, y, W, 1.4); g.fillStyle = 'rgba(150,110,70,.25)'; for (let x = 0; x < W; x += 120) g.fillRect(x, 0, 3, H);
+  // 上面的欄間（木雕的雲紋）＋鴨居
+  g.fillStyle = '#8A5E3A'; g.fillRect(0, 0, W, 26); g.fillStyle = '#B88A5A'; for (let x = 0; x < W; x += 40) { g.beginPath(); g.ellipse(x + 20, 13, 14, 6, 0, 0, 7); g.fill(); g.fillStyle = '#8A5E3A'; g.beginPath(); g.ellipse(x + 20, 13, 8, 3, 0, 0, 7); g.fill(); g.fillStyle = '#B88A5A'; }
+  g.fillStyle = '#5A3A22'; g.fillRect(0, 26, W, 3);
   // 地板
-  g.fillStyle = '#B8D89A'; g.fillRect(0, dy + 2, W, H - dy); g.fillStyle = '#9CC47A'; for (let x = 0; x < W; x += 6) g.fillRect(x, dy + 2, 3, 2);
+  g.fillStyle = '#D6CE96'; g.fillRect(0, dy + 2, W, H - dy); g.fillStyle = 'rgba(140,130,70,.25)'; for (let yy = dy + 5; yy < H; yy += 3) g.fillRect(0, yy, W, 1); g.fillStyle = '#2E3A2E'; g.fillRect(0, dy + 2, W, 3); // 榻榻米
   // 磚塊
   BK.bricks.forEach(br => { const c = BK_COL[br.k] || BK_COL.p, sh = t - br.hit < .12 ? 2 : 0;
     g.fillStyle = c[1]; g.beginPath(); g.roundRect ? g.roundRect(br.x, br.y + 2, br.w, br.h, 4) : g.rect(br.x, br.y + 2, br.w, br.h); g.fill();
     g.fillStyle = c[0]; g.beginPath(); g.roundRect ? g.roundRect(br.x, br.y + sh, br.w, br.h - 2, 4) : g.rect(br.x, br.y + sh, br.w, br.h - 2); g.fill();
     g.strokeStyle = 'rgba(70,40,20,.55)'; g.lineWidth = 1.2; g.stroke();
     g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(br.x + 4, br.y + 3 + sh, br.w - 8, 2);
-    g.fillStyle = 'rgba(70,40,20,.22)'; const cx = br.x + br.w / 2, cy = br.y + br.h / 2 - 1 + sh; g.beginPath(); g.moveTo(cx, cy - 3.5); g.lineTo(cx + 3.5, cy); g.lineTo(cx, cy + 3.5); g.lineTo(cx - 3.5, cy); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; const cx = br.x + br.w / 2, cy = br.y + br.h / 2 - 1 + sh; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(a) * 2.2, cy + Math.sin(a) * 2.2, 1.6, 0, 7); g.fill(); } // 小小的櫻花紋
     if (br.hard && br.hp > 1) { g.strokeStyle = '#B08A1E'; g.lineWidth = 2; g.strokeRect(br.x + 2.5, br.y + 1.5 + sh, br.w - 5, br.h - 5); }
     else if (br.hard) { g.strokeStyle = 'rgba(70,40,20,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 6, br.y + 2); g.lineTo(cx - 2, cy); g.lineTo(cx - 5, br.y + br.h - 3); g.stroke(); } });
   // 掉下來的食物
@@ -4309,7 +4316,7 @@ function liveGame(only) {
   if ((!only || only === ST) && typeof ST !== 'undefined' && ST.on && !ST.over && ST.score > 0) return [ST, { game: 'street', score: ST.score, lines: ST.lv + 1 }];
   return null;
 }
-const GNAME = { peaks: '經典接龍', tetris: '俄羅斯方塊', tower: '蓋高樓', bubble: '狗狗Bubble', merge: '合合樂', stairs: '下樓梯', brick: '打磚塊', firering: '跳火圈', street: '溜大街', swim: '恆河大胃王' };
+const GNAME = { peaks: '經典接龍', tetris: '俄羅斯方塊', tower: '蓋高樓', bubble: '狗狗Bubble', merge: '合合樂', stairs: '下樓梯', brick: '打磚塊', firering: '跳火圈', street: '溜老街', swim: '黑部湖大胃王' };
 function liveEnd(G0) {
   const l = liveGame(G0); if (!l) return; const [G, body] = l; G.over = true; try { localStorage.removeItem('tydog-pend'); } catch (e) { }
   scoreSubmit(body).then(r => { tToast(`已幫你結算${GNAME[body.game]}：${body.score.toLocaleString()} 分${r.pts ? `・獲得 ${r.pts} 積分` : ''}${r.isBest ? '・刷新最高分！' : ''}`); teamLoad().then(teamPaint); })
@@ -4841,14 +4848,14 @@ function workersHTML(slot) {
 function stCardHTML(me) {
   const list = ((TEAM.st.games || {}).street || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const art = `<svg viewBox="0 0 120 50" class="start"><rect width="120" height="16" fill="#7F8558"/><rect x="10" y="5" width="30" height="7" rx="3" fill="#9A6438"/><rect x="70" y="4" width="22" height="8" rx="4" fill="#4A4A52"/><rect y="16" width="120" height="6" fill="#E8C994"/><rect y="22" width="120" height="22" fill="#A08D70"/><rect y="32" width="120" height="1.5" fill="#F2E6B0" stroke-dasharray="6 6"/><rect x="18" y="24" width="18" height="9" rx="3" fill="#F2C14E"/><rect x="18" y="24" width="18" height="4" rx="2" fill="#3E8A3A"/><rect x="72" y="34" width="30" height="9" rx="2" fill="#E07A1A"/><rect y="44" width="120" height="6" fill="#E8C994"/></svg>`;
-  return `<div class="tgcard st"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗溜印度大街</b><small>嘟嘟車、機車、彩繪大卡車和神牛在大街上來來去去！過了馬路，再踩著小船、竹筏和水牛渡過恆河，把對岸 5 種印度美食都吃到就過關</small></div>
+  return `<div class="tgcard st"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗溜高山老街</b><small>人力車、郵便機車、觀光巴士和飛驒牛在老街上來來去去！過了馬路，再踩著木舟、木筏和大鯉魚渡過宮川，把對岸 5 種高山美食都吃到就過關</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>到第 ${my.lines} 關・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(ST, 'stplay', '溜大街')}
   ${gRank('溜大街排行榜', list, me, r => `第 ${r.lines} 關`, r => `${r.best.toLocaleString()}`, '分', '還沒有人溜過大街，搶第一名吧！')}</div>`;
 }
 const ST = { on: false }, ST_COLS = 9, ST_ROWS = 13, ST_HOME = [0, 2, 4, 6, 8], ST_TIME = 35;
 // 每一列：種類、方向、速度（格/秒）、長度、間距
-const ST_FOOD = [['🍛', '咖哩'], ['🫓', '烤餅'], ['🥟', '咖哩角'], ['☕', '日本綠茶'], ['🥭', '呉羽梨汁']];
+const ST_FOOD = [['🍡', '御手洗糰子'], ['🍣', '飛驒牛握壽司'], ['🍘', '仙貝'], ['🍵', '抹茶'], ['🍶', '甘酒']];
 const ST_LANES = {
   1: { k: 'boat', d: 1, v: 1.1, len: 3, gap: 3 }, 2: { k: 'buff', d: -1, v: .9, len: 2, gap: 2.5, dive: 1 }, 3: { k: 'raft', d: 1, v: 1.8, len: 4, gap: 3.5 },
   4: { k: 'boat', d: -1, v: 1.3, len: 2, gap: 3 }, 5: { k: 'buff', d: 1, v: 1, len: 3, gap: 3, dive: 1 },
@@ -4883,7 +4890,7 @@ function stLevel(n) {
   ST.lv = n; ST.homes = ST_HOME.map(() => false); ST.objs = {};
   const sp = 1 + n * .14;
   Object.entries(ST_LANES).forEach(([r, L]) => { const arr = []; const per = L.len + L.gap; let x = Math.random() * per; while (x < ST_COLS + per) { arr.push({ x, ph: Math.random() * 6 }); x += per + (Math.random() - .5) * .8; } ST.objs[r] = { L: { ...L, v: L.v * sp }, arr, span: Math.ceil((ST_COLS + per) / per) * per }; });
-  stSpawn(); stHud(); stPop(n ? `第 ${n + 1} 關` : '把 5 種印度美食都吃到！', '#2F4A7A', true);
+  stSpawn(); stHud(); stPop(n ? `第 ${n + 1} 關` : '把 5 種高山美食都吃到！', '#2F4A7A', true);
 }
 function stSpawn() { ST.p = { c: 4, r: 12, x: 4, hop: 0, dir: 1, dead: 0 }; ST.timer = ST_TIME; ST.best = 12; }
 function stHud() { const s = $('#stscore'); if (!s) return; s.textContent = ST.score.toLocaleString(); $('#stlv').textContent = ST.lv + 1; $('#stlife').textContent = '❤'.repeat(Math.max(0, ST.lives)) || '—'; }
@@ -4906,7 +4913,7 @@ function stMove(d) {
 }
 function stDie(why) {
   const p = ST.p; if (p.dead) return; p.dead = 1.1; ST.lives--; buzz([60, 40, 60]); if (ST.lives > 0) sfx(why === 'water' || why === 'far' ? 'splash' : 'hit'); stHud();
-  stPop({ car: '被叭叭了！', water: '噗通！掉進恆河', far: '被沖走了！', time: '時間到了！', 滿了: '這道已經吃過了' }[why] || '哎呀！', '#C8413A');
+  stPop({ car: '被叭叭了！', water: '噗通！掉進宮川', far: '被沖走了！', time: '時間到了！', 滿了: '這道已經吃過了' }[why] || '哎呀！', '#C8413A');
   for (let k = 0; k < 8; k++) ST.fx.push({ x: (p.x + .5) * ST.C, y: (p.r + .5) * ST.C, vx: (Math.random() - .5) * 140, vy: (Math.random() - .5) * 140, t: 0, c: why === 'water' ? '#9AD6F0' : '#FFE27A' });
   if (ST.lives > 0) setTimeout(() => mnCheer('street'), 800);
 }
@@ -4926,33 +4933,31 @@ function stStep(dt) {
 }
 function stPaint() {
   const g = ST.g, C = ST.C, W = ST.W, t = ST.t;
-  // 對岸台階（ghat）
-  g.fillStyle = '#E8C994'; g.fillRect(0, 0, W, C); g.fillStyle = '#D6B07A'; for (let i = 0; i < 3; i++) g.fillRect(0, C * (.25 + i * .25), W, 2);
-  ST_HOME.forEach((c, i) => { const x = c * C, y = 0; g.fillStyle = '#C2735E'; g.fillRect(x + 2, y + 2, C - 4, C - 4); g.fillStyle = '#F6EBDD'; g.beginPath(); g.ellipse(x + C / 2, y + C * .66, C * .4, C * .2, 0, 0, 7); g.fill(); g.fillStyle = '#E2D2BC'; g.beginPath(); g.ellipse(x + C / 2, y + C * .66, C * .28, C * .12, 0, 0, 7); g.fill();
-    if (ST.homes[i]) { const sp = dogSprite(ST.dog, 'a'), k = C * .8 / sp.w; g.drawImage(sp.cv, x + C * .1, y + C * .6 - sp.h * k, sp.w * k, sp.h * k); } else { g.font = `${Math.round(C * .56)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ST_FOOD[i][0], x + C / 2, y + C * .5 + Math.sin(t * 3 + i) * 1.5); } });
-  // 恆河（混濁的河水、漂著花瓣落葉跟泡沫）
+  // 對岸：高山老街的店面（深色木格子、暖簾），美食擺在店門口
   const hh = i => { let v = Math.imul(i ^ 0x9E37, 0x85EBCA6B); v ^= v >>> 13; v = Math.imul(v, 0xC2B2AE35); return ((v ^ v >>> 16) >>> 0) / 4294967296; };
-  for (let r = 1; r <= 5; r++) { g.fillStyle = r % 2 ? '#7F8558' : '#78804F'; g.fillRect(0, r * C, W, C); }
-  g.fillStyle = 'rgba(120,96,58,.35)'; for (let i = 0; i < 26; i++) { const r = 1 + Math.floor(hh(i) * 5), dir = r % 2 ? 1 : -1, x = ((hh(i + 50) * W + t * 10 * dir) % (W + 60) + W + 60) % (W + 60) - 30; g.beginPath(); g.ellipse(x, (r + hh(i + 90)) * C, 14 + hh(i + 7) * 18, 4 + hh(i + 8) * 4, 0, 0, 7); g.fill(); }
-  g.strokeStyle = 'rgba(214,204,160,.45)'; g.lineWidth = 1.5;
+  g.fillStyle = '#3A2618'; g.fillRect(0, 0, W, C); g.fillStyle = '#5A3A24'; for (let x = 0; x < W; x += 4) g.fillRect(x, 0, 1.5, C); g.fillStyle = '#2A1C12'; g.fillRect(0, 0, W, C * .14);
+  ST_HOME.forEach((c, i) => { const x = c * C, y = 0, nc = ['#2E3E6E', '#6E2A26', '#2E5A3E', '#5A3A6E', '#7A5A2A'][i]; g.fillStyle = '#F4E8CC'; g.fillRect(x + 2, y + C * .14, C - 4, C * .86); g.fillStyle = nc; g.fillRect(x + 2, y + C * .14, C - 4, C * .3); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x + C / 2, y + C * .29, C * .07, 0, 7); g.fill(); g.fillStyle = '#1E1610'; g.fillRect(x + C * .35, y + C * .14, 1, C * .3); g.fillRect(x + C * .65, y + C * .14, 1, C * .3);
+    g.fillStyle = '#B8A890'; g.beginPath(); g.ellipse(x + C / 2, y + C * .8, C * .36, C * .1, 0, 0, 7); g.fill();
+    if (ST.homes[i]) { const sp = dogSprite(ST.dog, 'a'), k = C * .8 / sp.w; g.drawImage(sp.cv, x + C * .1, y + C * .82 - sp.h * k, sp.w * k, sp.h * k); } else { g.font = `${Math.round(C * .5)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ST_FOOD[i][0], x + C / 2, y + C * .62 + Math.sin(t * 3 + i) * 1.5); } });
+  // 宮川：清澈的綠色河水，河底的石頭、游來游去的小鯉魚、漂流的櫻花瓣
+  for (let r = 1; r <= 5; r++) { g.fillStyle = r % 2 ? '#4E9A92' : '#48928A'; g.fillRect(0, r * C, W, C); }
+  g.fillStyle = 'rgba(30,70,60,.25)'; for (let i = 0; i < 30; i++) { const r = 1 + Math.floor(hh(i) * 5); g.beginPath(); g.ellipse(hh(i + 50) * W, (r + hh(i + 90)) * C, 4 + hh(i + 7) * 6, 2 + hh(i + 8) * 2, 0, 0, 7); g.fill(); } // 河底的石頭
+  for (let i = 0; i < 6; i++) { const r = 1 + Math.floor(hh(i + 700) * 5), dir = hh(i + 710) < .5 ? 1 : -1, x = ((hh(i + 720) * W + t * 12 * dir) % (W + 40) + W + 40) % (W + 40) - 20, y = (r + .3 + hh(i + 730) * .4) * C, c = ['#E8603A', '#F4F0E6', '#E8A83A'][i % 3];
+    g.globalAlpha = .55; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 6, 2.4, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - dir * 5, y); g.lineTo(x - dir * 9, y - 2.4); g.lineTo(x - dir * 9, y + 2.4); g.fill(); g.globalAlpha = 1; } // 鯉魚
+  g.strokeStyle = 'rgba(220,245,240,.45)'; g.lineWidth = 1.5;
   for (let r = 1; r <= 5; r++) for (let x = ((t * 14 * (r % 2 ? 1 : -1)) % 46) - 46; x < W + 46; x += 46) { g.beginPath(); g.moveTo(x, (r + .72) * C); g.quadraticCurveTo(x + 8, (r + .62) * C, x + 16, (r + .72) * C); g.stroke(); }
-  for (let i = 0; i < 34; i++) { const r = 1 + Math.floor(hh(i + 200) * 5), dir = r % 2 ? 1 : -1, sp = 8 + hh(i + 260) * 10, x = ((hh(i + 300) * W + t * sp * dir) % (W + 20) + W + 20) % (W + 20) - 10, y = (r + .1 + hh(i + 400) * .8) * C + Math.sin(t * 2 + i) * 1.2, k = hh(i + 500);
-    if (k < .35) { g.fillStyle = k < .2 ? '#F2A33A' : '#E8C23A'; g.fillRect(x, y, 3, 3); g.fillRect(x + 3, y + 1, 2, 2); }
-    else if (k < .6) { g.fillStyle = '#5E6A2E'; g.beginPath(); g.ellipse(x, y, 4, 1.8, hh(i + 600) * 3, 0, 7); g.fill(); }
-    else if (k < .85) { g.fillStyle = 'rgba(236,230,206,.7)'; g.beginPath(); g.arc(x, y, 1.6 + hh(i + 700) * 1.6, 0, 7); g.arc(x + 3, y + 1, 1.4, 0, 7); g.fill(); }
-    else { g.fillStyle = '#6B5136'; g.fillRect(x, y, 7, 2); } }
-  // 中間的安全島（寺廟台階）
-  g.fillStyle = '#E8C994'; g.fillRect(0, 6 * C, W, C); g.fillStyle = '#F2A33A'; for (let x = C / 2; x < W; x += C * 1.5) { g.beginPath(); g.arc(x, 6 * C + C * .3, 3, 0, 7); g.fill(); } g.fillStyle = '#D6B07A'; g.fillRect(0, 6 * C + C * .75, W, 2);
-  // 馬路（塵土飛揚的土灰色街道）
-  g.fillStyle = '#A08D70'; g.fillRect(0, 7 * C, W, C * 5);
-  for (let i = 0; i < 40; i++) { g.fillStyle = i % 3 ? 'rgba(176,154,118,.45)' : 'rgba(110,98,84,.35)'; g.beginPath(); g.ellipse(hh(i + 800) * W, (7 + hh(i + 850) * 5) * C, 8 + hh(i + 900) * 22, 3 + hh(i + 950) * 5, 0, 0, 7); g.fill(); }
-  g.fillStyle = 'rgba(84,72,60,.55)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(hh(i + 1000) * W, (7.2 + hh(i + 1050) * 4.6) * C, 5 + hh(i + 1100) * 4, 2.5, 0, 0, 7); g.fill(); }
-  g.fillStyle = 'rgba(226,212,178,.55)'; for (let r = 8; r <= 11; r++) for (let x = 6, j = 0; x < W; x += 26, j++) if (hh(r * 40 + j) > .3) g.fillRect(x, r * C - 1, 6 + hh(r * 90 + j) * 8, 2);
-  g.fillStyle = 'rgba(214,190,150,.5)'; g.fillRect(0, 7 * C, W, 3); g.fillRect(0, 12 * C - 3, W, 3);
-  g.fillStyle = 'rgba(222,204,166,.55)'; for (let i = 0; i < 18; i++) { const x = ((hh(i + 1200) * W + t * (10 + hh(i + 1250) * 14)) % (W + 10)) - 5, y = (7 + hh(i + 1300) * 5) * C + Math.sin(t * 1.5 + i) * 3; g.fillRect(x, y, 2, 2); }
-  // 起點人行道（土路）
-  g.fillStyle = '#CDAE80'; g.fillRect(0, 12 * C, W, C); g.fillStyle = '#B8976A'; for (let x = 0; x < W; x += C) g.fillRect(x, 12 * C, 1, C);
-  g.fillStyle = 'rgba(150,120,84,.45)'; for (let i = 0; i < 14; i++) g.fillRect(hh(i + 1400) * W, (12.15 + hh(i + 1450) * .7) * C, 3, 2);
+  for (let i = 0; i < 26; i++) { const r = 1 + Math.floor(hh(i + 200) * 5), dir = r % 2 ? 1 : -1, sp = 8 + hh(i + 260) * 10, x = ((hh(i + 300) * W + t * sp * dir) % (W + 20) + W + 20) % (W + 20) - 10, y = (r + .1 + hh(i + 400) * .8) * C + Math.sin(t * 2 + i) * 1.2; g.fillStyle = i % 2 ? '#F8C8D6' : '#FBDCE4'; g.beginPath(); g.ellipse(x, y, 2.2, 1.3, i, 0, 7); g.fill(); }
+  // 中間的河岸步道（石板＋紅色的中橋欄杆柱）
+  g.fillStyle = '#B8B2A6'; g.fillRect(0, 6 * C, W, C); g.strokeStyle = 'rgba(110,104,96,.5)'; g.lineWidth = 1; for (let x = 0; x < W; x += C * .7) { g.beginPath(); g.moveTo(x, 6 * C); g.lineTo(x, 7 * C); g.stroke(); } g.beginPath(); g.moveTo(0, 6.5 * C); g.lineTo(W, 6.5 * C); g.stroke();
+  for (let x = C * .35; x < W; x += C * 1.5) { g.fillStyle = '#C8392A'; g.fillRect(x - 2, 6 * C + 2, 4, C * .32); g.fillStyle = '#E8C04A'; g.beginPath(); g.arc(x, 6 * C + 2, 2.6, 0, 7); g.fill(); }
+  // 老街的石板路
+  g.fillStyle = '#8E8A84'; g.fillRect(0, 7 * C, W, C * 5);
+  g.strokeStyle = 'rgba(70,66,62,.35)'; g.lineWidth = 1; for (let r = 7; r < 12; r++) for (let k = 0; k < 2; k++) { const y = (r + k * .5) * C; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = ((r + k) % 2) * C * .45; x < W; x += C * .9) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + C * .5); g.stroke(); } }
+  g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 30; i++) g.fillRect(hh(i + 800) * W, (7 + hh(i + 850) * 5) * C, 6 + hh(i + 900) * 8, 1.5);
+  g.fillStyle = 'rgba(240,236,226,.6)'; for (let r = 8; r <= 11; r++) for (let x = 6; x < W; x += 26) g.fillRect(x, r * C - 1, 10, 2);
+  g.fillStyle = '#6E7A80'; g.fillRect(0, 7 * C, W, 3); g.fillRect(0, 12 * C - 3, W, 3); // 路邊的水溝
+  // 起點：町家前的木頭走廊
+  g.fillStyle = '#6A4428'; g.fillRect(0, 12 * C, W, C); g.fillStyle = '#4A2E1A'; for (let x = 0; x < W; x += C * .5) g.fillRect(x, 12 * C, 1.4, C); g.fillStyle = 'rgba(255,220,170,.15)'; g.fillRect(0, 12 * C, W, 2);
   // 河上和路上的東西
   Object.entries(ST.objs).forEach(([r, o]) => { r = +r; o.arr.forEach(it => { const a = ((it.x % o.span) + o.span) % o.span - o.L.gap; stObj(g, o.L, a * C, r * C, o.L.len * C, it, t); }); });
   // 狗狗
@@ -4966,17 +4971,38 @@ function stPaint() {
 function stObj(g, L, x, y, w, it, t) {
   const C = ST.C, P = (a, b, ww, hh, c, r = 3) => { g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(a, b, ww, hh, r); else g.rect(a, b, ww, hh); g.fill(); };
   const flip = L.d < 0; g.save(); if (flip) { g.translate(x + w / 2, 0); g.scale(-1, 1); g.translate(-(x + w / 2), 0); }
-  if (L.k === 'boat') { P(x + 2, y + C * .25, w - 4, C * .5, '#8A5A34', 10); P(x + 6, y + C * .3, w - 12, C * .12, '#B07A44', 4); P(x + w * .35, y + C * .1, w * .3, C * .2, '#E0607A', 4); P(x + w * .35, y + C * .1, w * .3, C * .06, '#F2C14E', 2); }
-  else if (L.k === 'raft') { for (let i = 0; i < 5; i++) P(x + 3, y + C * (.2 + i * .12), w - 6, C * .1, i % 2 ? '#C9A04A' : '#B08A3A', 4); P(x + w * .2, y + C * .18, 3, C * .64, '#7A5A24', 1); P(x + w * .75, y + C * .18, 3, C * .64, '#7A5A24', 1); }
-  else if (L.k === 'buff') { const dv = stDived(it), k = (t * .9 + it.ph) % 6, sink = dv ? 1 : k > 4 ? (k - 4) / .6 : 0;
-    for (let i = 0; i < w / C; i++) { const bx = x + i * C; g.globalAlpha = 1 - sink * .8; P(bx + C * .1, y + C * (.3 + sink * .15), C * .8, C * .45, '#4A4A52', 10); P(bx + C * .62, y + C * .22, C * .26, C * .3, '#3A3A42', 8); g.strokeStyle = '#E8E2D6'; g.lineWidth = 2; g.beginPath(); g.arc(bx + C * .75, y + C * .26, C * .14, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.globalAlpha = 1;
+  if (L.k === 'boat') { // 木舟（船頭撐著竹竿）
+    P(x + 2, y + C * .34, w - 4, C * .4, '#6E4A2E', 10); P(x + 5, y + C * .36, w - 10, C * .12, '#A87A4E', 4); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 6, y + C * .72, w - 12, 1.5);
+    const bx = x + w * .7; P(bx - C * .1, y + C * .12, C * .2, C * .24, '#3A4A6A', 3); g.fillStyle = '#F2D8B8'; g.beginPath(); g.arc(bx, y + C * .1, C * .08, 0, 7); g.fill(); g.fillStyle = '#C8A060'; g.beginPath(); g.moveTo(bx - C * .16, y + C * .08); g.lineTo(bx, y - C * .02); g.lineTo(bx + C * .16, y + C * .08); g.fill();
+    g.strokeStyle = '#A88A4A'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx - C * .3, y + C * .9); g.lineTo(bx + C * .1, y - C * .05); g.stroke(); }
+  else if (L.k === 'raft') { for (let i = 0; i < 5; i++) P(x + 3, y + C * (.2 + i * .12), w - 6, C * .1, i % 2 ? '#C8A26A' : '#A88450', 4); g.fillStyle = '#6A4A2A'; for (let i = 0; i < 5; i++) g.fillRect(x + 3 + i * (w - 6) / 4.4, y + C * .22, 1.2, C * .5); P(x + w * .2, y + C * .18, 3, C * .64, '#5A3A1E', 1); P(x + w * .75, y + C * .18, 3, C * .64, '#5A3A1E', 1); }
+  else if (L.k === 'buff') { const dv = stDived(it), k = (t * .9 + it.ph) % 6, sink = dv ? 1 : k > 4 ? (k - 4) / .6 : 0; // 大錦鯉：背上可以站，會潛下去
+    for (let i = 0; i < w / C; i++) { const bx = x + i * C, c = i % 2 ? '#F4F0E6' : '#E8603A'; g.globalAlpha = 1 - sink * .8; const yy = y + C * (.5 + sink * .15);
+      g.fillStyle = c; g.beginPath(); g.ellipse(bx + C * .5, yy, C * .42, C * .2, 0, 0, 7); g.fill(); g.fillStyle = i % 2 ? '#E8603A' : '#F4F0E6'; g.beginPath(); g.ellipse(bx + C * .42, yy - C * .04, C * .16, C * .1, 0, 0, 7); g.fill();
+      g.fillStyle = c; g.beginPath(); g.moveTo(bx + C * .1, yy); g.lineTo(bx - C * .06, yy - C * .16 + Math.sin(t * 8 + i) * 2); g.lineTo(bx - C * .06, yy + C * .16 + Math.sin(t * 8 + i) * 2); g.fill();
+      if (i === Math.floor(w / C) - 1) { g.fillStyle = '#1E1610'; g.fillRect(bx + C * .78, yy - C * .06, 2, 2); g.strokeStyle = '#F2D8B8'; g.lineWidth = 1; g.beginPath(); g.moveTo(bx + C * .9, yy + C * .04); g.lineTo(bx + C * 1.02, yy + C * .12); g.stroke(); }
+      g.globalAlpha = 1;
       if (sink > .5) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(bx + C * (.3 + j * .2), y + C * .45 - ((t * 2 + j) % 1) * C * .3, 2, 0, 7); g.fill(); } } } }
-  else if (L.k === 'tuk') { P(x + C * .08, y + C * .28, C * .84, C * .46, '#F2C14E', 6); P(x + C * .08, y + C * .2, C * .84, C * .2, '#2E6E3A', 5); P(x + C * .55, y + C * .34, C * .3, C * .18, '#BFE3F2', 3); g.fillStyle = '#222'; [.25, .78].forEach(k => { g.beginPath(); g.arc(x + C * k, y + C * .76, C * .1, 0, 7); g.fill(); }); }
-  else if (L.k === 'moto') { P(x + C * .15, y + C * .5, C * .7, C * .16, '#C8413A', 4); g.fillStyle = '#222'; [.24, .76].forEach(k => { g.beginPath(); g.arc(x + C * k, y + C * .72, C * .12, 0, 7); g.fill(); }); P(x + C * .38, y + C * .24, C * .2, C * .28, '#2F4A7A', 4); g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(x + C * .48, y + C * .2, C * .1, 0, 7); g.fill(); }
-  else if (L.k === 'truck') { P(x + 2, y + C * .14, w * .72, C * .62, '#E07A1A', 4); for (let i = 0; i < 6; i++) P(x + 6 + i * w * .11, y + C * .22, w * .07, C * .1, ['#2F7FB8', '#E0607A', '#3E8A3A'][i % 3], 2); P(x + 6, y + C * .5, w * .64, C * .06, '#F2C14E', 1); P(x + w * .74, y + C * .26, w * .24, C * .5, '#2F6FB0', 4); P(x + w * .82, y + C * .3, w * .12, C * .16, '#BFE3F2', 2); g.fillStyle = '#222'; [.15, .5, .86].forEach(k => { g.beginPath(); g.arc(x + w * k, y + C * .8, C * .11, 0, 7); g.fill(); }); }
-  else if (L.k === 'cow') { const s = C / 60, ph = Math.floor(t * 4) % 2; P(x + 8 * s, y + 18 * s, 38 * s, 22 * s, '#F6F1E8', 6); P(x + 40 * s, y + 12 * s, 16 * s, 16 * s, '#F6F1E8', 5); P(x + 50 * s, y + 20 * s, 7 * s, 7 * s, '#EDB9A8', 3); P(x + 41 * s, y + 6 * s, 3 * s, 8 * s, '#E0607A', 1); P(x + 51 * s, y + 6 * s, 3 * s, 8 * s, '#4FA3A0', 1); P(x + 24 * s, y + 14 * s, 10 * s, 6 * s, '#F6F1E8', 3);
-    g.fillStyle = '#2A1E16'; g.fillRect(x + 47 * s, y + 16 * s, 2 * s, 2 * s); [[12, 0], [20, 1], [34, 1], [40, 0]].forEach(([lx, o]) => P(x + (lx + (ph === o ? 2 : -2)) * s, y + 38 * s, 4 * s, 12 * s, '#DCD2C2', 1)); g.fillStyle = '#F2A33A'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x + (38 + i * 2) * s, y + (26 + i * 2) * s, 2 * s, 0, 7); g.fill(); } }
-  else if (L.k === 'rick') { P(x + C * .1, y + C * .2, C * .5, C * .4, '#3E8A3A', 6); P(x + C * .14, y + C * .34, C * .42, C * .22, '#F2C14E', 4); g.strokeStyle = '#333'; g.lineWidth = 2; [.22, .5, .82].forEach(k => { g.beginPath(); g.arc(x + C * k, y + C * .72, C * .12, 0, 7); g.stroke(); }); P(x + C * .62, y + C * .5, C * .26, C * .06, '#333', 2); g.fillStyle = '#E07A1A'; g.beginPath(); g.arc(x + C * .78, y + C * .3, C * .09, 0, 7); g.fill(); }
+  else if (L.k === 'tuk') { // 人力車：黑色車篷、紅色座墊、大木輪，車伕穿法被
+    g.strokeStyle = '#2A2228'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + C * .5, y + C * .62); g.lineTo(x + C * .98, y + C * .66); g.stroke();
+    P(x + C * .1, y + C * .34, C * .42, C * .3, '#B8282E', 4); P(x + C * .08, y + C * .16, C * .4, C * .22, '#1E1A1C', 8); g.fillStyle = '#2A2228'; g.beginPath(); g.arc(x + C * .3, y + C * .72, C * .2, 0, 7); g.fill(); g.fillStyle = '#C8A26A'; g.beginPath(); g.arc(x + C * .3, y + C * .72, C * .15, 0, 7); g.fill(); g.strokeStyle = '#6A4A2A'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI; g.beginPath(); g.moveTo(x + C * .3 - Math.cos(a) * C * .15, y + C * .72 - Math.sin(a) * C * .15); g.lineTo(x + C * .3 + Math.cos(a) * C * .15, y + C * .72 + Math.sin(a) * C * .15); g.stroke(); }
+    const ph = Math.floor(t * 6) % 2; P(x + C * .7, y + C * .3, C * .16, C * .3, '#2E3E6E', 3); g.fillStyle = '#F2D8B8'; g.beginPath(); g.arc(x + C * .78, y + C * .24, C * .08, 0, 7); g.fill(); g.fillStyle = '#F4F0E6'; g.fillRect(x + C * .7, y + C * .17, C * .16, C * .04); g.fillStyle = '#1E1A1C'; g.fillRect(x + C * (.71 + ph * .05), y + C * .6, C * .05, C * .2); g.fillRect(x + C * (.81 - ph * .05), y + C * .6, C * .05, C * .2); }
+  else if (L.k === 'moto') { // 紅色的郵便機車
+    P(x + C * .16, y + C * .48, C * .68, C * .16, '#D8302A', 4); P(x + C * .64, y + C * .34, C * .2, C * .2, '#D8302A', 4); g.fillStyle = '#222'; [.24, .76].forEach(k => { g.beginPath(); g.arc(x + C * k, y + C * .72, C * .12, 0, 7); g.fill(); g.fillStyle = '#BBB'; g.beginPath(); g.arc(x + C * k, y + C * .72, C * .04, 0, 7); g.fill(); g.fillStyle = '#222'; });
+    P(x + C * .12, y + C * .36, C * .2, C * .14, '#C8282A', 2); g.fillStyle = '#F4F0E6'; g.fillRect(x + C * .17, y + C * .4, C * .1, 1.5); g.fillRect(x + C * .215, y + C * .38, 1.5, C * .08); // 後面的郵箱 〒
+    P(x + C * .38, y + C * .22, C * .2, C * .28, '#2E3E6E', 4); g.fillStyle = '#F4F0E6'; g.beginPath(); g.arc(x + C * .48, y + C * .18, C * .1, 0, 7); g.fill(); }
+  else if (L.k === 'truck') { // 觀光巴士（白底、紅綠色帶）
+    P(x + 2, y + C * .14, w - 4, C * .62, '#F4F2EC', 6); P(x + 2, y + C * .48, w - 4, C * .08, '#C8302A', 1); P(x + 2, y + C * .56, w - 4, C * .05, '#2E7A4A', 1);
+    for (let i = 0; i < 5; i++) P(x + 6 + i * (w - 14) / 5, y + C * .22, (w - 14) / 5 - 3, C * .2, '#5A8AAE', 2); P(x + w - C * .2, y + C * .22, C * .14, C * .26, '#7AAACE', 2); g.fillStyle = '#FFE08A'; g.fillRect(x + w - 5, y + C * .62, 3, 3);
+    g.fillStyle = '#222'; [.18, .78].forEach(k => { g.beginPath(); g.arc(x + w * k, y + C * .78, C * .11, 0, 7); g.fill(); }); }
+  else if (L.k === 'cow') { const s = C / 60, ph = Math.floor(t * 4) % 2, B = '#2A2220', B2 = '#3E3430'; // 飛驒牛：黑色和牛
+    [[12, 0], [20, 1], [34, 1], [40, 0]].forEach(([lx, o]) => P(x + (lx + (ph === o ? 2 : -2)) * s, y + 36 * s, 5 * s, 14 * s, B, 1));
+    P(x + 6 * s, y + 18 * s, 40 * s, 22 * s, B, 8); P(x + 8 * s, y + 20 * s, 34 * s, 6 * s, B2, 4); P(x + 40 * s, y + 12 * s, 16 * s, 16 * s, B, 5); P(x + 50 * s, y + 20 * s, 7 * s, 7 * s, '#5A4A44', 3);
+    P(x + 42 * s, y + 7 * s, 2.5 * s, 7 * s, '#D8CCB0', 1); P(x + 51 * s, y + 7 * s, 2.5 * s, 7 * s, '#D8CCB0', 1); g.fillStyle = '#FFFFFF'; g.fillRect(x + 47 * s, y + 16 * s, 2 * s, 2 * s);
+    g.strokeStyle = B; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(x + 7 * s, y + 22 * s); g.quadraticCurveTo(x, y + 26 * s, x + 2 * s, y + 34 * s); g.stroke(); }
+  else if (L.k === 'rick') { // 腳踏車（前面有竹籃）
+    g.strokeStyle = '#333'; g.lineWidth = 2; [.22, .8].forEach(k => { g.beginPath(); g.arc(x + C * k, y + C * .72, C * .15, 0, 7); g.stroke(); }); g.strokeStyle = '#2E7A9A'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + C * .22, y + C * .72); g.lineTo(x + C * .45, y + C * .52); g.lineTo(x + C * .72, y + C * .52); g.lineTo(x + C * .8, y + C * .72); g.moveTo(x + C * .45, y + C * .52); g.lineTo(x + C * .5, y + C * .72); g.stroke();
+    P(x + C * .74, y + C * .38, C * .18, C * .14, '#C8A060', 2); P(x + C * .38, y + C * .2, C * .16, C * .3, '#E8607A', 4); g.fillStyle = '#F2D8B8'; g.beginPath(); g.arc(x + C * .46, y + C * .16, C * .08, 0, 7); g.fill(); g.fillStyle = '#3A2A22'; g.beginPath(); g.arc(x + C * .46, y + C * .13, C * .08, Math.PI, 0); g.fill(); }
   g.restore();
 }
 function stLoop() { if (!ST.on) return; const now = performance.now(), dt = Math.min(.033, (now - ST.last) / 1000); ST.last = now; if (!ST.pause && !ST.over) stStep(dt); stPaint(); ST.raf = requestAnimationFrame(stLoop); }
@@ -5449,7 +5475,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
 
 /* ================= 小遊戲：恆河大胃王（大魚吃小魚：吃比你小的，躲比你大的） ================= */
 // [emoji, 名稱, 大小等級, 分數]
-const SW_T = [['🦐', '小蝦', 1, 10], ['🐟', '小魚', 2, 20], ['🐸', '青蛙', 3, 35], ['🦆', '鴨子', 4, 55], ['🐢', '烏龜', 5, 80], ['🐡', '河豚', 6, 110], ['🐬', '恆河豚', 7, 150], ['🐊', '鱷魚', 8, 220], ['🐘', '山車', 9, 320]];
+const SW_T = [['🦐', '小蝦', 1, 10], ['🐟', '岩魚', 2, 20], ['🐸', '森青蛙', 3, 35], ['🦆', '上高地的鴨子', 4, 55], ['🐢', '烏龜', 5, 80], ['🐠', '虹鱒', 6, 110], ['🦦', '水獺', 7, 150], ['🐲', '小龍', 8, 220], ['🐉', '黑部龍神', 9, 320]];
 function swCardHTML(me) {
   const list = ((TEAM.st.games || {}).swim || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot);
   const art = `<svg viewBox="0 0 120 50" class="frart"><rect width="120" height="50" fill="#7FA48E"/><rect y="42" width="120" height="8" fill="#C9B48A"/><path d="M0 8q15-5 30 0t30 0t30 0t30 0" stroke="#C8DCC8" stroke-width="2" fill="none"/>
@@ -5459,10 +5485,10 @@ function swCardHTML(me) {
     <g transform="translate(52 22)"><rect x="0" y="6" width="16" height="6" fill="#D98E3A"/><rect x="12" y="2" width="6" height="7" fill="#D98E3A"/><rect x="12" y="0" width="2" height="3" fill="#D98E3A"/><rect x="16" y="0" width="2" height="3" fill="#D98E3A"/><rect x="15" y="4" width="1.4" height="1.4" fill="#2A1A0A"/><rect x="-3" y="5" width="3" height="2" fill="#D98E3A"/><rect x="1" y="12" width="2" height="3" fill="#B8702A"/><rect x="12" y="12" width="2" height="3" fill="#B8702A"/><rect x="1" y="7" width="13" height="2" fill="#F6E6C8"/></g>
     <g transform="translate(84 28)"><path d="M0 4h22q4 0 6-2v4q-2 2-6 2H2z" fill="#5E7A3A"/><rect x="2" y="2" width="16" height="3" fill="#6E8A44"/><rect x="22" y="3" width="1.4" height="1.4" fill="#F2E6A0"/><path d="M0 6l-6 2 6 1z" fill="#5E7A3A"/></g>
     <g fill="rgba(255,255,255,.6)"><circle cx="76" cy="20" r="1.2"/><circle cx="79" cy="15" r="1.6"/><circle cx="48" cy="12" r="1"/></g></svg>`;
-  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>恆河大胃王</b><small>狗狗跳進恆河游泳！手指拖著狗狗游，吃掉比你小的小蝦、小魚、青蛙…越吃越大隻；碰到比你大的鱷魚、山車就會被咬一口。漂來的蓮花能讓你 4 秒無敵・小心河上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
+  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>黑部湖大胃王</b><small>狗狗跳進翡翠綠的黑部湖游泳！手指拖著狗狗游，吃掉比你小的小蝦、岩魚、青蛙…越吃越大隻；碰到比你大的小龍、黑部龍神就會被咬一口。漂來的櫻花能讓你 4 秒無敵・小心河上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>最大長到 ${SW_T[Math.min(8, Math.max(0, my.lines - 1))][1]} 等級・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(SW, 'swplay', '游')}
-  ${gRank('恆河大胃王排行榜', list, me, r => `長到 ${SW_T[Math.min(8, Math.max(0, r.lines - 1))][1]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人下水過，搶第一名吧！')}</div>`;
+  ${gRank('黑部湖大胃王排行榜', list, me, r => `長到 ${SW_T[Math.min(8, Math.max(0, r.lines - 1))][1]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人下水過，搶第一名吧！')}</div>`;
 }
 const SW = { on: false }, SW_EMO = {};
 // emoji 先畫在小畫布上存起來，之後每一格只要貼圖，手機上比較順
@@ -5541,7 +5567,7 @@ function swStep(dt) {
     const oy = o.y + Math.sin(o.ph) * (o.amp || SW.U * .5);
     if (o.k === 'junk') { if (Math.hypot(o.x - SW.x, oy - SW.y) < R + SW.U * .9 && SW.shield <= 0) { o.done = true; SW.sick = (SW.sick || 0) + 1; SW.sickT = SW.t; sfx('hit'); buzz([30, 30, 30]); for (let i = 0; i < 8; i++) SW.fx.push({ x: SW.x, y: SW.y, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, t: 0, c: '#8A5A2A', s: 3 });
         if (SW.sick >= 3) { SW.sick = 0; SW.lives--; SW.inv = 1.2; SW.hurtT = SW.t; swPop('拉肚子沒力，少一顆愛心', '#8A4A1A'); swHud(); if (SW.lives <= 0) swEnd(); } else swPop(`吃到垃圾拉肚子 💩 ${SW.sick}/3`, '#8A5A2A'); } return; }
-    if (o.k === 'lotus') { if (Math.hypot(o.x - SW.x, oy - SW.y) < R + SW.U * 1.2) { o.done = true; sfx('power'); SW.shield = 4; SW.score += 50; swPop('蓮花護體！4 秒無敵', '#C2185B'); buzz(20); } return; }
+    if (o.k === 'lotus') { if (Math.hypot(o.x - SW.x, oy - SW.y) < R + SW.U * 1.2) { o.done = true; sfx('power'); SW.shield = 4; SW.score += 50; swPop('櫻花護體！4 秒無敵', '#C2185B'); buzz(20); } return; }
     const orr = swSize(o.t + 1) * .38; if (Math.hypot(o.x - SW.x, oy - SW.y) > R + orr) return;
     if (o.t + 1 <= Math.floor(SW.lv) || SW.shield > 0) { o.done = true; const T = SW_T[o.t]; SW.score += T[3] * (SW.shield > 0 && o.t + 1 > Math.floor(SW.lv) ? 2 : 1); SW.eatN++; SW.lv = Math.min(9.6, SW.lv + .12 + o.t * .035); SW.maxT = Math.max(SW.maxT, Math.floor(SW.lv));
       buzz(8); sfx('eat'); for (let i = 0; i < 6; i++) SW.fx.push({ x: o.x, y: oy, vx: (Math.random() - .5) * 120, vy: -30 - Math.random() * 80, t: 0, c: '#E8F4FF', s: 3 });
@@ -5552,20 +5578,20 @@ function swStep(dt) {
 }
 function swPaint() {
   const g = SW.g, W = SW.W, H = SW.H, t = SW.t, U = SW.U;
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#8FB09A'); bg.addColorStop(.5, '#6F9480'); bg.addColorStop(1, '#55765F'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#6EC4B8'); bg.addColorStop(.5, '#3E9A90'); bg.addColorStop(1, '#22706C'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   // 光線、水草、河底的石頭和小廟階梯（ghat）
   g.fillStyle = 'rgba(255,250,210,.07)'; for (let i = 0; i < 5; i++) { const x = ((i * 97 + t * 8) % (W + 120)) - 60; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 40, 0); g.lineTo(x + 110, H); g.lineTo(x + 60, H); g.fill(); }
-  g.fillStyle = '#B8A27A'; g.fillRect(0, H - U * 1.2, W, U * 1.2); g.fillStyle = '#A08A62'; for (let x = 0; x < W; x += U * 4) g.fillRect(x, H - U * 1.2, U * 2, U * .3);
-  g.fillStyle = '#C9B48A'; for (let i = 0; i < 4; i++) g.fillRect(W - U * (8 - i * 2), H - U * (1.2 + (i + 1) * .8), U * (8 - i * 2), U * .8);
+  g.fillStyle = '#8A8E8A'; g.fillRect(0, H - U * 1.2, W, U * 1.2); g.fillStyle = '#6E726E'; for (let x = 0; x < W; x += U * 4) g.fillRect(x, H - U * 1.2, U * 2, U * .3);
+  g.fillStyle = '#A8ACB0'; for (let i = 0; i < 4; i++) g.fillRect(W - U * (8 - i * 2), H - U * (1.2 + (i + 1) * .8), U * (8 - i * 2), U * .8);
   for (let i = 0; i < 9; i++) { const x = (i * 53) % W, h = U * (3 + (i % 3) * 1.6); g.strokeStyle = i % 2 ? '#4E7A3A' : '#5E8A44'; g.lineWidth = U * .35; g.beginPath(); g.moveTo(x, H - U * 1.2); g.quadraticCurveTo(x + Math.sin(t * 1.4 + i) * U, H - U * 1.2 - h * .6, x + Math.sin(t * 1.4 + i + 1) * U * 1.4, H - U * 1.2 - h); g.stroke(); }
   g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 14; i++) { const bx = (i * 71) % W, by = H - ((t * U * 2 + i * 57) % H); g.beginPath(); g.arc(bx + Math.sin(t + i) * 3, by, U * (.15 + (i % 3) * .08), 0, 7); g.fill(); }
   // 水面上漂的花瓣
-  for (let i = 0; i < 8; i++) { const x = ((i * 83 + t * 6) % (W + 20)) - 10; g.fillStyle = i % 2 ? '#F2A33A' : '#E8C23A'; g.fillRect(x, U * .4 + Math.sin(t * 2 + i) * 2, U * .5, U * .4); }
-  g.fillStyle = 'rgba(220,230,190,.35)'; g.fillRect(0, 0, W, U * .3);
+  for (let i = 0; i < 8; i++) { const x = ((i * 83 + t * 6) % (W + 20)) - 10; g.fillStyle = i % 2 ? '#F8C8D6' : '#FBDCE4'; g.beginPath(); g.ellipse(x, U * .6 + Math.sin(t * 2 + i) * 2, U * .3, U * .18, i, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(210,245,235,.4)'; g.fillRect(0, 0, W, U * .3);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   SW.objs.forEach(o => { const oy = o.y + Math.sin(o.ph) * (o.amp || U * .5);
     if (o.k === 'junk') { const im = swEmo(o.e, U * 2), d = im.sz; g.save(); g.translate(o.x, oy); g.rotate(Math.sin(t * 1.5 + o.ph) * .4); g.globalAlpha = .9; g.drawImage(im, -d / 2, -d / 2, d, d); g.restore(); return; }
-    if (o.k === 'lotus') { const s = U * 2.4 + Math.sin(t * 6) * U * .2, im = swEmo('🪷', U * 2.4), d = im.sz * s / (U * 2.4); g.globalAlpha = .35; g.fillStyle = '#FFE0F0'; g.beginPath(); g.arc(o.x, oy, s * .7, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(im, o.x - d / 2, oy - d / 2, d, d); return; }
+    if (o.k === 'lotus') { const s = U * 2.4 + Math.sin(t * 6) * U * .2, im = swEmo('🌸', U * 2.4), d = im.sz * s / (U * 2.4); g.globalAlpha = .35; g.fillStyle = '#FFE0F0'; g.beginPath(); g.arc(o.x, oy, s * .7, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(im, o.x - d / 2, oy - d / 2, d, d); return; }
     const s = swSize(o.t + 1), big = o.t + 1 > Math.floor(SW.lv) && !(SW.shield > 0);
     const im = swEmo(SW_T[o.t][0], s); g.save(); g.translate(o.x, oy); if (o.vx > 0) g.scale(-1, 1); g.drawImage(im, -im.sz / 2, -im.sz / 2, im.sz, im.sz); g.restore();
     if (big) { g.strokeStyle = `rgba(232,64,80,${.45 + Math.sin(t * 8) * .25})`; g.lineWidth = 2; g.beginPath(); g.arc(o.x, oy, s * .55, 0, 7); g.stroke(); } });
