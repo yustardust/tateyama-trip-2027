@@ -1316,7 +1316,7 @@ document.addEventListener('click', async e => {
       clearTimeout(MNPET.tm); MNPET.tm = setTimeout(() => { const o2 = document.querySelector('#team .mnfarm'); if (o2 && MNPET.until <= Date.now()) o2.outerHTML = marnieFarmHTML(Date.now()); }, 3700); } } }
   else if (t === 'reset') { const m = memberOf(b.dataset.s); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定解除？'; return; } await go(() => api('reset', { slot: b.dataset.s }), `已解除 ${m ? m.name : ''} 的認領`); }
 });
-const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '棉花不夠，去田裡種棉花吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送給瑪妮了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
+const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '棉花不夠，去田裡種棉花吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
 
 /* ================= 狗狗廣場（像素場景，大家的狗狗在北陸散步） ================= */
 const YORKIE = {
@@ -1889,10 +1889,10 @@ function kitchenHTML(me) {
     return `<div class="krec${ok ? ' ok' : ''}"><span class="kre">${r.e}</span><div class="krb"><b>${r.name}</b><div class="kneed">${Object.entries(r.need).map(([c, n]) => `<button type="button" class="${(inv.items[c] || 0) >= n ? 'have' : ''}" data-t="ihint" data-c="${c}">${C[c].e}${C[c].name} ${Math.min(inv.items[c] || 0, n)}/${n}</button>`).join('')}</div>${fxChips(k)}</div><button class="kbtn" data-t="craft" data-k="${k}" ${ok ? '' : 'disabled'}>合成</button></div>`; }).join('');
   const others = TEAM.st.members.filter(m => m.claimed && m.nick && m.slot !== me.slot);
   const dishes = Object.keys(RC).filter(k => inv.dishes[k] > 0).map(k => `<div class="kdish"><span class="kre">${RC[k].e}</span><div class="krb"><b>${RC[k].name} <small>× ${inv.dishes[k]}</small></b><small>享用可得 ${RC[k].v} 金幣</small>${fxChips(k)}</div><button class="kbtn ghost" data-t="eat" data-k="${k}">享用</button><button class="kbtn" data-t="giftpick" data-k="${k}">送人</button></div>
-    ${TEAM.giftPick === k ? `<div class="kgto"><p>送給誰？</p><div><button class="mn" data-t="gift" data-k="${k}" data-s="mn"><img src="${IMG.marnie_happy}" alt="">瑪妮</button>${others.map(m => `<button data-t="gift" data-k="${k}" data-s="${m.slot}">${DOG(m.dog, 24)}${esc(m.nick)}</button>`).join('')}</div></div>` : ''}`).join('');
+    ${TEAM.giftPick === k ? `<div class="kgto"><p>送給誰？</p><div><button class="mn" data-t="gift" data-k="${k}" data-s="mn"><img src="${IMG.cat_happy}" alt="">可可美美</button>${others.map(m => `<button data-t="gift" data-k="${k}" data-s="${m.slot}">${DOG(m.dog, 24)}${esc(m.nick)}</button>`).join('')}</div></div>` : ''}`).join('');
   const gifts = inv.gifts.map((g, i) => ({ g, i })).reverse().map(({ g, i }) => { const f = memberOf(g.from) || { nick: '?', dog: 'shiba' }, r = RC[g.d] || { e: '🎁', name: '禮物', v: 0 };
     return `<div class="kgift"><span class="kre">${r.e}</span><div class="krb"><b>${esc(f.nick)} 送你 ${r.name}</b><small>${ago(g.ts)}・享用可得 ${r.v} 金幣</small>${fxChips(g.d)}</div><button class="kbtn" data-t="eatgift" data-i="${i}" data-ts="${g.ts}">享用</button></div>`; }).join('');
-  const glog = (TEAM.st.log || []).filter(l => l.text.startsWith('gift')).slice(0, 6).map(l => { const k = l.text.split(':')[1], a = memberOf(l.who), b = l.whom === 'mn' ? { nick: '瑪妮' } : memberOf(l.whom); if (!a || !b || !RC[k]) return ''; return `<li><b>${esc(a.nick)}</b> 送 <b>${esc(b.nick)}</b> ${RC[k].e}${RC[k].name}<small>${ago(l.ts)}</small></li>`; }).join('');
+  const glog = (TEAM.st.log || []).filter(l => l.text.startsWith('gift')).slice(0, 6).map(l => { const k = l.text.split(':')[1], a = memberOf(l.who), b = l.whom === 'mn' ? { nick: '可可美美' } : memberOf(l.whom); if (!a || !b || !RC[k]) return ''; return `<li><b>${esc(a.nick)}</b> 送 <b>${esc(b.nick)}</b> ${RC[k].e}${RC[k].name}<small>${ago(l.ts)}</small></li>`; }).join('');
   return `<div class="kitchen">${ftags}
   ${gifts ? `<div class="kbox gift"><div class="kt">🎁 收到的禮物</div>${gifts}</div>` : ''}
   ${dishes ? `<div class="kbox"><div class="kt">我的料理<small>自己享用，或送給團員</small></div>${dishes}</div>` : ''}
@@ -1951,7 +1951,7 @@ window.addEventListener('hashchange', () => { dropShow(); if (location.hash !== 
 setTimeout(() => { if (location.hash !== '#team') DROP.lastPoll = Date.now(); dropPoll(); }, 3000);
 
 /* ================= 瑪妮（約克夏，自己散步、說話） ================= */
-const MARNIE_LINES = ['汪！', '汪汪～', '我長得像糯米腸，但我不是食物喔', '我最討厭范姜醫生了', '還是要多喝水喔', '立山的水好好喝！', '防曬擦了沒？', '雪地好亮，戴太陽眼鏡！', '包包要背前面喔', '過馬路要牽好手', '日本車子靠左開，過馬路小心喔', '路邊攤看看就好', '吃飯前記得洗手手', '走累了就休息一下', '溫泉好舒服，但我還是不要洗澡', '飛驒牛好香，分我一口嘛', '拍照要把我拍可愛一點', '我是全北陸最可愛的狗', '我不是胖，是毛多', '合掌屋沒有我可愛', '雪壁比我高好多喔', '我要搭纜車！', '浴衣我穿應該也很美', '誰在吃東西？我聞到了', '伴手禮交給我挑，汪！', '白蝦冰淇淋給我吃一口就好', '雷鳥先生，你好白喔', '剛剛那個屁不是我', '我在曬太陽，勿擾', '今天的毛也很蓬', '范姜醫生出現我就咬他！'];
+const MARNIE_LINES = ['喵～', '喵喵！', '我是可可，旁邊是美美', '我是美美，旁邊是可可', '還是要多喝水喔', '立山的水好好喝！', '防曬擦了沒？', '雪地好亮，戴太陽眼鏡！', '包包要背前面喔', '過馬路要牽好手', '日本車子靠左開，過馬路小心喔', '路邊攤看看就好', '吃飯前記得洗手手', '走累了就休息一下', '溫泉好舒服，但我們貓咪不碰水', '飛驒牛好香，分我們一口嘛', '拍照要把我們拍可愛一點', '我們是全北陸最可愛的貓', '我們不是胖，是毛多', '合掌屋沒有我們可愛', '誰在吃東西？我們聞到了', '伴手禮交給我們挑，喵！', '白蝦冰淇淋給我們舔一口就好', '雷鳥先生，你好白喔', '剛剛那個屁不是我們', '我們在曬太陽，勿擾', '今天的毛也很蓬', '美美又搶我的位子了（可可）', '可可又偷舔我的毛了（美美）', '櫻花瓣飄下來了，好想抓！', '逗貓棒呢？快拿出來！'];
 const mHash = n => { let x = (n * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x >>> 0; };
 function marnieLine(now, act) {
   const h = new Date(now).getHours(), seg = Math.floor(now / 30000);
@@ -1969,14 +1969,14 @@ function marnieSync() {
   let d = SC.dogs._marnie;
   if (!d) { const el = document.createElement('button'); el.className = 'sdog npc'; el.dataset.t = 'marnie'; box.appendChild(el);
     const seg = Math.floor(Date.now() / 12000), p0 = marniePlan(seg, Date.now()), x = p0.x, y = p0.y;
-    d = SC.dogs._marnie = { el, npc: true, x, y, tx: x, ty: y, seg, idle: 3, dir: 1, ph: 0, moving: false, awake: true, m: { slot: '_marnie', dog: 'yorkie', nick: '瑪妮' }, say: null, html: '' }; }
+    d = SC.dogs._marnie = { el, npc: true, x, y, tx: x, ty: y, seg, idle: 3, dir: 1, ph: 0, moving: false, awake: true, m: { slot: '_marnie', dog: 'yorkie', nick: '可可美美' }, say: null, html: '' }; }
 }
 function marnieWp(seg) { const h = mHash(seg + 101); return [16 + (h % 168), 74 + ((h >>> 8) % 42)]; }
-const MN_FACE = { walk: 1, sleep: -1, farm: -1, happy: -1, sit: 1, eat: -1 };
-const MN_ACTLINE = { farm: ['幫大家顧田！', '這顆快熟了喔', '誰偷菜我就汪他'] };
+const MN_FACE = { walk: 1, sleep: 1, farm: 1, happy: 1, sit: 1, eat: 1 };
+const MN_ACTLINE = { farm: ['在鬱金香花田裡散步～', '這朵花香香的', '蝴蝶在哪裡？喵！'] };
 const MN_SPOT = { farm: () => [24, 80, 139, 143], eat: () => [114, 128, 162, 166], sleep: () => [56, 74, 84, 88] };
 const mnImg = {};
-function marnieImg(k) { if (!mnImg[k]) { const im = new Image(); im.src = k.startsWith('g:') ? IMG['mg_' + k.slice(2)] : IMG['marnie_' + k]; mnImg[k] = im; } return mnImg[k]; }
+function marnieImg(k) { if (!mnImg[k]) { const im = new Image(); im.src = k.startsWith('g:') ? IMG['mg_' + k.slice(2)] : IMG['cat_' + (k === 'farm' ? 'sit' : k)]; mnImg[k] = im; } return mnImg[k]; }
 /* ================= 送給瑪妮的禮物 ================= */
 // f：圖裡的瑪妮面向（1 右、-1 左）；t：prop 是擺在地上的東西（不會跟著走），wear 是穿戴；b：用在哪種動作
 const MNG = {
@@ -1993,7 +1993,7 @@ const MNG = {
 Object.entries(MNG).forEach(([k, g]) => { MN_ACTLINE['g:' + k] = g.l; });
 const MG_NEW_MS = 180e3, MG_HOT_MS = 3 * 3600e3; // 收到後 3 分鐘一直拿著新禮物道謝；3 小時內優先穿用最新的
 const mgOwned = () => ((TEAM.st && TEAM.st.mgifts) || []).map(g => g.id).filter(k => MNG[k] && IMG['mg_' + k]);
-function mgNew(now) { const l = ((TEAM.st && TEAM.st.log) || []).find(x => x.whom === 'mn' && x.text.startsWith('mgift:')); if (!l || now - l.ts > MG_NEW_MS || now < l.ts - 60e3) return null; const k = l.text.split(':')[1]; return MNG[k] && IMG['mg_' + k] ? { k, ts: l.ts, who: l.who } : null; }
+function mgNew(now) { return null; const l = ((TEAM.st && TEAM.st.log) || []).find(x => x.whom === 'mn' && x.text.startsWith('mgift:')); if (!l || now - l.ts > MG_NEW_MS || now < l.ts - 60e3) return null; const k = l.text.split(':')[1]; return MNG[k] && IMG['mg_' + k] ? { k, ts: l.ts, who: l.who } : null; }
 const mgName = k => (((TEAM.st && TEAM.st.shop) || {})['mg_' + k] || {}).name || '禮物';
 function mgNewLine(now) { const nw = mgNew(now); if (!nw || mnNight(now) || now % 9000 > 6000) return ''; const m = memberOf(nw.who), i = Math.floor(now / 9000) % 3;
   return i === 0 ? `謝謝${m ? m.nick || m.name : '你'}送的${mgName(nw.k)}！` : i === 1 ? MNG[nw.k].l[0] : '我會好好珍惜的～'; }
@@ -2001,13 +2001,13 @@ const mnFace = k => k && k.startsWith('g:') ? (MNG[k.slice(2)] || {}).f || 1 : M
 // 現在穿的衣服（操場跟農場同步，睡衣不算）：每 20 分鐘換一次，剛收到的衣服優先
 // 最近 3 小時內收到、符合條件的最新禮物
 function mgHot(now, fn) { const own = mgOwned(), L = ((TEAM.st && TEAM.st.mgifts) || []).filter(g => own.includes(g.id) && fn(MNG[g.id]) && now - g.ts < MG_HOT_MS && now >= g.ts - 60e3); return L.length ? L[L.length - 1].id : null; }
-function mgOutfit(now) { const own = mgOwned(), wears = own.filter(k => MNG[k].b === 'walk'), nw = mgNew(now), w = Math.floor(now / 1200e3);
+function mgOutfit(now) { return null; const own = mgOwned(), wears = own.filter(k => MNG[k].b === 'walk'), nw = mgNew(now), w = Math.floor(now / 1200e3);
   if (nw && MNG[nw.k].b === 'walk') return nw.k; { const h = mgHot(now, g => g.t === 'wear'); if (h) return MNG[h].b === 'walk' ? h : null; } /* 最新的衣服若只能坐著穿，走路時就不換別件舊衣服 */ return wears.length && mHash(w + 31) % (wears.length + 1) ? wears[mHash(w + 17) % wears.length] : null; }
 // 去農場幫忙時穿的：農作服或當下的衣服
-function mgFarmWear(now) { const own = mgOwned(), nw = mgNew(now), fw = own.filter(k => MNG[k].t === 'farm'), o = mgOutfit(now), w = Math.floor(now / 1200e3);
+function mgFarmWear(now) { return null; const own = mgOwned(), nw = mgNew(now), fw = own.filter(k => MNG[k].t === 'farm'), o = mgOutfit(now), w = Math.floor(now / 1200e3);
   if (nw && (MNG[nw.k].t === 'farm' || MNG[nw.k].b === 'walk')) return nw.k; const c = o ? fw.concat(o) : fw; return c.length ? c[mHash(w + 23) % c.length] : null; }
 // 依照瑪妮現在的動作，決定要不要用（穿）收到的禮物；回傳 [圖的 key, 動畫]
-function mgPose(want, d, now) {
+function mgPose(want, d, now) { return [want, want];
   const own = mgOwned(); if (!own.length || d.onWheel) return [want, want];
   const seg = Math.floor(now / 12000), pick = (arr, salt) => arr[mHash(salt) % arr.length], has = k => own.includes(k);
   const nw = mgNew(now), outfit = mgOutfit(now);
@@ -2040,12 +2040,12 @@ function mnInviteTry(d, seg, now) {
   if (MNI.seg === seg || eleRider() || ELEM.moving || md.ride || md.board || md.hop || (md.wheel && md.wheel > now) || document.hidden || document.body.classList.contains('ttlock') || document.querySelector('.mngift')) return false;
   const cv = document.querySelector('#tsc'), r = cv && cv.getBoundingClientRect(); if (!r || r.bottom < 60 || r.top > innerHeight - 60) return false;
   d.tx = Math.max(8, Math.min(192, md.x + 10)); d.ty = md.y; if (Math.hypot(d.x - d.tx, d.y - d.ty) > 3) return true;
-  MNI.seg = seg; MNI.asking = true; d.tap = ['陪我坐山車好不好？', now + 6000]; mnInviteAsk(d); return true; }
+  MNI.seg = seg; MNI.asking = true; d.tap = ['陪我們坐山車好不好？', now + 6000]; mnInviteAsk(d); return true; }
 function mnInviteAsk(mn) { const me = mine(); if (!me) { MNI.asking = false; return; } const im = marnieImg('sit');
   const o = document.createElement('div'); o.className = 'mngift wask';
-  o.innerHTML = `<div class="mgcard"><div class="waskart">${im && im.src ? `<img src="${im.src}" alt="瑪妮" style="height:64px;image-rendering:pixelated">` : ''}</div>
-    <b class="mgt">瑪妮想坐山車！</b><p class="mgsay">可是山車好高，瑪妮有一點點怕，想請「${esc(me.nick)}」陪她一起坐上去，好嗎？</p>
-    <div class="waskb"><button class="tbtn" data-w="yes">🐘 陪瑪妮坐山車</button><button class="tbtn ghost" data-w="no">下次吧</button></div></div>`;
+  o.innerHTML = `<div class="mgcard"><div class="waskart">${im && im.src ? `<img src="${im.src}" alt="可可美美" style="height:64px;image-rendering:pixelated">` : ''}</div>
+    <b class="mgt">可可美美想坐山車！</b><p class="mgsay">可是山車好高，可可美美有一點點怕，想請「${esc(me.nick)}」陪牠們一起坐上去，好嗎？</p>
+    <div class="waskb"><button class="tbtn" data-w="yes">🏮 陪可可美美坐山車</button><button class="tbtn ghost" data-w="no">下次吧</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { MNI.asking = false; clearTimeout(o.tm); o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
   o.tm = setTimeout(() => { close(); mn.act = 'walk'; mn.tap = ['好～那我先去散步囉！', Date.now() + 3500]; }, 20000);
@@ -2126,9 +2126,9 @@ function marnieTick(d) {
   // 山車：瑪妮有點怕高，不會自己爬上去；會邀請大家陪她，有人答應就一起坐、一起下來
   { const R = eleRider(); let duo = R && !R.hop && R.ride === 1 && eleDuo(R) && !night; if (!R) d.eleDone = null; if (duo && d.eleDone === R.m.slot) duo = false; // 這次已經坐夠了：同一個人還在騎也不會再上去
     if (duo && d.onEle && now - (d.eleT || now) > 600e3) { duo = false; d.eleDone = R.m.slot; if (R.m.slot === TEAM.st.me) MNI.with = false; } // 最多坐 10 分鐘就想下來
-    if (duo) { if (!d.onEle) { d.onEle = true; d.duo = true; d.eleT = now; d.tap = [['好高喔！有你陪我就不怕了', '出發囉～', '我們是山車祭典隊！'][mHash(seg) % 3], now + 4500]; } }
-    else if (d.onEle) { const tired = d.eleDone && now - (d.eleT || now) > 600e3; d.onEle = false; d.duo = false; const [gx, gy] = eleGround(); d.x = Math.min(192, gx + 7); d.y = gy; d.tx = d.x; d.ty = d.y; d.act = 'walk'; d.tap = [tired ? '坐好久了，我想下來走走～謝謝你陪我！' : '好好玩！謝謝你陪我～', now + 4500];
-      if (R && R.ride === 1 && !R.hop && R.m && R.m.slot === TEAM.st.me && !R.offT) { R.offT = 1; setTimeout(() => { R.offT = 0; if (R.ride === 1 && !R.hop) rideOff(R, () => { myMove(R.x, R.y); tToast('瑪妮下來了，狗狗也陪她一起跳下山車～'); }); }, 450); } } // 瑪妮下來，主人的狗狗也一起下來
+    if (duo) { if (!d.onEle) { d.onEle = true; d.duo = true; d.eleT = now; d.tap = [['好高喔！有你陪我們就不怕了', '出發囉～', '我們是山車祭典隊！'][mHash(seg) % 3], now + 4500]; } }
+    else if (d.onEle) { const tired = d.eleDone && now - (d.eleT || now) > 600e3; d.onEle = false; d.duo = false; const [gx, gy] = eleGround(); d.x = Math.min(192, gx + 7); d.y = gy; d.tx = d.x; d.ty = d.y; d.act = 'walk'; d.tap = [tired ? '坐好久了，我們想下來走走～謝謝你陪我們！' : '好好玩！謝謝你陪我們～', now + 4500];
+      if (R && R.ride === 1 && !R.hop && R.m && R.m.slot === TEAM.st.me && !R.offT) { R.offT = 1; setTimeout(() => { R.offT = 0; if (R.ride === 1 && !R.hop) rideOff(R, () => { myMove(R.x, R.y); tToast('可可美美下來了，狗狗也陪牠們一起跳下山車～'); }); }, 450); } } // 瑪妮下來，主人的狗狗也一起下來
     if (!d.onEle && d.act === 'ele') { if (night || !mnInviteTry(d, seg, now)) d.act = 'walk'; } }
   if (d.act !== 'wheel' || mnNight(now)) d.wOn = false; else if (!d.wOn && Math.hypot(d.x - WH.x, d.y - WH.fy) < 1.2) { d.wOn = true; d.wt = 0; d.loop = 0; d.loopAt = 4 + Math.random() * 6; }
   d.onWheel = !!d.wOn;
@@ -2178,7 +2178,7 @@ function marnieDraw(g, d, ts) {
   else if (ap === 'sit' || ap === 'eat' || ap === 'farm') { sy = 1 + Math.sin(t * 2.4) * 0.015; if (ap === 'eat') tilt = Math.sin(t * 7) * 0.02; }
   const draw = (im, alpha, face) => { if (!im || !im.complete || !im.width || alpha <= 0) return; const w = im.width, h = im.height;
     g.save(); g.globalAlpha = alpha; g.translate(d.x * S, (d.y - bob) * S); g.rotate(tilt);
-    g.scale((d.sx === undefined ? 1 : d.sx) * (face ? 1 : 1) * sxk, sy); g.drawImage(im, -Math.round(w / 2), -h); g.restore(); };
+    g.scale((d.sx === undefined ? 1 : d.sx) * sxk * (d.onWheel ? .6 : 1), sy * (d.onWheel ? .6 : 1)); g.drawImage(im, -Math.round(w / 2), -h); g.restore(); };
   const sw = cur.width * (0.55 - bob * 0.03);
   if (mnGlow(Date.now())) glowDraw(g, d.x, d.y - 5, 14, ts || performance.now());
   g.fillStyle = 'rgba(40,60,20,.18)'; g.beginPath(); g.ellipse(d.x * S, d.y * S - S * 0.5, sw / 2, S * 1.1, 0, 0, Math.PI * 2); g.fill();
@@ -2189,7 +2189,7 @@ function marnieDraw(g, d, ts) {
   const hl = cur.height / S;
   d.el.style.left = (d.x / SC.W * 100) + '%'; d.el.style.top = ((d.y - hl - bob) / SC.H * 100) + '%'; d.el.style.height = (hl / SC.H * 100) + '%'; d.el.style.width = (cur.width / S / SC.W * 100) + '%'; d.el.style.zIndex = 10 + Math.round(d.y);
 }
-document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="marnie"]'); if (!b) return; const d = SC.dogs._marnie; if (!d) return; if (d.onWheel && !mnNight()) return wheelBoost(); if (d.onEle) { d.tap = [['汪！我在山車上面～', '嘿～看我坐得好穩', '要不要一起看風景？', '山車的燈籠亮起來了'][Math.floor(Math.random() * 4)], Date.now() + 4000]; return; } d.tap = [(mnNight() ? ['呼…呼…', '（翻身）', '（夢到吃肉乾）', '嗯…再睡一下'] : ['汪！', '嗯？叫我嗎？', '癢癢的啦～', new Date().getHours() >= 17 ? '我很忙，在看星星' : '我很忙，在曬太陽'])[Math.floor(Math.random() * 4)], Date.now() + 4000]; });
+document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="marnie"]'); if (!b) return; const d = SC.dogs._marnie; if (!d) return; if (d.onWheel && !mnNight()) return wheelBoost(); if (d.onEle) { d.tap = [['喵！我們在山車上面～', '嘿～看我坐得好穩', '要不要一起看風景？', '山車的燈籠亮起來了'][Math.floor(Math.random() * 4)], Date.now() + 4000]; return; } d.tap = [(mnNight() ? ['呼…呼…', '（翻身）', '（夢到吃小魚乾）', '嗯…再睡一下'] : ['喵！', '嗯？叫我們嗎？', '癢癢的啦～', new Date().getHours() >= 17 ? '我很忙，在看星星' : '我很忙，在曬太陽'])[Math.floor(Math.random() * 4)], Date.now() + 4000]; });
 
 /* ================= 小遊戲：俄羅斯方塊 ================= */
 const TT_PIECES = {
@@ -2242,7 +2242,8 @@ function walletHTML(me, inv) { const R = (TEAM.st.rules || {}).EXCH_RATE || 1, p
 document.addEventListener('click', async e => { const b = e.target.closest('#team [data-t="exch"]'); if (!b || TEAM.busy) return; TEAM.busy = true;
   try { const r = await api('exch', { n: +b.dataset.n }); sfx('coin'); tToast(`換到 🪙 ${r.gain.toLocaleString()} 金幣`); await teamLoad(); teamPaint(); }
   catch (err) { tToast(ERRMSG[err.message] || '換不了，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; });
-function mgShopHTML(inv) {
+function mgShopHTML(inv) { return ''; // 瑪妮的禮物都拿掉了，之後換成可可美美的
+
   const SH = TEAM.st.shop || {}, given = {}; ((TEAM.st.mgifts) || []).forEach(g => { given[g.id] = g; });
   const list = Object.entries(SH).filter(([, s]) => s.kind === 'mgift' && IMG['mgI_' + s.k]); if (!list.length) return '';
   const wool = ((inv || {}).items || {}).wool || 0, cot = ((inv || {}).items || {}).cotton || 0;
@@ -2473,18 +2474,18 @@ function fxPotty(tile, kind) {
 
 /* 瑪妮輪流到大家的農場幫忙 */
 const MN_FARM_MS = 10 * 60e3, MN_FARM_LINES = ['幫忙顧田中～', '我幫你看著！', '誰偷菜我就汪他', '這顆快熟了喔', '泥土香香的', '今天也很努力！', '范姜醫生出現我就咬他！', '我最討厭范姜醫生了'];
-function marnieFarm(list, now) { const ms = list.filter(m => m.claimed && m.nick); if (!ms.length) return null; const order = TEAM_SLOTS.map(([k]) => ms.find(m => m.slot === k)).filter(Boolean); return order[Math.floor(now / MN_FARM_MS) % order.length]; }
+function marnieFarm(list, now) { return null; const ms = list.filter(m => m.claimed && m.nick); if (!ms.length) return null; const order = TEAM_SLOTS.map(([k]) => ms.find(m => m.slot === k)).filter(Boolean); return order[Math.floor(now / MN_FARM_MS) % order.length]; }
 const MNPET = { n: 0, at: 0, until: 0, left: 0, line: '' };
-const MN_PET = [['嘿嘿～', '癢癢的啦～'], ['再摸再摸～'], ['這邊也要！'], ['不要停～好舒服'], ['（翻肚子）肚子也要摸！', '再一下下嘛～', '最喜歡你了！', '嗚～還要還要', '（蹭蹭你的手）']];
-const MN_PET_N = ['（迷迷糊糊）再摸一下…', '嗯～好舒服…zz', '（蹭蹭你的手）zzz'];
+const MN_PET = [['呼嚕呼嚕～', '癢癢的啦～'], ['再摸再摸～'], ['下巴也要！'], ['不要停～好舒服'], ['（翻肚子）肚子也要摸！', '再一下下嘛～', '最喜歡你了！', '喵～還要還要', '（蹭蹭你的手）']];
+const MN_PET_N = ['（迷迷糊糊）再摸一下…', '呼嚕…呼嚕…zz', '（蹭蹭你的手）zzz'];
 function marnieFarmHTML(now) {
   const seg = Math.floor(now / 20000), line = MN_FARM_LINES[mHash(seg + 31) % MN_FARM_LINES.length], left = Math.ceil((MN_FARM_MS - now % MN_FARM_MS) / 60000);
   const pet = MNPET.until > now, hrt = '<span class="mnhrt"><i>♥</i><i>♥</i><i>♥</i></span>';
-  const fw = mgFarmWear(now), fsrc = fw ? IMG['mg_' + fw] : IMG.marnie_farm, fcls = fw && MNG[fw].f === 1 ? ' class="fr"' : '';
-  if (pet && !mnNight(now)) return `<div class="mnfarm pet${MNPET.edge ? ' e' + MNPET.edge : ''}" data-t="mnpat" style="left:${MNPET.left}px"><span class="mnsay">${MNPET.line}</span>${hrt}<span class="mnb"><img src="${fw ? fsrc : IMG.marnie_happy}" alt="瑪妮"></span></div>`;
-  if (pet && MNPET.wake > now) return `<div class="mnfarm wake" data-t="mnpat"><span class="mnsay">${MNPET.line}</span><span class="mnb"><img src="${IMG.marnie_sit}" alt="瑪妮"></span></div>`; // 晚上睡覺被偷菜吵醒
-  if (pet) return `<div class="mnfarm sleep" data-t="mnpat"><span class="mnsay">${MNPET.line}</span>${hrt}<span class="mnb"><img src="${IMG.marnie_sleep}" alt="瑪妮"></span></div>`;
-  if (mnNight(now)) return `<div class="mnfarm sleep" data-t="mnpat"><span class="mnzz">z<small>z</small></span><span class="mnb"><img src="${IMG.marnie_sleep}" alt="瑪妮"></span></div>`;
+  const fw = mgFarmWear(now), fsrc = fw ? IMG['mg_' + fw] : IMG.cat_sit, fcls = fw && MNG[fw].f === 1 ? ' class="fr"' : '';
+  if (pet && !mnNight(now)) return `<div class="mnfarm pet${MNPET.edge ? ' e' + MNPET.edge : ''}" data-t="mnpat" style="left:${MNPET.left}px"><span class="mnsay">${MNPET.line}</span>${hrt}<span class="mnb"><img src="${fw ? fsrc : IMG.cat_happy}" alt="瑪妮"></span></div>`;
+  if (pet && MNPET.wake > now) return `<div class="mnfarm wake" data-t="mnpat"><span class="mnsay">${MNPET.line}</span><span class="mnb"><img src="${IMG.cat_sit}" alt="瑪妮"></span></div>`; // 晚上睡覺被偷菜吵醒
+  if (pet) return `<div class="mnfarm sleep" data-t="mnpat"><span class="mnsay">${MNPET.line}</span>${hrt}<span class="mnb"><img src="${IMG.cat_sleep}" alt="瑪妮"></span></div>`;
+  if (mnNight(now)) return `<div class="mnfarm sleep" data-t="mnpat"><span class="mnzz">z<small>z</small></span><span class="mnb"><img src="${IMG.cat_sleep}" alt="瑪妮"></span></div>`;
   return `<div class="mnfarm" data-t="mnpat"><span class="mnsay">${fw && mHash(seg + 9) % 3 === 0 ? MNG[fw].l[0] : line}</span><span class="mnb"><img${fcls} src="${fsrc}" alt="瑪妮"></span></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="mnpat"]'); if (!b) return; e.stopPropagation();
@@ -3242,29 +3243,29 @@ function mnFed(now) {
   if (!l || now - l.ts > MN_FED_MS || now < l.ts - 60e3) return null;
   const k = l.text.split(':')[1], a = memberOf(l.who); return { ts: l.ts, who: a ? a.nick : '', r: RC[k] || { e: '🎁', name: '點心' } };
 }
-const MN_FED_LINES = [f => `謝謝${f.who || '你'}～`, f => `${f.r.name}好好吃！`, () => '尾巴停不下來～', () => '最喜歡你們了！', () => '再一口就好…再一口', () => '吃飽飽，毛更蓬了', () => '這是全北陸最好吃的！', () => '下次也要記得我喔'];
+const MN_FED_LINES = [f => `謝謝${f.who || '你'}～`, f => `${f.r.name}好好吃！`, () => '呼嚕停不下來～', () => '最喜歡你們了！', () => '再一口就好…再一口', () => '吃飽飽，毛更蓬了', () => '這是全北陸最好吃的！', () => '下次也要記得我喔'];
 function mnFedLine(f, now) { const i = Math.floor((now - f.ts) / 4500); return MN_FED_LINES[(i + (f.ts % 5)) % MN_FED_LINES.length](f); }
 function mnGiftShow(k, gain) {
   const RC = (TEAM.st && TEAM.st.recipes) || {}, r = RC[k] || { e: '🎁', name: '點心' };
   const o = document.createElement('div'); o.className = 'mngift';
   if (mnNight()) {
     o.classList.add('nt');
-    o.innerHTML = `<div class="mgcard"><div class="mgstage"><span class="mgfood stay">${r.e}</span><img class="mgdog" src="${IMG.marnie_sleep}" alt=""><span class="mgzz">z<small>z</small></span></div>
-    <b class="mgt">瑪妮睡著了</b><p class="mgsay">幫她把 ${r.e}${esc(r.name)} 放在旁邊，明天醒來吃</p><p class="mggain">瑪妮回送你 🪙 ${gain || 0} 金幣</p><button class="tbtn" type="button">晚安</button></div>`;
+    o.innerHTML = `<div class="mgcard"><div class="mgstage"><span class="mgfood stay">${r.e}</span><img class="mgdog" src="${IMG.cat_sleep}" alt=""><span class="mgzz">z<small>z</small></span></div>
+    <b class="mgt">可可美美睡著了</b><p class="mgsay">幫牠們把 ${r.e}${esc(r.name)} 放在旁邊，明天醒來吃</p><p class="mggain">可可美美回送你 🪙 ${gain || 0} 金幣</p><button class="tbtn" type="button">晚安</button></div>`;
     document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
     const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
     o.querySelector('button').addEventListener('click', () => { o.querySelector('.mgsay').textContent = '（睡夢中笑了一下）'; setTimeout(close, 1100); });
     o.addEventListener('click', e => { if (e.target === o) close(); });
     return;
   }
-  o.innerHTML = `<div class="mgcard"><div class="mgstage"><span class="mgfood">${r.e}</span><img class="mgdog" src="${IMG.marnie_eat}" alt=""><div class="mghearts">${'<i>♥</i>'.repeat(7)}</div></div>
-    <b class="mgt">瑪妮收到 ${r.e}${esc(r.name)}！</b><p class="mgsay">「好好吃！謝謝你～」</p><p class="mggain">瑪妮回送你 🪙 ${gain || 0} 金幣</p><button class="tbtn" type="button">摸摸頭</button></div>`;
+  o.innerHTML = `<div class="mgcard"><div class="mgstage"><span class="mgfood">${r.e}</span><img class="mgdog" src="${IMG.cat_eat}" alt=""><div class="mghearts">${'<i>♥</i>'.repeat(7)}</div></div>
+    <b class="mgt">可可美美收到 ${r.e}${esc(r.name)}！</b><p class="mgsay">「好好吃！謝謝你～」</p><p class="mggain">可可美美回送你 🪙 ${gain || 0} 金幣</p><button class="tbtn" type="button">摸摸頭</button></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on')); try { buzz(30); } catch (e) { }
-  const img = o.querySelector('.mgdog'), say = o.querySelector('.mgsay'), says = ['「好好吃！謝謝你～」', '「尾巴停不下來～」', '「最喜歡你了！」', '「再一口就好…」'];
-  let n = 0; const tick = setInterval(() => { n++; img.src = n % 2 ? IMG.marnie_happy : IMG.marnie_eat; img.classList.toggle('jump', n % 2 === 1); if (n % 2 === 0) say.textContent = says[(n / 2) % says.length]; }, 1300);
-  setTimeout(() => { o.querySelector('.mgfood').classList.add('gone'); img.src = IMG.marnie_happy; img.classList.add('jump'); }, 1200);
+  const img = o.querySelector('.mgdog'), say = o.querySelector('.mgsay'), says = ['「好好吃！謝謝你～」', '「呼嚕停不下來～」', '「最喜歡你了！」', '「再一口就好…」'];
+  let n = 0; const tick = setInterval(() => { n++; img.src = n % 2 ? IMG.cat_happy : IMG.cat_eat; img.classList.toggle('jump', n % 2 === 1); if (n % 2 === 0) say.textContent = says[(n / 2) % says.length]; }, 1300);
+  setTimeout(() => { o.querySelector('.mgfood').classList.add('gone'); img.src = IMG.cat_happy; img.classList.add('jump'); }, 1200);
   const close = () => { clearInterval(tick); o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
-  o.querySelector('button').addEventListener('click', () => { const h = o.querySelector('.mghearts'); h.classList.remove('more'); void h.offsetWidth; h.classList.add('more'); say.textContent = '「嘿嘿，再摸一下」'; img.src = IMG.marnie_happy; setTimeout(close, 1100); });
+  o.querySelector('button').addEventListener('click', () => { const h = o.querySelector('.mghearts'); h.classList.remove('more'); void h.offsetWidth; h.classList.add('more'); say.textContent = '「嘿嘿，再摸一下」'; img.src = IMG.cat_happy; setTimeout(close, 1100); });
   o.addEventListener('click', e => { if (e.target === o) close(); });
 }
 
@@ -3293,8 +3294,8 @@ function stkHTML(id, dog) {
 }
 function stkPanelHTML() {
   const me = memberOf(TEAM.st.me) || {}, dog = me.dog || 'shiba', tab = TEAM.stkTab || 'me';
-  const items = tab === 'mn' ? MN_CSTK.map(x => x[0]) : tab === 'kk' ? KK_CSTK.map(x => x[0]) : CSTK.map(x => x[0]);
-  return `<div class="tstkp"><div class="tstkt"><button data-t="stktab" data-v="me" class="${tab === 'me' ? 'on' : ''}"><span class="emoch sm">😊</span>表情</button><button data-t="stktab" data-v="mn" class="${tab === 'mn' ? 'on' : ''}"><img src="${IMG.marnie_happy}" alt="">瑪妮</button><button data-t="stktab" data-v="kk" class="${tab === 'kk' ? 'on' : ''}"><img src="${IMG.kkmm_5}" alt="">可可美美</button></div>
+  const items = tab === 'mn' && 0 ? MN_CSTK.map(x => x[0]) : tab === 'kk' ? KK_CSTK.map(x => x[0]) : CSTK.map(x => x[0]);
+  return `<div class="tstkp"><div class="tstkt"><button data-t="stktab" data-v="me" class="${tab === 'me' ? 'on' : ''}"><span class="emoch sm">😊</span>表情</button><button data-t="stktab" data-v="kk" class="${tab === 'kk' ? 'on' : ''}"><img src="${IMG.kkmm_5}" alt="">可可美美</button></div>
   <div class="tstkg">${items.map(id => `<button data-t="stksend" data-v="${id}">${stkHTML(id, dog)}</button>`).join('')}</div></div>`;
 }
 document.addEventListener('click', async e => {
@@ -3676,7 +3677,7 @@ window.addEventListener('hashchange', () => { if (BK.on && location.hash !== '#t
 
 /* ================= 狗狗跑輪 ================= */
 const WH = { x: 167, y: 192, r: 17, fy: 206, off: 216, a: 0, v: 0 }, WH_OFF = [138, 198]; // 跑完下來：站在跑輪左邊，不擋到輪子
-const MN_WHEEL = ['跑跑跑～', '我是最快的狗！', '運動完要吃點心', '減肥中…才怪', '腿腿停不下來'];
+const MN_WHEEL = ['跑跑跑～', '我們是最快的貓！', '運動完要吃點心', '減肥中…才怪', '腿腿停不下來'];
 // 瑪妮坐在山車上：只講坐山車的感覺
 const MN_ELE = ['好高喔～看得好遠！', '山車走起來搖搖晃晃的', '風吹過來好舒服', '我比大家都高了耶！', '山車的木頭香香的', '抓緊喔～不要掉下去', '咚、咚、咚，太鼓好有節奏', '屋簷下的燈籠在搖', '從上面看廣場好小喔', '山車你好漂亮！', '我是祭典小隊長！', '晃呀晃～好像坐搖籃', '可以看到櫓台耶', '金色的雕刻亮晶晶'];
 const wheelWho = () => { const now = Date.now(); return Object.values(SC.dogs).find(d => !d.npc && d.wheel && d.wheel > now) || null; };
@@ -3716,7 +3717,7 @@ function wheelAsk() {
   const o = document.createElement('div'); o.className = 'mngift wask';
   o.innerHTML = `<div class="mgcard"><div class="waskart">${DOG(me.dog, 64)}<span class="waskw"></span></div>
     <b class="mgt">${on ? '要下來休息嗎？' : `要讓「${esc(me.nick)}」上去跑水車嗎？`}</b>
-    <p class="mgsay">${on ? `還可以再跑 ${Math.ceil((d.wheel - now) / 1000)} 秒` : mnOn ? '瑪妮正在上面玩，她會讓給你～' : '一次只能一隻狗狗上去，跑 3 分鐘'}</p>
+    <p class="mgsay">${on ? `還可以再跑 ${Math.ceil((d.wheel - now) / 1000)} 秒` : mnOn ? '可可美美正在上面玩，牠們會讓給你～' : '一次只能一隻狗狗上去，跑 3 分鐘'}</p>
     <div class="waskb"><button class="tbtn" data-w="${on ? 'off' : 'on'}">${on ? '下來休息' : '上去運動'}</button><button class="tbtn ghost" data-w="no">${on ? '繼續跑' : '不要'}</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
@@ -3759,10 +3760,10 @@ function wheelDogDraw(g, d) {
 const MN_CHEER = ['加油！你可以的！', '汪！瑪妮幫你加油～', '深呼吸，再來一次', '我相信你！', '慢慢來，不要急', '撐住！快好了！', '你超厲害的啦'];
 const MN_CHEER_K = { masala: ['先找目標的香料～', '連 4 個會變火辣直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃咖哩變胖比較好接～'], street: ['等車子過去再走～', '水牛要潛下去了，快跳！', '小心神牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '神牛追上來了，快跑！'] };
 let mnCheerT = 0;
-function mnCheer(kind, force, text) {
-  const now = Date.now(); if ((!text && now - mnCheerT < 18000) || (!force && Math.random() > .6) || !IMG.marnie_happy) return; mnCheerT = now; document.querySelectorAll('.mncheer').forEach(x => x.remove());
+function mnCheer(kind, force, text) { return;
+  const now = Date.now(); if ((!text && now - mnCheerT < 18000) || (!force && Math.random() > .6) || !IMG.cat_happy) return; mnCheerT = now; document.querySelectorAll('.mncheer').forEach(x => x.remove());
   const night = mnNight(now), pool = night ? ['（揉眼睛）加…油…', '（睡眼惺忪）你可以的…zzz'] : MN_CHEER.concat(MN_CHEER_K[kind] || [], MN_CHEER_K[kind] || []);
-  const o = document.createElement('div'); o.className = 'mncheer' + (kind === 'fire' ? ' br' : ''); o.innerHTML = `<img src="${night ? IMG.marnie_sit : IMG.marnie_happy}" alt=""><span>${text ? (night ? '（揉眼睛）' : '') + text : pool[Math.floor(Math.random() * pool.length)]}</span>`;
+  const o = document.createElement('div'); o.className = 'mncheer' + (kind === 'fire' ? ' br' : ''); o.innerHTML = `<img src="${night ? IMG.cat_sit : IMG.cat_happy}" alt=""><span>${text ? (night ? '（揉眼睛）' : '') + text : pool[Math.floor(Math.random() * pool.length)]}</span>`;
   document.body.appendChild(o); if (kind === 'fire') { const jb = document.getElementById('frjump'); if (jb) { const r = jb.getBoundingClientRect(); o.classList.add('under'); o.style.top = Math.min(innerHeight - 84, r.bottom + 6) + 'px'; o.style.bottom = 'auto'; } } // 跳火圈：瑪妮站在「跳！」按鈕下面，不擋到按鈕
   requestAnimationFrame(() => o.classList.add('on'));
   setTimeout(() => { o.classList.remove('on'); o.classList.add('out'); setTimeout(() => o.remove(), 500); }, 3300);
@@ -4650,14 +4651,14 @@ function bagHTML(page) {
       <p class="bgto">${s.desc}。在花園上空施放，全家人都看得到，晚上放最漂亮！</p><button class="tbtn bgsend" data-bfw="${s.k}">🎆 施放</button></div>`; }
   else if (BAG.sel) { const { kind, k } = BAG.sel, toFam = BAG.to && BAG.to !== 'mn', gl = inv.giveLeft == null ? 5 : inv.giveLeft, max = have[kind][k], n = Math.min(BAG.n, max), sn = Math.min(2, n), others = TEAM.st.members.filter(m => m.claimed && m.nick && m.slot !== TEAM.st.me);
     const ico = kind === 'dish' ? `<span class="cem">${RC[k].e}</span>` : kind === 'fert' ? `<span class="cem">${(Object.values(SH).find(s => s.kind === 'fert' && s.k === k) || {}).e || '🧪'}</span>` : kind === 'item' ? itemIco(k, 30) : cIcon(k, 30);
-    const tos = others.map(m => `<button type="button" data-bto="${m.slot}" class="${BAG.to === m.slot ? 'on' : ''}">${DOG(m.dog || 'shiba', 30)}<span>${esc(m.nick)}</span></button>`).join('') + (kind === 'dish' ? `<button type="button" data-bto="mn" class="mn${BAG.to === 'mn' ? ' on' : ''}"><img src="${IMG.marnie_happy}" alt=""><span>瑪妮</span></button>` : '');
+    const tos = others.map(m => `<button type="button" data-bto="${m.slot}" class="${BAG.to === m.slot ? 'on' : ''}">${DOG(m.dog || 'shiba', 30)}<span>${esc(m.nick)}</span></button>`).join('') + (kind === 'dish' ? `<button type="button" data-bto="mn" class="mn${BAG.to === 'mn' ? ' on' : ''}"><img src="${IMG.cat_happy}" alt=""><span>可可美美</span></button>` : '');
     panel = `<div class="bggive"><div class="bggh"><span class="bgico">${ico}</span><b>${kind === 'item' ? `${giveName(kind, k)}<small class="bgsub">賣掉或送人</small>` : kind === 'dish' ? `${giveName(kind, k)}<small class="bgsub">吃掉或送人</small>` : `送出 ${giveName(kind, k)}`}</b><button class="bgx sm" data-bk="none" aria-label="取消">✕</button></div>
       <div class="bgqty"><button type="button" data-bq="-1" ${n <= 1 ? 'disabled' : ''}>−</button><b>${n}</b><button type="button" data-bq="1" ${n >= max ? 'disabled' : ''}>＋</button><button type="button" class="bgall" data-bq="all">全部 ${max}</button></div>
       ${kind === 'dish' ? fxChips(k) : ''}
       ${kind === 'dish' ? `<button class="tbtn bgeat" data-beat="dish">自己吃掉 ${n} 份（得到 ${RC[k].v * n} 金幣）</button>` : ''}
       ${kind === 'item' && C[k] ? `<button class="tbtn bgsell" data-bsell="1">💰 賣掉 ${n} 個（+${C[k].p * n} 金幣）</button>` : ''}
       <p class="bgto">${kind === 'dish' ? '或是送給誰？' : '送給誰？'}<small class="bglim">今天還能送家人 ${Math.max(0, gl)} 次・一次最多 2 個</small></p><div class="bgtos">${tos || '<span class="bgnone">還沒有其他家人加入</span>'}</div>
-      <button class="tbtn bgsend" data-bsend="1" ${BAG.to && !(toFam && gl <= 0) ? '' : 'disabled'}>${!BAG.to ? '先選要送給誰' : toFam && gl <= 0 ? '今天送家人的次數用完了，明天再送' : `送給${BAG.to === 'mn' ? `瑪妮 ${n} 份` : `${esc((memberOf(BAG.to) || {}).nick || '')} ${sn} 個${n > 2 ? '（一次最多 2 個）' : ''}`}`}</button></div>`; }
+      <button class="tbtn bgsend" data-bsend="1" ${BAG.to && !(toFam && gl <= 0) ? '' : 'disabled'}>${!BAG.to ? '先選要送給誰' : toFam && gl <= 0 ? '今天送家人的次數用完了，明天再送' : `送給${BAG.to === 'mn' ? `可可美美 ${n} 份` : `${esc((memberOf(BAG.to) || {}).nick || '')} ${sn} 個${n > 2 ? '（一次最多 2 個）' : ''}`}`}</button></div>`; }
   return `<div class="bgcard"><div class="bghead"><b>🎒 ${esc(me ? me.nick || me.name : '')} 的背包</b>${page ? '' : '<button class="bgx" data-t="bagclose" aria-label="關閉">✕</button>'}</div>
   <div class="bgbody">
     <div class="bgwallet"><div><span>🪙</span><b>${(me ? me.coins : 0).toLocaleString()}</b><small>金幣</small></div><div><span>🎟️</span><b>${(inv.pts || 0).toLocaleString()}</b><small>積分</small></div><div><span>🐾</span><b>${mg}/${mgAll}</b><small>瑪妮收藏</small></div></div>
