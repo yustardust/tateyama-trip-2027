@@ -174,9 +174,9 @@ function teamPaint() {
 function claimHTML() {
   const ms = TEAM.st.members;
   const ask = TEAM.claimAsk && memberOf(TEAM.claimAsk);
-  return `<div class="tbox"><h3>你是哪一位？</h3><p class="tsub">點自己的名字認領。認領後，這支手機就是你的身分。</p>
+  return `<div class="tbox"><h3>你是哪一位？</h3><p class="tsub">點自己的名字認領。認領後，這支手機就是你的身分；認領完如要變更，請找毓茵。</p>
   <div class="tclaim">${ms.map(m => `<button class="tcl${m.claimed ? ' taken' : ''}${TEAM.claimAsk === m.slot ? ' on' : ''}" data-t="claim" data-s="${m.slot}" ${m.claimed ? 'disabled' : ''}>${m.claimed && m.dog ? DOG(m.dog, 42) : `<span class="tq">?</span>`}<b>${esc(m.name)}</b><small>${m.claimed ? (m.nick ? '已認領・' + esc(m.nick) : '已認領') : '點我認領'}</small></button>`).join('')}</div>
-  ${ask ? `<div class="tconfirm"><p>確定你是 <b>${esc(ask.name)}</b> 嗎？認領後別人就不能再選。</p><div class="trow"><button class="tbtn" data-t="claimok">是我，認領</button><button class="tbtn ghost" data-t="claimno">取消</button></div></div>` : ''}
+  ${ask ? `<div class="tconfirm"><p>確定你是 <b>${esc(ask.name)}</b> 嗎？認領後別人就不能再選，之後如要變更，要找毓茵。</p><div class="trow"><button class="tbtn" data-t="claimok">是我，認領</button><button class="tbtn ghost" data-t="claimno">取消</button></div></div>` : ''}
   <p class="tfine">換手機或清掉瀏覽器資料就要重新認領，請找毓茵在聊天室下方幫你解除。</p></div>`;
 }
 function profileHTML(me) {
