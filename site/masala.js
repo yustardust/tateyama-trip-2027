@@ -1,34 +1,49 @@
 (()=>{
-/* ================= 瑪薩拉消消樂（第一次玩才下載） ================= */
+/* ================= 和菓子消消樂（第一次玩才下載） ================= */
 const MC = 7, MR = 8, CS = 60, MAXT = 6;
-const MCOL = ['#E0402E', '#F2B91E', '#8E4AA8', '#8A4B2E', '#B9733E', '#3B3330'];
-const MNAME = ['辣椒', '薑黃', '紫洋蔥', '八角', '肉桂', '黑胡椒'];
-// ---- 香料圖案（原創向量） ----
+const MCOL = ['#F08AA8', '#E8A83A', '#6AA84A', '#7A2E36', '#F4F0E6', '#B07A3E'];
+const MNAME = ['櫻餅', '栗子', '抹茶', '羊羹', '大福', '仙貝'];
+// ---- 和菓子圖案（原創向量） ----
 function ico(g, t, x, y, s, sp) {
   g.save(); g.translate(x, y); g.scale(s / 50, s / 50);
   const E = (x, y, rx, ry, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, 7); g.fill(); };
-  if (t === 0) { g.fillStyle = '#E0402E'; g.beginPath(); g.moveTo(-14, -12); g.bezierCurveTo(-4, -20, 22, -6, 16, 18); g.bezierCurveTo(10, 4, -6, -2, -16, -4); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(-8, -12); g.bezierCurveTo(2, -14, 12, -6, 13, 4); g.bezierCurveTo(8, -4, 0, -8, -8, -9); g.fill();
-    g.fillStyle = '#3F9A4A'; g.beginPath(); g.ellipse(-16, -9, 6, 5, -.5, 0, 7); g.fill(); g.strokeStyle = '#3F9A4A'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-18, -12); g.quadraticCurveTo(-22, -20, -16, -22); g.stroke(); }
-  else if (t === 1) { g.fillStyle = '#F2B91E'; g.beginPath(); g.moveTo(-17, 2); g.quadraticCurveTo(0, -24, 17, 2); g.closePath(); g.fill(); E(-4, -8, 4, 2.4, 'rgba(255,255,255,.5)', -.4);
-    g.fillStyle = '#B8622E'; g.beginPath(); g.moveTo(-20, 0); g.lineTo(20, 0); g.quadraticCurveTo(18, 18, 0, 18); g.quadraticCurveTo(-18, 18, -20, 0); g.fill(); g.fillStyle = '#D98A4A'; g.fillRect(-20, 0, 40, 3.5); }
-  else if (t === 2) { // 紫洋蔥
-    g.strokeStyle = '#C9A27A'; g.lineWidth = 1.4; g.lineCap = 'round'; [-4, 0, 4].forEach(d => { g.beginPath(); g.moveTo(d * .6, 15); g.lineTo(d, 20); g.stroke(); });
-    g.fillStyle = '#8E4AA8'; g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(4, -12, 19, -8, 18, 4); g.bezierCurveTo(17, 14, 8, 17, 0, 17); g.bezierCurveTo(-8, 17, -17, 14, -18, 4); g.bezierCurveTo(-19, -8, -4, -12, 0, -20); g.fill();
-    g.strokeStyle = '#B57ACB'; g.lineWidth = 1.5; [-9, 0, 9].forEach(d => { g.beginPath(); g.moveTo(0, -16); g.quadraticCurveTo(d * 1.3, -2, d * .5, 16); g.stroke(); });
-    E(-8, -3, 3, 6, 'rgba(255,255,255,.35)', .3); g.fillStyle = '#6E3488'; g.beginPath(); g.moveTo(-2, -18); g.lineTo(0, -25); g.lineTo(2, -18); g.fill(); }
-  else if (t === 3) { g.fillStyle = '#8A4B2E'; for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(-5, -3); g.quadraticCurveTo(0, -26, 5, -3); g.fill(); g.restore(); } E(0, 0, 6.5, 6.5, '#6A3620'); for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); E(0, -13, 2, 3.2, '#C98A5A'); g.restore(); } }
-  else if (t === 4) { [[-6, 2], [6, -2]].forEach(([dx, dy]) => { g.save(); g.translate(dx, dy); g.rotate(-.5); g.fillStyle = '#B9733E'; g.fillRect(-5, -20, 10, 40); g.fillStyle = '#D9955A'; g.fillRect(-5, -20, 3.5, 40); E(0, -20, 5, 2.4, '#8A4B22'); g.strokeStyle = '#6A3620'; g.lineWidth = 1; g.beginPath(); g.arc(0, -20, 2.4, 0, 5); g.stroke(); g.restore(); }); }
-  else if (t === 5) { [[-8, 4], [6, 6], [0, -6], [-2, 9], [10, -4], [-9, -6]].forEach(([dx, dy]) => { E(dx, dy, 6.5, 6.5, '#3B3330'); E(dx - 2, dy - 2, 2, 1.6, 'rgba(255,255,255,.35)'); }); }
-  if (sp === 'line') { g.strokeStyle = 'rgba(255,140,40,.95)'; g.lineWidth = 3; for (const yy of [-21, 21]) { g.beginPath(); for (let x = -22; x <= 22; x += 2) g.lineTo(x, yy + Math.sin(x * .5) * 2); g.stroke(); } }
+  if (t === 0) { // 櫻餅：粉紅色的麻糬，下半包著鹽漬櫻葉
+    E(0, 4, 18, 14, '#F08AA8'); E(-5, -2, 7, 4, 'rgba(255,255,255,.45)', -.3);
+    g.fillStyle = '#5E9A4A'; g.beginPath(); g.moveTo(-20, 6); g.quadraticCurveTo(-6, 24, 20, 8); g.quadraticCurveTo(8, 14, 0, 12); g.quadraticCurveTo(-10, 12, -20, 6); g.fill();
+    g.strokeStyle = '#8AC070'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-16, 8); g.quadraticCurveTo(0, 18, 16, 9); g.stroke(); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 6, 13 + Math.abs(i) * -1); g.lineTo(i * 6 + 3, 10 - Math.abs(i)); g.stroke(); }
+    g.fillStyle = '#E8507A'; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; E(Math.cos(a) * 3, -7 + Math.sin(a) * 3, 2.2, 1.4, '#FFD0DC', a); } E(0, -7, 1.2, 1.2, '#E8507A'); }
+  else if (t === 1) { // 栗子：光亮的栗子殼，下面一圈淺色的屁股
+    g.fillStyle = '#8A4A1E'; g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(10, -16, 19, -2, 17, 8); g.bezierCurveTo(15, 18, -15, 18, -17, 8); g.bezierCurveTo(-19, -2, -10, -16, 0, -20); g.fill();
+    g.fillStyle = '#B86A2E'; g.beginPath(); g.moveTo(0, -18); g.bezierCurveTo(8, -14, 15, -2, 13, 6); g.lineTo(-13, 6); g.bezierCurveTo(-15, -2, -8, -14, 0, -18); g.fill();
+    g.fillStyle = '#E8C47A'; g.beginPath(); g.moveTo(-17, 8); g.bezierCurveTo(-15, 18, 15, 18, 17, 8); g.quadraticCurveTo(0, 4, -17, 8); g.fill(); g.fillStyle = 'rgba(160,110,50,.5)'; for (let i = 0; i < 8; i++) g.fillRect(-12 + i * 3.4, 10 + (i % 2) * 2, 1.2, 1.2);
+    E(-6, -9, 3.5, 6, 'rgba(255,255,255,.4)', .4); g.fillStyle = '#5A2E12'; g.beginPath(); g.moveTo(-2, -19); g.lineTo(0, -24); g.lineTo(2, -19); g.fill(); }
+  else if (t === 2) { // 抹茶：黑色茶碗裡綠綠的抹茶泡沫，旁邊一支茶筅
+    g.fillStyle = '#2E2A2A'; g.beginPath(); g.moveTo(-19, -4); g.quadraticCurveTo(-18, 18, 0, 18); g.quadraticCurveTo(18, 18, 19, -4); g.closePath(); g.fill(); g.fillStyle = '#4A4442'; g.fillRect(-7, 16, 14, 4);
+    g.fillStyle = 'rgba(200,190,170,.35)'; g.beginPath(); g.moveTo(-14, 2); g.quadraticCurveTo(-12, 12, -4, 15); g.lineTo(-6, 15); g.quadraticCurveTo(-14, 12, -16, 2); g.fill();
+    E(0, -4, 19, 6, '#6AA84A'); E(0, -4, 15, 4.4, '#8CC460'); for (let i = 0; i < 9; i++) E(-10 + (i * 7 % 20), -5 + (i % 3) * 1.3, 1.4, .9, '#C8E89A'); }
+  else if (t === 3) { // 羊羹：深紅豆色的長方塊，切面光亮，上面有金箔
+    g.fillStyle = '#4E1A20'; g.beginPath(); g.moveTo(-16, -8); g.lineTo(8, -16); g.lineTo(20, -10); g.lineTo(-4, -2); g.closePath(); g.fill();
+    g.fillStyle = '#7A2E36'; g.beginPath(); g.moveTo(-16, -8); g.lineTo(-4, -2); g.lineTo(-4, 18); g.lineTo(-16, 12); g.closePath(); g.fill();
+    g.fillStyle = '#5E222A'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(20, -10); g.lineTo(20, 10); g.lineTo(-4, 18); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(-14, -6); g.lineTo(-6, -2); g.lineTo(-6, 4); g.lineTo(-14, 0); g.closePath(); g.fill();
+    g.fillStyle = '#F2C84A'; g.beginPath(); g.moveTo(4, -11); g.lineTo(9, -13); g.lineTo(11, -10); g.lineTo(6, -8); g.closePath(); g.fill(); g.fillRect(12, -12, 2, 1.4); }
+  else if (t === 4) { // 大福：白色圓滾滾的麻糬，撒著粉、透出一點紅豆
+    E(0, 3, 19, 15, '#E2DCCF'); E(0, 1, 18, 14, '#FBF8F2'); E(4, 5, 7, 4, 'rgba(160,80,90,.22)'); E(-6, -5, 6, 3.5, 'rgba(255,255,255,.9)', -.3);
+    g.fillStyle = 'rgba(200,190,170,.6)'; for (let i = 0; i < 12; i++) g.fillRect(-13 + (i * 11 % 26), -8 + (i * 7 % 18), 1.2, 1.2); }
+  else if (t === 5) { // 仙貝：烤得焦香的圓仙貝，包一片海苔
+    E(0, 0, 19, 19, '#8A5A2A'); E(0, 0, 17, 17, '#C8904E'); g.fillStyle = 'rgba(110,60,20,.4)'; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 4 + (i * 5 % 12); g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 1.3, 0, 7); g.fill(); }
+    g.fillStyle = '#1E2A22'; g.beginPath(); g.moveTo(-8, -19); g.lineTo(8, -19); g.quadraticCurveTo(10, 0, 8, 19); g.lineTo(-8, 19); g.quadraticCurveTo(-10, 0, -8, -19); g.fill(); g.fillStyle = 'rgba(120,160,120,.25)'; g.fillRect(-6, -16, 2, 30);
+    E(-12, -8, 3, 5, 'rgba(255,240,200,.3)', .3); }
+  if (sp === 'line') { g.strokeStyle = 'rgba(242,200,74,.95)'; g.lineWidth = 3; for (const yy of [-21, 21]) { g.beginPath(); for (let x = -22; x <= 22; x += 2) g.lineTo(x, yy + Math.sin(x * .5) * 2); g.stroke(); } }
   g.restore();
 }
-function sbox(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s / 50, s / 50); g.fillStyle = '#C9CED3'; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill(); g.fillStyle = '#E9ECEF'; g.beginPath(); g.arc(-4, -4, 18, 0, 7); g.fill();
-  MCOL.forEach((c, i) => { const a = i * Math.PI / 3; g.fillStyle = c; g.beginPath(); g.arc(Math.cos(a) * 11, Math.sin(a) * 11, 5.5, 0, 7); g.fill(); }); g.fillStyle = '#F2B91E'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); g.restore(); }
+// 和菓子禮盒：黑漆盒子打開，六格裡各放一種
+function sbox(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s / 50, s / 50); g.fillStyle = '#1E1A1C'; g.beginPath(); g.roundRect(-22, -20, 44, 40, 5); g.fill(); g.strokeStyle = '#D8A83E'; g.lineWidth = 1.6; g.strokeRect(-19, -17, 38, 34);
+  MCOL.forEach((c, i) => { const cx = -12 + (i % 3) * 12, cy = -7 + Math.floor(i / 3) * 14; g.fillStyle = '#3A2A22'; g.fillRect(cx - 5.5, cy - 5.5, 11, 11); g.fillStyle = c; g.beginPath(); g.arc(cx, cy, 4.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(cx - 1.4, cy - 1.4, 1.2, 0, 7); g.fill(); }); g.restore(); }
 const pieceDraw = (g, p, x, y, s) => p.s === 'box' ? sbox(g, x, y, s) : ico(g, p.t, x, y, s, p.s);
 
 /* ---- 50 關：主題、盤面形狀、目標、步數 ---- */
-const MM_TH = [['幫奶茶攤配一包香料', '印度奶茶'], ['替咖哩店準備綜合香料', '馬薩拉'], ['做一鍋金黃的薑黃飯', '薑黃'], ['烤餅上要撒的香料', '烤餅'], ['拉西店的香料', '拉西'], ['帕尼普里的酸辣水', '帕尼普里'], ['芒果攤的辣椒粉', '芒果'], ['炸奶球的香料糖漿', '炸奶球'], ['婚宴的大餐', '印度婚禮'], ['排燈節的點心', '排燈節'], ['茶園的香料奶茶', '印度的茶'], ['素食餐廳的香料', '素食標示']];
+const MM_TH = [['幫東茶屋街的茶屋配一盒和菓子', '東茶屋街'], ['金箔屋的金箔點心', '金箔'], ['宮川朝市的點心攤', '宮川朝市'], ['兼六園茶屋的抹茶套餐', '兼六園'], ['白川鄉農家的下午茶', '合掌造'], ['黑部水壩的點心時間', '黑部水壩'], ['富山灣的白蝦仙貝', '白蝦'], ['名古屋車站的伴手禮', '蝦仙貝'], ['上高地河童橋邊的野餐', '上高地'], ['雪之大谷的熱甜酒配點心', '雪之大谷'], ['近江町市場的早餐', '近江町市場'], ['飛驒高山老街散步', '飛驒高山']];
 const MM_MASK = [
   null,
   ['.xxxxx.', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', 'xxxxxxx', '.xxxxx.'],
@@ -78,14 +93,14 @@ async function resolve(chain = 0) {
   const add = 60 * (chain + 1); if (!MM.fast) runs.forEach(rn => { const [r, c] = rn.cells[Math.floor(rn.len / 2)]; FLT.push({ x: c * CS + CS / 2, y: r * CS + CS / 2, t: '+' + rn.len * add, age: 0 }); });
   m.forEach(k => { const [r, c] = k.split(',').map(Number); kill(r, c); });
   keep.forEach(([[r, c], s, t]) => { MM.B[r][c] = { t, y: r, s }; });
-  MM.sc += m.size * add; if (!MM.fast) { sfx(lines.size ? 'power' : 'pop'); if (chain) mmPop(['好香！', '超香！', '瑪薩拉大師！'][Math.min(2, chain - 1)]); if (keep.length) setTimeout(() => sfx('sparkle'), 120); }
+  MM.sc += m.size * add; if (!MM.fast) { sfx(lines.size ? 'power' : 'pop'); if (chain) mmPop(['好吃！', '超好吃！', '和菓子職人！'][Math.min(2, chain - 1)]); if (keep.length) setTimeout(() => sfx('sparkle'), 120); }
   hud(); draw(); await mmWait(300); gravity(); await fall(); await resolve(chain + 1);
 }
 async function ensureMove() { if (moves().length) return; await mmWait(300); mmPop('重新排一下～'); reshuffle(); draw(); }
 async function swap(a, b) {
   act(); MM.busy = true; const B = MM.B, [r1, c1] = a, [r2, c2] = b, pa = B[r1][c1], pb = B[r2][c2];
   if (!pa || !pb) { MM.busy = false; return; }
-  if (pa.s === 'box' || pb.s === 'box') { const other = pa.s === 'box' ? pb : pa, bx = pa.s === 'box' ? a : b, all = other.s === 'box'; MM.mv--; if (!MM.fast) { WAVE.push({ x: bx[1] * CS + CS / 2, y: bx[0] * CS + CS / 2, age: 0 }); sfx('power'); mmPop('香料盒全開！'); }
+  if (pa.s === 'box' || pb.s === 'box') { const other = pa.s === 'box' ? pb : pa, bx = pa.s === 'box' ? a : b, all = other.s === 'box'; MM.mv--; if (!MM.fast) { WAVE.push({ x: bx[1] * CS + CS / 2, y: bx[0] * CS + CS / 2, age: 0 }); sfx('power'); mmPop('和菓子禮盒全開！'); }
     let n = 0; for (let r = 0; r < MR; r++) for (let c = 0; c < MC; c++) if (B[r][c] && (all || B[r][c].t === other.t)) { kill(r, c); n++; } kill(bx[0], bx[1]); MM.sc += n * 120; hud(); draw(); await mmWait(420);
     gravity(); await fall(); await resolve(1); await ensureMove(); MM.busy = false; MM.lastAct = performance.now(); return endCheck(); }
   B[r1][c1] = pb; B[r2][c2] = pa; pa.y = r2; pb.y = r1; draw(); await mmWait(140);
@@ -135,17 +150,17 @@ function mmStart(n) {
   const L = MM_LV[n - 1]; if (!L) return mmGrid(); FX = []; DY = []; BEAM = []; WAVE = []; FLT = [];
   Object.assign(MM, { n, L, mv: L.moves, sc: 0, got: L.goals.map(([t]) => [t, 0]), busy: false, over: false, pause: false, sel: null, hint: null, eats: 2, shuf: 1, eatMode: false, eating: false, bought: 0, lastAct: performance.now() }); mmBoard();
   $('#mmov').innerHTML = `<div class="spw">
-  <div class="sptop"><button class="spx" data-mm="close" aria-label="離開">✕</button><div class="sptt"><b>瑪薩拉消消樂・第 ${n} 關</b><small>${esc(L.name)}</small></div>${sndBtn('mmsnd')}<div class="mmmv"><small>剩下步數</small><b id="mmmv">${L.moves}</b></div></div>
+  <div class="sptop"><button class="spx" data-mm="close" aria-label="離開">✕</button><div class="sptt"><b>和菓子消消樂・第 ${n} 關</b><small>${esc(L.name)}</small></div>${sndBtn('mmsnd')}<div class="mmmv"><small>剩下步數</small><b id="mmmv">${L.moves}</b></div></div>
   <div class="mmgoal"><span>目標</span>${L.goals.map(([t, c], i) => `<div class="mmgi" id="mmg${i}"><img src="${goalIco(t)}" alt="${MNAME[t]}"><i>×${c}</i></div>`).join('')}<div class="mmsc"><span id="mmst"><span>⭐</span><span>⭐</span><span>⭐</span></span>分數 <b id="mmsc">0</b></div></div>
   <div class="mmtray"><canvas id="mmbd"></canvas><div class="mmpop" id="mmpop"></div><div class="mmeata" id="mmeata"></div></div>
   <div class="mmboost"><button data-mm="eat" id="mmeat">狗狗吃掉<small>還能吃 2 次</small></button><button data-mm="shuf" id="mmshuf">洗牌<small>每關 1 次</small></button></div>
-  <p class="sptip" id="mmtip">滑動或點兩個相鄰的香料交換，連成 3 個就消掉・4 個變「火辣直線」・5 個變「香料盒」・剩下的步數越多，星星越多</p></div><div class="spdone" id="mmdone" hidden></div>`;
+  <p class="sptip" id="mmtip">滑動或點兩個相鄰的和菓子交換，連成 3 個就消掉・4 個變「金箔直線」・5 個變「和菓子禮盒」・剩下的步數越多，星星越多</p></div><div class="spdone" id="mmdone" hidden></div>`;
   const cv = $('#mmbd'), dpr = Math.min(3, devicePixelRatio || 1); cv.width = MC * CS * dpr; cv.height = MR * CS * dpr; G = cv.getContext('2d'); G.scale(dpr, dpr);
   hud(); draw(); sndGame(MM, 'masala', () => !MM.over);
 }
 function mmWin() { MM.over = true; MM.hint = null; if (MM.fast) return; const n = MM.n, st = mmStars(), last = n >= MM_LV.length, loc = mmLocal(); if (!loc[n] || st > loc[n]) { loc[n] = st; try { localStorage.setItem('dogtrip-masala', JSON.stringify(loc)); } catch (e) { } }
   sfx('win');
-  setTimeout(async () => { const d = $('#mmdone'); if (!d) return; d.innerHTML = `<div class="spcard"><div class="spstars">${'⭐'.repeat(st)}<span>${'⭐'.repeat(3 - st)}</span></div><h2>香料配好了！</h2><small class="spsave" id="mmsave">成績上傳中…</small>${mmFactHTML(MM.L.topic)}
+  setTimeout(async () => { const d = $('#mmdone'); if (!d) return; d.innerHTML = `<div class="spcard"><div class="spstars">${'⭐'.repeat(st)}<span>${'⭐'.repeat(3 - st)}</span></div><h2>和菓子做好了！</h2><small class="spsave" id="mmsave">成績上傳中…</small>${mmFactHTML(MM.L.topic)}
     <div class="spbtns"><button class="spb2" data-mm="again">再玩一次</button>${last ? '<button class="spb1" data-mm="grid">選關</button>' : '<button class="spb1" data-mm="next">下一關 ›</button>'}</div><button class="spb3" data-mm="close">離開</button></div>`; d.hidden = false;
     try { const r = await scoreSubmit({ game: 'masala', level: n, stars: st }); const s = $('#mmsave'); if (s) s.textContent = `${r.first ? '第一次過關' : r.better ? '這關星星變多了' : `這關最多 ${r.best} 顆星`}・獲得 ${r.pts} 積分`; }
     catch (e) { const s = $('#mmsave'); if (s) s.textContent = e.message === 'queued' ? '📶 沒有網路，成績先存在手機裡，有網路時會自動補傳' : '成績沒上傳成功，請再玩一次'; } }, 700);
@@ -155,15 +170,15 @@ function mmFail() { MM.over = true; MM.hint = null; if (MM.fast) return; sfx('ov
   setTimeout(() => { const d = $('#mmdone'); if (!d) return; d.innerHTML = `<div class="spcard"><h2>步數用完了！</h2><p class="spsub">${left}</p>${MM.bought ? '' : `<button class="spb1 mmbuy" data-mm="buy">🪙 30 金幣買 5 步，繼續玩</button>`}${mmFactHTML(MM.L.topic)}
     <div class="spbtns"><button class="spb2" data-mm="close">離開</button><button class="spb1" data-mm="again">再玩一次</button></div></div>`; d.hidden = false; }, 600); }
 function mmFactHTML(t) { const Lt = typeof TRIVIA !== 'undefined' ? TRIVIA : [], m = Lt.filter(r => r[0] === t), pool = m.length ? m : Lt; if (!pool.length) return ''; const f = pool[Math.floor(Math.random() * pool.length)], P = (typeof TRIVIA_PH !== 'undefined' && TRIVIA_PH[f[0]]) || null, ph = P ? 'photos/' + P[Math.floor(Math.random() * P.length)] + '.webp' : '';
-  if (ph && typeof triviaPhoto === 'function') setTimeout(triviaPhoto, 0); return `<div class="spfact">${ph ? `<img class="trph" data-p="${ph}" alt="" hidden>` : ''}<small>🇮🇳 印度小知識</small><b>${esc(f[0])}</b>${esc(f[1])}</div>`; }
+  if (ph && typeof triviaPhoto === 'function') setTimeout(triviaPhoto, 0); return `<div class="spfact">${ph ? `<img class="trph" data-p="${ph}" alt="" hidden>` : ''}<small>🗻 北陸小知識</small><b>${esc(f[0])}</b>${esc(f[1])}</div>`; }
 async function mmBuy(btn) { btn.disabled = true; btn.textContent = '購買中…';
   try { await api('mmbuy', {}); MM.bought = 1; MM.mv += 5; MM.over = false; $('#mmdone').hidden = true; sfx('coin'); hud(); sndGame(MM, 'masala', () => !MM.over); mmPop('多 5 步，加油！'); }
   catch (e) { btn.disabled = false; btn.textContent = '🪙 30 金幣買 5 步，繼續玩'; tToast(ERRMSG[e.message] || '沒買成功，請再試一次'); } }
 function mmGrid() { MM.over = true; MM.hint = null; sndStop(); const done = mmDone(); let next = 1; while (next <= MM_LV.length && done[next]) next++; const total = Object.values(done).reduce((a, b) => a + b, 0);
-  $('#mmov').innerHTML = `<div class="spw"><div class="sptop"><button class="spx" data-mm="close" aria-label="離開">✕</button><div class="sptt"><b>瑪薩拉消消樂・選關</b><small>已過 ${Object.keys(done).length} 關・⭐ ${total} / ${MM_LV.length * 3}</small></div></div>
+  $('#mmov').innerHTML = `<div class="spw"><div class="sptop"><button class="spx" data-mm="close" aria-label="離開">✕</button><div class="sptt"><b>和菓子消消樂・選關</b><small>已過 ${Object.keys(done).length} 關・⭐ ${total} / ${MM_LV.length * 3}</small></div></div>
   <div class="spgrid">${MM_LV.map((L, i) => { const k = i + 1, s = done[k] || 0, lock = k > next; return `<button class="spcell${lock ? ' lock' : ''}${k === next ? ' nx' : ''}" data-mm="lv" data-l="${k}" ${lock ? 'disabled' : ''}><b>${k}</b><small>${lock ? '🔒' : L.goals.map(([t]) => MNAME[t]).join('・')}</small><span>${lock ? '' : '★'.repeat(s) + '<em>' + '★'.repeat(3 - s) + '</em>'}</span></button>`; }).join('')}</div>
   <p class="sptip">過了前一關才能玩下一關，過關過的都可以重玩</p></div>`; const nx = $('#mmov .spcell.nx'); if (nx) setTimeout(() => nx.scrollIntoView({ block: 'center' }), 50); }
-function setEat(on) { MM.eatMode = on; const b = $('#mmeat'); if (b) b.classList.toggle('on', on); const ov = $('#mmov'); if (ov) ov.classList.toggle('eatmode', on); const tp = $('#mmtip'); if (tp) tp.textContent = on ? '點一個香料，狗狗會跑過來把它吃掉（再按一次「狗狗吃掉」取消）' : '滑動或點兩個相鄰的香料交換，連成 3 個就消掉・4 個變「火辣直線」・5 個變「香料盒」・剩下的步數越多，星星越多'; }
+function setEat(on) { MM.eatMode = on; const b = $('#mmeat'); if (b) b.classList.toggle('on', on); const ov = $('#mmov'); if (ov) ov.classList.toggle('eatmode', on); const tp = $('#mmtip'); if (tp) tp.textContent = on ? '點一個和菓子，狗狗會跑過來把它吃掉（再按一次「狗狗吃掉」取消）' : '滑動或點兩個相鄰的和菓子交換，連成 3 個就消掉・4 個變「金箔直線」・5 個變「和菓子禮盒」・剩下的步數越多，星星越多'; }
 function mmClick(e) { const b = e.target.closest('[data-mm]'); if (!b) return; const k = b.dataset.mm; sfx('tap'); act();
   if (k === 'close') return mmClose(); if (k === 'grid') return mmGrid(); if (k === 'again') return mmStart(MM.n); if (k === 'next') return mmStart(MM.n + 1); if (k === 'lv') return mmStart(+b.dataset.l); if (k === 'buy') return mmBuy(b);
   if (k === 'eat') { if (MM.busy || MM.over || MM.eats < 1) return; return setEat(!MM.eatMode); }

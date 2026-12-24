@@ -1191,7 +1191,7 @@ function rankHTML(me) {
   const ms = TEAM.st.members.filter(m => m.claimed && m.nick).sort((a, b) => b.coins - a.coins);
   const medal = ['🥇', '🥈', '🥉'];
   return `<div class="tranks">${farmRankHTML(me)}<div class="trank"><div class="trt">小遊戲冠軍</div>
-  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '印度找碴', r => `${r.best} 顆星`], ['masala', '🌶️', '瑪薩拉消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜高山老街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
+  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '北陸找碴', r => `${r.best} 顆星`], ['masala', '🍡', '和菓子消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜高山老街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
@@ -2965,11 +2965,11 @@ const spotDone = () => { let l = {}; try { l = JSON.parse(localStorage.getItem('
 function spotCardHTML(me) {
   const done = spotDone(), cleared = Object.keys(done).length, stars = Object.values(done).reduce((a, b) => a + b, 0), list = ((TEAM.st.games || {}).spot || []).filter(r => memberOf(r.slot));
   let next = 1; while (next <= SPOT_N && done[next]) next++; const all = next > SPOT_N;
-  return `<div class="tgcard spc"><div class="tgtitle"><b>印度找碴</b><small>兩張印度風景圖，找出 5 個不一樣的地方！每次重玩會換別的地方</small></div>
+  return `<div class="tgcard spc"><div class="tgtitle"><b>北陸找碴</b><small>兩張北陸風景圖，找出 5 個不一樣的地方！每次重玩會換別的地方</small></div>
     <div class="tgmy">已過關<b>${cleared}</b><small>／ ${SPOT_N} 關・⭐ ${stars}・過新關卡 +30 積分</small></div>
     <div class="skbar"><i style="width:${cleared / SPOT_N * 100}%"></i></div>
     <div class="spcb"><button class="tbtn tgplay" data-t="spplay" data-l="${all ? 'grid' : next}">${all ? '🎉 全部過關！挑一關再玩' : `挑戰第 ${next} 關`}</button>${cleared ? '<button class="tbtn ghost" data-t="spplay" data-l="grid">選關</button>' : ''}</div>
-  ${gRank('印度找碴排行榜', list, me, r => `過了 ${r.lines} 關`, r => `${r.best}`, '顆星', '還沒有人過關，搶第一名吧！')}</div>`;
+  ${gRank('北陸找碴排行榜', list, me, r => `過了 ${r.lines} 關`, r => `${r.best}`, '顆星', '還沒有人過關，搶第一名吧！')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="spplay"]'); if (!b || b.disabled) return; const l = b.dataset.l, t0 = Date.now(), old = b.innerHTML; if (!window.spotOpen) b.innerHTML = '下載遊戲中…';
   spotLoad().then(() => { b.innerHTML = old; spotOpen(l === 'grid' ? 'grid' : +l); }).catch(() => { b.innerHTML = old; tToast('網路不太好，遊戲還沒下載好，請再按一次'); }); });
@@ -2977,16 +2977,16 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
 const MM_N = 50;
 let mmP = null;
 function mmLoad() { if (window.masalaOpen) return Promise.resolve(); if (mmP) return mmP;
-  mmP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'masala.js?v=458d7c5a6f'; sc.onload = ok; sc.onerror = () => { mmP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return mmP; }
+  mmP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'masala.js?v=4537d2c29b'; sc.onload = ok; sc.onerror = () => { mmP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return mmP; }
 function masalaCardHTML(me) {
   let done = {}; try { done = JSON.parse(localStorage.getItem('tydog-masala') || '{}') || {}; } catch (e) { } const sv = ((TEAM.st || {}).inv || {}).masala || {}; Object.keys(sv).forEach(k => { done[k] = Math.max(done[k] || 0, sv[k]); });
   const cleared = Object.keys(done).length, stars = Object.values(done).reduce((a, b) => a + b, 0), list = ((TEAM.st.games || {}).masala || []).filter(r => memberOf(r.slot));
   let next = 1; while (next <= MM_N && done[next]) next++; const all = next > MM_N;
-  return `<div class="tgcard mmc"><div class="tgtitle"><b>瑪薩拉消消樂</b><small>交換相鄰的香料，連成 3 個就消掉！在步數用完前收集到目標香料就過關</small></div>
+  return `<div class="tgcard mmc"><div class="tgtitle"><b>和菓子消消樂</b><small>交換相鄰的和菓子，連成 3 個就消掉！在步數用完前收集到目標和菓子就過關</small></div>
     <div class="tgmy">已過關<b>${cleared}</b><small>／ ${MM_N} 關・⭐ ${stars}・過新關卡 +30 積分</small></div>
     <div class="skbar"><i style="width:${cleared / MM_N * 100}%"></i></div>
     <div class="spcb"><button class="tbtn tgplay" data-t="mmplay" data-l="${all ? 'grid' : next}">${all ? '🎉 全部過關！挑一關再玩' : `挑戰第 ${next} 關`}</button>${cleared ? '<button class="tbtn ghost" data-t="mmplay" data-l="grid">選關</button>' : ''}</div>
-  ${gRank('瑪薩拉消消樂排行榜', list, me, r => `過了 ${r.lines} 關`, r => `${r.best}`, '顆星', '還沒有人過關，搶第一名吧！')}</div>`;
+  ${gRank('和菓子消消樂排行榜', list, me, r => `過了 ${r.lines} 關`, r => `${r.best}`, '顆星', '還沒有人過關，搶第一名吧！')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="mmplay"]'); if (!b || b.disabled) return; const l = b.dataset.l, old = b.innerHTML; if (!window.masalaOpen) b.innerHTML = '下載遊戲中…';
   mmLoad().then(() => { b.innerHTML = old; masalaOpen(l === 'grid' ? 'grid' : +l); }).catch(() => { b.innerHTML = old; tToast('網路不太好，遊戲還沒下載好，請再按一次'); }); });
@@ -4287,7 +4287,7 @@ function wheelDogDraw(g, d) {
 
 /* ================= 小遊戲卡關時，瑪妮出來加油 ================= */
 const MN_CHEER = ['加油！你可以的！', '汪！瑪妮幫你加油～', '深呼吸，再來一次', '我相信你！', '慢慢來，不要急', '撐住！快好了！', '你超厲害的啦'];
-const MN_CHEER_K = { masala: ['先找目標的香料～', '連 4 個會變火辣直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃咖哩變胖比較好接～'], street: ['等車子過去再走～', '水牛要潛下去了，快跳！', '小心神牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '神牛追上來了，快跑！'] };
+const MN_CHEER_K = { masala: ['先找目標的和菓子～', '連 4 個會變金箔直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃飯糰變胖比較好接～'], street: ['等車子過去再走～', '大鯉魚要潛下去了，快跳！', '小心飛驒牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '能面追上來了，快跑！'] };
 let mnCheerT = 0;
 function mnCheer(kind, force, text) { return;
   const now = Date.now(); if ((!text && now - mnCheerT < 18000) || (!force && Math.random() > .6) || !IMG.cat_happy) return; mnCheerT = now; document.querySelectorAll('.mncheer').forEach(x => x.remove());
@@ -5231,7 +5231,7 @@ async function ngSubmit(game, lv, st, el) { ngSave(game, lv, st); try { const r 
 /* ---- 市集踩地雷：市集的格子下面埋著炸彈，用萬壽菊標記 ---- */
 const MS = { on: false };
 const msLvCfg = L => { const W = 7 + Math.min(3, Math.floor((L - 1) / 12)), H = [9, 11, 12, 14][W - 7], N = Math.round(W * H * (.1 + .11 * (L - 1) / (NG_N - 1))); return { W, H, N, par: Math.round(W * H * .9) }; };
-function msCardHTML() { return ngCard('msweep', '市集踩地雷', '市集的格子下面埋著炸彈！數字是旁邊有幾顆炸彈，用萬壽菊把炸彈標起來，翻開所有安全的格子就過關。一共 50 關，越後面格子越多、炸彈也越多', 'msplay', '踩地雷排行榜'); }
+function msCardHTML() { return ngCard('msweep', '朝市踩地雷', '宮川朝市的格子下面埋著炸彈！數字是旁邊有幾顆炸彈，用櫻花把炸彈標起來，翻開所有安全的格子就過關。一共 50 關，越後面格子越多、炸彈也越多', 'msplay', '踩地雷排行榜'); }
 function msOpen(L) { const C = msLvCfg(L); Object.assign(MS, { on: true, L, ...C, cells: Array.from({ length: C.W * C.H }, () => ({ m: 0, n: 0, o: 0, f: 0 })), first: true, over: false, flag: false, t0: 0, sec: 0, left: C.W * C.H - C.N });
   let o = $('#msov'); if (!o) { o = document.createElement('div'); o.className = 'ngov'; o.id = 'msov'; document.body.appendChild(o); } document.body.classList.add('ttlock'); msPaint(); clearInterval(MS.tm); MS.tm = setInterval(() => { if (MS.t0 && !MS.over) { MS.sec = Math.floor((Date.now() - MS.t0) / 1000); const t = $('#mstime'); if (t) t.textContent = mmss(MS.sec * 1000); } }, 500); }
 function msClose() { MS.on = false; clearInterval(MS.tm); const o = $('#msov'); if (o) o.remove(); document.body.classList.remove('ttlock'); teamPaint(); }
@@ -5248,11 +5248,11 @@ function msCheck() { if (MS.left <= 0 && !MS.over) msWin(); }
 function msLose() { MS.over = 'lose'; MS.cells.forEach(c => { if (c.m) c.o = 1; }); sfx('over'); buzz([40, 60, 40]); msPaint(); }
 function msWin() { MS.over = 'win'; MS.sec = Math.floor((Date.now() - MS.t0) / 1000); MS.cells.forEach(c => { if (c.m) c.f = 1; }); MS.st = MS.sec <= MS.par ? 3 : MS.sec <= MS.par * 2 ? 2 : 1; sfx('win'); buzz([20, 30, 20]); msPaint(); ngSubmit('msweep', MS.L, MS.st, '#mssave'); }
 function msPaint() { const o = $('#msov'); if (!o) return; const { W, cells } = MS, fl = cells.filter(c => c.f).length;
-  o.innerHTML = `<div class="ngbox"><div class="nghd"><b>市集踩地雷・第 ${MS.L} 關</b><span class="ngst">💣 ${MS.N - fl}</span><span class="ngst" id="mstime">${mmss(MS.sec * 1000)}</span><button class="ngx" data-ms="x" aria-label="關閉">✕</button></div>
-    <div class="msgrid" style="grid-template-columns:repeat(${W},1fr)">${cells.map((c, i) => `<button class="msc${c.o ? ' o' : ''}${c.hit ? ' hit' : ''}${c.o && !c.m && c.n ? ' n' + c.n : ''}" data-mi="${i}">${c.o ? (c.m ? '💣' : c.n || '') : c.f ? '🌼' : ''}</button>`).join('')}</div>
+  o.innerHTML = `<div class="ngbox"><div class="nghd"><b>朝市踩地雷・第 ${MS.L} 關</b><span class="ngst">💣 ${MS.N - fl}</span><span class="ngst" id="mstime">${mmss(MS.sec * 1000)}</span><button class="ngx" data-ms="x" aria-label="關閉">✕</button></div>
+    <div class="msgrid" style="grid-template-columns:repeat(${W},1fr)">${cells.map((c, i) => `<button class="msc${c.o ? ' o' : ''}${c.hit ? ' hit' : ''}${c.o && !c.m && c.n ? ' n' + c.n : ''}" data-mi="${i}">${c.o ? (c.m ? '💣' : c.n || '') : c.f ? '🌸' : ''}</button>`).join('')}</div>
     ${MS.over ? `<div class="ngend ${MS.over}"><b>${MS.over === 'win' ? `過關！ <span class="ngstar">${ngStars(MS.st)}</span>` : '轟！踩到炸彈了 💣'}</b>${MS.over === 'win' ? `<small>花了 ${mmss(MS.sec * 1000)}${MS.st < 3 ? `・${mmss(MS.par * 1000)} 內過關就有 3 顆星` : ''}</small><small id="mssave">送出成績中…</small>` : ''}<div>${MS.over === 'win' && MS.L < NG_N ? `<button class="tbtn" data-ms="next">下一關</button>` : ''}<button class="tbtn${MS.over === 'win' ? ' ghost' : ''}" data-ms="again">${MS.over === 'win' ? '再玩一次' : '重新挑戰'}</button><button class="tbtn ghost" data-ms="x">離開</button></div></div>`
-      : `<div class="ngtools"><button class="ngmode${MS.flag ? '' : ' on'}" data-ms="dig">翻開</button><button class="ngmode${MS.flag ? ' on' : ''}" data-ms="flag">🌼 標記</button></div><p class="tfine">長按格子也可以插萬壽菊；點已經翻開的數字，旁邊都標好了就會一次翻開。${mmss(MS.par * 1000)} 內過關有 3 顆星</p>`}</div>`; }
-document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="msplay"]'); if (!b) return; sfx('tap'); if (b.dataset.l === 'grid') return ngGrid('msweep', '市集踩地雷', msOpen); msOpen(+b.dataset.l); });
+      : `<div class="ngtools"><button class="ngmode${MS.flag ? '' : ' on'}" data-ms="dig">翻開</button><button class="ngmode${MS.flag ? ' on' : ''}" data-ms="flag">🌸 標記</button></div><p class="tfine">長按格子也可以插櫻花；點已經翻開的數字，旁邊都標好了就會一次翻開。${mmss(MS.par * 1000)} 內過關有 3 顆星</p>`}</div>`; }
+document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="msplay"]'); if (!b) return; sfx('tap'); if (b.dataset.l === 'grid') return ngGrid('msweep', '朝市踩地雷', msOpen); msOpen(+b.dataset.l); });
 document.addEventListener('click', e => { const o = e.target.closest('#msov'); if (!o) return; const c = e.target.closest('[data-mi]'); if (c) { if (MS.lp) { MS.lp = 0; return; } return msTap(+c.dataset.mi); } const b = e.target.closest('[data-ms]'); if (!b) return; const a = b.dataset.ms; sfx('tap');
   if (a === 'x') return msClose(); if (a === 'again') return msOpen(MS.L); if (a === 'next') return msOpen(MS.L + 1); if (a === 'flag' || a === 'dig') { MS.flag = a === 'flag'; msPaint(); } });
 document.addEventListener('pointerdown', e => { const c = e.target.closest('#msov [data-mi]'); if (!c) return; clearTimeout(MS.lt); MS.lt = setTimeout(() => { MS.lp = 1; msTap(+c.dataset.mi, true); }, 420); });
