@@ -7167,14 +7167,21 @@ function rvTeaAnim(F0, E, g, ts) { const ph = farmPhase(), dk = ph === 'night' ?
       F(px + 1.4, y0 - 1.6, 1.5, 1.5, '#FFFFFF'); F(px + 1.9, y0 - 1.1, .5, .5, '#1A1A1A'); F(px + 1, y0 - .2, .5, 1.6, cDk(c, .4)); F(px + .8, y0 - 1.8, .5, 3.6, '#E8C040'); const tl = y0 + Math.sin(wv - L * .42) * .9; F(px + 1 + L, tl - 1.4, 1, 1, c); F(px + 1 + L, tl + .4, 1, 1, c); }); }
   [[69.4, 41.6], [71.6, 42.2], [76.6, 41.2], [78.4, 40.8], [73.4, 40.4]].forEach(([x, y], i) => { const p = (ts / 1700 + i * .31) % 1; if (p < .3) { g.globalAlpha = Math.sin(p / .3 * Math.PI); F(x, y, .5, .5, '#FFF4C0'); F(x - .5, y, .5, .5, '#F2C850'); F(x + .5, y, .5, .5, '#F2C850'); F(x, y - .5, .5, .5, '#F2C850'); F(x, y + .5, .5, .5, '#F2C850'); g.globalAlpha = 1; } }); // 糰子和抹茶上的金箔閃閃
   { const u = (ts / 1300) % 1; g.globalAlpha = .7 * (1 - u); const r = .4 + u * 1.5; for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; F(62 + Math.cos(t) * r * 1.2 - .25, 66.2 + Math.sin(t) * r * .5 - .25, .5, .5, '#E6F6F8'); } g.globalAlpha = 1; } }
-function lampPaint(g, x, y, ts, hs, glow) { const S = SC.S, Q = S / 2, b = Math.sin(ts / 600 + hs) * .4, fl = Math.sin(ts / 110 + hs) * .25;
-  const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
-  const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
-  if (glow > 0) { g.save(); g.globalAlpha = glow; const rg = g.createRadialGradient(x * S, (y - 3) * S, 0, x * S, (y - 3) * S, 14 * S); rg.addColorStop(0, 'rgba(255,214,110,.75)'); rg.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = rg; g.fillRect((x - 14) * S, (y - 17) * S, 28 * S, 28 * S); g.restore(); }
-      E(x, y + 3.4, 6, 1.4, 'rgba(255,220,140,.35)'); // 水面倒影
-      F(x - 3.6, y + .6 + b, 7.2, 1.4, '#7A5232'); F(x - 3.6, y + .6 + b, 7.2, .5, '#9A6E44'); // 木頭底座
-      F(x - 2.6, y - 4.4 + b, 5.2, 5, '#F7EEDA'); F(x - 2.6, y - 4.4 + b, .6, 5, '#E6D8B8'); F(x + 2, y - 4.4 + b, .6, 5, '#E6D8B8'); F(x - 2.6, y - 4.8 + b, 5.2, .5, '#5A3A22'); // 紙燈籠
-      E(x, y - 1.9 + b, 1.4 + fl * .3, 1.8 + fl * .4, 'rgba(255,190,90,.75)'); E(x, y - 1.8 + b, .7, 1, '#FFF4C0'); F(x - .3, y - 3.9 + b, .6, .6, '#C8302A'); }
+function lampPaint(g, x, y, ts, hs, glow) { const S = SC.S, Q = S / 4, b = Math.sin(ts / 600 + hs) * .4, fl = .85 + .15 * Math.sin(ts / 130 + hs) * Math.sin(ts / 47 + hs * 3);
+  const F = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round(x * 4), Y = Math.round(y * 4); g.fillRect(X * Q, Y * Q, Math.max(1, Math.round((x + w) * 4) - X) * Q, Math.max(1, Math.round((y + h) * 4) - Y) * Q); };
+  if (glow > 0) { g.save(); g.globalAlpha = glow * fl; const rg = g.createRadialGradient(x * S, (y - 3) * S, 0, x * S, (y - 3) * S, 15 * S); rg.addColorStop(0, 'rgba(255,200,100,.8)'); rg.addColorStop(.4, 'rgba(255,180,80,.25)'); rg.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = rg; g.fillRect((x - 15) * S, (y - 18) * S, 30 * S, 30 * S); g.restore(); }
+  for (let i = 0; i < 9; i++) { const ry = y + 2.2 + i * 1.05, w = Math.max(.5, 6.4 - i * .55 + Math.sin(ts / 280 + i * 1.9 + hs) * 1.3), ox = Math.sin(ts / 520 + i * 1.3 + hs) * .7, a = (.78 - i * .07) * fl; // 水面上碎碎的倒影
+    F(x - w / 2 + ox, ry, w * .55, .5, `rgba(255,206,120,${a})`); F(x + w * .1 + ox, ry, w * .4, .5, `rgba(255,190,96,${a * .8})`); }
+  F(x - 4.6, y + .3 + b, 9.2, 1.4, '#7E5A36'); F(x - 4.6, y + .3 + b, 9.2, .5, '#C8A070'); F(x - 4.6, y + 1.5 + b, 9.2, .25, '#4E3420'); // 木頭托盤
+  const t = y - 5.6 + b, bt = y + .3 + b, fx0 = x - 3.2, fx1 = x + 1.6, sx1 = x + 3.4;
+  for (let yy = t; yy < bt; yy += .25) { const k = (yy - t) / (bt - t), c = Math.abs(k - .55) < .25 ? '#FFF0BC' : '#FFD68C'; F(fx0, yy, fx1 - fx0, .25, c); F(fx1, yy, sx1 - fx1, .25, k > .2 && k < .85 ? '#F8BE6C' : '#EAA454'); } // 正面、側面的紙（燭光透出來）
+  F(fx0 + 1, t + 1.4, 2.8, 2.6, `rgba(255,250,220,${.35 * fl})`); // 燭光最亮的地方
+  F(fx0, t - .6, sx1 - fx0, .6, '#FFF0C8'); F(fx0 + .5, t - .9, sx1 - fx0 - .3, .3, '#E8D0A0'); // 上緣
+  [[fx0, .4], [fx1 - .15, .35], [sx1 - .3, .3]].forEach(([xx, w]) => F(xx, t - .6, w, bt - t + .6, '#4E3220')); F(fx0, t - .6, sx1 - fx0, .3, '#4E3220'); F(fx0, bt - .35, sx1 - fx0, .35, '#4E3220'); // 木框
+  const P = [['#E8502E', '#F2A030'], ['#D8366A', '#F2C040'], ['#E87A2A', '#F8D060']][hs % 3], cx = fx0 + 2.4, cy = t + 2.6; // 紙上畫的花和葉子
+  F(cx - .3, cy + .8, .4, 1.8, '#4E8A3A'); F(cx - 1.4, cy + 1.6, 1.1, .5, '#5E9A3A'); F(cx + .1, cy + 1.2, 1.1, .5, '#5E9A3A');
+  [[-.8, -.4], [.3, -.6], [.6, .3], [-.5, .5], [-.1, -.1]].forEach(([dx, dy], i) => F(cx + dx - .3, cy + dy - .3, .75, .75, i === 4 ? P[1] : P[0]));
+  F(fx1 + .6, t + 2, .8, .8, P[0]); F(fx1 + .9, t + 3, .3, 1.4, '#4E8A3A'); }
 /* 小木船：點船，狗狗跑到岸邊跳上船；上船後自己划：點河面，船划過去；點岸上，船靠岸、狗狗跳下船（船再自己漂回岸邊停好） */
 const BOAT_DOCK = [Math.round(RV_C(252) + RV_W(252) - 13), 252], BOAT_BOARD = [Math.round(RV_C(257) + RV_W(257) + 12), 258]; // 船停在水裡、綁在右岸的小木樁上
 const BOAT_SP = 22, boatInWater = (x, y) => Math.abs(x - RV_C(y)) <= RV_W(y) + 2;
@@ -7236,8 +7243,8 @@ function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && wh
       RV.lamps.push({ x, y, m, L }); })); }
   // 放水燈：晚上才會在左岸水邊出現一盞發光的小油燈，點了就能寫祝福
   RV.lampBtn = null; if (own && rvNight(srvNow()) && lampLeft() > 0) { const y = 118, x = RV_C(y) - RV_W(y) + 5, b = Math.sin(ts / 500) * .8;
-    g.save(); g.globalAlpha = .45 + .2 * Math.sin(ts / 300); E(x, y - 2 + b, 7, 5, '#FFE08A'); g.restore(); E(x, y + 1.2, 2.8, 1, '#3A88C4'); E(x, y + b, 2.4, 1.2, '#C8642A'); F(x - 1.8, y - .5 + b, 3.6, .7, '#E8893A'); E(x, y - 2.2 + b + Math.sin(ts / 120) * .2, .9, 1.5, '#FFD84A');
-    g.font = `bold ${4.2 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.2 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#B4520A'; g.strokeText('放水燈', (x + 1) * S, (y - 8 + b) * S); g.fillText('放水燈', (x + 1) * S, (y - 8 + b) * S); RV.lampBtn = [x, y]; }
+    g.save(); g.globalAlpha = .45 + .2 * Math.sin(ts / 300); E(x, y - 2 + b, 7, 5, '#FFE08A'); g.restore(); lampPaint(g, x, y + b * .5, ts, 2, .9);
+    g.font = `bold ${4.2 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.2 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#B4520A'; g.strokeText('放水燈', (x + 1) * S, (y - 10 + b) * S); g.fillText('放水燈', (x + 1) * S, (y - 10 + b) * S); RV.lampBtn = [x, y]; }
   // 點河邊的地面：點到的地方揚起一團灰塵，留一個一閃一閃的狗腳印，狗狗跑到了才消失
   if (RV.tap) { const tp = RV.tap, u = (now - tp.t) / 1000, o2 = FMS.od, there = o2 && Math.hypot(o2.x - BIG_WX - tp.x, o2.y - tp.y) < 5 && !(o2.wp && o2.wp.length);
     if (now - tp.t > 25000 || (there && u > 1)) RV.tap = null;
