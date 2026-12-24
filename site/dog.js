@@ -1609,7 +1609,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     const stones = (x0, y0, x1, y1, vert) => { for (let p = vert ? y0 : x0; p < (vert ? y1 : x1); p += 2.4) { const x = vert ? x0 : p, y = vert ? p : y0; E2(x + 1.1, y + .6, 1.3, .9, '#86827A'); E2(x + .9, y + .4, 1, .6, '#B0ACA0'); } };
     F2(CX0 + 1, WY0, SC.W - CX0, WY1 - WY0, '#3E8C86'); F2(CX0 + 1, WY0, CX1 - CX0 - 2, SC.RIV + 9 - WY0, '#3E8C86'); // 水
     F2(CX1 - 1, WY0, SC.W - CX1, 1, '#2F7470'); F2(CX0 + 1, WY0, 1, SC.RIV + 9 - WY0, '#2F7470');
-    for (let x = CX0 + 3; x < SC.W; x += 5) F2(x + ((x * 3) % 4), WY0 + 2 + (x % 3) * 1.5, 2.5, .5, '#8ACAC2'); for (let y = WY0 + 10; y < SC.RIV + 6; y += 5) F2(CX0 + 3 + (y % 3), y, .5, 2.5, '#8ACAC2');
+    F2(CX0 + 2, WY0 + 1, SC.W - CX0, 2.5, '#4A9A92'); F2(CX0 + 2, WY0 + 1, 3, SC.RIV + 8 - WY0, '#4A9A92'); // 水面亮一點的地方（流動的水花另外每格畫）
     stones(CX1 - 1, WY0 - 1.2, SC.W, 0, 0); stones(CX0 - 1.4, WY1, SC.W, 0, 0); stones(CX0 - 1.4, WY0 - 1, 0, SC.RIV + 6, 1); stones(CX1 - .6, WY1 + 1, 0, SC.RIV + 6, 1);
     F2(CX0 - 2, 226, CX1 - CX0 + 4, 3, '#8A6440'); F2(CX0 - 2, 226, CX1 - CX0 + 4, .8, '#B08A5A'); for (let x = CX0 - 1; x < CX1 + 2; x += 2) F2(x, 226, .4, 3, '#6A4A2E'); // 小木橋
     // 茅草水車小屋
@@ -1794,6 +1794,21 @@ function sceneStart() {
 }
 /* 廣場的河會流動：水紋順著河往右漂、荷葉和金盞花圈跟著水晃、小鴨慢慢划；晚上水面有月光一閃一閃 */
 const PLZ_RV_TOP = x => SC.RIV + 6 + 2.2 * Math.sin(x / 19 + .5) + 1.2 * Math.sin(x / 7.3) - 5 * Math.exp(-(((x - 101) / 6) ** 2)), PLZ_RV_BOT = x => SC.H - 1;
+// 水車下面的水路：水從右邊流過來、經過水車底下、轉彎往下流進池塘（每一格畫面都在動）
+function chanFlow(g, ts) { const S = SC.S, t = ts / 1000, k = SC.ph === 'night' ? .45 : SC.ph === 'dusk' ? .75 : 1, sp = 1 + Math.min(2, (WH.v || 0) * .12);
+  const R2 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2, Math.max(1, Math.round(w * 2)) * S / 2, Math.max(1, Math.round(h * 2)) * S / 2); };
+  // 橫的那段（往左流）
+  for (let i = 0; i < 26; i++) { const L = 54, x = 200 - ((t * 9 * sp + i * 7.31) % L), y = 207 + ((i * 1.73) % 5.6), w = 1.5 + (i % 3);
+    R2(x, y, w, .5, `rgba(170,228,222,${(.55 + (i % 2) * .2) * k})`); if (i % 4 === 0) R2(x + w, y, 1, .5, `rgba(255,255,255,${.5 * k})`); }
+  // 轉角的小漩渦
+  for (let i = 0; i < 5; i++) { const a = t * 2.4 * sp + i * 1.26, r = 1.2 + (i % 3) * .8; R2(150 + Math.cos(a) * r, 210 + Math.sin(a) * r * .7, .5, .5, `rgba(220,245,245,${.6 * k})`); }
+  // 直的那段（往下流），木橋底下不畫
+  for (let i = 0; i < 22; i++) { const top = 214, L = SC.RIV + 6 - top, y = top + ((t * 11 * sp + i * 5.13) % L), x = 147 + ((i * 2.31) % 6.4), h = 1.5 + (i % 3);
+    if (y + h > 225.5 && y < 229.5) continue; R2(x, y, .5, h, `rgba(170,228,222,${(.55 + (i % 2) * .2) * k})`); if (i % 4 === 1) R2(x, y + h, .5, 1, `rgba(255,255,255,${.5 * k})`); }
+  // 流進池塘的地方：一圈一圈的漣漪
+  g.save(); g.lineWidth = .5 * S;
+  for (let i = 0; i < 3; i++) { const u = (t * .55 * sp + i / 3) % 1, y = SC.RIV + 7; g.strokeStyle = `rgba(220,245,240,${.55 * (1 - u) * k})`; g.beginPath(); g.ellipse(150.5 * S, (y + u * 1.5) * S, (2 + u * 7) * S, (.8 + u * 2.4) * S, 0, 0, Math.PI * 2); g.stroke(); }
+  g.restore(); }
 function plzRiver(g, ts) { const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t = ts / 1000; let c = SC.rvC;
   if (!c || c.width !== W * S) { c = SC.rvC = document.createElement('canvas'); c.width = W * S; c.height = HH * S; }
   const q = c.getContext('2d'), Q = S / 2; q.clearRect(0, 0, c.width, c.height); q.globalAlpha = 1;
@@ -1940,7 +1955,7 @@ function sceneLoop(ts) {
   if (!SC.visT || ts - SC.visT > 400) { SC.visT = ts; const r = cv.getBoundingClientRect(); SC.off = r.bottom < 0 || r.top > innerHeight; }
   if (SC.off || document.body.classList.contains('ttlock')) { SC.raf = requestAnimationFrame(sceneLoop); return; }
   if (!SC.phT || ts - SC.phT > 30000) { SC.phT = ts; const ph = scenePhase(); if (ph !== SC.ph) { SC.ph = ph; SC.bg = sceneBG(ph); const sc = cv.closest('.tscene'); if (sc) sc.dataset.ph = ph; sceneMusic(); } }
-  let g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(SC.bg, 0, 0); plzRiver(g, ts); propsDraw(g);
+  let g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(SC.bg, 0, 0); plzRiver(g, ts); chanFlow(g, ts); propsDraw(g);
   const ds = Object.values(SC.dogs);
   ds.forEach(d => {
     if (d.npc) { marnieMove(d, dt); marnieTick(d); return; }
@@ -3933,18 +3948,48 @@ const MN_ELE = ['好高喔～看得好遠！', '山車走起來搖搖晃晃的',
 const wheelWho = () => { const now = Date.now(); return Object.values(SC.dogs).find(d => !d.npc && d.wheel && d.wheel > now) || null; };
 function wheelDraw(g, dt, ds) {
   const busy = ds.some(d => d.onWheel);
-  WH.v += ((busy ? 5 + PLZ.wb * 40 : 0) - WH.v) * Math.min(1, dt * (busy ? 3 : 1.2)); WH.a += WH.v * dt; if (!busy) PLZ.wb = 0;
+  WH.v += ((busy ? 5 + PLZ.wb * 40 : .7) - WH.v) * Math.min(1, dt * (busy ? 3 : 1.2)); WH.a += WH.v * dt; if (!busy) PLZ.wb = 0;
   const S = SC.S, P = (x, y, c) => { g.fillStyle = c; g.fillRect(Math.round(x) * S, Math.round(y) * S, S, S); };
-  // 水車（細像素）：外圈葉片、踏板、輪框、輪輻都會跟著轉；底下的葉片划過水路，濺起水花
-  const h = S / 2, F = (x, y, c, w = 1) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * h, Math.round(y * 2) * h, w * h, w * h); }, cx = WH.x + .5, cy = WH.y + .5, R = WH.r, t = performance.now() / 1000;
-  g.fillStyle = 'rgba(40,50,40,.22)'; g.beginPath(); g.arc(cx * S, cy * S, (R - 1) * S, 0, 7); g.fill();
-  for (let i = 0; i < 16; i++) { const a = WH.a + i * Math.PI / 8, c = Math.cos(a), sn = Math.sin(a); for (let r = R + .5; r <= R + 3.5; r += .5) { F(cx + c * r, cy + sn * r, '#4A3020', 2); F(cx + c * r + sn * .6, cy + sn * r - c * .6, '#8A6440', 2); } }
-  for (let i = 0; i < 30; i++) { const a = WH.a + i * Math.PI / 15; for (let r = R - 3; r <= R - 1.5; r += .5) F(cx + Math.cos(a) * r, cy + Math.sin(a) * r, i % 2 ? '#B08A5A' : '#7A5432', 2); }
-  for (let k = 0; k < 260; k++) { const a = k / 260 * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a); F(cx + c * (R + .5), cy + sn * (R + .5), '#2E1C10', 2); F(cx + c * R, cy + sn * R, sn < -.3 ? '#A8845A' : '#8A6440', 2); F(cx + c * (R - .5), cy + sn * (R - .5), '#5A3A22'); }
-  for (let k = 0; k < 200; k++) { const a = k / 200 * Math.PI * 2; F(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4), '#5A3A22'); }
-  for (let i = 0; i < 8; i++) { const a = WH.a + i * Math.PI / 4 + .3, c = Math.cos(a), sn = Math.sin(a); for (let r = 1.5; r < R - 4; r += .5) { F(cx + c * r, cy + sn * r, '#2E1C10', 2); F(cx + c * r - sn * .5, cy + sn * r + c * .5, '#9A7448'); } }
-  F(cx - 1.5, cy - 1.5, '#2A2A26', 6); F(cx - 1, cy - 1, '#6A6A62', 4); F(cx - .5, cy - .5, '#A8A8A0');
-  for (let i = 0; i < 8; i++) { const k = (t * (1.2 + WH.v * .08) + i / 8) % 1; F(cx + 4 + i * 1.6, cy + R + 3 - Math.sin(k * Math.PI) * (2 + Math.min(4, WH.v * .3)), `rgba(220,245,250,${.75 * (1 - k)})`); }
+  // 水車（細緻版）：前後兩圈輪框、十六片葉板、交叉的補強木、成對的輪輻、鐵箍的輪軸；轉起來的時候，左邊升起來的葉板會滴水，底下划水濺起水花
+  const cx = WH.x + .5, cy = WH.y + .5, R = WH.r, t = performance.now() / 1000, A = WH.a, night = SC.ph === 'night', dusk = SC.ph === 'dusk';
+  const X = v => v * S, DX = .9, DY = -.55; // 輪子的厚度：後面那圈往右上偏一點
+  const ring = (ox, oy, r, w, col) => { g.strokeStyle = col; g.lineWidth = w * S; g.beginPath(); g.arc(X(cx + ox), X(cy + oy), X(r), 0, 7); g.stroke(); };
+  const ln = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w * S; g.beginPath(); g.moveTo(X(x0), X(y0)); g.lineTo(X(x1), X(y1)); g.stroke(); };
+  g.save(); g.lineCap = 'butt';
+  g.fillStyle = 'rgba(30,45,35,.22)'; g.beginPath(); g.arc(X(cx + 1), X(cy + 1), X(R - 1), 0, 7); g.fill();
+  // 後面那圈（暗）
+  ring(DX, DY, R, 1.6, '#3A2414'); ring(DX, DY, R - 4, 1, '#3A2414');
+  for (let i = 0; i < 8; i++) { const a = A + i * Math.PI / 4 + .2; ln(cx + DX, cy + DY, cx + DX + Math.cos(a) * (R - 4), cy + DY + Math.sin(a) * (R - 4), .8, '#2E1C10'); }
+  // 十六片葉板（有厚度，朝左上的面比較亮）
+  for (let i = 0; i < 16; i++) { const a = A + i * Math.PI / 8, c = Math.cos(a), sn = Math.sin(a), r1 = R - .8, r2 = R + 3.4;
+    const tx = -sn * .6, ty = c * .6, lit = Math.max(0, -c * .6 - sn * .8), wet = sn > .55;
+    const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(X(x), X(y)) : g.moveTo(X(x), X(y))); g.closePath(); g.fill(); g.strokeStyle = '#2A1A0E'; g.lineWidth = .3 * S; g.stroke(); };
+    poly([[cx + c * r1 + tx, cy + sn * r1 + ty], [cx + c * r2 + tx, cy + sn * r2 + ty], [cx + c * r2 + tx + DX, cy + sn * r2 + ty + DY], [cx + c * r1 + tx + DX, cy + sn * r1 + ty + DY]], wet ? '#4A3220' : '#5E4028'); // 側面
+    poly([[cx + c * r1 - tx, cy + sn * r1 - ty], [cx + c * r2 - tx, cy + sn * r2 - ty], [cx + c * r2 + tx, cy + sn * r2 + ty], [cx + c * r1 + tx, cy + sn * r1 + ty]], wet ? '#6A4A30' : `rgb(${120 + lit * 70 | 0},${82 + lit * 52 | 0},${48 + lit * 34 | 0})`); // 正面
+    ln(cx + c * (r2 - .3) - tx, cy + sn * (r2 - .3) - ty, cx + c * (r2 - .3) + tx, cy + sn * (r2 - .3) + ty, .4, wet ? '#9ACFC8' : '#C49A68'); }
+  // 前面那圈：外框＋內框＋中間交叉的補強木
+  ring(0, 0, R + .1, 2, '#2A1A0E'); ring(0, 0, R, 1.4, '#8E6640'); ring(-.25, -.25, R - .3, .4, '#B8905E');
+  ring(0, 0, R - 4, 1.4, '#2A1A0E'); ring(0, 0, R - 4, .9, '#7A5432');
+  for (let i = 0; i < 16; i++) { const a = A + i * Math.PI / 8, b = a + Math.PI / 8; ln(cx + Math.cos(a) * (R - 3.6), cy + Math.sin(a) * (R - 3.6), cx + Math.cos(b) * (R - .7), cy + Math.sin(b) * (R - .7), .55, '#5A3A22');
+    ln(cx + Math.cos(b) * (R - 3.6), cy + Math.sin(b) * (R - 3.6), cx + Math.cos(a) * (R - .7), cy + Math.sin(a) * (R - .7), .55, '#5A3A22');
+    g.fillStyle = '#2A2A26'; g.beginPath(); g.arc(X(cx + Math.cos(a) * R), X(cy + Math.sin(a) * R), .35 * S, 0, 7); g.fill(); }
+  // 成對的輪輻
+  for (let i = 0; i < 8; i++) { const a = A + i * Math.PI / 4 + .2, c = Math.cos(a), sn = Math.sin(a), nx = -sn * .55, ny = c * .55;
+    [-1, 1].forEach(k => { ln(cx + c * 2.6 + nx * k, cy + sn * 2.6 + ny * k, cx + c * (R - 4.4) + nx * k, cy + sn * (R - 4.4) + ny * k, .8, '#5E3E24');
+      ln(cx + c * 2.6 + nx * k - .2, cy + sn * 2.6 + ny * k - .2, cx + c * (R - 4.4) + nx * k - .2, cy + sn * (R - 4.4) + ny * k - .2, .25, '#A8805A'); });
+    ln(cx + c * 8 + nx * 1.6, cy + sn * 8 + ny * 1.6, cx + c * 8 - nx * 1.6, cy + sn * 8 - ny * 1.6, .5, '#3A2414'); }
+  // 輪軸：鐵箍＋螺栓
+  g.fillStyle = '#2A2A26'; g.beginPath(); g.arc(X(cx), X(cy), 3.3 * S, 0, 7); g.fill(); g.fillStyle = '#5E5C56'; g.beginPath(); g.arc(X(cx), X(cy), 2.6 * S, 0, 7); g.fill();
+  g.fillStyle = '#7A5432'; g.beginPath(); g.arc(X(cx), X(cy), 1.8 * S, 0, 7); g.fill(); g.fillStyle = '#A8A8A0'; g.beginPath(); g.arc(X(cx - .3), X(cy - .3), .7 * S, 0, 7); g.fill();
+  for (let i = 0; i < 6; i++) { const a = A + i * Math.PI / 3; g.fillStyle = '#C8C8C0'; g.beginPath(); g.arc(X(cx + Math.cos(a) * 2.2), X(cy + Math.sin(a) * 2.2), .28 * S, 0, 7); g.fill(); }
+  // 滴水：左邊正在升起來的葉板，水從板子上滴回水路
+  const wa = night ? .45 : dusk ? .75 : 1, sp = .8 + WH.v * .25;
+  for (let i = 0; i < 16; i++) { let a = (A + i * Math.PI / 8) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; if (a < Math.PI * .95 || a > Math.PI * 1.5) continue;
+    const tx = cx + Math.cos(a) * (R + 3), ty = cy + Math.sin(a) * (R + 3), fall = 207 - ty;
+    for (let k = 0; k < 3; k++) { const u = (t * sp * 1.6 + k / 3 + i * .37) % 1, y = ty + u * u * fall; g.fillStyle = `rgba(215,240,245,${.85 * (1 - u * .6) * wa})`; g.fillRect(X(tx - .25), X(y), .5 * S, (.6 + u) * S); } }
+  // 底下划水的水花
+  for (let i = 0; i < 9; i++) { const u = (t * sp + i / 9) % 1, x = cx - 3 - u * 8 + (i % 3), y = 209 - Math.sin(u * Math.PI) * (1.6 + Math.min(3, WH.v * .25)); g.fillStyle = `rgba(230,248,250,${.8 * (1 - u) * wa})`; g.beginPath(); g.arc(X(x), X(y), (.35 + (i % 2) * .2) * S, 0, 7); g.fill(); }
+  g.restore();
 }
 // 有狗狗在跑輪上：輪子發光、外圈小燈泡輪流閃
 // 跑輪的光：一般是金黃色；瑪妮在跑的時候變成會流動的彩虹光
