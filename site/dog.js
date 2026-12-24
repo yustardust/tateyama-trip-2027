@@ -1191,7 +1191,7 @@ function rankHTML(me) {
   const ms = TEAM.st.members.filter(m => m.claimed && m.nick).sort((a, b) => b.coins - a.coins);
   const medal = ['🥇', '🥈', '🥉'];
   return `<div class="tranks">${farmRankHTML(me)}<div class="trank"><div class="trt">小遊戲冠軍</div>
-  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🥭', '印度合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '印度找碴', r => `${r.best} 顆星`], ['masala', '🌶️', '瑪薩拉消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜印度大街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
+  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '印度找碴', r => `${r.best} 顆星`], ['masala', '🌶️', '瑪薩拉消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜印度大街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
@@ -2950,7 +2950,7 @@ function sokoCardHTML(me) {
   let next = 1; while (next <= SOKO_LV.length && done[next]) next++;
   const all = next > SOKO_LV.length, stars = Object.entries(done).reduce((s, [n, mv]) => s + (mv <= SOKO_OPT[n - 1] ? 3 : mv <= SOKO_OPT[n - 1] * 1.5 ? 2 : 1), 0);
   const tier = n => n <= 10 ? '入門' : n <= 20 ? '普通' : n <= 30 ? '進階' : n <= 45 ? '困難' : '超難';
-  return `<div class="tgcard sk"><div class="tgtitle"><b>推箱子</b><small>把香料箱推到萬壽菊上，全部推到就過關！步數越少分數越高</small></div>
+  return `<div class="tgcard sk"><div class="tgtitle"><b>推箱子</b><small>把酒樽推到紅毛氈的座台上，全部推到就過關！步數越少分數越高</small></div>
     <div class="tgmy">已過關<b>${cleared}</b><small>／ ${SOKO_LV.length} 關・★ ${stars}・過新關卡 +30 積分</small></div>
     <div class="skbar"><i style="width:${cleared / SOKO_LV.length * 100}%"></i></div>
     <button class="tbtn tgplay skgo" data-t="skplay" data-l="${all ? SOKO_LV.length : next}">${all ? '🎉 全部過關！再玩最後一關' : `挑戰第 ${next} 關<small>${tier(next)}・最少 ${SOKO_OPT[next - 1]} 步</small>`}</button>
@@ -3021,16 +3021,29 @@ function skLoad(n) {
 function skPaint() {
   const g = SK.g, cs = SK.cell, L = SK.lv; if (!g) return; g.clearRect(0, 0, cs * L.W, cs * L.H);
   for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) { const k = x + ',' + y, X = x * cs, Y = y * cs;
-    if (L.wall.has(k)) { g.fillStyle = '#C9965C'; g.fillRect(X, Y, cs, cs); g.fillStyle = '#B07E46'; g.fillRect(X, Y + cs / 2 - 1, cs, 2); g.fillRect(X + ((y % 2) ? cs / 2 : 0), Y, 2, cs / 2); g.fillRect(X + ((y % 2) ? 0 : cs / 2), Y + cs / 2, 2, cs / 2); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(X, Y, cs, 3); }
-    else if (L.floor.has(k)) { g.fillStyle = (x + y) % 2 ? '#FBF1DE' : '#F6E8CF'; g.fillRect(X, Y, cs, cs); } }
-  L.goal.forEach(k => { const [x, y] = k.split(',').map(Number), cx = x * cs + cs / 2, cy = y * cs + cs / 2, r = cs * .3;
-    g.fillStyle = '#F2A33A'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.arc(cx + Math.cos(a) * r * .62, cy + Math.sin(a) * r * .62, r * .42, 0, 7); g.fill(); }
-    g.fillStyle = '#E07A1E'; g.beginPath(); g.arc(cx, cy, r * .38, 0, 7); g.fill(); });
-  SK.box.forEach(k => { const [x, y] = k.split(',').map(Number), on = L.goal.has(k), p = cs * .08, X = x * cs + p, Y = y * cs + p, w = cs - p * 2;
-    g.fillStyle = on ? '#E8B84A' : '#B9773E'; g.beginPath(); g.roundRect(X, Y, w, w, cs * .12); g.fill();
-    const lw = Math.max(2, cs * .07); g.strokeStyle = on ? '#B98A1E' : '#8A5226'; g.lineWidth = lw; g.beginPath(); g.roundRect(X + lw / 2, Y + lw / 2, w - lw, w - lw, cs * .1); g.stroke();
-    g.beginPath(); g.moveTo(X + w * .18, Y + w * .18); g.lineTo(X + w * .82, Y + w * .82); g.moveTo(X + w * .82, Y + w * .18); g.lineTo(X + w * .18, Y + w * .82); g.stroke();
-    if (on) { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(X + 3, Y + 3, w - 6, w * .25, 4); g.fill(); } });
+    if (L.wall.has(k)) { // 金澤城的石垣：大小不一的灰色石塊
+      g.fillStyle = '#7A766E'; g.fillRect(X, Y, cs, cs); const rr = (a) => { const v = Math.sin((x * 31 + y * 17 + a) * 12.9898) * 43758.5; return v - Math.floor(v); };
+      [[0, 0, .58, .5], [.58, 0, .42, .5], [0, .5, .36, .5], [.36, .5, .64, .5]].forEach(([u, v, w, h], i) => { const sx = X + u * cs + 1, sy = Y + v * cs + 1, sw = w * cs - 2, sh = h * cs - 2, c = 150 + rr(i) * 30 | 0;
+        g.fillStyle = `rgb(${c},${c - 4},${c - 12})`; g.beginPath(); g.roundRect(sx, sy, sw, sh, cs * .08); g.fill(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(sx + 1, sy + 1, sw - 2, Math.max(1.5, cs * .05)); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx + 1, sy + sh - Math.max(1.5, cs * .05), sw - 2, Math.max(1.5, cs * .05)); });
+      if (!L.wall.has(x + ',' + (y - 1))) { g.fillStyle = '#5E7A4E'; g.fillRect(X, Y, cs, cs * .1); g.fillStyle = '#7A9A62'; for (let i = 0; i < 4; i++) g.fillRect(X + i * cs / 4 + cs * .06, Y, cs * .08, cs * .13); } } // 石垣上面長青苔
+    else if (L.floor.has(k)) { // 榻榻米（方向交錯、黑色的榻榻米邊）
+      const hor = (x + y) % 2; g.fillStyle = hor ? '#D8D2A0' : '#CFC892'; g.fillRect(X, Y, cs, cs); g.strokeStyle = 'rgba(120,110,60,.22)'; g.lineWidth = 1;
+      for (let i = 1; i < 8; i++) { g.beginPath(); if (hor) { g.moveTo(X, Y + i * cs / 8); g.lineTo(X + cs, Y + i * cs / 8); } else { g.moveTo(X + i * cs / 8, Y); g.lineTo(X + i * cs / 8, Y + cs); } g.stroke(); }
+      g.fillStyle = '#2E3A2E'; if (hor) { g.fillRect(X, Y, cs, cs * .06); g.fillRect(X, Y + cs * .94, cs, cs * .06); } else { g.fillRect(X, Y, cs * .06, cs); g.fillRect(X + cs * .94, Y, cs * .06, cs); } } }
+  L.goal.forEach(k => { const [x, y] = k.split(',').map(Number), X = x * cs, Y = y * cs, p = cs * .14; // 紅毛氈的座台＋金邊
+    g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(X + p + 2, Y + p + 2, cs - p * 2, cs - p * 2);
+    g.fillStyle = '#C8303A'; g.fillRect(X + p, Y + p, cs - p * 2, cs - p * 2); g.strokeStyle = '#E8C04A'; g.lineWidth = Math.max(1.5, cs * .05); g.strokeRect(X + p + cs * .05, Y + p + cs * .05, cs - p * 2 - cs * .1, cs - p * 2 - cs * .1);
+    g.fillStyle = '#E8C04A'; [[p, p], [cs - p, p], [p, cs - p], [cs - p, cs - p]].forEach(([dx, dy]) => { g.beginPath(); g.arc(X + dx, Y + dy, cs * .05, 0, 7); g.fill(); });
+    g.fillStyle = 'rgba(255,230,140,.8)'; const cx = X + cs / 2, cy = Y + cs / 2, r = cs * .12; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.ellipse(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9, r * .55, r * .35, a, 0, 7); g.fill(); } }); // 中間一朵金色的櫻花紋
+  SK.box.forEach(k => { const [x, y] = k.split(',').map(Number), on = L.goal.has(k), p = cs * .1, X = x * cs + p, Y = y * cs + p, w = cs - p * 2; // 菰樽（稻草包著的酒樽）
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(X + w / 2 + 2, Y + w + 1, w * .46, w * .1, 0, 0, 7); g.fill();
+    g.fillStyle = on ? '#F2E2B0' : '#E2D2A0'; g.beginPath(); g.roundRect(X, Y + w * .1, w, w * .88, w * .16); g.fill();
+    g.strokeStyle = 'rgba(150,120,60,.35)'; g.lineWidth = 1; for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(X + i * w / 9, Y + w * .14); g.lineTo(X + i * w / 9, Y + w * .94); g.stroke(); }
+    g.fillStyle = on ? '#F8EED0' : '#EEE2BC'; g.beginPath(); g.ellipse(X + w / 2, Y + w * .12, w * .5, w * .12, 0, 0, 7); g.fill(); g.strokeStyle = '#B8964E'; g.lineWidth = 1; g.stroke();
+    g.strokeStyle = '#6E4A2A'; g.lineWidth = Math.max(1.5, w * .05); [.26, .84].forEach(v => { g.beginPath(); g.moveTo(X, Y + w * v); g.lineTo(X + w, Y + w * v); g.stroke(); });
+    g.fillStyle = on ? '#D8303A' : '#B8282E'; g.fillRect(X + w * .24, Y + w * .36, w * .52, w * .4); g.fillStyle = '#F8F2E4'; g.fillRect(X + w * .32, Y + w * .42, w * .36, w * .28);
+    g.fillStyle = '#2A2228'; g.fillRect(X + w * .47, Y + w * .45, w * .06, w * .22); g.fillRect(X + w * .4, Y + w * .5, w * .2, w * .04); // 「酒」字的筆畫感
+    if (on) { g.fillStyle = 'rgba(255,240,180,.4)'; g.beginPath(); g.roundRect(X + 2, Y + w * .12, w - 4, w * .2, 4); g.fill(); } });
   const [px, py] = SK.pl; if (SK.dog && SK.dog.complete && SK.dog.width) { g.save(); g.translate(px * cs + cs / 2, py * cs + cs / 2); g.scale(SK.face, 1); g.drawImage(SK.dog, -cs * .48, -cs * .5, cs * .96, cs * .96); g.restore(); }
   else { g.fillStyle = '#2F4A7A'; g.beginPath(); g.arc(px * cs + cs / 2, py * cs + cs / 2, cs * .35, 0, 7); g.fill(); }
 }
@@ -3083,8 +3096,8 @@ function towerCardHTML(me) {
   ${gRank('蓋高樓排行榜', list, me, r => `${r.lines} 層`, r => `${r.best.toLocaleString()}`, '分', '還沒有人蓋過，搶第一名吧！')}</div>`;
 }
 const TW = { on: false };
-// 印度風樓層：粉紅砂岩（風之宮殿）、紅砂岩、白大理石、番紅花黃、焦特布爾藍
-const TW_COL = [['#EE9C84', '#C96F57', '#F7C8B6'], ['#CF6A4C', '#9C4630', '#E99A7C'], ['#F6F1E7', '#D6CBB8', '#FFFFFF'], ['#EDB65C', '#C3862E', '#F8D99A'], ['#8EC5DA', '#5B93AD', '#C6E4EF']];
+// 日式樓層：金澤城白牆＋鉛瓦屋頂、朱紅塔樓、飛驒町家深色木、米色土牆、合掌村的茶色木頭（[牆, 柱子/木頭, 屋頂瓦]）
+const TW_COL = [['#F6F2EA', '#3A3430', '#6E8A92'], ['#D8452E', '#7A2216', '#3E3E44'], ['#8A5A36', '#4A2E1C', '#3A3A40'], ['#EFE2C4', '#6E4A2E', '#2E3A4C'], ['#F2EEE4', '#2E2A28', '#4A4A52']];
 const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
 function twOpen() {
   if (TW.on) { if (TW.susp) gResume(TW, 'twov'); return; } TW.susp = false; TW.on = true;
@@ -3151,42 +3164,48 @@ function twTopple() { const T = TW.tower, n = T.length, edge = TW.bw * .33, L = 
   if (TW.lives <= 0) setTimeout(twOver, 900); else setTimeout(() => mnCheer('tower'), 1100); }
 function twPop(txt, col) { const p = $('#twpop'); if (!p) return; p.textContent = txt; p.style.color = col; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 function twHud() { const s = $('#twscore'); if (!s) return; s.textContent = TW.score.toLocaleString(); $('#twfloor').textContent = TW.tower.length - 1; $('#twlife').textContent = '❤'.repeat(Math.max(0, TW.lives)) + '♡'.repeat(Math.max(0, 3 - TW.lives)); }
-function twArch(g, cx, bot, w, h) { const l = cx - w / 2, r = cx + w / 2, top = bot - h, sp = top + w * .55;
-  g.beginPath(); g.moveTo(l, bot); g.lineTo(l, sp); g.quadraticCurveTo(l, top + w * .12, cx, top); g.quadraticCurveTo(r, top + w * .12, r, sp); g.lineTo(r, bot); g.closePath(); }
+// 華頭窗（上面尖尖的鐘形窗）
+function twArch(g, cx, bot, w, h) { const l = cx - w / 2, r = cx + w / 2, top = bot - h, sp = top + h * .38;
+  g.beginPath(); g.moveTo(l, bot); g.lineTo(l, sp); g.quadraticCurveTo(l + w * .08, top + h * .14, cx - w * .2, top + h * .1); g.quadraticCurveTo(cx - w * .06, top + h * .08, cx, top); g.quadraticCurveTo(cx + w * .06, top + h * .08, cx + w * .2, top + h * .1); g.quadraticCurveTo(r - w * .08, top + h * .14, r, sp); g.lineTo(r, bot); g.closePath(); }
 function twBlock(g, x, y, c, w, h, base, landT) {
-  const [f, d, lt] = TW_COL[c % TW_COL.length]; let sq = 1;
+  const ci = c % TW_COL.length, [f, d, rf] = TW_COL[ci]; let sq = 1;
   if (landT) { const k = (performance.now() - landT) / 180; if (k < 1) sq = 1 - Math.sin(k * Math.PI) * .08; }
   g.save(); g.translate(x, y + h); g.scale(1 + (1 - sq) * .6, sq); g.translate(-x, -(y + h));
-  const X = x - w / 2, marble = c % TW_COL.length === 2;
-  g.fillStyle = f; g.fillRect(X, y, w, h);
-  // 兩側柱子與高光
-  g.fillStyle = d; g.fillRect(X, y, w * .06, h); g.fillRect(X + w * .94, y, w * .06, h);
-  g.fillStyle = lt; g.globalAlpha = .55; g.fillRect(X + w * .015, y, w * .015, h); g.fillRect(X + w * .955, y, w * .015, h); g.globalAlpha = 1;
-  // 屋簷（chhajja）＋下面一排扇形花邊
-  g.fillStyle = d; g.fillRect(X - 5, y, w + 10, h * .12); g.fillStyle = lt; g.fillRect(X - 5, y, w + 10, 2);
-  g.fillStyle = d; const sc = w / 14; for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(X + sc * (i + .5), y + h * .12, sc * .42, 0, Math.PI); g.fill(); }
-  // 底部鑲嵌花紋帶
-  const by = y + h - h * .1; g.fillStyle = d; g.fillRect(X, by, w, h * .1);
-  for (let i = 0; i < 12; i++) { g.fillStyle = marble ? ['#2E8B7A', '#C2185B', '#E8A800'][i % 3] : i % 2 ? lt : f; g.fillRect(X + w * .06 + i * (w * .88 / 12) + 1, by + h * .03, w * .88 / 12 - 2, h * .04); }
-  const glass = '#2C5872', jali = 'rgba(255,240,210,.55)';
-  const win = (cx, ww, wh, bot, big) => { g.fillStyle = d; twArch(g, cx, bot + 2, ww + 6, wh + 5); g.fill(); g.fillStyle = glass; twArch(g, cx, bot, ww, wh); g.fill();
-    g.save(); twArch(g, cx, bot, ww, wh); g.clip(); g.fillStyle = jali; for (let yy = bot - wh; yy < bot; yy += 4) for (let xx = cx - ww / 2 + ((yy / 4) % 2 ? 2 : 0); xx < cx + ww / 2; xx += 4) g.fillRect(xx, yy, 1.4, 1.4); g.restore();
-    if (big) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(cx - ww / 2 + 2, bot - wh * .55, 2, wh * .4); } };
-  if (base) { // 一樓：大拱門＋階梯
-    const gw = w * .3, gh = h * .66, gb = y + h - h * .1; g.fillStyle = d; twArch(g, x, gb, gw + 8, gh + 6); g.fill();
-    g.fillStyle = '#5A3420'; twArch(g, x, gb, gw, gh); g.fill(); g.fillStyle = '#E8B45A'; g.beginPath(); g.arc(x, gb - gh * .55, 2.4, 0, 7); g.fill();
-    [x - w * .3, x + w * .3].forEach(cx => win(cx, w * .12, h * .42, gb - h * .06));
-    g.fillStyle = lt; g.fillRect(x - gw * .7, y + h - 4, gw * 1.4, 4); g.fillStyle = d; g.fillRect(x - gw * .55, y + h - 7, gw * 1.1, 3);
+  const X = x - w / 2, rh = h * .24, wy = y + rh; // 上面一段是屋簷，下面是牆
+  if (base) { // 一樓：石垣＋大門
+    const sy = y + h * .42; g.fillStyle = '#9A9488'; g.beginPath(); g.moveTo(X - 4, y + h); g.lineTo(X + 2, sy); g.lineTo(X + w - 2, sy); g.lineTo(X + w + 4, y + h); g.fill();
+    g.strokeStyle = 'rgba(70,66,60,.55)'; g.lineWidth = 1; for (let r = 0; r < 4; r++) { const yy = sy + r * (y + h - sy) / 4; g.beginPath(); g.moveTo(X - 4 + (3 - r) * .5, yy); g.lineTo(X + w + 4 - (3 - r) * .5, yy); g.stroke(); for (let k = 0; k < 9; k++) { const xx = X + (k + (r % 2) * .5) * w / 8.5; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + (y + h - sy) / 4); g.stroke(); } }
+    g.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 14; k++) g.fillRect(X + (k * 37 % 100) / 100 * w, sy + 2 + (k * 13 % 4) * (y + h - sy) / 4, 5, 1.5);
+    g.fillStyle = f; g.fillRect(X + 2, y + rh * .6, w - 4, sy - y - rh * .6);
+    g.fillStyle = d; g.fillRect(X + 2, y + rh * .6, 3, sy - y - rh * .6); g.fillRect(X + w - 5, y + rh * .6, 3, sy - y - rh * .6);
+    // 大門
+    const gw = w * .3, gt = y + rh * .9; g.fillStyle = '#2E2420'; g.fillRect(x - gw / 2 - 4, gt, gw + 8, y + h - gt); g.fillStyle = '#5A3A26'; g.fillRect(x - gw / 2, gt + 3, gw, y + h - gt - 3);
+    g.fillStyle = '#3A2618'; g.fillRect(x - .7, gt + 3, 1.4, y + h - gt - 3); g.fillStyle = '#C8A040'; for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) { g.beginPath(); g.arc(x - gw / 4 + k * gw / 2, gt + 8 + r * (y + h - gt - 10) / 3, 1.2, 0, 7); g.fill(); }
+    g.fillStyle = rf; g.beginPath(); g.moveTo(x - gw / 2 - 9, gt); g.quadraticCurveTo(x, gt - 5, x + gw / 2 + 9, gt); g.lineTo(x + gw / 2 + 6, gt - 4); g.lineTo(x - gw / 2 - 6, gt - 4); g.fill();
+    [x - w * .32, x + w * .32].forEach(cx => { g.fillStyle = d; g.fillRect(cx - w * .07, y + rh * .9 + 2, w * .14, (sy - y) * .38); g.fillStyle = '#F4EEDC'; g.fillRect(cx - w * .06, y + rh * .9 + 3, w * .12, (sy - y) * .38 - 2); g.fillStyle = d; for (let k = 1; k < 4; k++) g.fillRect(cx - w * .06 + k * w * .03, y + rh * .9 + 3, 1, (sy - y) * .38 - 2); });
   } else {
-    const wb = y + h * .82, ww = w * .13, wh = h * .48;
-    [x - w * .3, x + w * .3].forEach(cx => win(cx, ww, wh, wb));
-    // 中間的突出陽台窗（jharokha）＋小圓頂
-    const jw = w * .2, jb = y + h * .8; g.fillStyle = d; g.fillRect(x - jw / 2 - 5, jb, jw + 10, 4);
-    g.fillStyle = lt; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x + sd * (jw / 2 + 3), jb + 4); g.lineTo(x + sd * (jw / 2 - 2), jb + 4); g.lineTo(x + sd * (jw / 2 + 1), jb + 9); g.fill(); });
-    win(x, jw * .78, h * .44, jb, true);
-    const dy = jb - h * .46; g.fillStyle = d; g.fillRect(x - jw / 2 - 3, dy, jw + 6, 3);
-    g.fillStyle = lt; g.beginPath(); g.ellipse(x, dy, jw * .34, h * .1, 0, Math.PI, 0); g.fill(); g.fillStyle = '#E0A82A'; g.fillRect(x - .8, dy - h * .1 - 4, 1.6, 4); g.beginPath(); g.arc(x, dy - h * .1 - 5, 1.6, 0, 7); g.fill();
+    // 牆、柱子、橫樑
+    g.fillStyle = f; g.fillRect(X, wy, w, h - rh);
+    g.fillStyle = d; g.fillRect(X, wy, w * .05, h - rh); g.fillRect(X + w * .95, wy, w * .05, h - rh); g.fillRect(X, wy, w, 2.5); g.fillRect(X, y + h - 2.5, w, 2.5);
+    if (ci === 0 || ci === 4) { // 白牆下半是海鼠壁（黑瓦白格子）
+      const ny = y + h - (h - rh) * .34; g.fillStyle = '#2E3236'; g.fillRect(X + w * .05, ny, w * .9, y + h - 2.5 - ny); g.strokeStyle = '#F2F0EA'; g.lineWidth = 1.2; const cs = (y + h - 2.5 - ny) / 2;
+      g.save(); g.beginPath(); g.rect(X + w * .05, ny, w * .9, y + h - 2.5 - ny); g.clip(); for (let k = -4; k < w / cs + 4; k++) { g.beginPath(); g.moveTo(X + k * cs, ny); g.lineTo(X + k * cs + cs * 2, y + h); g.moveTo(X + k * cs + cs * 2, ny); g.lineTo(X + k * cs, y + h); g.stroke(); } g.restore(); }
+    else if (ci === 2) { g.fillStyle = 'rgba(0,0,0,.18)'; for (let xx = X + w * .07; xx < X + w * .93; xx += 3) g.fillRect(xx, wy + 3, 1, h - rh - 6); } // 町家的直條木紋
+    // 窗戶：兩邊格子窗、中間華頭窗（亮著燈）
+    const wb = y + h - (h - rh) * (ci === 0 || ci === 4 ? .42 : .2), wh = (h - rh) * .42;
+    [x - w * .3, x + w * .3].forEach(cx => { const ww = w * .16; g.fillStyle = d; g.fillRect(cx - ww / 2 - 1.5, wb - wh - 1.5, ww + 3, wh + 3); g.fillStyle = '#FFF2D0'; g.fillRect(cx - ww / 2, wb - wh, ww, wh); g.fillStyle = d; for (let k = 1; k < 5; k++) g.fillRect(cx - ww / 2 + k * ww / 5 - .5, wb - wh, 1, wh); g.fillRect(cx - ww / 2, wb - wh / 2 - .5, ww, 1); });
+    const aw = w * .16; g.fillStyle = d; twArch(g, x, wb + 1.5, aw + 4, wh + 5); g.fill(); g.fillStyle = '#FFE6A8'; twArch(g, x, wb, aw, wh + 2); g.fill();
+    g.save(); twArch(g, x, wb, aw, wh + 2); g.clip(); g.fillStyle = d; for (let k = 1; k < 4; k++) g.fillRect(x - aw / 2 + k * aw / 4 - .5, wb - wh - 3, 1, wh + 4); g.restore();
   }
+  // 屋簷：彎彎往上翹的瓦屋頂，下面一排白色的椽頭
+  const ox = 7, ty = y + rh * .18;
+  g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(X - 2, y + rh, w + 4, 3);
+  g.fillStyle = rf; g.beginPath(); g.moveTo(X - ox - 3, y + rh * .35); g.quadraticCurveTo(X - ox + 6, y + rh + 1, X + w * .2, y + rh); g.lineTo(X + w * .8, y + rh); g.quadraticCurveTo(X + w + ox - 6, y + rh + 1, X + w + ox + 3, y + rh * .35);
+  g.lineTo(X + w + ox - 2, ty + rh * .3); g.quadraticCurveTo(x, ty - 1, X - ox + 2, ty + rh * .3); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = .8; for (let k = 1; k < 16; k++) { const xx = X - ox + k * (w + ox * 2) / 16; g.beginPath(); g.moveTo(xx, ty + rh * .12); g.lineTo(xx, y + rh); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(X - ox + 2, ty + rh * .3); g.quadraticCurveTo(x, ty - 1, X + w + ox - 2, ty + rh * .3); g.lineTo(X + w + ox - 2, ty + rh * .3 + 1.6); g.quadraticCurveTo(x, ty + .6, X - ox + 2, ty + rh * .3 + 1.6); g.fill();
+  g.fillStyle = '#F2EEE4'; for (let k = 0; k < 14; k++) g.fillRect(X + 2 + k * (w - 4) / 13.5, y + rh - 1, 1.6, 1.6);
+  if (ci === 1) { g.fillStyle = '#E8C04A'; g.fillRect(X - ox - 3, y + rh * .3, 3, 2); g.fillRect(X + w + ox, y + rh * .3, 3, 2); } // 朱紅塔樓的金色風鐸
   g.restore();
 }
 function twPaint(now) {
@@ -3205,22 +3224,30 @@ function twPaint(now) {
   g.strokeStyle = 'rgba(60,50,40,.5)'; g.lineWidth = 1.4; [[.3, -380], [.34, -395], [.62, -820], [.58, -805], [.5, -1300]].forEach(([bx, byy], i) => { const x = bx * W + ((TW.t * 14 + i * 40) % (W + 40)) - 20 - bx * W * .0, yb = byy, wv = Math.sin(TW.t * 6 + i) * 2;
     g.beginPath(); g.moveTo(x - 5, yb + wv); g.quadraticCurveTo(x - 2, yb - 3, x, yb); g.quadraticCurveTo(x + 2, yb - 3, x + 5, yb + wv); g.stroke(); });
   g.globalAlpha = 1; const gb = H - 62;
-  // 泰姬瑪哈陵剪影
-  const tx = W * .74; g.fillStyle = 'rgba(250,244,236,.9)'; g.fillRect(tx - 30, gb - 40, 60, 40); g.beginPath(); g.ellipse(tx, gb - 42, 17, 22, 0, Math.PI, 0); g.fill(); g.fillRect(tx - .8, gb - 72, 1.6, 9);
-  [-22, 22].forEach(o => { g.beginPath(); g.ellipse(tx + o, gb - 42, 6, 7, 0, Math.PI, 0); g.fill(); });
-  [-44, 44].forEach(o => { g.fillRect(tx + o - 2.5, gb - 66, 5, 66); g.beginPath(); g.ellipse(tx + o, gb - 66, 4, 5, 0, Math.PI, 0); g.fill(); });
-  g.fillStyle = 'rgba(200,190,175,.6)'; [[-12, 0], [12, 0]].forEach(([o]) => { g.fillRect(tx + o - 4, gb - 30, 8, 14); });
-  // 風之宮殿（粉紅色的層層窗戶）
-  const hx = W * .14; g.fillStyle = 'rgba(232,140,118,.75)'; g.beginPath(); g.moveTo(hx - 34, gb); g.lineTo(hx - 34, gb - 46); g.lineTo(hx - 22, gb - 60); g.lineTo(hx - 10, gb - 72); g.lineTo(hx + 10, gb - 72); g.lineTo(hx + 22, gb - 60); g.lineTo(hx + 34, gb - 46); g.lineTo(hx + 34, gb); g.fill();
-  g.fillStyle = 'rgba(160,80,60,.55)'; for (let r = 0; r < 5; r++) { const n = r < 2 ? 3 : r < 4 ? 5 : 6, rw = r < 2 ? 22 : r < 4 ? 44 : 60; for (let k = 0; k < n; k++) { const wx = hx - rw / 2 + (k + .5) * rw / n; g.beginPath(); g.ellipse(wx, gb - 66 + r * 12, 2.4, 3.4, 0, 0, 7); g.fill(); } }
-  // 棕櫚樹
-  [[W * .42, 1], [W * .95, -1], [W * .03, 1]].forEach(([px, sd]) => { g.strokeStyle = 'rgba(122,86,52,.8)'; g.lineWidth = 3; g.beginPath(); g.moveTo(px, gb + 2); g.quadraticCurveTo(px + sd * 6, gb - 20, px + sd * 2, gb - 38); g.stroke();
-    g.fillStyle = 'rgba(70,140,70,.85)'; for (let a = 0; a < 5; a++) { const an = -Math.PI / 2 + (a - 2) * .6; g.beginPath(); g.ellipse(px + sd * 2 + Math.cos(an) * 9, gb - 38 + Math.sin(an) * 5 + 4, 11, 3, an, 0, 7); g.fill(); } });
-  g.fillStyle = '#C9B07A'; g.beginPath(); g.moveTo(0, gb + 4); for (let x = 0; x <= W; x += 20) g.lineTo(x, gb - Math.sin(x / 50) * 3); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  // 立山連峰（遠遠的雪山）
+  g.fillStyle = 'rgba(150,170,200,.75)'; g.beginPath(); g.moveTo(0, gb - 30); for (let x = 0; x <= W; x += 8) g.lineTo(x, gb - 70 - 26 * Math.abs(Math.sin(x / 46 + .7)) - 10 * Math.abs(Math.sin(x / 17))); g.lineTo(W, gb - 30); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; for (let x = 0; x <= W; x += 8) { const h2 = 26 * Math.abs(Math.sin(x / 46 + .7)) + 10 * Math.abs(Math.sin(x / 17)); if (h2 > 22) { const yy = gb - 70 - h2; g.beginPath(); g.moveTo(x - 5, yy + 9); g.lineTo(x, yy); g.lineTo(x + 5, yy + 9); g.fill(); } }
+  // 金澤城：石垣上白牆、鉛瓦的兩層櫓
+  const tx = W * .72; g.fillStyle = 'rgba(150,146,136,.9)'; g.beginPath(); g.moveTo(tx - 44, gb); g.lineTo(tx - 38, gb - 16); g.lineTo(tx + 38, gb - 16); g.lineTo(tx + 44, gb); g.fill();
+  g.fillStyle = 'rgba(250,248,242,.95)'; g.fillRect(tx - 32, gb - 38, 64, 22); g.fillRect(tx - 20, gb - 58, 40, 14);
+  g.fillStyle = 'rgba(60,64,70,.85)'; g.fillRect(tx - 32, gb - 24, 64, 8); g.fillStyle = 'rgba(240,240,236,.7)'; for (let k = 0; k < 12; k++) g.fillRect(tx - 31 + k * 5.4, gb - 24, .8, 8);
+  g.fillStyle = 'rgba(110,138,146,.95)'; g.beginPath(); g.moveTo(tx - 42, gb - 36); g.quadraticCurveTo(tx - 30, gb - 40, tx - 26, gb - 46); g.lineTo(tx + 26, gb - 46); g.quadraticCurveTo(tx + 30, gb - 40, tx + 42, gb - 36); g.fill();
+  g.beginPath(); g.moveTo(tx - 28, gb - 56); g.quadraticCurveTo(tx - 18, gb - 60, tx - 12, gb - 68); g.lineTo(tx + 12, gb - 68); g.quadraticCurveTo(tx + 18, gb - 60, tx + 28, gb - 56); g.fill();
+  g.beginPath(); g.moveTo(tx - 8, gb - 46); g.lineTo(tx, gb - 54); g.lineTo(tx + 8, gb - 46); g.fill(); // 唐破風
+  g.fillStyle = 'rgba(60,54,50,.7)'; [[-20, -32], [-6, -32], [8, -32], [20, -32], [-8, -54], [8, -54]].forEach(([dx, dy]) => g.fillRect(tx + dx - 2, gb + dy, 4, 4));
+  // 合掌屋
+  [[W * .1, 1], [W * .28, .8]].forEach(([hx, sc]) => { const w2 = 26 * sc, h2 = 40 * sc; g.fillStyle = 'rgba(110,86,60,.9)'; g.beginPath(); g.moveTo(hx, gb - h2 - 12 * sc); g.lineTo(hx + w2, gb - 12 * sc); g.lineTo(hx - w2, gb - 12 * sc); g.fill();
+    g.fillStyle = 'rgba(70,52,36,.4)'; for (let k = 1; k < 5; k++) { const yy = gb - h2 - 12 * sc + k * h2 / 5; g.fillRect(hx - w2 * k / 5, yy, w2 * 2 * k / 5, 1); }
+    g.fillStyle = 'rgba(80,60,44,.9)'; g.fillRect(hx - w2 * .8, gb - 12 * sc, w2 * 1.6, 12 * sc); g.fillStyle = 'rgba(255,236,190,.9)'; for (let k = 0; k < 3; k++) g.fillRect(hx - w2 * .6 + k * w2 * .45, gb - 9 * sc, 5 * sc, 4 * sc); g.fillRect(hx - 2.5 * sc, gb - h2 * .7 - 12 * sc, 5 * sc, 4 * sc); });
+  // 松樹、櫻花樹
+  [[W * .45, 0], [W * .95, 1], [W * .02, 1]].forEach(([px, kind]) => { g.strokeStyle = 'rgba(90,64,44,.85)'; g.lineWidth = 3; g.beginPath(); g.moveTo(px, gb + 2); g.quadraticCurveTo(px + 5, gb - 16, px - 2, gb - 30); g.stroke();
+    if (kind) { [[-8, -30, 11], [6, -34, 12], [0, -42, 10], [-2, -26, 9]].forEach(([dx, dy, r]) => { g.fillStyle = 'rgba(244,184,204,.92)'; g.beginPath(); g.arc(px + dx, gb + dy, r, 0, 7); g.fill(); g.fillStyle = 'rgba(252,214,226,.9)'; g.beginPath(); g.arc(px + dx - 2, gb + dy - 3, r * .55, 0, 7); g.fill(); }); }
+    else { [[-10, -28, 13], [8, -34, 12], [-2, -42, 10]].forEach(([dx, dy, r]) => { g.fillStyle = 'rgba(46,90,58,.9)'; g.beginPath(); g.ellipse(px + dx, gb + dy, r, r * .4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(74,122,78,.9)'; g.beginPath(); g.ellipse(px + dx - 1, gb + dy - 2, r * .7, r * .2, 0, 0, 7); g.fill(); }); } });
+  g.fillStyle = '#9AB07A'; g.beginPath(); g.moveTo(0, gb + 4); for (let x = 0; x <= W; x += 20) g.lineTo(x, gb - Math.sin(x / 50) * 3); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   g.restore();
   g.save(); g.translate(0, TW.cam);
-  g.fillStyle = '#D9B98A'; g.fillRect(0, H - 44, W, 400); g.fillStyle = '#C49A62'; g.fillRect(0, H - 44, W, 4);
-  for (let i = 0; i < 9; i++) { const mx = (i + .5) * W / 9; g.fillStyle = i % 2 ? '#F28A1E' : '#FFC23A'; g.beginPath(); g.arc(mx, H - 46, 4, 0, 7); g.fill(); g.fillStyle = '#3E8A3A'; g.fillRect(mx - 1, H - 42, 2, 3); }
+  g.fillStyle = '#DCD6C6'; g.fillRect(0, H - 44, W, 400); g.fillStyle = '#B8B0A0'; g.fillRect(0, H - 44, W, 4); g.strokeStyle = 'rgba(160,150,130,.5)'; g.lineWidth = 1; for (let yy = H - 36; yy < H; yy += 6) { g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); }
+  for (let i = 0; i < 14; i++) { const mx = (i * 53 % 97) / 97 * W, my = H - 40 + (i * 31 % 30); g.fillStyle = i % 2 ? '#F8C8D6' : '#FBDCE4'; g.beginPath(); g.ellipse(mx, my, 2.4, 1.3, i, 0, 7); g.fill(); } // 地上的櫻花瓣
   const sw = twSwayX(TW.t);
   TW.tower.forEach((b, i) => { const k = i / Math.max(1, n - 1), ox = i === 0 ? 0 : sw * k; twBlock(g, b.x + ox, H - 40 - (i + 1) * TW.bh, b.c, TW.bw, TW.bh, b.base, b.land); });
   // 吊車與吊著的樓層
@@ -3233,8 +3260,8 @@ function twPaint(now) {
   g.restore();
   if (TW.flash > 0) { g.fillStyle = `rgba(255,255,240,${TW.flash * .55})`; g.fillRect(0, 0, W, H); TW.flash -= .06; }
 }
-// ===== 蓋高樓：越蓋越高，背景一路換（樓層數）：風箏 → 候鳥 → 烏雲 → 打雷 → 佛祖 → 地球 → 星空 → 大月亮 =====
-const TW_ZONES = [[8, '🪁 飛到風箏的高度了！'], [16, '🕊️ 候鳥從旁邊飛過'], [24, '☁️ 鑽進烏雲裡了'], [32, '⚡ 小心打雷！'], [41, '🙏 雲上看到佛祖了'], [51, '🌏 看得到地球了！'], [61, '✨ 滿天星空'], [72, '🌕 摸得到月亮了！']];
+// ===== 蓋高樓：越蓋越高，背景一路換（樓層數）：風箏 → 候鳥 → 烏雲 → 打雷 → 雲海上的立山 → 地球 → 星空 → 大月亮 =====
+const TW_ZONES = [[8, '🪁 飛到風箏的高度了！'], [16, '🕊️ 候鳥從旁邊飛過'], [24, '☁️ 鑽進烏雲裡了'], [32, '⚡ 小心打雷！'], [41, '🏔️ 雲海上看到立山的山頂了'], [51, '🌏 看得到地球了！'], [61, '✨ 滿天星空'], [72, '🌕 摸得到月亮了！']];
 const TW_SKY = [[0, '#8CC4EC', '#FCE2C2', '#FFD39A'], [10, '#6AB2EE', '#C8E6F8', '#E8F4FA'], [20, '#5A9CE2', '#B4D8F2', '#D4EAF6'], [27, '#7A8698', '#A2ACB8', '#B8C0C8'], [35, '#2E3644', '#4A5262', '#5E6676'],
   [43, '#F4C870', '#FFE6B0', '#FFF4D8'], [50, '#F0D8A0', '#FFF0D0', '#FFF8E8'], [55, '#0A1234', '#1C3470', '#2E5AA0'], [65, '#04071C', '#0E1640', '#1A2456'], [80, '#03051A', '#080E2E', '#10183E']];
 function twSkyCol(a) { const K = TW_SKY; let i = 0; while (i < K.length - 2 && a > K[i + 1][0]) i++; const A = K[i], B = K[i + 1], u = Math.max(0, Math.min(1, (a - A[0]) / (B[0] - A[0])));
@@ -3262,19 +3289,24 @@ function twZones(g, W, H, a) { const t = TW.t, near = (c, w) => Math.max(0, 1 - 
       const ph = t % 3.2; if (ph < .25) { if (!TW.bolt || TW.bolt.t0 !== Math.floor(t / 3.2)) { TW.bolt = { t0: Math.floor(t / 3.2), x: W * (.2 + Math.random() * .6) }; TW.flash = 1; } const bx = TW.bolt.x; g.strokeStyle = '#FFF6A0'; g.lineWidth = 3; g.shadowColor = '#FFF6A0'; g.shadowBlur = 12;
         g.beginPath(); g.moveTo(bx, H * .2); g.lineTo(bx - 14, H * .38); g.lineTo(bx + 6, H * .4); g.lineTo(bx - 10, H * .62); g.lineTo(bx + 10, H * .44); g.lineTo(bx - 6, H * .42); g.lineTo(bx + 8, H * .2); g.stroke(); g.shadowBlur = 0; } }
     g.globalAlpha = 1; }
-  // 佛祖：雲端上金光閃閃
-  if ((k = near(46, 6)) > 0) { g.globalAlpha = k; const cx = W / 2, cy = H * .24, R = Math.min(W, H) * .26;
-    g.save(); g.translate(cx, cy); g.rotate(t * .1); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? 'rgba(255,230,150,.25)' : 'rgba(255,245,200,.15)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * .25, -R * 3); g.lineTo(R * .25, -R * 3); g.fill(); } g.restore();
-    const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6); gl.addColorStop(0, 'rgba(255,240,190,.9)'); gl.addColorStop(1, 'rgba(255,230,160,0)'); g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, R * 1.6, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,214,110,.6)'; g.beginPath(); g.arc(cx, cy - R * .55, R * .42, 0, 7); g.fill(); // 光環
-    const G = '#D8A23A', GL = '#F2C860'; g.fillStyle = G; // 盤坐的身形
-    g.beginPath(); g.ellipse(cx, cy + R * .62, R * .82, R * .26, 0, 0, 7); g.fill(); // 盤腿
-    g.beginPath(); g.moveTo(cx - R * .5, cy + R * .55); g.quadraticCurveTo(cx - R * .55, cy - R * .05, cx - R * .2, cy - R * .2); g.lineTo(cx + R * .2, cy - R * .2); g.quadraticCurveTo(cx + R * .55, cy - R * .05, cx + R * .5, cy + R * .55); g.fill(); // 身體
-    g.fillStyle = GL; g.beginPath(); g.ellipse(cx, cy + R * .45, R * .22, R * .1, 0, 0, 7); g.fill(); // 手
-    g.fillStyle = G; g.beginPath(); g.ellipse(cx, cy - R * .48, R * .22, R * .26, 0, 0, 7); g.fill(); g.beginPath(); g.arc(cx, cy - R * .76, R * .1, 0, 7); g.fill(); // 頭、頂髻
-    g.fillStyle = GL; g.beginPath(); g.ellipse(cx - R * .06, cy - R * .54, R * .08, R * .1, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,190,210,.9)'; for (let i = -3; i <= 3; i++) { g.beginPath(); g.ellipse(cx + i * R * .26, cy + R * .86, R * .14, R * .08, i * .25, 0, 7); g.fill(); } // 蓮花座
-    [[.15, .7, 1], [.85, .72, 1.1], [.5, .9, 1.4]].forEach(([x, y, s]) => cloud(x * W, y * H, s, 'rgba(255,250,240,.92)')); g.globalAlpha = 1; }
+  // 雲海上的立山：金色的日出、雪白的山頂從雲海裡冒出來，雷鳥飛過去
+  if ((k = near(46, 6)) > 0) { g.globalAlpha = k; const sx = W * .72, sy = H * .3;
+    const gl = g.createRadialGradient(sx, sy, 0, sx, sy, W * .5); gl.addColorStop(0, 'rgba(255,236,170,.95)'); gl.addColorStop(.3, 'rgba(255,220,150,.45)'); gl.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#FFF2C8'; g.beginPath(); g.arc(sx, sy, 16, 0, 7); g.fill();
+    const by = H * .62, pk = [[.08, .3, 46], [.3, .5, 92], [.5, .4, 70], [.68, .6, 104], [.92, .35, 56]];
+    pk.forEach(([px, hw, hh], i) => { const x = px * W, w2 = hw * W * .5, top = by - hh; g.fillStyle = '#8A9AB8'; g.beginPath(); g.moveTo(x - w2, by); g.lineTo(x - w2 * .2, top + 6); g.lineTo(x, top); g.lineTo(x + w2 * .3, top + 9); g.lineTo(x + w2, by); g.fill();
+      g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(x - w2 * .48, top + hh * .5); g.lineTo(x - w2 * .2, top + 6); g.lineTo(x, top); g.lineTo(x + w2 * .3, top + 9); g.lineTo(x + w2 * .55, top + hh * .55); g.lineTo(x + w2 * .3, top + hh * .4); g.lineTo(x + w2 * .1, top + hh * .5); g.lineTo(x - w2 * .15, top + hh * .36); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(160,180,215,.55)'; g.beginPath(); g.moveTo(x, top); g.lineTo(x + w2 * .3, top + 9); g.lineTo(x + w2 * .55, top + hh * .55); g.lineTo(x + w2 * .2, top + hh * .45); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,214,150,.5)'; g.beginPath(); g.moveTo(x - w2 * .2, top + 6); g.lineTo(x, top); g.lineTo(x - w2 * .05, top + hh * .3); g.closePath(); g.fill(); });
+    // 雲海
+    for (let i = 0; i < 9; i++) { const cx2 = ((i * 61 + t * 8) % (W + 120)) - 60; cloud(cx2, by + (i % 3) * 10 - 4, 1.2 + (i % 2) * .4, 'rgba(255,250,240,.95)'); }
+    g.fillStyle = 'rgba(255,250,240,.95)'; g.fillRect(0, by + 10, W, H);
+    // 雷鳥（白色的冬羽，紅眉毛）
+    { const bx = ((t * 22) % (W + 60)) - 30, bb = H * .45 + Math.sin(t * 2) * 6, fl = Math.sin(t * 10) * 5; g.fillStyle = '#FFFFFF'; g.strokeStyle = 'rgba(90,90,110,.6)'; g.lineWidth = 1;
+      g.beginPath(); g.ellipse(bx, bb, 7, 4.4, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(bx + 6, bb - 3, 3.2, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(bx - 2, bb - 2); g.quadraticCurveTo(bx - 6, bb - 10 - fl, bx - 12, bb - 8 - fl); g.quadraticCurveTo(bx - 6, bb - 3, bx + 2, bb - 1); g.fill(); g.stroke();
+      g.fillStyle = '#2A2A2A'; g.fillRect(bx + 7, bb - 3.8, 1.2, 1.2); g.fillStyle = '#E2403A'; g.fillRect(bx + 6.2, bb - 5.4, 2.6, 1); g.fillStyle = '#2A2A2A'; g.beginPath(); g.moveTo(bx + 9, bb - 2.6); g.lineTo(bx + 11, bb - 2); g.lineTo(bx + 9, bb - 1.6); g.fill(); g.fillRect(bx - 7.5, bb - 1, 2, 2); }
+    g.globalAlpha = 1; }
   // 地球：在下面看得到藍色的地球
   if ((k = near(56, 6)) > 0) { g.globalAlpha = k; const cx = W / 2, cy = H * 1.05, R = W * .9;
     const at = g.createRadialGradient(cx, cy, R * .95, cx, cy, R * 1.12); at.addColorStop(0, 'rgba(120,190,255,.7)'); at.addColorStop(1, 'rgba(120,190,255,0)'); g.fillStyle = at; g.beginPath(); g.arc(cx, cy, R * 1.12, 0, 7); g.fill();
@@ -3480,8 +3512,8 @@ window.addEventListener('hashchange', () => { if (BB.on && location.hash !== '#t
 
 /* ================= 小遊戲：印度合合樂（同樣的碰在一起變大） ================= */
 const MG_T = [
-  ['🌶️', '辣椒', '#FFD9D2'], ['🍋', '檸檬', '#FFF3B8'], ['🧅', '洋蔥', '#F6DCEB'], ['🥭', '芒果', '#FFE2B0'], ['🪔', '油燈', '#FFE9C2'],
-  ['🥥', '椰子', '#EADCCB'], ['🫖', '奶茶壺', '#E2EEF8'], ['🥁', '塔布拉鼓', '#F3E0CF'], ['🏮', '山車', '#E4E6EE'], ['👑', '王冠', '#FFF1B8'], ['🕌', '泰姬瑪哈陵', '#F4F1EA'],
+  ['🌸', '櫻花', '#FFE0EA'], ['🍡', '三色糰子', '#F6F0E2'], ['🍙', '飯糰', '#EEF2E6'], ['🍘', '仙貝', '#F6E6C8'], ['🍶', '飛驒地酒', '#E6EEF6'],
+  ['🏮', '提燈', '#FFE2D8'], ['🎎', '人形', '#FCE6EE'], ['🚡', '立山纜車', '#E2EEF8'], ['⛩️', '鳥居', '#FBE2DA'], ['🏯', '金澤城', '#F2F2EE'], ['🏔️', '立山', '#E8F2FA'],
 ];
 const MG_RK = [0.052, 0.066, 0.082, 0.098, 0.116, 0.136, 0.158, 0.182, 0.208, 0.236, 0.27];
 function gRank(title, list, me, meta, score, unit, empty) {
@@ -3495,10 +3527,10 @@ const ptsTicket = (inv, note) => `<div class="tptk"><div class="tpstub"><svg vie
 function mergeCardHTML(me) {
   const list = ((TEAM.st.games || {}).merge || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   return `<div class="tgcard mg"><div class="mgchain">${MG_T.map((t, i) => `<span>${t[0]}</span>${i < MG_T.length - 1 ? '<i>›</i>' : ''}`).join('')}</div>
-    <div class="tgtitle"><b>印度合合樂</b><small>一樣的東西碰在一起會變成更大的，從辣椒一路合到泰姬瑪哈陵！卡住時長按盒子裡的東西可以吃掉，每局 2 次</small></div>
+    <div class="tgtitle"><b>北陸合合樂</b><small>一樣的東西碰在一起會變成更大的，從櫻花一路合到立山！卡住時長按盒子裡的東西可以吃掉，每局 2 次</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>最大合到 ${MG_T[Math.max(0, Math.min(10, my.lines - 1))][1]}・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(MG, 'mgplay', '玩')}
-  ${gRank('印度合合樂排行榜', list, me, r => `最大 ${MG_T[Math.max(0, Math.min(10, r.lines - 1))][0]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>`;
+  ${gRank('北陸合合樂排行榜', list, me, r => `最大 ${MG_T[Math.max(0, Math.min(10, r.lines - 1))][0]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>`;
 }
 const MG = { on: false };
 function mgOpen() {
