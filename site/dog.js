@@ -7339,10 +7339,10 @@ function boatDraw(g, ts, now, who, F, E) { const RV = FMS.rv = FMS.rv || {}, S =
 function riverDraw(g, ts, now, who) { const S = SC.S, Q = S / 2, own = who && who.slot === TEAM.st.me, RV = FMS.rv = FMS.rv || {};
   const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 2) * Q, Math.round(y * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
   const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
-  for (let i = 0; i < 26; i++) { const y = 22 + (i * 37 + ts / 1000 * 6) % (FMS.H - 22), c = RV_C(y), w = RV_W(y), x = c - w + 4 + ((i * 53) % 100) / 100 * (w * 2 - 8); F(x, y, 2.4, .5, '#D8F2FF'); F(x + .6, y + .5, 1.2, .5, '#8ED0F2'); }
+  for (let i = 0; i < 26; i++) { const y = 22 + (i * 37 + ts / 1000 * 2.2) % (FMS.H - 22), c = RV_C(y), w = RV_W(y), x = c - w + 4 + ((i * 53) % 100) / 100 * (w * 2 - 8); F(x, y, 2.4, .5, '#D8F2FF'); F(x + .6, y + .5, 1.2, .5, '#8ED0F2'); }
   // 稱名瀑布：水一直往下沖，下面的水霧
-  { const c0 = RV_C(0); for (let i = 0; i < 16; i++) { const u = (ts / 700 + i / 16) % 1, y = u * 19, x = RV_C(y) + ((i * 37 % 100) / 100 - .5) * 2 * (4 + y * .58); F(x, y, .5, 1.6, 'rgba(255,255,255,.75)'); }
-    for (let i = 0; i < 8; i++) { const u = (ts / 1500 + i / 8) % 1; g.globalAlpha = .35 * (1 - u); E(c0 - 10 + (i * 29 % 20), 19 - u * 4, 1.6 + u * 2, 1 + u, '#FFFFFF'); g.globalAlpha = 1; } }
+  { const c0 = RV_C(0); for (let i = 0; i < 16; i++) { const u = (ts / 1900 + i / 16) % 1, y = u * 19, x = RV_C(y) + ((i * 37 % 100) / 100 - .5) * 2 * (4 + y * .58); F(x, y, .5, 1.6, 'rgba(255,255,255,.75)'); }
+    for (let i = 0; i < 8; i++) { const u = (ts / 3000 + i / 8) % 1; g.globalAlpha = .35 * (1 - u); E(c0 - 10 + (i * 29 % 20), 19 - u * 4, 1.6 + u * 2, 1 + u, '#FFFFFF'); g.globalAlpha = 1; } }
   rvTeaAnim(F, E, g, ts); // 茶席：櫻花瓣飄落、茶釜冒煙、鹿威し、蹲踞的漣漪
   if (farmPhase() !== 'day') { g.save(); g.globalCompositeOperation = 'lighter'; const gl = (x, y, r, a) => { const q = g.createRadialGradient(x * S, y * S, 0, x * S, y * S, r * S); q.addColorStop(0, `rgba(255,200,110,${a})`); q.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = q; g.beginPath(); g.arc(x * S, y * S, r * S, 0, 7); g.fill(); };
     const fl = .8 + .2 * Math.sin(ts / 180); LT_LAMPS.forEach(([dx, dy], i) => gl(178 + dx + .3, 150 + dy + 1.8, 5, .45 * fl * (.85 + .15 * Math.sin(ts / 230 + i)))); g.restore(); } // 傍晚、晚上：燈籠大樹亮起來
