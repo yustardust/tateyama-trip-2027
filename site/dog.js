@@ -2128,8 +2128,8 @@ function dogGreet(slot) { const me = TEAM.st && TEAM.st.me, d = me && SC.dogs[me
   const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600);
   const dist = Math.hypot(d.x - x, d.y - y); sfx('tap'); setTimeout(() => { sceneFx(me, '💕'); sfx('heart'); }, Math.min(4000, 250 + dist * 32)); }
 let moveT = 0, moveQ = null;
-// 廣場偶爾下雪（取代印度版白天的沙塵）：大家看到的時間都一樣，每 30 分鐘決定一次，大約四分之一的時間會下；白天晚上都可能
-function plzSmog(now = Date.now()) { const seg = Math.floor(now / 1800e3), h = ((seg * 2654435761) >>> 0) % 100; if (h >= 25) return 0; const u = (now % 1800e3) / 1800e3; return Math.min(1, u / .1, (1 - u) / .1); } // 開始、結束的 3 分鐘慢慢變大、變小
+// 廣場偶爾下雪（取代印度版白天的沙塵）：大家看到的時間都一樣，每 30 分鐘決定一次，大約四分之一的時間會下；只在白天下（早上 6 點半到下午 4 點半），晚上不下
+function plzSmog(now = Date.now()) { const dd = new Date(now), hr = dd.getHours() + dd.getMinutes() / 60; if (!(hr >= 6.5 && hr < 16.5)) return 0; const seg = Math.floor(now / 1800e3), h = ((seg * 2654435761) >>> 0) % 100; if (h >= 25) return 0; const u = (now % 1800e3) / 1800e3; return Math.min(1, u / .1, (1 - u) / .1, (hr - 6.5) / .1, (16.5 - hr) / .1); } // 開始、結束的 3 分鐘慢慢變大、變小
 function plzSmogDraw(g, ts, k, cv) { const S = SC.S, W = cv.width, H = cv.height, night = SC.ph && SC.ph !== 'day';
   // 天空灰白一點、空氣冷冷的
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgba(232,240,250,${(night ? .10 : .22) * k})`); gr.addColorStop(.4, `rgba(226,236,248,${(night ? .05 : .10) * k})`); gr.addColorStop(1, 'rgba(226,236,248,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
