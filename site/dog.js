@@ -1375,7 +1375,7 @@ function sceneBG(phase = 'day', trunk = 0) {
   g = lc.getContext('2d');
   // ================= 北陸祭典廣場（重新設計）=================
   const P = (x, y, w, h, c) => px(g, x, y, w, h, c), F2 = (x, y, w, h, c) => f(x * 2, y * 2, w * 2, h * 2, c), E2 = (cx, cy, rx, ry, c) => ell(cx * 2, cy * 2, rx * 2, ry * 2, c);
-  const WIN = [], LANT = []; // 晚上會亮的窗戶、燈籠
+  const WIN = [], LANT = [], PAV = []; // 晚上會亮的窗戶、燈籠；內橋亭的位置（晚上水面的燈影）
   const hh = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
     const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = q => q * q * (3 - 2 * q); return (hh(i, j) * (1 - s(u)) + hh(i + 1, j) * s(u)) * (1 - s(v)) + (hh(i, j + 1) * (1 - s(u)) + hh(i + 1, j + 1) * s(u)) * s(v); };
   // ---- 遠山：立山連峰（白雪、岩稜，左邊受光、右邊陰影）----
@@ -1680,9 +1680,9 @@ function sceneBG(phase = 'day', trunk = 0) {
       F4(x0 + 1, fy - 9, x1 - x0 - 2, 8.2, '#3E2A1C');
       F4(x0 + 1.4, fy - 9, x1 - x0 - 2.8, 1.6, '#EEE8DA'); F4(x0 + 1.4, fy - 7.6, x1 - x0 - 2.8, .35, '#3E2A1C');
       const pan = [[x0 + 1.8, 7.6], [x0 + 9.8, 4.6], [x1 - 14.4, 4.6], [x1 - 9.4, 7.6]], oy = fy - 7.1, oh = 5.9;
-      pan.forEach(([px, pw], i) => { F4(px, oy, pw, oh, '#F6F0E2'); for (let gx = px + pw / 4; gx < px + pw - .2; gx += pw / 4) F4(gx, oy, .2, oh, '#B8A888'); for (let gy = oy + 1; gy < oy + oh - .2; gy += 1) F4(px, gy, pw, .2, '#B8A888'); F4(px, oy + oh - 1.2, pw, 1.2, '#E4DCC8'); F4(px, oy + oh - 1.2, pw, .2, '#B8A888'); WIN.push([px, oy, pw, oh]); });
+      pan.forEach(([px, pw], i) => { F4(px, oy, pw, oh, '#F6F0E2'); for (let gx = px + pw / 4; gx < px + pw - .2; gx += pw / 4) F4(gx, oy, .2, oh, '#B8A888'); for (let gy = oy + 1; gy < oy + oh - .2; gy += 1) F4(px, gy, pw, .2, '#B8A888'); F4(px, oy + oh - 1.2, pw, 1.2, '#E4DCC8'); F4(px, oy + oh - 1.2, pw, .2, '#B8A888'); WIN.push([px, oy, pw, oh, 's', 4, 1.2]); });
       { const ox = x0 + 14.8, ow = 4.4; F4(ox, oy, ow, oh, '#3A2E24'); F4(ox, oy + oh - 1.1, ow, 1.1, '#CDBF7A'); F4(ox, oy + oh - 1.1, ow, .2, '#A89A58'); F4(ox + ow / 2 - .2, oy + oh - 1.1, .2, 1.1, '#A89A58'); // 拉開的紙門：裡面的榻榻米
-        F4(ox + 1.4, oy + .6, 1.6, 3, '#EDE4CC'); F4(ox + 1.4, oy + .6, 1.6, .3, '#6A4A30'); F4(ox + 2, oy + 1.2, .3, 1.8, '#3A3A3A'); F4(ox + 1.7, oy + 3.4, 1, .3, '#6A4A30'); } // 掛軸
+        F4(ox + 1.4, oy + .6, 1.6, 3, '#EDE4CC'); F4(ox + 1.4, oy + .6, 1.6, .3, '#6A4A30'); F4(ox + 2, oy + 1.2, .3, 1.8, '#3A3A3A'); F4(ox + 1.7, oy + 3.4, 1, .3, '#6A4A30'); WIN.push([ox, oy, ow, oh, 'o']); PAV.push([x0, x1, fy]); } // 掛軸
       [x0 + 1, x0 + 9.4, x0 + 14.4, x1 - 9.8, x1 - 14.8, x1 - 1.8].forEach(x => { F4(x, fy - 9, .8, 8.2, '#3E2A1C'); F4(x, fy - 9, .25, 8.2, '#5A4434'); });
       // 欄杆（在牆的前面）
       for (let x = x0 - 1.2; x <= x1 + 1; x += 2.5) { F4(x, fy - 3.4, .5, 2.6, '#5A3C26'); F4(x - .1, fy - 3.7, .7, .4, '#7A5634'); }
@@ -1728,7 +1728,23 @@ function sceneBG(phase = 'day', trunk = 0) {
     g.globalCompositeOperation = 'source-over';
     if (phase !== 'golden') { const night = phase === 'night';
       // 合掌屋、町家、水車小屋的窗戶，燈籠串、屋台燈籠、徽軫燈籠，巴士大燈
-      WIN.forEach(([x, y, w, h, lat]) => { if (rnd() < (night ? .8 : .45)) { F2(x, y, w, h, night ? '#FFD27A' : 'rgba(255,214,120,.7)'); if (lat) for (let xx = x + .5; xx < x + w; xx += 1) F2(xx, y, .5, h, night ? 'rgba(60,24,12,.75)' : 'rgba(60,24,12,.5)'); } });
+      const S4 = SC.S, F4 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S4), Math.round(y * S4), Math.max(1, Math.round(w * S4)), Math.max(1, Math.round(h * S4))); };
+      const halo = (x, y, w, h, a) => { const cx = x + w / 2, cy = y + h / 2, r = Math.max(w, h) * .9 + 2, gr = g.createRadialGradient(cx * S4, cy * S4, 0, cx * S4, cy * S4, r * S4); gr.addColorStop(0, `rgba(255,196,110,${a})`); gr.addColorStop(1, 'rgba(255,196,110,0)'); g.fillStyle = gr; g.globalCompositeOperation = 'lighter'; g.fillRect((cx - r) * S4, (cy - r) * S4, 2 * r * S4, 2 * r * S4); g.globalCompositeOperation = 'source-over'; };
+      WIN.forEach(([x, y, w, h, lat, cols, koshi]) => {
+        if (lat === 's') { // 紙門亮燈：中間最亮、邊緣比較橘，木格子（組子）的影子、下面的腰板，外面一圈暖光
+          const a = night ? 1 : .7; F4(x, y, w, h, night ? '#E9A64E' : 'rgba(240,170,80,.6)'); F4(x + .3, y + .3, w - .6, h - koshi - .5, night ? '#F7C873' : 'rgba(250,205,120,.6)'); F4(x + w * .2, y + h * .18, w * .6, (h - koshi) * .55, night ? '#FFDE9A' : 'rgba(255,225,160,.55)'); F4(x + w * .32, y + h * .26, w * .36, (h - koshi) * .3, night ? '#FFEBBE' : 'rgba(255,236,190,.5)');
+            for (let gx = x + w / cols; gx < x + w - .2; gx += w / cols) F4(gx, y, .2, h - koshi, `rgba(120,64,24,${.55 * a})`); for (let gy = y + 1; gy < y + h - koshi - .2; gy += 1) F4(x, gy, w, .2, `rgba(120,64,24,${.45 * a})`);
+            F4(x, y + h - koshi, w, koshi, night ? '#7A4A26' : 'rgba(122,74,38,.6)'); F4(x, y + h - koshi, w, .2, night ? '#B87A3E' : 'rgba(184,122,62,.6)'); F4(x + .4, y + h - koshi + .4, w - .8, koshi - .7, night ? '#8E5A30' : 'rgba(142,90,48,.5)');
+            halo(x, y, w, h, night ? .22 : .1); return; }
+        if (lat === 'o') { // 拉開的那格：屋裡的燈照在牆上、榻榻米、掛軸上
+          const kh = 1.1; F4(x, y, w, h - kh, night ? '#B8702E' : 'rgba(184,112,46,.5)'); F4(x + .4, y + .3, w - .8, h - kh - .6, night ? '#D68C3E' : 'rgba(214,140,62,.5)'); F4(x + w * .25, y + .6, w * .5, h - kh - 1.4, night ? '#E9A452' : 'rgba(233,164,82,.45)');
+          F4(x + 1.4, y + .6, 1.6, 3, night ? '#FFF0C8' : 'rgba(255,240,200,.7)'); F4(x + 1.4, y + .6, 1.6, .3, '#6A4A30'); F4(x + 2, y + 1.2, .3, 1.8, '#4A3020'); F4(x + 1.7, y + 3.4, 1, .3, '#6A4A30');
+          F4(x, y + h - kh, w, kh, night ? '#F0C86A' : 'rgba(240,200,106,.6)'); F4(x, y + h - kh, w, .2, night ? '#C89A40' : 'rgba(200,154,64,.6)'); F4(x + w / 2 - .1, y + h - kh, .2, kh, '#C89A40');
+          halo(x, y, w, h, night ? .28 : .12); return; }
+        if (rnd() < (night ? .8 : .45)) { F2(x, y, w, h, night ? '#FFD27A' : 'rgba(255,214,120,.7)'); if (lat) for (let xx = x + .5; xx < x + w; xx += 1) F2(xx, y, .5, h, night ? 'rgba(60,24,12,.75)' : 'rgba(60,24,12,.5)'); } });
+      // 內橋亭的燈光照在欄杆、水面上
+      PAV.forEach(([x0, x1, fy]) => { for (let i = 0; i < 9; i++) { const y = fy + 7 + i * 1.1, w = (x1 - x0 - 6) * (1 - i / 11), xx = (x0 + x1) / 2 - w / 2 + Math.sin(i * 2.3) * 1.2; for (let s = xx; s < xx + w; s += 2.6 + (i % 3)) F4(s + Math.sin(s * 1.7 + i) * .4, y, 1.2 + ((s * 7 + i) % 3) * .5, .25, `rgba(255,196,110,${(night ? .34 : .16) * (1 - i / 10)})`); } // 燈影在水面上一段一段的
+        F4(x0 - 1.2, fy - 3.3, x1 - x0 + 2.6, .15, night ? 'rgba(255,200,120,.55)' : 'rgba(255,200,120,.3)'); });
       const glow = (x, y, r, a) => { const gr = g.createRadialGradient(x * SC.S, y * SC.S, 0, x * SC.S, y * SC.S, r * SC.S); gr.addColorStop(0, `rgba(255,200,110,${a})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = gr; g.globalCompositeOperation = 'lighter'; g.fillRect((x - r) * SC.S, (y - r) * SC.S, 2 * r * SC.S, 2 * r * SC.S); g.globalCompositeOperation = 'source-over'; };
       LANT.forEach(([x, y]) => { E2(x, y, .8, 1, night ? '#FFE6A0' : '#FFD890'); glow(x, y, 4, night ? .3 : .15); });
       if (night) { glow(100, 69, 16, .1); glow(152, 46, 22, .08); glow(25, 52, 18, .08); }
