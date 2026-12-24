@@ -1881,25 +1881,25 @@ function plztGlow(g, ts) { if (SC.ph !== 'night' && SC.ph !== 'dusk') return; co
    每 14 秒一段，用時間算出來（每個人看到的都一樣）；晚上兩隻一起窩在枕頭上睡 */
 const CATS = [{ k: 'kk', name: '可可' }, { k: 'mm', name: '美美' }];
 const CAT_SEG = 14000, CAT_SPD = 13;
-const CAT_WP = [[40, 138], [70, 150], [86, 186], [118, 186], [140, 176], [150, 140], [176, 160], [100, 90], [132, 88], [160, 86], [188, 100], [14, 142], [110, 214], [76, 214], [128, 214], [176, 228], [64, 240], [132, 238], [30, 94], [84, 96], [128, 130], [172, 130], [52, 152], [150, 206]];
+const CAT_WP = [[40, 138], [70, 150], [72, 190], [126, 190], [140, 176], [150, 140], [176, 160], [100, 90], [132, 88], [160, 86], [188, 100], [14, 142], [110, 214], [76, 214], [128, 214], [176, 228], [64, 240], [132, 238], [30, 94], [84, 96], [128, 130], [172, 130], [52, 152], [150, 206]];
 const CAT_LINES = {
   kk: ['喵～我是可可', '美美又跑去哪裡了？', '曬太陽好舒服', '肚子餓了，有小魚乾嗎？', '這裡的青苔軟軟的', '我是哥哥，要保護美美', '想睡午覺…', '池塘裡的鯉魚好大！', '摸我下巴～'],
   mm: ['喵！我是美美', '可可等等我～', '那隻蝴蝶好想抓！', '櫻花瓣飄下來了！', '我最小，大家要讓我', '可可的尾巴好好玩', '呼嚕呼嚕～', '溫泉好香，但我不要碰水', '抱抱～'],
-  pair: ['（兩隻蹭來蹭去）', '最喜歡你們了！', '喵喵～我們是好朋友', '一起玩！']
+  pair: ['（兩隻蹭來蹭去）', '最喜歡你們了！', '喵喵～我們是好朋友', '一起玩！', '紙箱最棒！', '抓抓抓！', '幫你洗臉～']
 };
 const CATIMG = {};
 function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_' + k]; if (!src) return null;
   o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = c; }; im.src = src; return null; }
 const catWp = h => CAT_WP[h % CAT_WP.length];
 function catPlan(seg) { const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: 150, y: 176 };
-  const r = h % 100; if (r < 13) { const p = catWp(h >>> 7); return { mode: 'hug', x: p[0], y: p[1] }; }
-  if (r < 24) { const p = catWp(h >>> 9); return { mode: 'chase', x: p[0], y: p[1] }; }
-  if (r < 30) { const p = catWp(h >>> 11); return { mode: 'eat', x: p[0], y: p[1] }; } return { mode: 'solo' }; }
-function catSolo(i, seg) { const h = mHash(seg * 13 + i * 101 + 5), r = h % 100;
-  if (r < 34) return { move: 1, act: 'sit', p: catWp(h >>> 6) }; if (r < 52) return { move: 1, act: 'walk', p: catWp(h >>> 6) };
-  if (r < 74) return { move: 0, act: 'sleep' }; if (r < 86) return { move: 0, act: 'eat' }; return { move: 0, act: 'sit' }; }
+  const r = h % 100, p = catWp(h >>> 7), M = r < 8 ? 'hug' : r < 15 ? 'chase' : r < 19 ? 'eat' : r < 24 ? 'box' : r < 30 ? 'wand' : r < 35 ? 'lick' : 'solo';
+  return M === 'solo' ? { mode: 'solo' } : { mode: M, x: p[0], y: p[1] }; }
+const CAT_IDLE = { kk: ['sit', 'stretch', 'toy', 'knead', 'drink', 'box'], mm: ['sit', 'scratch', 'ball', 'groom', 'yawn', 'bag'] }; // 各自的小動作：伸懶腰、玩玩具、踩踩、喝水、躲紙箱…
+function catSolo(i, seg) { const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % 6];
+  if (r < 34) return { move: 1, act: idle, p: catWp(h >>> 6) }; if (r < 52) return { move: 1, act: 'walk', p: catWp(h >>> 6) };
+  if (r < 70) return { move: 0, act: 'sleep' }; if (r < 80) return { move: 0, act: 'eat' }; return { move: 0, act: idle }; }
 function catEnd(i, seg, depth = 0) { const pl = catPlan(seg);
-  if (pl.mode !== 'solo') return [pl.x + (pl.mode === 'chase' || pl.mode === 'nap' || pl.mode === 'hug' || pl.mode === 'eat' ? (i ? 6 : -6) : 0), pl.y];
+  if (pl.mode !== 'solo') return [pl.x + (i ? 6 : -6), pl.y];
   const so = catSolo(i, seg); if (so.move) return so.p; if (depth > 8) return catWp(mHash(seg + i * 7)); return catEnd(i, seg - 1, depth + 1); }
 // 這一刻每隻貓（或兩隻一起）要畫什麼
 function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg * CAT_SEG) / 1000, pl = catPlan(seg), out = [];
@@ -1910,7 +1910,7 @@ function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg *
       else { const p = catEnd(i, seg - 1); out.push({ catk: c.k, i, x: p[0], y: p[1], pose: so.act, dir: mHash(seg + i) % 2 ? 1 : -1, moving: false }); } }); return out; }
   const meet = [pl.x, pl.y], ws = CATS.map((c, i) => walk(i, [meet[0] + (i ? 6 : -6), meet[1]], pl.mode === 'chase' ? CAT_SPD * 1.8 : CAT_SPD)), arr = Math.max(ws[0].arr, ws[1].arr);
   if (t < arr) { CATS.forEach((c, i) => out.push({ catk: c.k, i, x: ws[i].x, y: ws[i].y, pose: ws[i].moving ? 'walk' : 'sit', dir: ws[i].dir, moving: ws[i].moving })); return out; }
-  const pose = { hug: 'pair_hug', nap: 'pair_nap', eat: 'pair_eat', chase: 'pair_run' }[pl.mode];
+  const pose = { hug: 'pair_hug', nap: 'pair_nap', eat: 'pair_eat', chase: 'pair_run', box: 'pair_box', wand: 'pair_wand', lick: 'pair_lick' }[pl.mode];
   if (pl.mode === 'chase') { const run = Math.min(1, (t - arr) / 4), dx = Math.sin(run * Math.PI) * 22 * (mHash(seg) % 2 ? 1 : -1); // 兩隻一起追著跑一圈再停下來
     return [{ catk: 'pair', pair: 1, x: meet[0] + dx, y: meet[1], pose: run < 1 ? 'pair_run' : 'pair_sit', dir: Math.cos(run * Math.PI) * (dx >= 0 ? 1 : -1) > 0 ? 1 : -1, moving: run < 1 }]; }
   return [{ catk: 'pair', pair: 1, x: meet[0], y: meet[1], pose, dir: 1, moving: false }]; }
