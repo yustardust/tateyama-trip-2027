@@ -6100,7 +6100,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgmPa
 
 /* ================= 廣場新玩法：魔毯、噴火、長條狗、泡泡、頭巾、腳印、孔雀、螢火蟲、騎神牛、跑輪連點、躺下扭扭 ================= */
 const PLZ = { party: 0, peaFan: {}, wb: 0, wq: 0, paws: [], ff: null };
-const plzFly = d => { const f = d.m && d.m.fx; return !!(f && f.carpet > Date.now()) && !d.ride; };
+const plzFly = d => { const f = d.m && d.m.fx; return (!!(f && f.carpet > Date.now()) && !d.ride) || !!(d.wheel && d.wheel > Date.now() && !d.ride && Math.hypot(d.tx - WH.x, d.ty - WH.fy) < .5); };
 const plzRolling = d => { const q = d.m && TEAM.say[d.m.slot]; if (!q) return 0; const r = q.filter(x => x[0] === '~roll').pop(); return r && Date.now() - r[1] < 6000 ? r[1] : 0; };
 const plzParty = () => Date.now() - PLZ.party < 10 * 60e3;
 // 事件：派對、跑輪連點、孔雀開屏（別人做的，大家都看得到）
