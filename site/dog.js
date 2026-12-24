@@ -1341,7 +1341,7 @@ const YORKIE = {
 };
 const SAYS = ['汪汪', '早安', '喝咖啡囉', '晚安', '出發囉', '幫我拿一下點心', '（搓手）'], SAY_KEEP = 2 * 3600e3, SAY_SHOW = 30 * 60e3;
 const sayText = v => typeof v === 'number' ? SAYS[v] : String(v);
-const SC = { HOME: [[78, 172], [124, 176], [146, 82], [150, 164], [48, 138], [128, 224]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
+const SC = { HOME: [[52, 80], [146, 82], [176, 84], [150, 164], [48, 138], [128, 224]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S); }
 /* 白天 / 傍晚 / 晚上（依手機時間） */
 // 白天 6:30–15:00、午後金黃 15:00–17:30、夕陽 17:30–19:00（清晨 5:00–6:30 也是）、晚上
@@ -1850,7 +1850,7 @@ const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 't
   { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
-  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [60, 62, 30, 60], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
+  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [72, 74, 36, 72], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
   const Q = SC.S / 2, c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q; const g = c.getContext('2d'), L = [];
   const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, col) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const q = 1 - dy * dy / (ry * ry); if (q < 0) continue; const w = Math.round(rx * Math.sqrt(q)); f(cx - w, cy + dy, 2 * w + 1, 1, col); } };
@@ -1879,7 +1879,7 @@ function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
   if (k === 'torii') { // 朱紅的明神鳥居：兩端上翹的黑色笠木、島木、額束和金框的匾額、穿出柱子的貫、黑色根卷、白色龜腹，貫下掛著注連繩和紙垂
     const h2 = v => Math.round(v * 2) / 2, F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(h2(x) * Q, h2(y) * Q, Math.max(.5, h2(w)) * Q, Math.max(.5, h2(h)) * Q); };
     const VR = '#CC3628', VL = '#E8583E', VD = '#9A2420', VDD = '#7A1A18', BK = '#1C1818', BK2 = '#3A3232', GD = '#D8B24E';
-    g.save(); g.translate(2 * Q, 4 * Q); // 笠木兩端翹起來，往下、往右挪一點才不會被切到
+    g.save(); g.scale(1.2, 1.2); g.translate(2 * Q, 4 * Q); // 整座放大 1.2 倍；笠木兩端翹起來，往下、往右挪一點才不會被切到
     ell(28, 56, 27, 2, 'rgba(40,60,20,.25)');
     // 柱子（下面粗一點），左邊亮、右邊暗
     [10, 46].forEach(cx => { for (let y = 9; y < 52; y += .5) { const w = 3.8 + (y - 9) / 43 * .9, x0 = cx - w / 2; F(x0, y, w, .5, VR); F(x0, y, .5, .5, VL); F(x0 + w - 1, y, 1, .5, VD); F(x0 + w - .5, y, .5, .5, VDD); }
@@ -5527,7 +5527,7 @@ const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
 const ELEO = { x: 34, y: 193, rx: 36, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 100, y: 191, rx: 24, ry: 13 }, // 鳥居
+const PLZ_OB = [{ x: 100, y: 189, rx: 27, ry: 16 }, // 鳥居（放大後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
   { x: 9, y: 162, rx: 6, ry: 11 }, { x: 66, y: 162, rx: 6, ry: 11 }, // 旗子（細細的，只圍旗桿下半段，才不會跟櫓台黏在一起把路堵住）
