@@ -1473,9 +1473,11 @@ function sceneBG(phase = 'day', trunk = 0) {
     [[7, 0], [12, 1]].forEach(([dx, k]) => { for (let j = 0; j < 4; j++) E2(x0 + dx + Math.sin(j * 1.8 + k) * .6, 58 - j * 1.3, .7 - j * .1, .4, 'rgba(255,255,255,.45)'); }); });
   [[129, 0], [195.5, 1]].forEach(([x, k]) => { F2(x, 48, .5, 18, '#8A6440'); F2(x + .5, 48.6, 2.2, 8, k ? '#2E64A3' : '#C8302A'); F2(x + .9, 49.6, 1.4, 6, '#F8F4EC'); for (let i = 0; i < 3; i++) F2(x + 1.3, 50.2 + i * 1.8, .6, .9, k ? '#2E64A3' : '#C8302A'); }); // 屋台旁的小旗子
   // ---- 地面：春天的草地、遠景下緣的矮樹籬 ----
-  P(0, 62, SC.W, SC.H - 62, '#94C670');
-  for (let i = 0; i < 700; i++) P(rnd() * SC.W | 0, 63 + rnd() * (SC.H - 63) | 0, 1, 1, '#84B862');
-  for (let i = 0; i < 360; i++) P(rnd() * SC.W | 0, 63 + rnd() * (SC.H - 63) | 0, 1, 1, '#A6D27E');
+  // 日式庭園的青苔地：深淺不一的苔色一塊一塊、零星的小白花和落下的櫻花瓣
+  { const MOSS = ['#6A9A56', '#78A860', '#86B46A', '#94BE74', '#A2C880'];
+    for (let y = 62; y < SC.H; y++) for (let x = 0; x < SC.W; x++) { const n = vn(x / 7, y / 5) * .65 + vn(x / 2.2 + 9, y / 1.8) * .35; P(x, y, 1, 1, MOSS[Math.min(4, Math.max(0, Math.floor((n - .18) * 7)))]); }
+    for (let i = 0; i < 900; i++) { const x = rnd() * SC.W, y = 63 + rnd() * (SC.H - 63); F2(x, y, .5, .5, rnd() < .5 ? '#B4D896' : '#5E8C4C'); }
+    for (let i = 0; i < 90; i++) { const x = rnd() * SC.W, y = 64 + rnd() * (SC.H - 66); if (i % 3) { F2(x, y, .5, .5, '#5E9A48'); F2(x + .5, y, .5, .5, '#5E9A48'); F2(x + .25, y - .5, .5, .5, '#72AE58'); } else { F2(x, y, .5, .5, '#FFFFFF'); F2(x + .5, y + .5, .5, .5, '#F6E27A'); } } }
   for (let x = 0; x < 80; x += 2.2) { E2(x + 1, 62.6, 2, 1.6, '#3A7240'); E2(x + .6, 62.1, 1.4, 1, '#55945A'); E2(x + .2, 61.8, .6, .4, '#74B06C'); if ((x * 3 | 0) % 4 === 0) { F2(x + 1, 61.6, .5, .5, '#F27AA6'); F2(x + 1.6, 62.2, .5, .5, '#FFB0CC'); F2(x + .4, 62.4, .5, .5, '#F27AA6'); } }
   for (let x = 66; x < 134; x += 2.2) { if (x > 79 && x < 121) continue; E2(x + 1, 62.6, 2, 1.6, '#3A7240'); E2(x + .6, 62.1, 1.4, 1, '#55945A'); }
   // ---- 露天溫泉（竹籬笆、岩石圍起來的池子、熱氣）----
@@ -1509,6 +1511,17 @@ function sceneBG(phase = 'day', trunk = 0) {
   E2(100, 150.6, 41, 19, '#A8A296'); E2(100, 150, 40, 18, '#CFCBC0');
   for (let y = 133; y < 168; y += 3) { const hw = 40 * Math.sqrt(Math.max(0, 1 - ((y + 1.5 - 150) / 18) ** 2)); if (hw < 2) continue; F2(100 - hw + 1, y, hw * 2 - 2, .5, '#B8B3A6'); for (let x = 100 - hw + ((y / 3) % 2 ? 2 : 4); x < 100 + hw - 1; x += 4) F2(x, y, .5, 3, '#B8B3A6'); }
   E2(100, 161, 22, 4, 'rgba(60,60,50,.18)');
+  // ---- 兩處枯山水：耙出水紋的白砂、圍著石組的一圈圈漣漪 ----
+  const kare = (cx, cy, rx, ry, rocks) => { E2(cx, cy + .5, rx + 1.2, ry + 1, '#7E7A70'); E2(cx, cy, rx + .7, ry + .6, '#A8A296'); E2(cx, cy, rx, ry, '#ECE8DC');
+    const ring = (x, y, r) => Math.hypot((x - rocks[r][0]) / 1.7, (y - rocks[r][1]) / 1);
+    for (let y = cy - ry + .5; y < cy + ry; y += .5) { const hw = rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2)); for (let x = cx - hw + .5; x < cx + hw - .5; x += .5) {
+        let d = 1e9, ri = -1; rocks.forEach((rk, i) => { const q = ring(x, y, i) - rk[2]; if (q < d) { d = q; ri = i; } });
+        const groove = d < 4.2 ? (d > .6 && ((d * 2) | 0) % 3 === 0) : ((y * 2 + Math.round(Math.sin(x * .45) * 1)) | 0) % 3 === 0;
+        if (groove) F2(x, y, .5, .5, '#C9C3B0'); } }
+    rocks.forEach(([x, y, r]) => { E2(x + .6, y + r * .55, r * 1.5, r * .55, 'rgba(40,50,30,.35)'); E2(x, y + r * .45, r * 1.25, r * .4, '#5E8C4C');
+      for (let k = 0; k < r * 1.6; k += .5) { const w = r * 1.15 * Math.sqrt(1 - (k / (r * 1.7)) ** 2); F2(x - w, y + r * .4 - k, w * 2, .5, k < r * .4 ? '#6E6A62' : '#8A867C'); F2(x - w, y + r * .4 - k, w * .6, .5, '#A8A498'); F2(x + w * .5, y + r * .4 - k, w * .5, .5, '#6E6A62'); }
+      F2(x - r * .5, y - r * 1.1, r * .5, .5, '#C8C4B8'); }); };
+  kare(31, 147, 17, 8.5, [[24, 147, 2.4], [36, 149, 1.6], [32, 145, 1.1]]); kare(169, 146, 15, 8, [[163, 146.5, 1.9], [174, 148, 2.6]]);
   // ---- 兩片鬱金香花田（竹籬笆圍起來）----
   const FL = [['#E23A48', '#FF8A94'], ['#F4C430', '#FFE680'], ['#FFFFFF', '#E8E4DA'], ['#F27AA6', '#FFC2D6'], ['#9A72D0', '#C8B0EE']];
   const bed = (x0, y0, x1, y1, off) => { P(x0, y0, x1 - x0, y1 - y0, '#9C7D5A');
@@ -1547,7 +1560,7 @@ function sceneBG(phase = 'day', trunk = 0) {
   // ---- 兼六園池塘：石頭岸、碧綠的水、燕子花、徽軫燈籠、雪吊松 ----
   { const Y = SC.RIV;
     const top = x => Y + 7 + 1.2 * Math.sin(x / 17) + .7 * Math.sin(x / 7), bot = x => Y + 29 + Math.sin(x / 21 + 1);
-    for (let x = 0; x < SC.W; x += .5) { const t = top(x), b = bot(x); F2(x, t - 3, .5, 3, '#A8A396'); F2(x, t - 1, .5, 1, '#7E7A70'); F2(x, t, .5, b - t, '#3E8C86'); F2(x, t, .5, 1.4, '#2F7470'); F2(x, b, .5, SC.H - b, '#86BE64'); F2(x, b, .5, 1, '#6E9E50'); }
+    for (let x = 0; x < SC.W; x += .5) { const t = top(x), b = bot(x); F2(x, t - 3, .5, 3, '#A8A396'); F2(x, t - 1, .5, 1, '#7E7A70'); F2(x, t, .5, b - t, '#3E8C86'); F2(x, t, .5, 1.4, '#2F7470'); F2(x, b, .5, SC.H - b, '#7FAE62'); F2(x, b, .5, 1, '#5E8C4C'); }
     for (let i = 0; i < 40; i++) { const x = rnd() * SC.W, y = bot(x) + 1; F2(x, y - 2.5, .5, 3, '#4E8A34'); F2(x + 1, y - 3.5, .5, 4, '#5E9A40'); if (i % 4 === 0) { E2(x + .5, y - 4, .9, .9, ['#6A4AB8', '#FFFFFF', '#8A6AD0'][i % 3]); F2(x + .2, y - 5, .5, .5, '#F4E27A'); } }
     for (let x = 2; x < SC.W; x += 7 + (x * 7 % 5)) { const t = top(x); E2(x, t - 1.6, 2.6, 1.4, '#7E7A70'); E2(x, t - 1.9, 2.3, 1.1, '#A8A396'); E2(x - .8, t - 2.4, 1, .5, '#C8C4B8'); }
     { const x = 122, t = top(x); // 徽軫燈籠：兩隻腳一長一短，長腳站在水裡
