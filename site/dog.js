@@ -1395,49 +1395,77 @@ function sceneBG(phase = 'day', trunk = 0) {
   // ---- 杉木林 ----
   for (let x = 0; x < SC.W; x += .5) { const h = 45 + 1.5 * Math.sin(x / 6) + Math.sin(x / 2.3); F2(x, h, .5, 62 - h, '#4F7D57'); }
   for (let x = 1; x < SC.W; x += 2.6) { const b = 47 + 1.5 * Math.sin(x / 6); for (let k = 0; k < 5; k++) F2(x - k * .4, b - 5 + k, .8 + k * .8, 1, k % 2 ? '#3F6A48' : '#5A8A60'); }
-  // ---- 左：合掌村（田裡還有一點水，倒映天空）----
-  for (let y = 55; y < 62; y += 2.5) { F2(0, y, 70, 1.6, '#A9D3E2'); F2(0, y + 1.6, 70, .9, '#7FA860'); }
-  const gassho = (cx, by, w) => { const rh = Math.round(w * 1.05), bh = Math.round(w * .32);
-    F2(cx - w / 2 + 1, by - bh, w - 2, bh, '#4A3020'); for (let x = cx - w / 2 + 2; x < cx + w / 2 - 2.5; x += 2.5) { F2(x, by - bh + .6, 1.5, bh - 1.2, '#E9DFC4'); WIN.push([x, by - bh + .6, 1.5, bh - 1.2]); }
-    for (let dy = 0; dy < rh; dy += .5) { const hw = (w / 2 + 1.5) * ((dy + 1) / rh); F2(cx - hw, by - bh - rh + dy, hw * 2, .5, ((dy * 2) | 0) % 5 === 0 ? '#9C7C52' : '#86663E'); for (let xx = cx - hw + 1; xx < cx + hw - 1; xx += 2.2) if (((dy * 2 + xx) | 0) % 3 === 0) F2(xx, by - bh - rh + dy, .5, .5, '#A88A5E'); F2(cx - hw, by - bh - rh + dy, .8, .5, '#5E4428'); F2(cx + hw - .8, by - bh - rh + dy, .8, .5, '#5E4428'); }
-    F2(cx - w / 2 - 1.5, by - bh - .8, w + 3, .8, '#5E4428');
-    const gh = rh * .58; for (let dy = 0; dy < gh; dy += .5) { const hw = w * .3 * ((dy + .5) / gh); F2(cx - hw, by - bh - gh + dy, hw * 2, .5, '#5A3C24'); }
-    if (w > 15) { F2(cx - 3, by - bh - gh * .45, 2.4, 2, '#E9DFC4'); F2(cx + .6, by - bh - gh * .45, 2.4, 2, '#E9DFC4'); F2(cx - 1.2, by - bh - gh * .8, 2.4, 1.6, '#E9DFC4'); WIN.push([cx - 3, by - bh - gh * .45, 2.4, 2], [cx + .6, by - bh - gh * .45, 2.4, 2], [cx - 1.2, by - bh - gh * .8, 2.4, 1.6]); }
-    else { F2(cx - 1.2, by - bh - gh * .6, 2.4, 1.6, '#E9DFC4'); WIN.push([cx - 1.2, by - bh - gh * .6, 2.4, 1.6]); }
-    F2(cx - .8, by - bh - rh - 1, 1.6, 1.5, '#5A4028');
-    for (let i = 0; i < 4; i++) F2(cx - w * .38 + i * w * .2, by - bh - rh * .3 + (i % 2) * .8, w * .12, .6, '#F4F6F8'); };
-  gassho(15, 62, 25); gassho(41, 62, 19); gassho(61, 62, 12);
+  // ---- 左：合掌村（茅草屋擠在一起的小聚落，前後兩排）----
+  for (let y = 55; y < 62; y += 2.5) { F2(0, y, 72, 1.6, '#AED6E4'); F2(0, y, 72, .5, '#C8E6F0'); F2(0, y + 1.6, 72, .9, '#7FA860'); F2(0, y + 2.2, 72, .3, '#6A9050'); for (let x = 2 + (y % 3); x < 70; x += 6) F2(x, y + .5, .5, .5, '#E6F6FA'); }
+  const gassho = (cx, by, w) => { const rh = w * 1.05, bh = w * .34, top = by - bh - rh;
+    E2(cx + 1, by + .2, w * .62, .8, 'rgba(30,50,20,.25)'); F2(cx - w / 2 + .5, by - .8, w - 1, .8, '#8E8A80'); F2(cx - w / 2 + .5, by - .8, w - 1, .3, '#A8A498');
+    F2(cx - w / 2 + 1, by - bh, w - 2, bh - .8, '#4A3020'); F2(cx - w / 2 + 1, by - bh + .6, w - 2, .4, '#2E1C10');
+    for (let x = cx - w / 2 + 1.6; x < cx + w / 2 - 2.6; x += 2.6) { const ww = 2, hh = bh - 2.4; F2(x, by - bh + 1.2, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .25, by - bh + 1.2, .5, hh, '#B8A888'); for (let yy = by - bh + 2.2; yy < by - 1.6; yy += 1) F2(x, yy, ww, .3, '#C8B898'); WIN.push([x, by - bh + 1.2, ww, hh]); F2(x + ww, by - bh + 1, .6, hh + .4, '#2E1C10'); }
+    for (let dy = 0; dy < rh; dy += .5) { const k = (dy + 1) / rh, hw = (w / 2 + 2) * k, y = top + dy, band = ((dy * 2) | 0) % 6 === 0;
+      for (let x = cx - hw; x < cx + hw; x += .5) { const right = x > cx, edge = x < cx - hw + .8 || x > cx + hw - 1.3, str = ((x * 2 + dy * .5) | 0) % 3 === 0;
+        F2(x, y, .5, .5, edge ? '#4E3820' : band ? (right ? '#5E4428' : '#7A5C36') : right ? (str ? '#86663E' : '#765834') : (str ? '#B0905E' : '#9C7C50')); } }
+    F2(cx - w / 2 - 2, by - bh - 1.4, w + 4, 1.4, '#5A4026'); for (let x = cx - w / 2 - 1.6; x < cx + w / 2 + 2; x += 1) F2(x, by - bh - 1.2, .5, 1, '#7A5A36'); // 茅草屋簷的切口
+    const gh = rh * .6, gb = by - bh - 1.4; for (let dy = 0; dy < gh; dy += .5) { const hw = w * .31 * ((dy + .5) / gh); F2(cx - hw, gb - gh + dy, hw * 2, .5, '#5A3C24'); for (let x = cx - hw + .5; x < cx + hw; x += 1) F2(x, gb - gh + dy, .5, .5, '#4E3220'); }
+    F2(cx - w * .31, gb - .5, w * .62, .5, '#3A2414'); F2(cx - w * .2, gb - gh * .42, w * .4, .4, '#3A2414');
+    const win = (x, y, ww, hh) => { F2(x - .3, y - .3, ww + .6, hh + .6, '#2E1C10'); F2(x, y, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .2, y, .4, hh, '#B8A888'); F2(x, y + hh / 2 - .2, ww, .3, '#C8B898'); WIN.push([x, y, ww, hh]); };
+    if (w > 14) { win(cx - w * .2, gb - gh * .3, w * .14, 1.8); win(cx + w * .06, gb - gh * .3, w * .14, 1.8); win(cx - w * .07, gb - gh * .62, w * .14, 1.5); } else win(cx - 1, gb - gh * .45, 2, 1.4);
+    F2(cx - 1.4, top - 1.2, 1, 2.2, '#3A2414'); F2(cx + .4, top - 1.2, 1, 2.2, '#3A2414'); F2(cx - 1, top - .4, 2, 1, '#4A3020'); // 屋脊交叉的木頭
+    for (let i = 0; i < 5; i++) { const yy = top + rh * (.25 + i * .14), xx = cx - (w / 2 + 2) * (.25 + i * .14) * .8 + i * .6; F2(xx, yy, w * .1, .5, '#F4F6F8'); F2(xx + .5, yy + .5, w * .06, .5, '#E0E6EC'); } };
+  const ctree = (x, by, h, c1, c2) => { F2(x - .3, by - 1.2, .7, 1.2, '#4A3020'); for (let k = 0; k < h; k += .5) { const ww = (k / h) * h * .3 + .3; F2(x - ww, by - 1.2 - h + k, ww * 2, .5, ((k * 2) | 0) % 3 === 0 ? c2 : c1); F2(x - ww, by - 1.2 - h + k, .5, .5, c2); } };
+  [[3, 57, 8], [30, 57.5, 7], [68, 57, 7]].forEach(([x, b, h]) => ctree(x, b, h, '#3F6A48', '#55845C'));
+  [[7, 58, 9], [22, 57.5, 10], [37, 58, 9], [51, 57.5, 9], [64, 58.5, 8]].forEach(([x, b, w]) => gassho(x, b, w)); // 後排
+  [[45, 60, 3.5], [27, 60.5, 3]].forEach(([x, b, h]) => ctree(x, b, h * 2, '#4A7A50', '#62925E'));
+  [[12, 62, 21], [31, 62, 17], [49, 62.3, 15], [64, 62.4, 11]].forEach(([x, b, w]) => gassho(x, b, w)); // 前排
   // ---- 中：上高地・河童橋（清澈的梓川、白色河灘、落葉松林、木頭吊橋）----
   { const cxr = y => 100 + Math.sin(y / 4.5) * 2.2, hw = y => 2.2 + (y - 38) * .62, bk = y => 1.5 + (y - 38) * .3;
-    for (let y = 38; y < 62; y += .5) { const c = cxr(y), w = hw(y), k = bk(y); F2(c - w - k, y, w * 2 + k * 2, .5, '#D9D5C9'); F2(c - w - k, y, .8, .5, '#BDB8AA'); F2(c + w + k - .8, y, .8, .5, '#BDB8AA');
-      F2(c - w, y, w * 2, .5, '#5FB8B0'); F2(c - w * .45, y, w * .9, .5, '#4AA6A2'); if (((y * 2) | 0) % 3 === 0) F2(c - w * .7 + ((y * 7) % 5) * w * .25, y, Math.min(2.5, w * .4), .5, '#A8E0D8'); }
-    for (let i = 0; i < 36; i++) { const y = 40 + rnd() * 21, s = rnd() < .5 ? -1 : 1, x = cxr(y) + s * (hw(y) + rnd() * bk(y)); F2(x, y, .5, .5, '#F2F0EA'); } // 河灘的白石頭
-    const tree = (x, by, h, larch) => { const c1 = larch ? '#7DB060' : '#3F6A48', c2 = larch ? '#97C878' : '#55845C'; F2(x - .3, by - 1.5, .8, 1.5, '#5A3A22'); for (let k = 0; k < h; k += .5) { const w = (k / h) * h * .32 + .3; F2(x - w, by - 1.5 - h + k, w * 2, .5, ((k * 2) | 0) % 3 === 0 ? c2 : c1); } };
-    const T = []; for (let i = 0; i < 26; i++) { const s = i % 2 ? -1 : 1, by = 44 + (i * 7 % 17), x = 100 + s * (12 + (i * 13 % 22)) + (by - 44) * .35 * s; T.push([x, by, 5 + (i * 5 % 6) + (by - 44) * .25, i % 3 === 0]); }
+    for (let y = 38; y < 62; y += .5) { const c = cxr(y), w = hw(y), k = bk(y);
+      F2(c - w - k - .8, y, .8, .5, '#6FA060'); F2(c + w + k, y, .8, .5, '#6FA060'); F2(c - w - k, y, w * 2 + k * 2, .5, '#D9D5C9');
+      for (let x = c - w; x < c + w; x += .5) { const d = Math.abs(x - c) / w; F2(x, y, .5, .5, d > .82 ? '#8ED2C8' : d > .5 ? '#5FB8B0' : '#45A4A0'); }
+      if (((y * 2) | 0) % 3 === 0) { const sx = c - w * .6 + ((y * 7) % 5) * w * .22; F2(sx, y, Math.min(2.5, w * .35), .5, '#B8E8E0'); F2(sx + .5, y + .5, Math.min(1.5, w * .2), .5, '#8ED2C8'); } }
+    for (let i = 0; i < 60; i++) { const y = 39 + rnd() * 22, s = rnd() < .5 ? -1 : 1, x = cxr(y) + s * (hw(y) + rnd() * bk(y)); F2(x, y, .5, .5, i % 3 ? '#F2F0EA' : '#B4AFA2'); } // 河灘的石頭
+    const tree = (x, by, h, larch) => { const c1 = larch ? '#7DB060' : '#3A6444', c2 = larch ? '#A2D282' : '#55845C', c3 = larch ? '#5E9248' : '#2C5236';
+      F2(x - .3, by - 1.5, .8, 1.5, '#5A3A22'); for (let k = 0; k < h; k += .5) { const tier = (k / h * 4) % 1, w = (k / h) * h * .32 * (.75 + tier * .35) + .3, y = by - 1.5 - h + k;
+        F2(x - w, y, w * 2, .5, c1); F2(x - w, y, Math.max(.5, w * .6), .5, c2); F2(x + w * .5, y, w * .5, .5, c3); if (larch && ((k * 2 + x) | 0) % 3 === 0) F2(x - w * .3, y, .5, .5, '#C2E2A0'); } };
+    const T = []; for (let i = 0; i < 30; i++) { const s = i % 2 ? -1 : 1, by = 44 + (i * 7 % 17), x = 100 + s * (12 + (i * 13 % 22)) + (by - 44) * .35 * s; T.push([x, by, 5 + (i * 5 % 6) + (by - 44) * .25, i % 3 === 0]); }
     T.sort((p, q) => p[1] - q[1]).forEach(([x, by, h, l]) => { if (Math.abs(x - cxr(by)) > hw(by) + bk(by) + 1) tree(x, by, h, l); });
-    // 河童橋：兩邊的橋塔、吊索、木頭橋面
     const y0 = 49, xa = cxr(y0) - hw(y0) - bk(y0) - 1, xb = cxr(y0) + hw(y0) + bk(y0) + 1;
-    [xa, xb].forEach(x => { F2(x - .8, y0 - 6, 1.6, 7, '#6A4A30'); F2(x - .8, y0 - 6, .5, 7, '#8A6440'); F2(x - 1.3, y0 - 6.5, 2.6, .8, '#4A3020'); });
-    for (let x = xa; x <= xb; x += .5) { const u = (x - xa) / (xb - xa), cy = y0 - 5.5 + Math.sin(u * Math.PI) * 4; F2(x, cy, .5, .5, '#4A3A2E'); if (((x - xa) * 2 | 0) % 4 === 0) F2(x, cy, .5, y0 - cy, 'rgba(74,58,46,.6)'); }
-    F2(xa, y0, xb - xa, 1.2, '#8A6440'); F2(xa, y0, xb - xa, .5, '#B08A5A'); F2(xa, y0 - 1.6, xb - xa, .4, '#6A4A30'); for (let x = xa; x < xb; x += 1.5) F2(x, y0 - 1.6, .4, 1.6, '#6A4A30');
-    F2(xa, y0 + 1.2, xb - xa, .5, 'rgba(40,70,70,.35)'); }
-  // ---- 右：金澤東茶屋街（木虫籠格子的二層町家）----
-  const machiya = (x0, w, plaster) => { F2(x0 - 1, 38.5, w + 2, 3, '#4A4E58'); F2(x0 - 1, 38.5, w + 2, .6, '#6E747E'); for (let x = x0; x < x0 + w; x += 1.5) F2(x, 39.5, .5, 2, '#3A3E46');
-    F2(x0, 41.5, w, 6.5, plaster ? '#EDE6D8' : '#7A3A28'); if (!plaster) for (let x = x0 + 1; x < x0 + w - .5; x += 1) F2(x, 42.5, .5, 5, '#4A1E12'); else { F2(x0 + 2, 43, w - 4, 3.5, '#7A3A28'); for (let x = x0 + 2.5; x < x0 + w - 2; x += 1) F2(x, 43, .5, 3.5, '#4A1E12'); }
-    F2(x0 - 1, 48, w + 2, 2, '#4A4E58'); F2(x0 - 1, 48, w + 2, .5, '#6E747E');
-    F2(x0, 50, w, 8, '#6A3020'); for (let x = x0 + 1; x < x0 + w - .5; x += 1) F2(x, 50.5, .5, 7, '#3E1A10');
-    WIN.push([x0 + 1, 42.5, w - 2, 5, 1], [x0 + 1, 50.5, w - 2, 6.5, 1]); };
-  [[133, 15, 0], [149, 14, 1], [164, 16, 0], [181, 19, 0]].forEach(([x, w, p]) => machiya(x, w, p));
+    F2(xa + 2, y0 + 1.8, xb - xa - 4, .8, 'rgba(30,70,70,.3)'); // 橋在水面的影子
+    [xa, xb].forEach(x => { F2(x - 1.6, y0 - 7, .8, 8, '#5A3C24'); F2(x + .8, y0 - 7, .8, 8, '#5A3C24'); F2(x - 1.6, y0 - 7, .3, 8, '#8A6440'); F2(x - 2, y0 - 7.4, 4, .8, '#3E2818'); F2(x - 1.6, y0 - 4.5, 3.2, .4, '#3E2818'); });
+    for (let side = 0; side < 2; side++) for (let x = xa; x <= xb; x += .5) { const u = (x - xa) / (xb - xa), cy = y0 - 6.6 + Math.sin(u * Math.PI) * 5 + side * .6; F2(x, cy, .5, .5, side ? '#5A4A3E' : '#3A2E26'); if (!side && ((x - xa) * 2 | 0) % 3 === 0) F2(x, cy, .5, y0 - 1.4 - cy, 'rgba(70,56,46,.55)'); }
+    F2(xa, y0, xb - xa, 1.4, '#7A5634'); F2(xa, y0, xb - xa, .5, '#B08A5A'); for (let x = xa; x < xb; x += 1) F2(x, y0 + .5, .3, .9, '#5A3C24'); F2(xa, y0 + 1.4, xb - xa, .3, '#3E2818');
+    F2(xa, y0 - 1.6, xb - xa, .4, '#5A3C24'); for (let x = xa; x < xb; x += 1.5) F2(x, y0 - 1.6, .4, 1.6, '#5A3C24');
+    [[.35, '#E85A4A'], [.5, '#3A6AB8'], [.62, '#F2C040']].forEach(([u, c]) => { const x = xa + (xb - xa) * u; F2(x, y0 - 1.8, .5, 1, c); F2(x, y0 - 2.3, .5, .5, '#F0D0B0'); }); } // 橋上的小遊客
+  // ---- 右：金澤東茶屋街（木虫籠格子的二層町家、暖簾、燈籠）----
+  const tiles = (x0, y, w, h) => { F2(x0, y, w, h, '#4A4E58'); for (let yy = y; yy < y + h; yy += 1) F2(x0, yy, w, .3, '#6E747E'); for (let x = x0 + .5; x < x0 + w; x += 1) F2(x, y + .3, .3, h - .3, '#3A3E46'); F2(x0, y + h - .3, w, .3, '#2A2E36'); };
+  const machiya = (x0, w, plaster, noren, sign) => {
+    tiles(x0 - 1, 38.6, w + 2, 2.8); F2(x0 - 1.2, 38.2, w + 2.4, .6, '#3A3E46'); F2(x0 - 1.4, 37.8, .8, 1, '#3A3E46'); F2(x0 + w + .6, 37.8, .8, 1, '#3A3E46');
+    if (plaster) { F2(x0, 41.4, w, 6.6, '#EDE6D8'); F2(x0, 41.4, .6, 6.6, '#3E1A10'); F2(x0 + w - .6, 41.4, .6, 6.6, '#3E1A10'); F2(x0, 44.4, w, .4, '#3E1A10'); F2(x0 + 2, 42, w - 4, 2, '#7A3A28'); for (let x = x0 + 2.2; x < x0 + w - 2; x += .5) F2(x, 42, .3, 2, ((x * 2) | 0) % 2 ? '#4A1E12' : '#9A5A40'); }
+    else { F2(x0, 41.4, w, 6.6, '#5A2618'); for (let x = x0 + .5; x < x0 + w - .3; x += .5) F2(x, 41.8, .3, 5.8, ((x * 2) | 0) % 2 ? '#8E4A34' : '#6A3222'); F2(x0, 41.4, .6, 6.6, '#3E1A10'); F2(x0 + w - .6, 41.4, .6, 6.6, '#3E1A10'); F2(x0, 47.4, w, .6, '#3E1A10'); }
+    tiles(x0 - 1, 48, w + 2, 1.8); F2(x0, 49.8, w, .6, 'rgba(0,0,0,.3)');
+    F2(x0, 49.8, w, 8.2, '#5A2618'); for (let x = x0 + .5; x < x0 + w - .3; x += .5) F2(x, 50.4, .3, 7.4, ((x * 2) | 0) % 2 ? '#8E4A34' : '#6A3222');
+    if (noren) { const nx = x0 + w * .3; F2(nx, 50.4, w * .4, 4, noren); F2(nx + w * .2 - .2, 50.4, .4, 4, 'rgba(0,0,0,.25)'); E2(nx + w * .1, 52, .8, .8, '#F4F0E4'); E2(nx + w * .3, 52, .8, .8, '#F4F0E4'); F2(nx - .3, 50, w * .4 + .6, .4, '#3E1A10'); }
+    if (sign) { F2(x0 + w / 2 - 3, 46.2, 6, 1.6, '#C9A064'); F2(x0 + w / 2 - 3, 46.2, 6, .3, '#8A6440'); for (let i = 0; i < 3; i++) F2(x0 + w / 2 - 2 + i * 1.6, 46.7, .8, .8, '#3E2818'); }
+    E2(x0 + w - 1.6, 52, 1, 1.4, '#F8F0DC'); F2(x0 + w - 2, 51.8, .8, .6, '#C8302A'); F2(x0 + w - 2.4, 50.5, 1.6, .3, '#2A1A12'); F2(x0 + w - 2.4, 53.3, 1.6, .3, '#2A1A12'); LANT.push([x0 + w - 1.6, 52]);
+    WIN.push([x0 + 1, 42, w - 2, 5, 1], [x0 + 1, 50.8, w - 2, 6.5, 1]); };
+  F2(130, 58, 70, 4, '#A8A396'); for (let x = 131; x < 200; x += 3) F2(x, 58, .3, 4, '#8E8A80'); F2(130, 60, 70, .3, '#8E8A80');
+  [[133, 15, 0, '#2E4A7A', 0], [149, 14, 1, 0, 1], [164, 16, 0, '#8A2A2A', 0], [181, 19, 0, '#2E4A7A', 1]].forEach(([x, w, p, n, sg]) => machiya(x, w, p, n, sg));
   // ---- 屋台（金魚撈、蘋果糖、章魚燒）----
   const stall = (x0, c1, c2, goods) => { const w = 20;
-    F2(x0 + .8, 55, .8, 11, '#7A5432'); F2(x0 + w - 1.6, 55, .8, 11, '#7A5432');
-    for (let i = 0; i < w; i += 2) F2(x0 + i, 51.5, 2, 4, (i / 2) % 2 ? c1 : c2); F2(x0, 51, w, .6, '#5A3A22');
-    for (let i = 0; i < w; i += 2) E2(x0 + i + 1, 55.6, 1, .7, (i / 2) % 2 ? c1 : c2);
-    E2(x0 + w / 2, 57.8, 1.3, 1.7, '#F8F0DC'); F2(x0 + w / 2 - .5, 57.3, 1, 1, '#C8302A'); F2(x0 + w / 2 - 1, 56, 2, .4, '#2A1A12'); F2(x0 + w / 2 - 1, 59.4, 2, .4, '#2A1A12'); LANT.push([x0 + w / 2, 57.8]);
-    F2(x0 + .4, 61, w - .8, 5, '#A87A4A'); F2(x0 + .4, 61, w - .8, .8, '#C99A64'); F2(x0 + .4, 65.4, w - .8, .6, '#7A5432'); goods(x0, w); };
-  stall(130, '#D8343A', '#F8F4EC', (x0) => { E2(x0 + 10, 61.4, 7, 1.6, '#3A8AC8'); E2(x0 + 10, 61.2, 6.2, 1.2, '#8ED0F2'); [[6, 61], [9, 61.6], [12, 60.8], [14, 61.5], [8, 60.7]].forEach(([dx, y]) => F2(x0 + dx, y, 1, .5, '#F2742A')); });
-  stall(152, '#2E64A3', '#F8F4EC', (x0) => { for (let i = 0; i < 5; i++) { const x = x0 + 4 + i * 3; F2(x - .2, 59.8, .4, 1.6, '#E8D8B0'); E2(x, 59.2, 1.2, 1.1, '#D8283A'); F2(x - .6, 58.6, .5, .5, '#FF9AA6'); } });
-  stall(174, '#E8A020', '#C8302A', (x0) => { F2(x0 + 3, 59.8, 14, 1.4, '#2A2A2A'); for (let i = 0; i < 6; i++) E2(x0 + 4.2 + i * 2.2, 59.9, .9, .7, '#C8843A'); F2(x0 + 3, 59.4, 14, .3, '#4A4A4A'); });
+    F2(x0 + .8, 55, .8, 11, '#6A4A2E'); F2(x0 + w - 1.6, 55, .8, 11, '#6A4A2E'); F2(x0 + .8, 55, .3, 11, '#8A6440'); F2(x0 + w - 1.6, 55, .3, 11, '#8A6440');
+    F2(x0 - .4, 50.8, w + .8, .8, '#4A3020');
+    for (let i = 0; i < w; i += 2) { const c = (i / 2) % 2 ? c1 : c2; F2(x0 + i, 51.6, 2, 3.6, c); F2(x0 + i, 53.6, 2, 1.6, 'rgba(0,0,0,.1)'); E2(x0 + i + 1, 55.4, 1, .8, c); F2(x0 + i + .5, 55.6, 1, .5, 'rgba(0,0,0,.1)'); }
+    E2(x0 + w / 2, 58, 1.4, 1.8, '#F8F0DC'); E2(x0 + w / 2 - .4, 57.6, .6, 1, '#FFFFFF'); F2(x0 + w / 2 - .5, 57.6, 1, 1, '#C8302A'); F2(x0 + w / 2 - 1, 56.1, 2, .4, '#2A1A12'); F2(x0 + w / 2 - 1, 59.6, 2, .4, '#2A1A12'); LANT.push([x0 + w / 2, 58]);
+    F2(x0 + .4, 61, w - .8, 5, '#A87A4A'); for (let yy = 61.8; yy < 66; yy += 1.2) F2(x0 + .4, yy, w - .8, .3, '#946A3E'); F2(x0 + .4, 61, w - .8, .8, '#C99A64');
+    F2(x0 + 2, 62.4, w - 4, 3, c1 === '#F8F4EC' ? c2 : c1); F2(x0 + 2, 62.4, w - 4, .4, '#F8F4EC'); F2(x0 + w / 2 - 2.5, 63.2, 5, 1.8, '#F8F4EC'); for (let i = 0; i < 3; i++) F2(x0 + w / 2 - 2 + i * 1.6, 63.6, .8, 1, c1 === '#F8F4EC' ? c2 : c1);
+    F2(x0 + .4, 65.4, w - .8, .6, '#6A4A2E'); goods(x0, w); };
+  stall(130, '#D8343A', '#F8F4EC', (x0) => { E2(x0 + 10, 60.8, 7, 1.7, '#2E78B8'); E2(x0 + 10, 60.6, 6.3, 1.3, '#8ED0F2'); E2(x0 + 8, 60.2, 2.5, .4, '#C8ECFA');
+    [[6, 60.5], [9, 61], [12, 60.3], [14, 60.9], [8, 60.1], [11, 61.2]].forEach(([dx, y], i) => { F2(x0 + dx, y, 1, .5, i % 3 ? '#F2742A' : '#E23A30'); F2(x0 + dx - .5, y, .5, .5, i % 3 ? '#FFB070' : '#FF8070'); });
+    [[3, 57.6], [17, 57.6]].forEach(([dx, y]) => { E2(x0 + dx, y + 1, 1, 1.2, 'rgba(200,236,250,.85)'); F2(x0 + dx - .3, y + 1, .6, .5, '#F2742A'); F2(x0 + dx - .2, y - .6, .4, .8, '#E8D8B0'); }); });
+  stall(152, '#2E64A3', '#F8F4EC', (x0) => { F2(x0 + 3, 60.3, 14, .6, '#8A6440'); for (let i = 0; i < 5; i++) { const x = x0 + 4 + i * 3; F2(x - .2, 59.4, .4, 1.4, '#E8D8B0'); E2(x, 58.8, 1.25, 1.15, i === 2 ? '#3A8A4A' : '#D01E30'); F2(x - .7, 58.2, .5, .5, '#FFB0B8'); F2(x - .2, 57.4, .4, .5, '#5A3A22'); } });
+  stall(174, '#E8A020', '#C8302A', (x0) => { F2(x0 + 3, 59.6, 14, 1.6, '#262626'); F2(x0 + 3, 59.6, 14, .3, '#4A4A4A');
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const x = x0 + 4.2 + i * 2.2 + r * 1.1, y = 59.9 + r * .6; E2(x, y, .8, .55, '#C8843A'); F2(x - .4, y - .4, .8, .3, '#5A2A14'); F2(x + .2, y - .4, .3, .3, '#6AA04A'); }
+    [[7, 0], [12, 1]].forEach(([dx, k]) => { for (let j = 0; j < 4; j++) E2(x0 + dx + Math.sin(j * 1.8 + k) * .6, 58 - j * 1.3, .7 - j * .1, .4, 'rgba(255,255,255,.45)'); }); });
+  [[129, 0], [195.5, 1]].forEach(([x, k]) => { F2(x, 48, .5, 18, '#8A6440'); F2(x + .5, 48.6, 2.2, 8, k ? '#2E64A3' : '#C8302A'); F2(x + .9, 49.6, 1.4, 6, '#F8F4EC'); for (let i = 0; i < 3; i++) F2(x + 1.3, 50.2 + i * 1.8, .6, .9, k ? '#2E64A3' : '#C8302A'); }); // 屋台旁的小旗子
   // ---- 地面：春天的草地、遠景下緣的矮樹籬 ----
   P(0, 62, SC.W, SC.H - 62, '#94C670');
   for (let i = 0; i < 700; i++) P(rnd() * SC.W | 0, 63 + rnd() * (SC.H - 63) | 0, 1, 1, '#84B862');
@@ -1450,8 +1478,21 @@ function sceneBG(phase = 'day', trunk = 0) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = 100 + Math.cos(a) * 17.2, y = 69.2 + Math.sin(a) * 7.4; E2(x, y, 2.3, 1.4, '#86827A'); E2(x - .4, y - .4, 1.6, .9, '#B4B0A4'); }
   [[90, 63], [99, 61.5], [109, 63]].forEach(([x, y]) => { for (let k = 0; k < 4; k++) E2(x + Math.sin(k * 1.7) * 1.2, y - k * 2.2, 1.7 - k * .25, .8, 'rgba(255,255,255,.5)'); });
   // ---- 白砂利小路、踏腳石 ----
-  const GRV = '#E4E0D4', GRV2 = '#C9C4B5';
-  const path = (pts, w) => { for (let pass = 0; pass < 2; pass++) for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
+  const GRV = '#E4E0D4', GRV2 = '#C9C4B5', PS = (typeof window !== 'undefined' && window.PLZ_PS) || 0; // 小路的樣式：0 白砂利＋踏腳石、1 石疊、2 延段、3 苔＋飛石
+  const walk = (pts, fn) => { for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], L = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(L * 2); for (let i = 0; i <= n; i++) { const u = i / n; fn(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, (x1 - x0) / L, (y1 - y0) / L, i, L * u); } } };
+  const path = (pts, w) => {
+    if (PS === 1) { // 石疊：切好的灰色石板，一排兩塊交錯鋪
+      walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#8E8A80')); walk(pts, (x, y) => E2(x, y, w / 2, w * .34, '#A8A398'));
+      walk(pts, (x, y, dx, dy, i, d) => { if (i % 6) return; const row = Math.round(d / 3), px2 = -dy, py2 = dx, off = row % 2 ? w * .25 : 0; for (let k = -1; k <= 1; k++) { const o = k * w / 2 + off; if (Math.abs(o) > w / 2 - 1) continue; const cx = x + px2 * o, cy = y + py2 * o * .7, hw2 = w / 4 - .5, hh2 = 1.2;
+          F2(cx - hw2, cy - hh2, hw2 * 2, hh2 * 2, ['#D4D0C6', '#CBC7BC', '#DCD8CE', '#C4C0B4'][(row + k + 9) % 4]); F2(cx - hw2, cy - hh2, hw2 * 2, .4, '#E6E3DA'); F2(cx - hw2, cy + hh2 - .4, hw2 * 2, .4, '#A8A398'); } }); return; }
+    if (PS === 2) { // 延段：大小不一的自然石拼成一條，兩邊有收邊的長石
+      walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#7E7A70')); walk(pts, (x, y) => E2(x, y, w / 2, w * .34, '#9A958A'));
+      walk(pts, (x, y, dx, dy, i) => { if (i % 2) return; for (let k = 0; k < 3; k++) { const o = (rnd() - .5) * (w - 2.4), cx = x - dy * o, cy = y + dx * o * .7, r = .8 + rnd() * .9, c = ['#C9C4B8', '#B5AFA2', '#D6D1C6', '#BEB8AA', '#CFC6B4'][(rnd() * 5) | 0]; E2(cx, cy + .2, r, r * .7, '#86827A'); E2(cx, cy, r * .9, r * .6, c); F2(cx - r * .4, cy - r * .3, .5, .5, '#ECE8E0'); } });
+      walk(pts, (x, y, dx, dy, i) => { if (i % 5) return; [-1, 1].forEach(s => { const o = s * (w / 2 - .4), cx = x - dy * o, cy = y + dx * o * .7; E2(cx, cy, 1.6, .9, '#8E8A80'); E2(cx, cy - .2, 1.3, .6, '#B4B0A4'); }); }); return; }
+    if (PS === 3) { // 苔＋飛石：一條深綠色的青苔，上面一顆一顆大飛石
+      walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#5E8A48')); walk(pts, (x, y, dx, dy, i) => { E2(x, y, w / 2, w * .34, '#6E9E58'); if (i % 2 === 0) F2(x + (rnd() - .5) * w * .8, y + (rnd() - .5) * w * .5, .5, .5, rnd() < .5 ? '#86B66A' : '#4E7A3E'); });
+      walk(pts, (x, y, dx, dy, i, d) => { if (i % 9) return; const s = (Math.round(d / 4.5) % 2 ? 1 : -1) * w * .12, cx = x - dy * s, cy = y + dx * s * .7, r = w * .3 + rnd() * .8; E2(cx + .4, cy + .6, r, r * .55, 'rgba(30,50,20,.35)'); E2(cx, cy, r, r * .55, '#A8A296'); E2(cx - .3, cy - .3, r * .85, r * .42, '#C6C0B2'); E2(cx - r * .3, cy - r * .2, r * .3, r * .15, '#DCD7CC'); }); return; }
+    for (let pass = 0; pass < 2; pass++) for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
       for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (pass === 0) E2(x, y, w / 2 + .6, w * .34 + .5, GRV2); else { E2(x, y, w / 2, w * .34, GRV); if (i % 2 === 0) F2(x + (rnd() - .5) * w * .8, y + (rnd() - .5) * w * .5, .5, .5, GRV2); } } }
     for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], L = Math.hypot(x1 - x0, y1 - y0); for (let d = 4; d < L - 2; d += 7) { const u = d / L, x = x0 + (x1 - x0) * u + (rnd() - .5) * 1.5, y = y0 + (y1 - y0) * u; E2(x, y + .4, w * .26, w * .14, '#A29C8E'); E2(x, y, w * .25, w * .13, '#C2BCB0'); E2(x - .6, y - .3, w * .12, w * .06, '#D8D3C8'); } } };
   path([[100, 77], [100, 134]], 12); path([[100, 166], [100, 250]], 12);
