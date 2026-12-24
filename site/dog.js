@@ -1498,9 +1498,36 @@ function sceneBG(phase = 'day', trunk = 0) {
       walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#7E7A70')); walk(pts, (x, y) => E2(x, y, w / 2, w * .34, '#9A958A'));
       walk(pts, (x, y, dx, dy, i) => { if (i % 2) return; for (let k = 0; k < 3; k++) { const o = (rnd() - .5) * (w - 2.4), cx = x - dy * o, cy = y + dx * o * .7, r = .8 + rnd() * .9, c = ['#C9C4B8', '#B5AFA2', '#D6D1C6', '#BEB8AA', '#CFC6B4'][(rnd() * 5) | 0]; E2(cx, cy + .2, r, r * .7, '#86827A'); E2(cx, cy, r * .9, r * .6, c); F2(cx - r * .4, cy - r * .3, .5, .5, '#ECE8E0'); } });
       walk(pts, (x, y, dx, dy, i) => { if (i % 5) return; [-1, 1].forEach(s => { const o = s * (w / 2 - .4), cx = x - dy * o, cy = y + dx * o * .7; E2(cx, cy, 1.6, .9, '#8E8A80'); E2(cx, cy - .2, 1.3, .6, '#B4B0A4'); }); }); return; }
-    if (PS === 3) { // 苔＋飛石：一條深綠色的青苔，上面一顆一顆大飛石
+    const dseg = (x, y) => { let m = 1e9; for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], dx = x1 - x0, dy = y1 - y0, u = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(x - x0 - dx * u, (y - y0 - dy * u) / .7)); } return m; };
+    const across = (x, y, dx, dy, o0, o1, c, th = .5) => { for (let o = o0; o <= o1; o += .5) F2(x - dy * o, y + dx * o * .7, th, th, c); };
+    if (PS === 4) { // 木道：上高地那種木板步道，一片片橫鋪，兩邊有托木
+      walk(pts, (x, y) => E2(x, y, w / 2 + .4, w * .34 + .4, '#4E7A3E'));
+      walk(pts, (x, y, dx, dy, i, d) => { const k = Math.floor(d / 1.2), seam = (d % 1.2) < .45; across(x, y, dx, dy, -w / 2 + 1, w / 2 - 1, seam ? '#5A3E26' : k % 3 === 0 ? '#9A7248' : k % 3 === 1 ? '#A88052' : '#8E6842');
+        if (!seam && k % 5 === 2) across(x, y, dx, dy, -w / 2 + 2, -w / 2 + 3, '#BC946A'); across(x, y, dx, dy, -w / 2 + .5, -w / 2 + .9, '#6A4A2E'); across(x, y, dx, dy, w / 2 - .9, w / 2 - .5, '#6A4A2E'); }); return; }
+    if (PS === 5) { // 龜甲石：六角形的石板拼成一條
+      walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#7E7A70')); walk(pts, (x, y) => E2(x, y, w / 2, w * .34, '#8E8A80'));
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), X0 = Math.min(...xs) - w, X1 = Math.max(...xs) + w, Y0 = Math.min(...ys) - w, Y1 = Math.max(...ys) + w;
+      for (let j = Math.floor(Y0 / 2.4); j * 2.4 < Y1; j++) for (let i = Math.floor(X0 / 3.6); i * 3.6 < X1; i++) { const cx = i * 3.6 + (j % 2 ? 1.8 : 0), cy = j * 2.4; if (dseg(cx, cy) > w / 2 - 1.4) continue;
+        const c = ['#C9C4B8', '#BDB8AA', '#D4D0C6', '#B4AFA2'][(i * 7 + j * 3 + 40) % 4]; for (let dy2 = -1; dy2 <= 1; dy2 += .5) { const hw = 1.5 - Math.abs(dy2) * .5; F2(cx - hw, cy + dy2, hw * 2, .5, dy2 === -1 ? '#E2DED6' : dy2 === 1 ? '#A29E92' : c); } }
+      return; }
+    if (PS === 6) { // 切石＋石臼：方形的切石和圓圓的舊石臼交錯，鋪在青苔上
       walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#5E8A48')); walk(pts, (x, y, dx, dy, i) => { E2(x, y, w / 2, w * .34, '#6E9E58'); if (i % 2 === 0) F2(x + (rnd() - .5) * w * .8, y + (rnd() - .5) * w * .5, .5, .5, rnd() < .5 ? '#86B66A' : '#4E7A3E'); });
-      walk(pts, (x, y, dx, dy, i, d) => { if (i % 9) return; const s = (Math.round(d / 4.5) % 2 ? 1 : -1) * w * .12, cx = x - dy * s, cy = y + dx * s * .7, r = w * .3 + rnd() * .8; E2(cx + .4, cy + .6, r, r * .55, 'rgba(30,50,20,.35)'); E2(cx, cy, r, r * .55, '#A8A296'); E2(cx - .3, cy - .3, r * .85, r * .42, '#C6C0B2'); E2(cx - r * .3, cy - r * .2, r * .3, r * .15, '#DCD7CC'); }); return; }
+      walk(pts, (x, y, dx, dy, i, d) => { if (i % 10) return; const n = Math.round(d / 5), s = (n % 2 ? 1 : -1) * w * .1, cx = x - dy * s, cy = y + dx * s * .7;
+        if (n % 3 === 1) { const r = w * .3; E2(cx + .4, cy + .6, r, r * .55, 'rgba(30,50,20,.35)'); E2(cx, cy, r, r * .55, '#9E988A'); E2(cx, cy - .2, r * .9, r * .45, '#BAB4A6'); E2(cx, cy - .2, r * .25, r * .14, '#7E786C'); for (let a = 0; a < 6.28; a += .8) F2(cx + Math.cos(a) * r * .6, cy - .2 + Math.sin(a) * r * .3, .5, .5, '#A8A294'); }
+        else { const hw = w * .26, hh = w * .17; F2(cx - hw + .4, cy - hh + .6, hw * 2, hh * 2, 'rgba(30,50,20,.35)'); F2(cx - hw, cy - hh, hw * 2, hh * 2, '#A8A296'); F2(cx - hw, cy - hh, hw * 2, .5, '#D2CDC2'); F2(cx - hw, cy - hh, .5, hh * 2, '#C2BCB0'); F2(cx - hw, cy + hh - .5, hw * 2, .5, '#8A847A'); } }); return; }
+    if (PS === 7) { // 竹邊砂利：兩邊用竹子收邊的砂利道，中間鋪方形石板
+      walk(pts, (x, y) => E2(x, y, w / 2 + .6, w * .34 + .5, '#C9C4B5')); walk(pts, (x, y, dx, dy, i) => { E2(x, y, w / 2, w * .34, '#E0DACB'); if (i % 2 === 0) F2(x + (rnd() - .5) * w * .8, y + (rnd() - .5) * w * .5, .5, .5, '#C2BCAC'); });
+      walk(pts, (x, y, dx, dy, i, d) => { [-1, 1].forEach(sg => { const o = sg * (w / 2 - .3), node = (d % 3) < .5; F2(x - dy * o, y + dx * o * .7, .8, .8, node ? '#9A8650' : '#C9B47A'); F2(x - dy * o, y + dx * o * .7, .4, .4, node ? '#7A6A40' : '#E2D29C'); }); });
+      walk(pts, (x, y, dx, dy, i, d) => { if (i % 10) return; const hw = w * .24, hh = w * .16; F2(x - hw + .3, y - hh + .5, hw * 2, hh * 2, 'rgba(60,60,40,.25)'); F2(x - hw, y - hh, hw * 2, hh * 2, '#B4AEA0'); F2(x - hw, y - hh, hw * 2, .5, '#D6D1C6'); F2(x - hw, y + hh - .5, hw * 2, .5, '#948E82'); }); return; }
+    if (PS === 3) { // 飛石：形狀不規則的天然石，一顆顆左右交錯（不鋪青苔），有受光面、暗邊、石紋和影子
+      const stone = (cx, cy, r, seed) => { const ry = r * .58, p1 = seed * 1.7, p2 = seed * 2.9;
+        E2(cx + .6, cy + .7, r * 1.02, ry * 1.02, 'rgba(30,50,20,.32)');
+        for (let y = -ry - 1; y <= ry + 1; y += .5) for (let x = -r - 1; x <= r + 1; x += .5) { const nx = x / r, ny = y / ry, a = Math.atan2(ny, nx), d = Math.hypot(nx, ny), rm = 1 + .13 * Math.sin(3 * a + p1) + .08 * Math.sin(5 * a + p2);
+          if (d > rm) continue; const e = d / rm, lt = -nx * .6 - ny * .8, sp = hh(Math.round((cx + x) * 2), Math.round((cy + y) * 2));
+          let c = e > .86 ? (lt > 0 ? '#A8A294' : '#7E786C') : lt > .45 ? '#DCD7CC' : lt > 0 ? '#C6C0B4' : lt > -.45 ? '#B4AEA0' : '#A29C8E';
+          if (e <= .8 && sp > .975) c = '#968F82'; else if (e <= .8 && lt > 0 && sp < .02) c = '#ECE8E0'; F2(cx + x, cy + y, .5, .5, c); }
+        if (seed % 3 === 0) { F2(cx + r * .6, cy + ry * .8, .5, .5, '#5E8C4C'); F2(cx + r * .6 + .5, cy + ry * .8 - .5, .5, .5, '#72A85A'); } };
+      let n = 0; walk(pts, (x, y, dx, dy, i, d) => { if (i % 12 !== 4) return; n++; const s = (n % 2 ? 1 : -1) * w * .1, cx = x - dy * s, cy = y + dx * s * .7; stone(cx, cy, w * .23 + hh(n, Math.round(x)) * .9, n + Math.round(x)); }); return; }
     for (let pass = 0; pass < 2; pass++) for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
       for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (pass === 0) E2(x, y, w / 2 + .6, w * .34 + .5, GRV2); else { E2(x, y, w / 2, w * .34, GRV); if (i % 2 === 0) F2(x + (rnd() - .5) * w * .8, y + (rnd() - .5) * w * .5, .5, .5, GRV2); } } }
     for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], L = Math.hypot(x1 - x0, y1 - y0); for (let d = 4; d < L - 2; d += 7) { const u = d / L, x = x0 + (x1 - x0) * u + (rnd() - .5) * 1.5, y = y0 + (y1 - y0) * u; E2(x, y + .4, w * .26, w * .14, '#A29C8E'); E2(x, y, w * .25, w * .13, '#C2BCB0'); E2(x - .6, y - .3, w * .12, w * .06, '#D8D3C8'); } } };
