@@ -1553,7 +1553,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     for (let i = 0; i < r * 8; i++) { const a = i * 2.39, d = Math.sqrt(i / (r * 8)) * .9; F2(x + Math.cos(a) * r * d, y + Math.sin(a) * r * .66 * d, .5, .5, i % 3 ? c1 : c2); } F2(x - r * .5, y - r * .45, .5, .5, '#FFFFFF'); };
   const mound = (cx, cy, rx, ry) => { E2(cx + .6, cy + ry * .5, rx, ry * .6, 'rgba(30,50,20,.25)'); for (let k = 0; k < 4; k++) E2(cx - k * rx * .08, cy - k * ry * .18, rx * (1 - k * .18), ry * (1 - k * .2), ['#4E7E44', '#5E8E4E', '#6E9E58', '#82B068'][k]); for (let i = 0; i < rx * 3; i++) { const x = cx + (hh(i, cx | 0) - .5) * rx * 1.6, y = cy + (hh(cy | 0, i) - .5) * ry * 1.4; F2(x, y, .5, .5, i % 2 ? '#94C27A' : '#4A7A42'); } };
   const rock = (x, y, r) => { E2(x + .4, y + r * .5, r * 1.3, r * .5, 'rgba(30,50,20,.35)'); for (let k = 0; k < r * 1.4; k += .5) { const w = r * 1.15 * Math.sqrt(Math.max(0, 1 - (k / (r * 1.5)) ** 2)); F2(x - w, y + r * .4 - k, w * 2, .5, '#8A867C'); F2(x - w, y + r * .4 - k, w * .6, .5, '#A8A498'); F2(x + w * .5, y + r * .4 - k, w * .5, .5, '#6E6A62'); } E2(x, y + r * .45, r * 1.1, r * .22, '#5E8C4C'); };
-  const LG = typeof window !== 'undefined' && window.PLZ_LG !== undefined ? window.PLZ_LG : 0; // 左邊苔庭的水景：0 曲水、1 瓢簞池、2 枯流れ、3 八橋＋燕子花
+  const LG = typeof window !== 'undefined' && window.PLZ_LG !== undefined ? window.PLZ_LG : 1; // 左邊苔庭的水景：0 曲水、1 瓢簞池、2 枯流れ、3 八橋＋燕子花
   const pondPx = (inside, x0, x1, y0, y1) => { for (let y = y0; y < y1; y += .5) for (let x = x0; x < x1; x += .5) { if (!inside(x, y)) continue; const e = !inside(x, y - 1.2), n = vn(x / 2.5 + 70, y / 1.2); F2(x, y, .5, .5, e ? '#2F6A5E' : n > .7 ? '#5A9686' : '#4E8A7A'); if (!e && hh(x * 2 | 0, y * 2 | 0) > .985) F2(x, y, 1.5, .5, '#9AD0C6'); } };
   const edge = (inside, x0, x1, y0, y1, step) => { for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) { if (!inside(x, y) || (inside(x - step, y) && inside(x + step, y) && inside(x, y - step) && inside(x, y + step))) continue; const r = .9 + hh(x | 0, y | 0) * .7; E2(x, y, r, r * .6, '#7E7A70'); E2(x - .2, y - .2, r * .7, r * .35, '#A8A498'); } };
   const iris = (x, y) => { for (let j = 0; j < 4; j++) { F2(x + j * .7 - 1, y - 3 + (j % 2) * .6, .5, 3, j % 2 ? '#5E9A4E' : '#4E8A44'); } F2(x - .6, y - 3.8, 1, .8, '#6A4AB8'); F2(x - .2, y - 4.3, .5, .5, '#8A6AD0'); F2(x + 1, y - 3.4, .8, .7, '#F4F0FA'); F2(x - .3, y - 3.4, .4, .4, '#F4D24A'); };
@@ -1652,12 +1652,10 @@ function sceneBG(phase = 'day', trunk = 0) {
       rock(131, t0 - .4, 3.4); rock(137, t0 + 1.4, 2.2); E2(130, t0 - 2.9, 4.4, 1.4, '#557F45'); E2(129, t0 - 3.3, 3, .8, '#6E9E58'); E2(135.6, t0 - 1.4, 3, .9, '#62925A');
       for (let i = 0; i < 24; i++) F2(126 + hh(i, 21) * 13, t0 - 4.2 + hh(i, 23) * 2.6, .5, .5, i % 3 ? '#7AAE62' : '#4A7A42');
       for (let j = 0; j < 5; j++) for (let k = 0; k < 4; k++) F2(140 + j * .6, t0 - 2.2 - k * .8 + Math.abs(j - 2) * .3, .5, .5, k % 2 ? '#6EAE58' : '#4E8A44');
-      // 長腳的倒影＋水紋
-      for (let k = 0; k < 5; k += .5) F2(x - 6.4 - k * .1, t0 + 3 + k, 1.2, .5, `rgba(40,40,36,${.25 - k * .04})`); E2(x - 6.4, t0 + 2.8, 2.6, .7, '#6AAAA0'); E2(x - 6.4, t0 + 2.8, 1.5, .4, '#3A7A6C');
-      // 長腳：從中台左下往外撇、微微彎，站進水裡
-      const L = 7.6; for (let k = 0; k <= L; k += .5) { const u = k / L, xx = x - 3.6 - u * 2.8 - Math.sin(u * Math.PI) * .5, yy = py + k; F2(xx, yy, 1.6, .5, '#868278'); F2(xx, yy, .5, .5, '#B0ACA0'); F2(xx + 1.1, yy, .5, .5, '#5E5A52'); }
-      // 短腳：比較粗短，踩在石頭上
-      for (let k = 0; k <= 3; k += .5) { F2(x + 3 + k * .12, py + k, 1.7, .5, '#868278'); F2(x + 3 + k * .12, py + k, .5, .5, '#B0ACA0'); F2(x + 4.2 + k * .12, py + k, .5, .5, '#5E5A52'); }
+      // 兩隻一樣長的腳，往兩邊微微撇開：左腳站進水裡，右腳踩在扁平的石頭上
+      E2(x + 5, t0 + 1.9, 2.6, .9, '#6E6A62'); E2(x + 4.8, t0 + 1.5, 2.2, .6, '#A8A498');
+      for (let k = 0; k < 4; k += .5) F2(x - 5.6 - k * .1, t0 + 2.4 + k, 1.2, .5, `rgba(40,40,36,${.22 - k * .05})`); E2(x - 5.2, t0 + 2.2, 2.4, .6, '#6AAAA0'); E2(x - 5.2, t0 + 2.2, 1.4, .35, '#3A7A6C');
+      const LEG = 6.2; [-1, 1].forEach(sg => { for (let k = 0; k <= LEG; k += .5) { const u = k / LEG, xx = x + sg * (3.3 + u * 1.6 + Math.sin(u * Math.PI) * .35) - (sg < 0 ? 1.6 : 0), yy = py + k; F2(xx, yy, 1.6, .5, '#868278'); F2(xx, yy, .5, .5, '#B0ACA0'); F2(xx + 1.1, yy, .5, .5, '#5E5A52'); } });
       // 中台
       F2(x - 4.6, py - 1.8, 9.2, 1.8, '#9A968C'); F2(x - 4.6, py - 1.8, 9.2, .5, '#BCB8AC'); F2(x - 4.6, py - .5, 9.2, .5, '#6E6A62'); F2(x - 5, py - 1.3, .5, .8, '#8A867C'); F2(x + 4.6, py - 1.3, .5, .8, '#7A766C');
       // 火袋：四方的石箱，正面兩個小窗
