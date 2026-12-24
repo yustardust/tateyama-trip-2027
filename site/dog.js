@@ -3987,8 +3987,24 @@ function wheelDraw(g, dt, ds) {
   for (let i = 0; i < 16; i++) { let a = (A + i * Math.PI / 8) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; if (a < Math.PI * .95 || a > Math.PI * 1.5) continue;
     const tx = cx + Math.cos(a) * (R + 3), ty = cy + Math.sin(a) * (R + 3), fall = 207 - ty;
     for (let k = 0; k < 3; k++) { const u = (t * sp * 1.6 + k / 3 + i * .37) % 1, y = ty + u * u * fall; g.fillStyle = `rgba(215,240,245,${.85 * (1 - u * .6) * wa})`; g.fillRect(X(tx - .25), X(y), .5 * S, (.6 + u) * S); } }
-  // 底下划水的水花
-  for (let i = 0; i < 9; i++) { const u = (t * sp + i / 9) % 1, x = cx - 3 - u * 8 + (i % 3), y = 209 - Math.sin(u * Math.PI) * (1.6 + Math.min(3, WH.v * .25)); g.fillStyle = `rgba(230,248,250,${.8 * (1 - u) * wa})`; g.beginPath(); g.arc(X(x), X(y), (.35 + (i % 2) * .2) * S, 0, 7); g.fill(); }
+  // 泡在水裡的那一段：水面蓋住葉板（半透明，看得到水裡的葉板），水面有被葉板攪起來的白色水花
+  const WL = 208.2, x0 = Math.max(146.5, cx - R - 4), x1 = Math.min(200, cx + R + 4), fast = Math.min(1, WH.v / 14);
+  g.save(); g.beginPath(); g.rect(X(x0), X(WL), X(x1 - x0), X(214 - WL)); g.clip();
+  g.fillStyle = `rgba(52,128,122,${.82})`; g.beginPath(); g.arc(X(cx + DX * .5), X(cy + DY * .5), X(R + 3.8), 0, 7); g.fill();
+  for (let i = 0; i < 7; i++) { const u = (t * (1.2 + fast * 2) + i / 7) % 1, x = x1 - u * (x1 - x0), y = WL + 1.2 + (i * 1.7) % 3.6; g.fillStyle = `rgba(170,228,222,${.55 * wa})`; g.fillRect(X(x), X(y), 2 * S, .5 * S); }
+  g.restore();
+  // 水面那條線：葉板進出水面的地方翻起白浪
+  for (let i = 0; i < 16; i++) { const a = A + i * Math.PI / 8, c = Math.cos(a), sn = Math.sin(a); if (sn <= 0) continue; // 只看下半圈
+    const r1 = R - .8, r2 = R + 3.4, y1 = cy + sn * r1, y2 = cy + sn * r2; if (!(y1 < WL && y2 > WL)) continue;
+    const u = (WL - y1) / (y2 - y1), px = cx + c * (r1 + (r2 - r1) * u), side = c < 0 ? 1 : -1; // 左邊是葉板離開水面的地方，浪比較大
+    for (let k = 0; k < 4; k++) { const j = Math.sin(t * 9 + i * 2 + k * 1.7) * .4; g.fillStyle = `rgba(240,252,252,${(.7 + .25 * side) * wa})`; g.beginPath(); g.arc(X(px + (k - 1.5) * .7 * (1 + fast)), X(WL - .1 + j * .3), (.45 + (k % 2) * .25 + fast * .25) * S, 0, 7); g.fill(); } }
+  for (let x = x0; x < x1; x += .5) { const y = WL + Math.sin(x * 1.3 + t * 5) * .25; g.fillStyle = `rgba(200,240,236,${.55 * wa})`; g.fillRect(X(x), X(y - .25), .5 * S, .5 * S); }
+  // 潑起來的水：葉板從左邊離開水面時把水甩上來，右邊葉板拍進水裡也會濺一點
+  const nSp = 10 + Math.round(fast * 14);
+  for (let i = 0; i < nSp; i++) { const left = i % 3 !== 0, u = (t * (1.1 + fast * 1.6) + i * .618) % 1, life = u;
+    const ox = left ? cx - R * .62 : cx + R * .55, vx = left ? -(3 + (i % 4) * 1.6) * (1 + fast) : (1.5 + (i % 3)) * (1 + fast * .5), vy = left ? (6 + (i % 5) * 1.5) * (1 + fast * .8) : (3 + (i % 3)) * (1 + fast * .4);
+    const x = ox + vx * life, y = WL - vy * life + 14 * life * life; if (y > WL + .3) continue;
+    g.fillStyle = `rgba(228,248,250,${.85 * (1 - life * .7) * wa})`; g.beginPath(); g.arc(X(x), X(y), (.3 + (i % 3) * .15) * S, 0, 7); g.fill(); }
   g.restore();
 }
 // 有狗狗在跑輪上：輪子發光、外圈小燈泡輪流閃
