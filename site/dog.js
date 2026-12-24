@@ -177,7 +177,7 @@ function claimHTML() {
   return `<div class="tbox"><h3>你是哪一位？</h3><p class="tsub">點自己的名字認領。認領後，這支手機就是你的身分。</p>
   <div class="tclaim">${ms.map(m => `<button class="tcl${m.claimed ? ' taken' : ''}${TEAM.claimAsk === m.slot ? ' on' : ''}" data-t="claim" data-s="${m.slot}" ${m.claimed ? 'disabled' : ''}>${m.claimed && m.dog ? DOG(m.dog, 42) : `<span class="tq">?</span>`}<b>${esc(m.name)}</b><small>${m.claimed ? (m.nick ? '已認領・' + esc(m.nick) : '已認領') : '點我認領'}</small></button>`).join('')}</div>
   ${ask ? `<div class="tconfirm"><p>確定你是 <b>${esc(ask.name)}</b> 嗎？認領後別人就不能再選。</p><div class="trow"><button class="tbtn" data-t="claimok">是我，認領</button><button class="tbtn ghost" data-t="claimno">取消</button></div></div>` : ''}
-  <p class="tfine">換手機或清掉瀏覽器資料就要重新認領，請找博宇在聊天室下方幫你解除。</p></div>`;
+  <p class="tfine">換手機或清掉瀏覽器資料就要重新認領，請找毓茵在聊天室下方幫你解除。</p></div>`;
 }
 function profileHTML(me) {
   const d = TEAM.draft;
@@ -1192,7 +1192,7 @@ function rankHTML(me) {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
-  ${TEAM.st.admin ? `<div class="tadmin"><div class="trt">管理（只有博宇看得到）</div><p class="tfine">有人換手機或認領錯，按「解除」後他就能重新認領，暱稱、狗狗和金幣都會保留。</p>${TEAM.st.members.filter(m => m.claimed && m.slot !== me.slot).map(m => `<div class="tadr"><span>${esc(m.name)}${m.nick ? '・' + esc(m.nick) : ''}</span><button class="tbtn ghost sm" data-t="reset" data-s="${m.slot}">解除</button></div>`).join('') || '<p class="tfine">目前沒有其他人認領。</p>'}</div>` : ''}</div></div>`;
+  ${TEAM.st.admin ? `<div class="tadmin"><div class="trt">管理（只有毓茵看得到）</div><p class="tfine">有人換手機或認領錯，按「解除」後他就能重新認領，暱稱、狗狗和金幣都會保留。</p>${TEAM.st.members.filter(m => m.claimed && m.slot !== me.slot).map(m => `<div class="tadr"><span>${esc(m.name)}${m.nick ? '・' + esc(m.nick) : ''}</span><button class="tbtn ghost sm" data-t="reset" data-s="${m.slot}">解除</button></div>`).join('') || '<p class="tfine">目前沒有其他人認領。</p>'}</div>` : ''}</div></div>`;
 }
 
 let toastT;

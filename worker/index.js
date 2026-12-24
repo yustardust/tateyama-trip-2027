@@ -1,7 +1,7 @@
 // 立山黑部雪之大谷之旅・狗窩 API（Cloudflare Workers + D1，綁定名稱 DB）
 // 從印度金三角的狗窩複製過來，改成這團的團員；其他網址交給 site 資料夾（靜態網站）
 const SLOTS = { by: '博宇', hy: '慧玉', gp: '光平', lx: '樂嫙', th: '亭瀚', yy: '毓茵' };
-const ADMIN = 'by';
+const ADMIN = 'yy';
 const DOGS = ['shiba', 'corgi', 'gsd', 'collie', 'doberman', 'husky', 'golden', 'maltese', 'dachs', 'shihtzu', 'poodle', 'beagle', 'bulldog', 'chihuahua', 'samoyed', 'bernese'];
 const CROPS = {
   chili:  { name: '辣椒', e: '🌶️', h: 2, n: 8, p: 3, r: 0 },
