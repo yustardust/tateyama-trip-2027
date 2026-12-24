@@ -5209,38 +5209,77 @@ function eleArt(trunk = 0, step = 0) { const key = trunk + '_' + step; if (ELE_A
   const f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, c) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const k = 1 - (dy * dy) / (ry * ry); if (k < 0) continue; const w = Math.round(rx * Math.sqrt(k)); f(cx - w, cy + dy, 2 * w + 1, 1, c); } };
   const line = (x0, y0, x1, y1, c, t = 1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0 || 1; for (let i = 0; i <= n; i++) f(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, t, t, c); };
-  { // 高山祭的山車：大木輪、黑漆金具、紅色織錦、紫色水引幕、黑屋頂（坐的地方跟以前的轎子一樣高）
-    const K = '#141010', K2 = '#2E2424', K3 = '#3A2E2A', GO = '#C9A54A', GL = '#E8C66A', GD2 = '#8A6A24', RD = '#7E1A26', RD2 = '#9A2632', PU = '#5A2A6E';
-    ell(88, 336, 50, 6, 'rgba(40,50,30,.3)');
-    // 拉繩（前面）
-    { let px0 = 126, py0 = 300; for (let i = 0; i <= 30; i++) { const k = i / 30, x = 126 + k * 22, y = 300 + k * 30 - Math.sin(k * Math.PI) * 6; f(x, y, 2, 2, i % 3 ? '#EDE6D6' : '#C8302A'); px0 = x; py0 = y; }
-      f(px0 - 2, py0 + 1, 6, 4, '#C8302A'); f(px0 - 1, py0 + 5, 4, 3, GL); f(px0, py0 + 8, 2, 2, GO); }
-    // 台車的黑漆橫木
-    f(44, 300, 90, 10, K); f(45, 301, 88, 8, K2); f(45, 301, 88, 1, K3); for (let x = 49; x < 132; x += 10) { f(x, 303, 3, 3, GO); f(x, 303, 1, 1, GL); }
-    // 大木輪（走路時會轉）
-    [66, 110].forEach((cx, wi) => { const cy = 322, a0 = (step || 0) * Math.PI / 8 + wi * .3;
-      ell(cx, cy, 14, 14, '#24160E'); ell(cx, cy, 12.6, 12.6, '#6E4A2E'); ell(cx, cy, 10, 10, '#2E1E14');
-      for (let i = 0; i < 8; i++) { const a = a0 + i * Math.PI / 4; line(cx, cy, cx + Math.cos(a) * 10.5, cy + Math.sin(a) * 10.5, '#8A6440', 2); }
-      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; f(cx + Math.cos(a) * 13.2, cy + Math.sin(a) * 13.2, 1, 1, '#9A7A58'); }
-      ell(cx, cy, 3.6, 3.6, GD2); ell(cx, cy, 2.8, 2.8, GO); f(cx - 1, cy - 1, 1, 1, GL); });
-    // 車身：黑漆框、紅色織錦、金色菱紋
-    f(50, 270, 76, 30, K); f(52, 272, 72, 26, RD);
-    for (let y = 274; y < 297; y += 6) for (let x = 55 + ((y / 6) % 2 ? 3 : 0); x < 123; x += 7) { f(x, y, 1, 1, '#D8B24E'); f(x - 1, y + 1, 3, 1, '#D8B24E'); f(x, y + 2, 1, 1, '#D8B24E'); f(x, y + 1, 1, 1, RD2); }
-    [50, 87, 123].forEach(x => { f(x, 270, 3, 30, '#1E1616'); f(x + 1, 272, 1, 26, GO); });
-    for (let x = 54; x < 124; x += 5) { f(x, 298, 2, 5, '#D8B24E'); f(x - 1, 303, 4, 2, '#B8902E'); }
-    // 坐的平台（金邊）
-    f(46, 262, 84, 8, K); f(47, 263, 82, 6, K2); f(46, 262, 84, 1, GL); f(46, 269, 84, 1, GO); for (let x = 50; x < 128; x += 8) f(x, 265, 2, 2, GO);
-    // 柱子
-    [[58, 0], [102, 0], [70, 1], [90, 1]].forEach(([x, back]) => { f(x - 1, 228, 5, 36, K); f(x, 228, 3, 35, back ? K2 : K3); f(x, 230, 1, 30, GO); });
-    // 紫色水引幕＋白色家紋
-    f(50, 228, 64, 8, PU); f(50, 228, 64, 1, '#7A4A90'); f(50, 235, 64, 1, '#D8B24E'); [66, 82, 98].forEach(x => { ell(x, 231.5, 2.6, 2.6, '#F4F0E4'); ell(x, 231.5, 1.2, 1.2, PU); });
-    // 屋頂：往上收的黑瓦屋頂、兩邊翹起來、金色屋脊和寶珠
-    f(42, 222, 80, 6, K); f(43, 223, 78, 4, K2); f(43, 223, 78, 1, K3); f(38, 219, 7, 4, K); f(119, 219, 7, 4, K); f(37, 218, 3, 2, GL); f(124, 218, 3, 2, GL);
-    for (let dy = 0; dy < 16; dy++) { const w = Math.round(34 * Math.pow(1 - dy / 16, 1.7) + 6); f(82 - w, 221 - dy, 2 * w, 1, K); f(82 - w + 1, 221 - dy, 2 * w - 2, 1, dy % 3 === 0 ? K3 : '#221C1C'); }
-    f(74, 205, 16, 2, '#D8B24E'); f(74, 205, 16, 1, GL); ell(82, 201, 2.6, 3, GL); f(81, 197, 2, 3, GL); f(81, 203, 2, 2, GO);
-    // 屋簷兩邊的燈籠（有人坐上去時會亮起來）
-    [46, 118].forEach(x => { const lit = !!trunk; f(x, 224, 1, 3, K3); ell(x, 231, 3.2, 4.2, lit ? '#FFD27A' : '#F2E6CC'); ell(x - 1, 230, 1.2, 2.2, lit ? '#FFF0C0' : '#FFFFFF'); f(x - 3, 227, 7, 1, '#2A1A12'); f(x - 3, 235, 7, 1, '#2A1A12'); f(x - 1, 231, 2, 2, '#C8302A'); });
-    if (trunk === 2) [[40, 210], [124, 210], [56, 200], [108, 200], [82, 192]].forEach(([x, y]) => { f(x, y, 1, 3, GL); f(x - 1, y + 1, 3, 1, GL); }); }
+  { // 高山祭的屋台（山車）：唐破風黑漆屋頂、金色組物、紫色水引幕、黑漆金具的柱子和高欄、紅色織錦車身、四角的大流蘇、鐵框木輪
+    const K = '#141010', K2 = '#2A2222', K3 = '#3C3030', K4 = '#55463F', GO = '#C9A54A', GL = '#EBCB73', GH = '#FFF0B8', GD2 = '#8A6A24', GD3 = '#5E4614',
+      RD = '#7A1824', RD2 = '#9A2632', RD3 = '#B83A40', PU = '#562A6A', PU2 = '#6E3C86', PU3 = '#3E1C4E', WH = '#F4EFE2';
+    const h2 = v => Math.round(v * 2) / 2, F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(h2(x) * Q, h2(y) * Q, Math.max(.5, h2(w)) * Q, Math.max(.5, h2(h)) * Q); };
+    const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const k = 1 - (dy * dy) / (ry * ry); if (k < 0) continue; const w = rx * Math.sqrt(k); F(cx - w, cy + dy, 2 * w, .5, c); } };
+    const L = (x0, y0, x1, y1, c, t = 1) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2)); for (let i = 0; i <= n; i++) F(x0 + (x1 - x0) * i / n - t / 2, y0 + (y1 - y0) * i / n - t / 2, t, t, c); };
+    const CX = 88;
+    E(CX, 337, 56, 4.5, 'rgba(40,50,30,.32)');
+    // 拉繩（紅白兩色，前面垂到地上）
+    { let px0 = 128, py0 = 302; for (let i = 0; i <= 44; i++) { const k = i / 44, x = 128 + k * 22, y = 302 + k * 30 - Math.sin(k * Math.PI) * 6; F(x, y, 1.5, 1.5, (i >> 1) % 2 ? '#F2ECDC' : '#C8302A'); F(x, y + 1, 1.5, .5, 'rgba(0,0,0,.18)'); px0 = x; py0 = y; }
+      F(px0 - 2, py0 + 1, 5, 3, '#C8302A'); F(px0 - 1.5, py0 + 4, 4, 3, GO); F(px0 - 1, py0 + 4, 1, 3, GL); for (let i = 0; i < 4; i++) F(px0 - 1.5 + i, py0 + 7, .5, 2.5, GO); }
+    // 大木輪（鐵框、十二根輻條、金色車轂；走路時會轉）
+    [66, 110].forEach((cx, wi) => { const cy = 322, a0 = (step || 0) * Math.PI / 12 + wi * .26;
+      E(cx, cy, 14.5, 14.5, '#1A120E'); E(cx, cy, 13.5, 13.5, '#3A2A22'); E(cx, cy, 12.5, 12.5, '#7A5232'); E(cx - .6, cy - .6, 12, 12, '#8E6640'); E(cx, cy, 10, 10, '#24160E');
+      for (let i = 0; i < 12; i++) { const a = a0 + i * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a); L(cx + c * 3, cy + sn * 3, cx + c * 10.2, cy + sn * 10.2, '#6E4A2C', 1.5); L(cx + c * 3.4 - .4, cy + sn * 3.4 - .4, cx + c * 9.8 - .4, cy + sn * 9.8 - .4, '#A07A50', .5); }
+      for (let i = 0; i < 12; i++) { const a = a0 + i * Math.PI / 6 + Math.PI / 12; F(cx + Math.cos(a) * 11.3 - .5, cy + Math.sin(a) * 11.3 - .5, 1, 1, GO); }
+      for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; F(cx + Math.cos(a) * 14 - .25, cy + Math.sin(a) * 14 - .25, .5, .5, '#6A5A50'); }
+      E(cx, cy, 4.2, 4.2, GD3); E(cx, cy, 3.6, 3.6, GO); E(cx - .5, cy - .5, 2.4, 2.4, GL); E(cx, cy, 1.2, 1.2, K); F(cx - 1.5, cy - 2.5, 1, .5, GH); });
+    // 台輪：黑漆橫木＋金色角金具＋一排金釘
+    F(44, 299, 88, 11, K); F(45, 300, 86, 9, K2); F(45, 300, 86, .5, K4); F(45, 308, 86, .5, '#0A0808');
+    for (let x = 50; x < 128; x += 6) { F(x, 303.5, 1.5, 1.5, GO); F(x, 303.5, .5, .5, GH); }
+    [44, 124].forEach(x => { F(x, 299, 8, 11, GD2); F(x + .5, 299.5, 7, 10, GO); F(x + 1, 300, 6, .5, GL); F(x + 2, 302, 4, 6, K2); F(x + 3, 303.5, 2, 2, GO); F(x + 3.5, 304, .5, .5, GH); });
+    // 中段車身：黑漆框分三格，紅色織錦＋金色菱格＋中間金色花菱
+    F(50, 268, 76, 31, K); F(51, 269, 74, 29, K2);
+    [[53, 22], [77, 22], [101, 22]].forEach(([x0, w]) => { F(x0, 271, w, 25, RD);
+      for (let y = 271; y < 296; y += 4) for (let x = x0 + ((y - 271) / 4 % 2 ? 2 : 0); x < x0 + w - 1; x += 4) { F(x + 1, y, .5, .5, '#D8B24E'); F(x + .5, y + .5, 1.5, .5, '#C9A04A'); F(x + 1, y + 1, .5, .5, '#D8B24E'); F(x + 1, y + .5, .5, .5, RD3); }
+      const mx = x0 + w / 2, my = 283.5; E(mx, my, 5.5, 5.5, GD3); E(mx, my, 5, 5, GO); E(mx, my, 3.8, 3.8, RD2);
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; E(mx + Math.cos(a) * 2, my + Math.sin(a) * 2, 1.3, 1.3, GL); } E(mx, my, .9, .9, GH);
+      F(x0, 271, w, .5, 'rgba(255,255,255,.12)'); F(x0, 295.5, w, .5, 'rgba(0,0,0,.3)'); });
+    [50, 75, 99, 123].forEach(x => { F(x, 268, 3, 31, '#1A1414'); F(x + .5, 268, .5, 31, K4); [270, 283, 296].forEach(y => { F(x - .5, y - 1, 4, 2.5, GO); F(x - .5, y - 1, 4, .5, GL); F(x + 1, y, 1, .5, GH); }); });
+    F(50, 268, 76, 1, GO); F(50, 268, 76, .5, GL); F(50, 298, 76, 1, GD2);
+    // 四角的大流蘇（紅色總角結＋金色帽＋長長的穗）
+    [47, 129].forEach((x, i) => { const sw = Math.sin((step || 0) * .8 + i) * .5;
+      F(x - .25, 262, .5, 6, '#C8302A'); E(x, 269, 2.2, 2.2, '#C8302A'); E(x - .5, 268.5, 1, 1, '#E8584A'); F(x - 2, 271, 4, 2, GO); F(x - 2, 271, 4, .5, GL);
+      for (let j = 0; j < 7; j++) F(x - 2 + j * .6 + sw * (j / 7), 273, .5, 12 + (j % 2), j % 2 ? '#B82A2A' : '#D8423A'); F(x - 2 + sw, 285, 4, .5, '#8A1A1A'); });
+    // 上段平台：金邊黑漆、雕花帶
+    F(46, 260, 84, 8, K); F(47, 261, 82, 6, K2); F(46, 260, 84, .5, GH); F(46, 260.5, 84, .5, GL); F(46, 267.5, 84, .5, GO);
+    for (let x = 48; x < 128; x += 4) { F(x, 262.5, 2, 2.5, GD2); F(x + .5, 263, 1, 1.5, GO); F(x + .5, 263, 1, .5, GL); }
+    // 柱子（後面兩根暗一點），金色箍
+    [[67, 1], [105, 1], [55, 0], [117, 0]].forEach(([x, back]) => { const w = back ? 3 : 4; F(x - .5, 229, w + 1, 32, K); F(x, 229, w, 31, back ? K2 : K3); if (!back) F(x + .5, 230, .5, 29, K4);
+      [233, 246, 257].forEach(y => { F(x - .5, y, w + 1, 1.5, back ? GD2 : GO); if (!back) F(x - .5, y, w + 1, .5, GL); }); });
+    // 高欄（座位前面的低欄杆：紅漆＋金色擬寶珠）
+    F(50, 254, 76, 1.5, RD2); F(50, 254, 76, .5, RD3); F(50, 258, 76, 1, RD); for (let x = 59; x < 117; x += 6) F(x, 255.5, 1, 2.5, RD);
+    [50, 125].forEach(x => { F(x - .5, 252, 2, 8, RD2); E(x + .5, 251, 1.4, 1.4, GO); E(x, 250.5, .6, .6, GH); F(x - .2, 248.8, 1.4, .8, GO); });
+    // 水引幕：紫色、垂下來一彎一彎、白色家紋、金色流蘇
+    F(53, 229, 70, 5.5, PU); F(53, 229, 70, 1, PU2); for (let x = 55; x < 122; x += 3) F(x, 230, .5, 4.5, PU3);
+    for (let i = 0; i < 4; i++) { const x0 = 53 + i * 17.5, mx = x0 + 8.75; for (let dx = 0; dx <= 17.5; dx += .5) { const d = Math.sin(dx / 17.5 * Math.PI) * 4.5; F(x0 + dx, 234, .5, d, (Math.round(dx * 2) % 6 < 2) ? PU3 : PU); F(x0 + dx, 234 + d - .5, .5, .5, GD2); }
+      E(mx, 234.5, 2.4, 2.4, WH); E(mx, 234.5, 1.6, 1.6, PU); [[0, -.9], [-.8, .5], [.8, .5]].forEach(([dx, dy]) => F(mx + dx - .25, 234.5 + dy - .25, .5, .5, WH));
+      if (i) { F(x0 - .25, 233, .5, 4, GO); F(x0 - 1, 237, 2, 1, GO); for (let j = 0; j < 3; j++) F(x0 - .75 + j * .5, 238, .5, 2.5, j % 2 ? GD2 : GL); } }
+    F(53, 229, 70, .5, GO);
+    // 組物（屋簷下的金色斗栱帶）
+    F(48, 224, 80, 5, GD3); for (let x = 49; x < 127; x += 3) { F(x, 224.5, 2, 2, GO); F(x, 224.5, 2, .5, GL); F(x + .5, 226.5, 1, 2, GD2); } F(48, 228.5, 80, .5, K);
+    // 屋簷：黑漆、兩端上翹（反り）、軒先金邊＋金點
+    for (let x = 38; x <= 138; x += .5) { const u = (x - CX) / 50, lift = Math.pow(Math.abs(u), 6) * 5; const y = 219 - lift;
+      F(x, y, .5, 5.5, K); F(x, y, .5, 1, K4); F(x, y + 4.5, .5, 1, GO); F(x, y + 4.5, .5, .5, GL); if (Math.round(x * 2) % 8 === 0) F(x, y + 4.5, .5, 1, GH); }
+    [38, 137.5].forEach(x => { F(x - .5, 212.5, 1.5, 2, GL); F(x - 1, 214, 2, 1, GO); });
+    // 上面的屋頂斜面（往上收、凹進去的曲線）＋瓦棒
+    for (let dy = 0; dy < 14; dy += .5) { const w = 46 * Math.pow(1 - dy / 14, 1.6) + 9; F(CX - w, 219 - dy, 2 * w, .5, dy < 1 ? K3 : '#1E1818'); }
+    for (let x = CX - 52; x <= CX + 52; x += 3) { const top = 219 - 14 * (1 - Math.pow(Math.max(0, (Math.abs(x - CX) - 9) / 46), 1 / 1.6)); if (top < 219) F(x, Math.max(205, top), .5, 219 - Math.max(205, top), K3); }
+    // 唐破風（正面中間弧形的山牆）：黑漆＋金色破風板＋懸魚
+    for (let dx = -20; dx <= 20; dx += .5) { const u = Math.abs(dx) / 20, top = 219 - 13 * (u < .35 ? 1 - Math.pow(u / .35, 2) * .18 : (1 - u) / .65 * .82);
+      F(CX + dx, top, .5, 220 - top, K2); F(CX + dx, top, .5, 1.2, GO); F(CX + dx, top, .5, .5, GL); }
+    E(CX, 212, 4, 3.5, GD3); E(CX, 212, 3.4, 3, GO); E(CX - .6, 211.4, 1.6, 1.4, GL); F(CX - .5, 215, 1, 3, GO); F(CX - 1.5, 217.5, 3, 1, GD2); E(CX, 212, .8, .8, RD2);
+    // 屋脊＋鬼板＋金色寶珠（火焰）
+    F(CX - 11, 203, 22, 2.5, K); F(CX - 11, 203, 22, .5, GL); F(CX - 11, 205, 22, .5, GO); [CX - 12, CX + 10].forEach(x => { F(x, 201, 2, 4.5, GO); F(x, 201, 2, .5, GH); });
+    F(CX - 2, 201, 4, 2, GD2); E(CX, 198, 2.6, 3, GO); E(CX - .6, 197.4, 1.2, 1.6, GL); F(CX - .25, 193.5, .5, 2, GL); F(CX - 1.5, 195, .5, 1.5, GO); F(CX + 1, 195, .5, 1.5, GO); F(CX - .25, 197, .5, .5, GH);
+    // 屋簷兩端的燈籠（有人坐上去時會亮起來）
+    [42, 134].forEach(x => { const lit = !!trunk, c1 = lit ? '#FFD27A' : '#F2E6CC', c2 = lit ? '#FFF2C4' : '#FFFFFF';
+      F(x - .25, 219, .5, 4, K3); F(x - 2.5, 223, 5, 1, K); E(x, 228, 3.4, 4.4, c1); E(x - 1, 227, 1.4, 2.6, c2); for (let y = 225; y < 232; y += 1.5) F(x - 3.2, y, 6.4, .5, lit ? 'rgba(200,120,40,.35)' : 'rgba(150,130,100,.3)');
+      F(x - .75, 227, 1.5, 2, '#C8302A'); F(x - 2.5, 232, 5, 1, K); F(x - .25, 233, .5, 1.5, '#C8302A'); if (lit) E(x, 228, 6, 6, 'rgba(255,210,120,.14)'); });
+    if (trunk === 2) [[38, 206], [138, 206], [56, 196], [120, 196], [CX, 188]].forEach(([x, y]) => { F(x, y, .5, 3, GL); F(x - 1.25, y + 1.25, 3, .5, GL); F(x - .25, y + 1.25, 1, .5, GH); }); }
   const c = document.createElement('canvas'); c.width = 130 * Q; c.height = 146 * Q; c.getContext('2d').drawImage(big, 36 * Q, 196 * Q, 130 * Q, 146 * Q, 0, 0, 130 * Q, 146 * Q);
   return ELE_ART[key] = c; }
 /* ================= 坐山車、開嘟嘟車 ================= */
@@ -5471,8 +5510,8 @@ function eleRiderDraw(g, d, ts, off = 0) {
   const S = SC.S, Q = S / 2, look = Math.floor((ts / 1000 + d.x) / 3.2) % 2 ? -1 : 1, pose = !d.awake ? 'z' : 'a', sp = rideSp(d, pose, 1.25, 26, 20), sway = Math.sin(ts / 700) * .35;
   g.save(); g.beginPath(); g.rect((off ? -22 : -16) * S, -58.5 * S, (off ? 38 : 28) * S, 21.5 * S); g.clip();
   g.translate(Math.round((ELE.seatDx + off) * S), Math.round((ELE.seatDy + sway) * S)); g.scale(look, 1); g.drawImage(sp.cv, Math.round(-sp.w / 2) * S, Math.round((-sp.h + 1) * S), sp.w * S, sp.h * S); g.restore();
-  const GD = ['#141010', '#3A2E2A', '#3A2E2A', '#C9A54A'], f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * Q, y * Q, w * Q, h * Q); };
-  [-30, 14].forEach(x => { f(x - 1, -108, 5, 34, GD[0]); f(x, -108, 3, 34, GD[2]); f(x, -106, 1, 30, GD[3]); }); }
+  const GD = ['#141010', '#3A2E2A', '#55463F', '#C9A54A', '#EBCB73'], f = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * Q, y * Q, w * Q, h * Q); };
+  [-33, 29].forEach(x => { f(x - .5, -107, 5, 32, GD[0]); f(x, -107, 4, 31, GD[1]); f(x + .5, -106, .5, 29, GD[2]); [-103, -90, -79].forEach(y => { f(x - .5, y, 5, 1.5, GD[3]); f(x - .5, y, 5, .5, GD[4]); }); }); }
 // 有人坐上山車：象鼻往上舉一下
 function eleTrumpet() { SC.trunk = { t0: performance.now() }; }
 // 跳上去、跳下來
