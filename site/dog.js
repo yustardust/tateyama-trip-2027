@@ -1629,19 +1629,23 @@ function sceneBG(phase = 'day', trunk = 0) {
   // ---- 水車小屋：石頭砌的水路從右邊流過水車底下，再轉彎流進池塘；水車裝在茅草小屋旁邊 ----
   { const cx = WH.x + .5, cy = WH.y + .5, R = WH.r, WY0 = 206, WY1 = 214, CX0 = 145, CX1 = 155;
     const stones = (x0, y0, x1, y1, vert) => { for (let p = vert ? y0 : x0; p < (vert ? y1 : x1); p += 2.4) { const x = vert ? x0 : p, y = vert ? p : y0; E2(x + 1.1, y + .6, 1.3, .9, '#86827A'); E2(x + .9, y + .4, 1, .6, '#B0ACA0'); } };
-    F2(CX0 + 1, WY0, SC.W - CX0, WY1 - WY0, '#3E8C86'); // 水
-    F2(CX0 + 1, WY0, SC.W - CX0, 1, '#2F7470');
-    F2(CX0 + 2, WY0 + 1, SC.W - CX0, 2.5, '#4A9A92'); // 水面亮一點的地方（流動的水花另外每格畫）
-    stones(CX0 - 1.4, WY0 - 1.2, SC.W, 0, 0); stones(CX0 - 1.4, WY0 - 1, 0, WY1, 1); stones(CX1 - .6, WY1, SC.W, 0, 0);
     // 彎彎的自然小溪：水從水車下的水路流出來，左右彎著往下流，兩岸長苔的石頭、蕨類，中段有一小段白色急流，最後流進霞池
     { const GQ = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round(x * SC.S), Y = Math.round(y * SC.S); g.fillRect(X, Y, Math.max(1, Math.round((x + w) * SC.S) - X), Math.max(1, Math.round((y + h) * SC.S) - Y)); };
       const GE = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); GQ(cx - w, cy + dy, w * 2, .25, c); } };
       const cs = y => 150 + 4.5 * Math.sin((y - 214) / 7.5) - (y - 214) * .08, hw = y => 3.4 + (y - 214) * .035, bot = PLZ_RV_TOP(cs(260)) + 1.5;
+      const st = (x, y, r, m) => { GE(x + .3, y + r * .45, r * 1.2, r * .5, 'rgba(20,30,20,.38)'); GE(x, y, r * 1.2 + .25, r * .8 + .25, '#3E3A34'); GE(x, y, r * 1.2, r * .8, '#8A867C'); GE(x - r * .2, y - r * .2, r * .8, r * .5, '#A4A094'); GE(x - r * .35, y - r * .32, r * .38, r * .2, '#C8C4B8'); if (m) { GE(x - r * .1, y - r * .58, r * .85, r * .25, '#4E7A38'); GE(x - r * .25, y - r * .68, r * .45, r * .12, '#7AAA56'); } };
+      // 水車底下的水道：跟小溪一樣的水色和長苔的石頭岸，邊緣微微彎曲，在左端轉彎接到小溪
+      const ty = x => 206.2 + .35 * Math.sin(x * .7) + .2 * Math.sin(x * 1.9), by2 = x => 213.8 + .35 * Math.sin(x * .6 + 1) + .2 * Math.sin(x * 2.3);
+      for (let x = 144.6; x < 200; x += .25) for (let y = ty(x) - 1.2; y < by2(x) + 1.2; y += .25) GQ(x, y, .25, .25, ((x * 4 + y * 4) | 0) % 3 ? '#5E7A44' : '#4E6A3A');
+      for (let x = 145.6; x < 200; x += .25) { const y0 = ty(x), y1 = by2(x); for (let y = y0; y < y1; y += .25) { const v = (y - y0) / (y1 - y0), n = Math.sin(x * 1.1 + y * 3.3) + Math.sin(x * 2.7 - y * 1.1); GQ(x, y, .25, .25, v < .12 || v > .88 ? '#3E8A84' : v < .4 ? (n > 1 ? '#8ACCC4' : '#62AEA6') : n > 1.3 ? '#86C8C0' : n > .1 ? '#4E9E96' : '#41908A'); } }
+      for (let y = 206; y < 215; y += .25) for (let x = 145.6; x < 154; x += .25) { const c = cs(Math.max(214, y)), w = hw(214); if (y > 212 && Math.abs(x - c) < w) { const n = Math.sin(x * 1.1 + y * 3.3) + Math.sin(x * 2.7 - y * 1.1); GQ(x, y, .25, .25, n > 1.3 ? '#86C8C0' : n > .1 ? '#4E9E96' : '#41908A'); } } // 轉角接到小溪
+      for (let x = 144; x < 200; x += 2.1) { const r = .8 + hh(x * 10 | 0, 7) * .8; st(x, ty(x) - .5 - r * .3, r, hh(x * 10 | 0, 9) > .5); }
+      for (let x = 155.4; x < 200; x += 2.1) { const r = .8 + hh(x * 10 | 0, 11) * .8; st(x, by2(x) + .4 + r * .2, r, hh(x * 10 | 0, 13) > .55); }
+      for (let y = 206.6; y < 214; y += 1.9) { const r = .8 + hh(y * 10 | 0, 15) * .6; st(144.6 - r * .4, y, r, hh(y * 10 | 0, 17) > .5); }
       for (let y = 213; y < bot; y += .25) { const c = cs(y), w = hw(y) + 1.4; for (let x = c - w; x < c + w; x += .25) GQ(x, y, .25, .25, ((x * 4 + y * 4) | 0) % 3 ? '#5E7A44' : '#4E6A3A'); } // 濕濕的泥岸
       for (let y = 213; y < bot; y += .25) { const c = cs(y), w = hw(y), rap = y > 228 && y < 234; for (let x = c - w; x < c + w; x += .25) { const u = (x - c) / w, n = Math.sin(x * 3.3 + y * 1.1) + Math.sin(x * 1.1 - y * 2.7), outer = u * Math.cos((y - 214) / 7.5) > .4;
         GQ(x, y, .25, .25, rap && Math.sin(x * 2.3 + y * 3.7) + n * .6 > .3 - Math.abs(y - 231) * .25 ? (n > .4 ? '#F2FBFA' : '#CDEDEA') : Math.abs(u) > .82 ? '#3E8A84' : outer ? (n > 1 ? '#8ACCC4' : '#62AEA6') : n > 1.3 ? '#86C8C0' : n > .1 ? '#4E9E96' : '#41908A'); } } // 水（外彎比較亮、中段急流）
       for (let i = 0; i < 6; i++) { const y = 216 + i * 6.6, c = cs(y); GQ(c - 1.2 + (i % 2) * .8, y, 2.2, .25, 'rgba(240,252,250,.6)'); }
-      const st = (x, y, r, m) => { GE(x + .3, y + r * .45, r * 1.2, r * .5, 'rgba(20,30,20,.38)'); GE(x, y, r * 1.2 + .25, r * .8 + .25, '#3E3A34'); GE(x, y, r * 1.2, r * .8, '#8A867C'); GE(x - r * .2, y - r * .2, r * .8, r * .5, '#A4A094'); GE(x - r * .35, y - r * .32, r * .38, r * .2, '#C8C4B8'); if (m) { GE(x - r * .1, y - r * .58, r * .85, r * .25, '#4E7A38'); GE(x - r * .25, y - r * .68, r * .45, r * .12, '#7AAA56'); } };
       for (let y = 215; y < bot - 1; y += 2.1) [-1, 1].forEach((s2, j) => { const r = .8 + hh(y * 10 | 0, j) * .9; st(cs(y) + s2 * (hw(y) + .6 + r * .5), y, r, hh(y * 10 | 0, j + 2) > .55); }); // 兩岸的石頭
       [[cs(230) - 1.4, 231, .9], [cs(232) + 1.6, 232.6, .7], [cs(246) + .6, 246, .8]].forEach(([x, y, r]) => { st(x, y, r, false); GE(x, y + r * .9, r * 1.6, .35, 'rgba(255,255,255,.8)'); }); // 水裡的石頭和水花
       [[cs(222) - 8.4, 223], [cs(238) + 8.2, 239], [cs(250) - 8, 251]].forEach(([x, y]) => { for (let k2 = 0; k2 < 7; k2++) { const a = -Math.PI / 2 + (k2 - 3) * .4; for (let q = 0; q < 2.4; q += .25) GQ(x + Math.cos(a) * q, y + Math.sin(a) * q * .8 + q * q * .08, .25, .25, q > 1.6 ? '#8ACC5E' : '#4E8A3A'); } }); // 蕨
