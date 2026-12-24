@@ -1,5 +1,5 @@
 (()=>{
-/* ================= 印度找碴：畫圖工具（全部用程式畫，不用圖片） ================= */
+/* ================= 北陸找碴：畫圖工具（全部用程式畫，不用圖片） ================= */
 const SPW = 360, SPH = 232, TAU = Math.PI * 2;
 let G = null, O = null;
 const hid = n => !!(O.h && O.h[n]);
@@ -41,419 +41,173 @@ SP.balloons = o => { const cs = o.cs || ['#E8507A', '#F2C230', '#2FA39A']; [[0, 
 SP.firework = o => { const c = col('c', o.c || '#FFD45E'), n = o.n || 12; for (let i = 0; i < n; i++) { const a = i * TAU / n; L([Math.cos(a) * 6, Math.sin(a) * 6, Math.cos(a) * 17, Math.sin(a) * 17], c, 1.8); C(Math.cos(a) * 21, Math.sin(a) * 21, 1.8, c); } C(0, 0, 2.5, '#FFF8E0'); };
 SP.puff = o => { const c = col('c', o.c || '#E8507A'); G.globalAlpha = .88; [[0, 0, 12], [11, -5, 9], [-11, -3, 9], [4, -12, 8], [-5, 6, 7], [12, 6, 6]].forEach(([x, y, r]) => C(x, y, r, c)); G.globalAlpha = 1; [[16, -14], [-17, -11], [20, 2]].forEach(([x, y]) => C(x, y, 2, c)); };
 
-/* ---------- 地面上的大東西 ---------- */
-SP.hill = o => { const w = o.w || 200, h = o.ht || 70; F(g => { g.moveTo(-w / 2, 0); g.bezierCurveTo(-w * .3, -h, w * .25, -h * 1.05, w / 2, 0); g.closePath(); }, col('hill', o.c || '#C9B27A')); if (!hid('path')) L([-w * .28, -2, -w * .1, -h * .3, -w * .2, -h * .5, 0, -h * .75], col('path', '#E9D6A8'), 3); };
-SP.dunes = o => { F(g => { g.moveTo(-200, 0); g.quadraticCurveTo(-120, -38, -40, -6); g.quadraticCurveTo(40, -44, 120, -8); g.quadraticCurveTo(170, -26, 200, -14); g.lineTo(200, 4); g.lineTo(-200, 4); g.closePath(); }, col('d', '#E8C27E')); };
-SP.pool = o => { const w = o.w || 60, t = o.t || 18, h = o.ht || 60; P([-t / 2, -h, t / 2, -h, w / 2, 0, -w / 2, 0], col('edge', '#E9E2D2')); P([-t / 2 + 3, -h + 2, t / 2 - 3, -h + 2, w / 2 - 6, -2, -w / 2 + 6, -2], col('water', '#8CCFE0')); for (let i = 1; i < 4; i++) { const y = -h + i * h / 4, ww = (t + (w - t) * i / 4) / 2 - 8; L([-ww * .6, y, ww * .6, y], 'rgba(255,255,255,.55)', 1); }
-  (o.j || []).forEach((y, i) => { if (!hid('j' + i)) { const ww = (t + (w - t) * (1 + y / h)) / 2 * 0; L([ww, y, ww, y - 9], '#E8F7FB', 1.6); C(ww, y - 10, 2, '#E8F7FB'); } }); };
-SP.ghat = o => { const w = o.w || 360; for (let i = 0; i < 5; i++) R(-w / 2, -i * 7 - 7, w, 7, i % 2 ? '#D8C4A2' : '#E4D2B2'); (o.p || []).forEach(([x], i) => { if (!hid('u' + i)) { R(x - 1, -60, 2, 26, '#8A6A4A'); F(g => { g.moveTo(x - 16, -52); g.quadraticCurveTo(x, -66, x + 16, -52); g.closePath(); }, col('u' + i, ['#E8507A', '#F2C230', '#2FA39A', '#F28C28'][i % 4])); } }); };
-SP.wall = o => { const w = o.w || 360, h = o.ht || 40, c = col('wall', o.c || '#D98F6A'); R(-w / 2, -h, w, h, c); R(-w / 2, -h, w, 4, 'rgba(0,0,0,.08)'); for (let x = -w / 2; x < w / 2; x += 14) R(x + 2, -h - 6, 8, 6, c); (o.a || []).forEach((x, i) => { if (!hid('a' + i)) arch(x - 6, -6, 12, h - 14, col('a' + i, 'rgba(90,40,30,.35)')); }); };
-SP.platform = o => { const w = o.w || 360; R(-w / 2, -14, w, 14, '#CFC6B8'); R(-w / 2, -14, w, 3, col('edge', '#F2C230')); R(-w / 2, 0, w, 6, '#8A7F72'); };
-SP.road = o => { R(-200, -6, 400, 26, '#BDB3A6'); for (let x = -180; x < 200; x += 30) R(x, 4, 14, 2.5, '#fff'); };
 
-/* ---------- 樹木花草 ---------- */
-SP.tree = o => {
-  const t = o.t || 'round';
-  if (t === 'round') { R(-4, -34, 8, 34, '#8A5A3C'); const c = col('leaf', '#5DAF6A'); [[-15, -42, 15], [14, -44, 16], [0, -58, 18], [-3, -40, 14]].forEach(([x, y, r]) => C(x, y, r, c)); C(-6, -62, 7, 'rgba(255,255,255,.16)');
-    if (o.fruit) [[-12, -46], [10, -40], [5, -62], [16, -52]].forEach(([x, y], i) => { if (!hid('f' + i)) { C(x, y, 3.6, col('f' + i, o.fruit)); C(x - 1, y - 1.2, 1, 'rgba(255,255,255,.5)'); } }); }
-  else if (t === 'palm') { S(g => { g.moveTo(0, 0); g.quadraticCurveTo(-4, -40, 8, -72); }, '#A07850', 6); for (let i = 0; i < 6; i++) L([-2 + i * .4, -12 - i * 11, 3 + i * .5, -12 - i * 11], '#8A6440', 1); const c = col('leaf', '#4E9F5E');
-    [[-30, -62], [-24, -80], [-4, -90], [22, -88], [34, -68], [26, -58]].forEach(([x, y]) => S(g => { g.moveTo(8, -72); g.quadraticCurveTo((8 + x) / 2, (y - 72) / 2 - 10, x, y); }, c, 5));
-    [[4, -68], [11, -67]].forEach(([x, y], i) => { if (!hid('c' + i)) C(x, y, 3.2, '#7A5A3A'); }); }
-  else if (t === 'cypress') { R(-1.5, -4, 3, 4, '#7A5A3A'); E(0, -34, 9, 32, col('leaf', '#3F8A5A')); E(-3, -44, 3, 14, 'rgba(255,255,255,.12)'); }
-  else if (t === 'bush') { const c = col('leaf', '#6CB66E'); E(0, -11, 16, 11, c); E(-10, -7, 10, 7, c); E(10, -7, 10, 7, c); [[-8, -12], [3, -17], [10, -9], [-2, -6]].forEach(([x, y], i) => { if (!hid('fl' + i)) C(x, y, 2.6, col('fl' + i, o.fl || '#E8507A')); }); }
-  else if (t === 'tea') { const c = col('leaf', '#3F9A5A'); for (let i = 0; i < 5; i++) E(-40 + i * 20, -8, 13, 9, c); for (let i = 0; i < 5; i++) C(-44 + i * 20, -12, 2, 'rgba(255,255,255,.2)'); }
-};
-SP.grass = o => { const c = col('g', '#7FBF5E'); (o.p || [[0, 0]]).forEach(([x, y]) => { L([x - 3, y, x - 5, y - 7], c, 1.5); L([x, y, x, y - 9], c, 1.5); L([x + 3, y, x + 5, y - 7], c, 1.5); }); };
-SP.pot = o => { P([-7, -10, 7, -10, 5, 0, -5, 0], col('pot', '#C8653B')); R(-8, -12, 16, 3, col('pot', '#C8653B')); if (!hid('plant')) { C(-3, -14, 4, '#4BAF7A'); C(3, -14, 4, '#4BAF7A'); C(0, -18, 4, '#5DBF7E'); if (!hid('fl')) C(0, -19, 2.8, col('fl', '#F7A21B')); } };
-
-/* ---------- 動物 ---------- */
-SP.cow = o => {
-  const b = col('body', '#F7F3EC'), sp = col('spot', '#8B5E3C');
-  E(2, 0, 34, 4, 'rgba(0,0,0,.12)');
-  [-21, -13, 13, 21].forEach(x => { R(x - 2.5, -17, 5, 17, b); R(x - 2.5, -3, 5, 3, '#5B4636'); });
-  E(0, -28, 30, 15, b); E(-18, -38, 8, 6, b);
-  S(g => { g.moveTo(29, -30); g.quadraticCurveTo(37, -22, 33, -10); }, b, 2); E(33, -9, 2.5, 3.5, sp);
-  [[-10, -32, 6, 4], [5, -30, 5, 4], [18, -22, 4, 3]].forEach(([x, y, a, c2], i) => { if (!hid('s' + i)) E(x, y, a, c2, col('s' + i, sp), .3); });
-  if (o.cloth && !hid('cloth')) { F(g => { g.moveTo(-14, -42); g.lineTo(14, -42); g.lineTo(16, -24); g.lineTo(-16, -24); g.closePath(); }, col('cloth', o.cloth)); for (let x = -14; x <= 14; x += 5) C(x, -23, 1.4, '#F5B82E'); }
-  E(-33, -40, 11, 13, b, -.2); E(-37, -30, 8, 5, '#F2C6BC', -.2);
-  C(-37, -43, 1.6, '#2B2420'); C(-28, -44, 1.6, '#2B2420');
-  S(g => { g.moveTo(-36, -51); g.quadraticCurveTo(-43, -56, -41, -62); g.moveTo(-26, -52); g.quadraticCurveTo(-19, -57, -21, -63); }, col('horn', '#D9C3A0'), 3);
-  E(-44, -46, 5, 2.5, b, .5); E(-22, -47, 5, 2.5, b, -.5);
-  if (!hid('garland')) for (let i = 0; i < 7; i++) { const a = .4 + i * .32; marigold(-24 + Math.cos(a) * 7, -36 + Math.sin(a) * 9, 2.6, col('garland', '#F7A21B')); }
-  if (!hid('bell')) { L([-27, -30, -27, -25], '#8A6A4A', 1); C(-27, -23, 3, col('bell', '#E3B23C')); }
-};
-SP.camel = o => {
-  const b = col('body', '#C8924A');
-  E(0, 0, 30, 4, 'rgba(0,0,0,.12)');
-  [-16, -9, 12, 19].forEach(x => { R(x - 2, -32, 4.5, 32, b); R(x - 2.5, -3, 5.5, 3, '#8A6440'); });
-  E(2, -42, 26, 13, b); E(4, -55, 13, 11, b);
-  S(g => { g.moveTo(-18, -44); g.quadraticCurveTo(-30, -48, -32, -66); }, b, 9);
-  E(-36, -68, 10, 5.5, b, .15); C(-33, -71, 1.5, '#2B2420'); E(-29, -73, 3, 1.6, b, -.6);
-  S(g => { g.moveTo(27, -44); g.quadraticCurveTo(31, -36, 29, -28); }, b, 2);
-  if (!hid('blanket')) { F(g => { g.moveTo(-10, -58); g.quadraticCurveTo(4, -70, 18, -58); g.lineTo(20, -40); g.lineTo(-12, -40); g.closePath(); }, col('blanket', '#C2457E')); R(-12, -43, 32, 3, col('trim', '#F5B82E')); }
-  if (!hid('tassel')) [-10, -2, 6, 14].forEach(x => { L([x, -40, x, -35], col('tassel', '#F28C28'), 1); C(x, -34, 1.8, col('tassel', '#F28C28')); });
-  if (!hid('rope')) L([-41, -68, -30, -64, -24, -50], col('rope', '#E8507A'), 1.4);
-};
-SP.elephant = o => {
-  const b = col('body', '#A49CB0');
-  E(4, 0, 38, 5, 'rgba(0,0,0,.12)');
-  [-18, -6, 16, 28].forEach(x => { R(x - 5, -26, 10, 26, b, 3); if (!hid('ank')) R(x - 5, -8, 10, 3, col('ank', '#F5B82E')); });
-  E(6, -40, 32, 22, b);
-  S(g => { g.moveTo(37, -44); g.quadraticCurveTo(43, -36, 40, -26); }, b, 2);
-  if (!hid('cloth')) { F(g => { g.moveTo(-10, -58); g.lineTo(24, -58); g.lineTo(26, -30); g.quadraticCurveTo(8, -24, -12, -30); g.closePath(); }, col('cloth', '#C2457E')); R(-12, -33, 38, 3, col('trim', '#F5B82E')); for (let x = -8; x <= 22; x += 6) C(x, -28, 1.6, col('trim', '#F5B82E')); }
-  if (o.howdah && !hid('howdah')) { R(-8, -72, 30, 14, '#C9A85A', 2); R(-6, -70, 26, 3, '#8E2347'); F(g => { g.moveTo(-10, -72); g.quadraticCurveTo(7, -96, 24, -72); g.closePath(); }, col('canopy', '#E8507A')); L([-8, -72, -8, -84], '#8A6A4A', 1.4); L([22, -72, 22, -84], '#8A6A4A', 1.4); }
-  C(-26, -48, 17, b);
-  E(-17, -46, 11, 15, '#B7AFC3');
-  S(g => { g.moveTo(-38, -44); g.quadraticCurveTo(-48, -30, -44, -14); g.quadraticCurveTo(-42, -8, -37, -11); }, b, 8);
-  if (!hid('tusk')) S(g => { g.moveTo(-34, -36); g.quadraticCurveTo(-42, -32, -44, -38); }, '#FFF8EC', 3);
-  C(-30, -52, 1.8, '#2B2420');
-  if (!hid('head')) { P([-34, -64, -24, -66, -22, -52, -30, -46, -36, -52], col('head', '#F5B82E')); C(-29, -56, 2.2, col('gem', '#2FA39A')); }
-};
-SP.monkey = o => {
-  const b = col('fur', '#A97A52');
-  S(g => { g.moveTo(8, -6); g.quadraticCurveTo(22, -6, 20, -20); g.quadraticCurveTo(19, -26, 14, -24); }, b, 2.4);
-  E(0, -13, 9, 12, b); E(0, -9, 5, 6, '#D9B08C');
-  C(0, -30, 8.5, b); C(-8, -30, 3, '#E6BFA0'); C(8, -30, 3, '#E6BFA0');
-  E(0, -28.5, 6, 5.5, col('face', '#F0C9A8')); C(-2.2, -30, 1.2, '#2B2420'); C(2.2, -30, 1.2, '#2B2420'); L([-1.5, -26, 1.5, -26], '#8A5A3C', .8);
-  E(-6, -3, 4, 2.6, b); E(6, -3, 4, 2.6, b);
-  if (!hid('banana') && o.banana) { S(g => { g.arc(-9, -18, 6, .3, 1.8); }, col('banana', '#F2D03A'), 3); }
-  if (o.baby && !hid('baby')) { C(9, -12, 5, b); C(9, -14, 3.5, '#F0C9A8'); C(8, -14.5, .8, '#2B2420'); C(10, -14.5, .8, '#2B2420'); }
-};
-SP.peacock = o => {
-  const blue = col('body', '#2E5FA8'), tail = col('tail', '#3F9A6A'), eye = col('eye', '#2E8A80');
-  if (o.fan) { for (let i = 0; i < 13; i++) { const a = Math.PI + .15 + i * (Math.PI - .3) / 12; L([4, -16, 4 + Math.cos(a) * 40, -16 + Math.sin(a) * 40], tail, 4); }
-    F(g => { g.arc(4, -16, 42, Math.PI, TAU); g.closePath(); }, 'rgba(63,154,106,.35)');
-    for (let i = 0; i < 9; i++) { const a = Math.PI + .3 + i * (Math.PI - .6) / 8; const x = 4 + Math.cos(a) * 36, y = -16 + Math.sin(a) * 36; if (!hid('e' + i)) { E(x, y, 4, 5, '#F2C230', a); E(x, y, 2.6, 3.2, col('e' + i, eye), a); C(x, y, 1.2, '#1F3F78'); } } }
-  else { F(g => { g.moveTo(6, -14); g.quadraticCurveTo(30, -12, 48, -2); g.lineTo(46, 2); g.quadraticCurveTo(26, -4, 4, -8); g.closePath(); }, tail); [[20, -9], [31, -5], [42, -1]].forEach(([x, y], i) => { if (!hid('e' + i)) { E(x, y, 3, 2, '#F2C230'); C(x, y, 1.4, col('e' + i, eye)); } }); }
-  L([-1, -8, -2, 0], '#B08A5A', 1.4); L([3, -8, 4, 0], '#B08A5A', 1.4);
-  E(0, -16, 8, 10, blue); E(2, -14, 4, 7, 'rgba(46,138,128,.6)');
-  S(g => { g.moveTo(-3, -22); g.quadraticCurveTo(-8, -30, -6, -36); }, blue, 4);
-  C(-6, -37, 4.3, blue); C(-7.5, -38, 1, '#fff'); P([-10, -37, -14, -36, -10, -35], '#C9A85A');
-  if (!hid('crest')) [[-9, -47], [-6, -48], [-3, -47]].forEach(([x, y]) => { L([-6, -41, x, y], blue, .8); C(x, y, 1.4, col('crest', blue)); });
-};
-SP.dog = o => {
-  const fur = col('fur', '#E9B26A');
-  E(2, 0, 14, 2.5, 'rgba(0,0,0,.12)');
-  S(g => { g.moveTo(12, -8); g.quadraticCurveTo(20, -12, 17, -22); }, fur, 3.4);
-  E(4, -12, 11, 11, fur); E(-1, -9, 5, 7, col('chest', '#FFF3E0'));
-  E(-3, -2, 3.5, 2.4, fur); E(5, -2, 3.5, 2.4, fur);
-  C(-4, -28, 10, fur);
-  if (!hid('ear')) { E(-12, -31, 3.5, 6, col('ear', '#B77A3E'), .4); E(3, -32, 3.5, 6, col('ear', '#B77A3E'), -.4); }
-  E(-9, -25, 5.5, 4.2, '#FFF3E0'); C(-13.5, -26, 1.8, '#2B2420'); C(-6.5, -30, 1.6, '#2B2420'); C(-1, -30, 1.6, '#2B2420');
-  if (!hid('tongue') && o.tongue) E(-9, -20.5, 2, 2.6, '#F28C9A');
-  if (!hid('collar')) { S(g => { g.moveTo(-10, -20); g.quadraticCurveTo(-4, -16, 3, -20); }, col('collar', '#2E8A80'), 2.4); C(-4, -16.5, 1.8, '#F2C230'); }
-};
-SP.pigeons = o => (o.p || []).forEach(([x, y, f], i) => { if (hid('p' + i)) return; const d = f ? -1 : 1, c = col('p' + i, '#8D94A0'); E(x, y, 5, 3.5, c); C(x - 4 * d, y - 3, 2.4, c); C(x - 4.6 * d, y - 3.4, .6, '#2B2420'); P([x - 6.2 * d, y - 3, x - 8 * d, y - 2.6, x - 6.2 * d, y - 2.2], '#E0A050'); E(x + 1 * d, y - 1, 3, 1.8, 'rgba(255,255,255,.25)'); L([x + 4 * d, y, x + 8 * d, y + 1], c, 2); });
-SP.parrot = o => { const c = col('body', '#3FAF5A'); L([-10, 0, 10, 0], '#8A5A3C', 2.4); S(g => { g.moveTo(2, -6); g.quadraticCurveTo(8, 4, 6, 12); }, col('tail', '#2E8A50'), 2.6); E(0, -10, 5, 9, c); C(-1, -20, 5, c); C(-3, -21, 1, '#2B2420'); P([-6, -20, -9, -18, -6, -17], col('beak', '#E0503A')); E(2, -10, 3, 6, col('wing', '#2E8A50')); if (!hid('ring')) L([-4, -16, 3, -16], col('ring', '#E8507A'), 1); };
-SP.deer = o => {
-  const b = col('body', '#C98A4A');
-  E(0, 0, 22, 3, 'rgba(0,0,0,.1)');
-  [-14, -8, 10, 16].forEach(x => R(x - 1.5, -26, 3, 26, b));
-  E(1, -30, 19, 10, b); E(1, -25, 14, 4, '#F2E3CC');
-  [[-8, -34], [-1, -36], [6, -33], [12, -36], [3, -29]].forEach(([x, y], i) => { if (!hid('s' + i)) C(x, y, 1.6, col('s' + i, '#FFF6E8')); });
-  S(g => { g.moveTo(-14, -34); g.quadraticCurveTo(-19, -40, -20, -46); }, b, 6);
-  E(-23, -47, 6, 4.4, b, .2); C(-23, -48, 1, '#2B2420'); C(-28, -46, 1.2, '#2B2420'); E(-18, -52, 2.5, 4.5, b, .5);
-  if (!hid('ant')) S(g => { g.moveTo(-21, -51); g.lineTo(-24, -62); g.lineTo(-29, -66); g.moveTo(-24, -62); g.lineTo(-21, -68); g.moveTo(-19, -51); g.lineTo(-15, -60); g.lineTo(-11, -64); }, col('ant', '#8A6A4A'), 1.5);
-  E(19, -33, 2.5, 4, '#FFF6E8');
-};
-SP.tiger = o => {
-  const b = col('fur', '#F29A38'), st = col('stripe', '#3A2A20');
-  E(2, 0, 32, 4, 'rgba(0,0,0,.12)');
-  S(g => { g.moveTo(26, -24); g.quadraticCurveTo(40, -24, 38, -40); }, b, 5); if (!hid('tailtip')) C(38, -41, 3, col('tailtip', '#3A2A20'));
-  [-18, -9, 12, 20].forEach(x => R(x - 4, -16, 8, 16, b, 3));
-  E(2, -22, 28, 13, b); E(0, -14, 18, 5, '#FFF1DE');
-  [[-8, -33], [2, -34], [12, -33], [20, -29], [-14, -30]].forEach(([x, y], i) => { if (!hid('st' + i)) S(g => { g.moveTo(x, y); g.quadraticCurveTo(x + 3, y + 6, x, y + 11); }, st, 2.4); });
-  C(-26, -30, 13, b); C(-35, -40, 4, b); C(-17, -41, 4, b); C(-35, -40, 2, '#F2C6BC'); C(-17, -41, 2, '#F2C6BC');
-  E(-26, -24, 9, 6, '#FFF1DE'); C(-30, -32, 1.8, '#2B2420'); C(-22, -32, 1.8, '#2B2420'); P([-28, -27, -24, -27, -26, -25], '#E88A8A');
-  if (!hid('brow')) { L([-29, -41, -27, -37], st, 1.6); L([-23, -41, -25, -37], st, 1.6); L([-26, -42, -26, -38], st, 1.6); }
-  L([-39, -28, -34, -27], st, 1.2); L([-13, -28, -18, -27], st, 1.2);
-};
-
-/* ---------- 交通工具 ---------- */
-SP.tuktuk = o => {
-  E(2, 2, 46, 5, 'rgba(0,0,0,.12)');
-  R(-36, -64, 70, 12, col('roof', '#2E7D4F'), [8, 8, 2, 2]);
-  F(g => { g.moveTo(-40, -4); g.lineTo(-40, -40); g.quadraticCurveTo(-38, -52, -26, -52); g.lineTo(26, -52); g.quadraticCurveTo(42, -48, 44, -24); g.lineTo(44, -4); g.closePath(); }, col('body', '#F2C230'));
-  R(18, -46, 18, 18, '#BFE3F0', [2, 8, 2, 2]); R(-32, -46, 40, 22, '#3B3330', 3);
-  if (!hid('stripe')) R(-40, -18, 84, 4, col('stripe', '#E8507A'));
-  [-24, 30].forEach((x, i) => { C(x, -2, 8, '#2B2420'); C(x, -2, 3, col('hub' + i, '#C9CED3')); });
-  if (!hid('light')) C(42, -22, 3, col('light', '#FFF3B0'));
-  if (!hid('flag')) { R(-2, -84, 1.6, 21, '#6F5A48'); P([-.5, -84, 12, -79, -.5, -74], col('flag', '#F28C28')); }
-  if (!hid('mirror')) { L([36, -48, 44, -56], '#3B3330', 1.2); E(45, -57, 3, 2, '#C9CED3'); }
-};
-SP.jeep = o => {
-  E(0, 2, 44, 5, 'rgba(0,0,0,.12)');
-  const b = col('body', '#2F7FA8');
-  if (!hid('spare')) { C(-44, -22, 9, '#2B2420'); C(-44, -22, 4, '#8A8F96'); }
-  R(-40, -32, 80, 22, b, 4); R(14, -40, 28, 10, b, [4, 6, 0, 0]);
-  R(-40, -14, 80, 4, 'rgba(0,0,0,.15)');
-  L([10, -32, 18, -56], '#3B3330', 2); L([10, -56, 18, -56], '#3B3330', 2);
-  R(-30, -42, 12, 10, '#5B4636', 2); R(-12, -42, 12, 10, '#5B4636', 2);
-  if (!hid('roll')) S(g => { g.moveTo(-36, -32); g.lineTo(-34, -58); g.lineTo(-2, -58); g.lineTo(0, -32); }, '#3B3330', 2.2);
-  [-24, 24].forEach(x => { C(x, -6, 10, '#2B2420'); C(x, -6, 4, '#C9CED3'); });
-  if (!hid('light')) C(40, -26, 3.2, col('light', '#FFF3B0'));
-  if (!hid('flag')) { L([-36, -58, -36, -74], '#6F5A48', 1.4); P([-36, -74, -24, -70, -36, -66], col('flag', '#E8507A')); }
-};
-SP.boat = o => {
-  const w = o.w || 60;
-  F(g => { g.moveTo(-w / 2 - 6, -12); g.quadraticCurveTo(0, 6, w / 2 + 6, -12); g.lineTo(w / 2, -12); g.lineTo(-w / 2, -12); g.closePath(); }, col('hull', '#8A5A3C'));
-  R(-w / 2 - 6, -14, w + 12, 3, col('rim', '#C2553E'));
-  if (!hid('canopy')) { L([-w / 4, -14, -w / 4, -32], '#6F5A48', 1.4); L([w / 4, -14, w / 4, -32], '#6F5A48', 1.4); F(g => { g.moveTo(-w / 4 - 6, -32); g.quadraticCurveTo(0, -42, w / 4 + 6, -32); g.closePath(); }, col('canopy', '#F2C230')); }
-  if (!hid('oar')) L([w / 2, -16, w / 2 + 14, 4], '#6F5A48', 2);
-  E(0, 2, w * .7, 2, 'rgba(255,255,255,.4)');
-};
-SP.train = o => {
-  const n = o.n || 2, b = col('body', '#2E5FA8');
-  // 車頭
-  F(g => { g.moveTo(0, -8); g.lineTo(0, -50); g.lineTo(46, -50); g.quadraticCurveTo(62, -48, 64, -30); g.lineTo(64, -8); g.closePath(); }, b);
-  R(0, -24, 64, 5, col('stripe', '#F2C230')); R(40, -44, 18, 14, '#BFE3F0', [2, 6, 2, 2]);
-  if (!hid('light')) C(61, -16, 3, col('light', '#FFF3B0'));
-  if (!hid('horn')) R(20, -56, 8, 6, '#3B3330', 2);
-  for (let c = 0; c < n; c++) { const x0 = -(c + 1) * 92; R(x0, -50, 88, 42, b, 3); R(x0, -24, 88, 5, col('stripe', '#F2C230')); R(x0 + 2, -54, 84, 4, '#1F3F78', 2);
-    for (let i = 0; i < 4; i++) { if (!hid('w' + c + i)) R(x0 + 8 + i * 20, -44, 14, 12, col('w' + c + i, '#BFE3F0'), 2); }
-    [x0 + 14, x0 + 74].forEach(x => { C(x, -6, 5, '#2B2420'); }); L([x0 + 88, -16, x0 + 92, -16], '#3B3330', 2); }
-  C(14, -6, 5, '#2B2420'); C(50, -6, 5, '#2B2420');
-};
-SP.cart = o => { // 手推車＋貨（香蕉、椰子）
-  R(-30, -24, 60, 14, col('cart', '#B57A45'), 3); C(-20, -6, 6, '#3F3A36'); C(20, -6, 6, '#3F3A36'); L([30, -18, 44, -8], '#8A5A3C', 2.4);
-  (o.g || ['#F2D03A', '#F2D03A', '#7FBF5E', '#F2D03A', '#E8507A']).forEach((c, i) => { if (!hid('g' + i)) E(-22 + i * 11, -28, 6, 5, col('g' + i, c)); });
-};
-
-/* ---------- 攤子、器物 ---------- */
-SP.chai = o => {
-  if (!hid('awning')) { P([-37, -55, 37, -55, 31, -65, -31, -65], col('awning', '#E8A33D')); for (let i = 0; i < 4; i++) P([-25 + i * 16, -65, -17 + i * 16, -65, -19 + i * 16, -55, -27 + i * 16, -55], '#fff'); }
-  R(-31, -55, 3, 28, '#9C6A3C'); R(28, -55, 3, 28, '#9C6A3C');
-  R(-35, -29, 70, 22, col('cart', '#B57A45'), 3); R(-35, -29, 70, 3, '#9C6A3C');
-  C(-27, -5, 5, '#3F3A36'); C(27, -5, 5, '#3F3A36');
-  if (!hid('kettle')) { E(-19, -36, 9, 7, col('kettle', '#C9CED3')); R(-23, -46, 8, 4, col('kettle', '#C9CED3')); L([-11, -38, -5, -44], col('kettle', '#C9CED3'), 2); if (!hid('steam')) S(g => { g.moveTo(-21, -49); g.quadraticCurveTo(-24, -54, -20, -58); }, 'rgba(255,255,255,.85)', 1); }
-  [-3, 7, 17].forEach((x, i) => { if (!hid('cup' + i)) { P([x - 3.5, -37, x + 3.5, -37, x + 2.5, -29, x - 2.5, -29], '#FFF8EE'); R(x - 3, -37, 6, 2, col('cup' + i, '#C98A4B')); } });
-  if (!hid('sign')) { R(-10, -52, 20, 9, '#FFF3DA', 2); C(-4, -47.5, 2.2, '#C98A4B'); L([0, -48, 6, -48], '#C98A4B', 1.4); }
-};
-SP.fruit = o => {
-  if (!hid('umb')) { L([0, -30, 0, -70], '#6F5A48', 1.6); F(g => { g.moveTo(-34, -66); g.quadraticCurveTo(0, -94, 34, -66); g.closePath(); }, col('umb', '#2FA39A')); for (let i = -3; i <= 3; i++) L([0, -80, i * 11, -66], 'rgba(255,255,255,.5)', 1); }
-  R(-32, -30, 64, 22, col('cart', '#B57A45'), 3); C(-22, -6, 6, '#3F3A36'); C(22, -6, 6, '#3F3A36');
-  const cs = o.g || ['#F7B32B', '#F7B32B', '#E8507A', '#7FBF5E', '#F7B32B', '#F28C28', '#E8507A'];
-  cs.forEach((c, i) => { const x = -26 + (i % 4) * 16 + (i >= 4 ? 8 : 0), y = i >= 4 ? -40 : -33; if (!hid('g' + i)) { E(x, y, 6.5, 5.5, col('g' + i, c)); C(x - 2, y - 2, 1.4, 'rgba(255,255,255,.45)'); } });
-  if (!hid('sign')) { R(-12, -24, 24, 9, '#FFF3DA', 2); C(-5, -19.5, 2.6, '#F7B32B'); C(4, -19.5, 2.6, '#F7B32B'); }
-};
-SP.spice = o => {
-  R(-62, -22, 124, 6, col('table', '#9C6A3C')); R(-58, -16, 4, 16, '#8A5A3C'); R(54, -16, 4, 16, '#8A5A3C');
-  const cs = o.g || ['#E0503A', '#F2C230', '#F28C28', '#7FBF5E', '#8A4B3A'];
-  cs.forEach((c, i) => { const x = -48 + i * 24; P([x - 10, -22, x + 10, -22, x + 8, -40, x - 8, -40], '#D9B98A'); R(x - 9, -42, 18, 3, '#C9A472', 1); if (!hid('g' + i)) F(g => { g.moveTo(x - 8, -41); g.quadraticCurveTo(x, -52, x + 8, -41); g.closePath(); }, col('g' + i, c)); });
-  if (!hid('scoop')) { E(-38, -52, 4, 2, '#C9CED3', .3); L([-34, -50, -28, -44], '#C9CED3', 1.6); }
-  if (!hid('awning')) { P([-66, -78, 66, -78, 70, -64, -70, -64], col('awning', '#C2457E')); for (let i = 0; i < 8; i++) C(-61 + i * 17.5, -63, 2.2, '#F5B82E'); }
-};
-SP.cloths = o => { // 曬布／掛地毯
-  const n = (o.cs || []).length, w = o.cw || 30, gap = 6, tw = n * (w + gap) - gap;
-  L([-tw / 2 - 8, -o.ht || -70, tw / 2 + 8, -o.ht || -70], '#6F5A48', 1.4); R(-tw / 2 - 10, -(o.ht || 70), 3, o.ht || 70, '#8A6A4A'); R(tw / 2 + 7, -(o.ht || 70), 3, o.ht || 70, '#8A6A4A');
-  o.cs.forEach((c, i) => { const x = -tw / 2 + i * (w + gap), y = -(o.ht || 70) + 2, h = o.ch || 44; if (hid('c' + i)) return; R(x, y, w, h, col('c' + i, c), 2); R(x + 3, y + 3, w - 6, h - 6, 'rgba(255,255,255,.22)', 2);
-    const pc = col('p' + i, o.pc ? o.pc[i] : '#FFF3DA'); if (!hid('p' + i)) { C(x + w / 2, y + h / 2, w * .18, pc); for (let k = 0; k < 4; k++) C(x + w / 2 + Math.cos(k * Math.PI / 2) * w * .3, y + h / 2 + Math.sin(k * Math.PI / 2) * w * .3, 1.8, pc); }
-    if (o.fringe) for (let k = 0; k < 5; k++) L([x + 3 + k * (w - 6) / 4, y + h, x + 3 + k * (w - 6) / 4, y + h + 4], '#E9D6A8', 1); });
-};
-SP.lamp = o => { R(-1.5, -60, 3, 60, '#3B3330'); R(-5, -2, 10, 2, '#3B3330'); S(g => { g.moveTo(0, -58); g.quadraticCurveTo(8, -66, 14, -60); }, '#3B3330', 2); if (!hid('glass')) { P([10, -60, 18, -60, 17, -50, 11, -50], col('glass', '#FFE08A')); if (o.lit) C(14, -54, 10, 'rgba(255,224,138,.3)'); } if (!hid('top')) P([9, -62, 19, -62, 14, -67], '#3B3330'); };
-SP.lantern = o => { L([0, -10, 0, 0], '#6F5A48', 1); E(0, 8, 7, 9, col('c', o.c || '#E8507A')); R(-4, -1, 8, 2, '#C9A85A'); R(-4, 16, 8, 2, '#C9A85A'); if (!hid('tassel')) L([0, 18, 0, 24], '#F5B82E', 1.2); if (o.lit) C(0, 8, 13, 'rgba(255,200,120,.28)'); };
-SP.bunting = o => { const w = o.w || 200, n = o.n || 10, cs = o.cs || ['#E8507A', '#F2C230', '#2FA39A', '#F28C28', '#5B4FA0']; S(g => { g.moveTo(0, 0); g.quadraticCurveTo(w / 2, 20, w, 0); }, '#8A7A6A', .8);
-  for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = w * t, y = 20 * 2 * t * (1 - t) * .5 * 2; if (!hid('b' + i)) P([x - 6, y, x + 6, y, x, y + 11], col('b' + i, cs[i % cs.length])); } };
-SP.mflag = o => { R(-1.2, -86, 2.6, 86, '#9A9A9A'); C(0, -87, 2, '#C9A85A'); if (hid('flag')) return; const x = 1.5, y = -86, w = 36, h = 24; R(x, y, w, h / 3, '#FF9933'); R(x, y + h / 3, w, h / 3, '#FFFFFF'); R(x, y + h * 2 / 3, w, h / 3, '#138808'); if (!hid('chakra')) { S(g => { g.arc(x + w / 2, y + h / 2, 3.4, 0, TAU); }, '#000080', 1); C(x + w / 2, y + h / 2, .8, '#000080'); } };
-SP.pennant = o => { R(-1, -40, 2, 40, '#6F5A48'); if (!hid('flag')) P([1, -40, 16, -35, 1, -30], col('flag', '#F28C28')); };
-SP.bench = o => { R(-24, -14, 48, 4, col('wood', '#B57A45'), 1); if (!hid('back')) { R(-24, -26, 48, 4, col('wood', '#B57A45'), 1); R(-22, -26, 3, 14, '#3B3330'); R(19, -26, 3, 14, '#3B3330'); } R(-22, -10, 3, 10, '#3B3330'); R(19, -10, 3, 10, '#3B3330'); };
-SP.rangoli = o => { G.save(); G.scale(1, .45); const pc = col('petal', '#E8507A'), rc = col('ring', '#F7A21B'); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; if (!hid('p' + i)) E(Math.cos(a) * 18, Math.sin(a) * 18, 8, 4.5, col('p' + i, pc), a); } C(0, 0, 12, rc); C(0, 0, 7, col('mid', '#FFF3DA')); if (!hid('dot')) C(0, 0, 3.5, col('dot', '#2E8A80')); G.restore(); };
-SP.diyas = o => (o.p || [[0, 0]]).forEach(([x, y], i) => { F(g => { g.moveTo(x - 6, y - 4); g.quadraticCurveTo(x, y + 3, x + 6, y - 4); g.closePath(); }, '#C8653B'); if (!hid('f' + i)) { C(x, y - 8, 6, 'rgba(255,200,90,.3)'); F(g => { g.moveTo(x, y - 12); g.quadraticCurveTo(x + 3, y - 6, x, y - 4); g.quadraticCurveTo(x - 3, y - 6, x, y - 12); }, col('f' + i, '#FFB52E')); } });
-SP.fountain = o => { E(0, -6, 30, 7, '#D8CFC0'); E(0, -8, 26, 5, col('water', '#8CCFE0')); R(-3, -22, 6, 14, '#D8CFC0'); E(0, -22, 9, 3, '#D8CFC0'); if (!hid('jet')) { S(g => { g.moveTo(0, -24); g.quadraticCurveTo(-8, -40, -16, -12); g.moveTo(0, -24); g.quadraticCurveTo(8, -40, 16, -12); g.moveTo(0, -24); g.lineTo(0, -38); }, '#DDF3FA', 1.6); } };
-SP.pots = o => (o.p || [[0, 0]]).forEach(([x, y, r = 8], i) => { if (hid('p' + i)) return; const c = col('p' + i, o.c || '#B8622E'); E(x, y - r, r, r * .95, c); R(x - r * .45, y - r * 2 - 1, r * .9, 3, c); C(x - r * .35, y - r * 1.2, r * .25, 'rgba(255,255,255,.2)'); if (o.band) R(x - r * .9, y - r * 1.1, r * 1.8, 2, col('band' + i, o.band)); });
-SP.cups = o => (o.p || [[0, 0]]).forEach(([x, y], i) => { if (hid('c' + i)) return; P([x - 4, y - 9, x + 4, y - 9, x + 3, y, x - 3, y], col('c' + i, '#B8622E')); E(x, y - 9, 4, 1.4, col('in' + i, '#FFF8EE')); });
-SP.tandoor = o => { F(g => { g.moveTo(-22, 0); g.quadraticCurveTo(-26, -30, -14, -38); g.lineTo(14, -38); g.quadraticCurveTo(26, -30, 22, 0); g.closePath(); }, col('oven', '#C8653B')); E(0, -38, 14, 4, '#5B3A2A'); if (!hid('fire')) C(0, -39, 6, 'rgba(255,150,60,.55)'); R(-22, -14, 44, 3, 'rgba(0,0,0,.1)'); (o.naan || [-34, 32]).forEach((x, i) => { if (!hid('n' + i)) { E(x, -24, 8, 11, col('n' + i, '#F6E2B8'), .2); C(x - 2, -27, 1.4, '#C9954E'); C(x + 2, -21, 1.4, '#C9954E'); } }); };
-SP.chess = o => { G.save(); G.transform(1, 0, -.35, .5, 0, 0); for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) R(-60 + c * 20, -120 + r * 20, 20, 20, (r + c) % 2 ? '#3B3330' : '#FFF3DA'); G.restore();
-  (o.pc || []).forEach(([x, y, w, t], i) => { if (hid('pc' + i)) return; const c = col('pc' + i, w ? '#FFF8EE' : '#2B2420'), e = w ? '#C9B89A' : '#000'; E(x, y, 5, 2, e); P([x - 4, y, x + 4, y, x + 2.5, y - 10, x - 2.5, y - 10], c); if (t === 'k') { C(x, y - 12, 3, c); L([x, y - 15, x, y - 19], c, 1.6); L([x - 2, y - 17, x + 2, y - 17], c, 1.6); } else if (t === 'h') { P([x - 3, y - 10, x + 4, y - 10, x + 4, y - 17, x - 4, y - 14], c); } else C(x, y - 12, 3.4, c); }); };
-SP.wickets = o => { for (let i = 0; i < 3; i++) R(-6 + i * 5, -26, 2.2, 26, col('w', '#F2E3C4')); if (!hid('bail')) R(-7, -28, 14, 2, col('bail', '#F2E3C4')); };
-SP.bat = o => { G.save(); G.rotate(-.5); R(-3, -36, 6, 24, col('bat', '#E9C98E'), 2); R(-1.2, -46, 2.4, 11, '#5B4636'); G.restore(); if (!hid('ball')) C(16, -3, 3.6, col('ball', '#C2353A')); };
-SP.mats = o => (o.cs || ['#E8507A', '#2FA39A', '#F2C230']).forEach((c, i) => { if (hid('m' + i)) return; G.save(); G.translate(i * 46, 0); G.transform(1, 0, -.4, .45, 0, 0); R(-14, -60, 28, 60, col('m' + i, c), 3); R(-14, -60, 28, 6, 'rgba(255,255,255,.3)', 2); G.restore(); });
-SP.cannon = o => { if (!hid('balls')) [[-30, -4], [-22, -4], [-26, -11]].forEach(([x, y]) => C(x, y, 4, '#4A4A52')); G.save(); G.rotate(-.18); R(-6, -24, 56, 13, col('barrel', '#6B6E78'), 6); R(46, -26, 6, 17, '#55585F', 2); G.restore(); C(6, -8, 10, '#8A5A3C'); C(6, -8, 3.5, '#5B3A2A'); for (let i = 0; i < 6; i++) L([6, -8, 6 + Math.cos(i * 1.05) * 9, -8 + Math.sin(i * 1.05) * 9], '#5B3A2A', 1.4); };
-SP.basket = o => { F(g => { g.moveTo(-14, -16); g.lineTo(14, -16); g.lineTo(10, 0); g.lineTo(-10, 0); g.closePath(); }, col('b', '#C99A5A')); for (let i = 0; i < 3; i++) L([-12 + i, -12 + i * 4, 12 - i, -12 + i * 4], '#A97A3A', 1); if (!hid('leaf')) [[-6, -18], [0, -20], [6, -18]].forEach(([x, y]) => E(x, y, 4, 2.4, col('leaf', '#4E9F5E'))); };
-SP.marigoldarch = o => { const w = o.w || 120, h = o.ht || 110; for (let i = 0; i <= 26; i++) { const a = Math.PI + i * Math.PI / 26, x = Math.cos(a) * w / 2, y = -h + 36 + Math.sin(a) * 40; marigold(x, y, 4, (i % 3 === 1) ? col('m1', '#E8507A') : col('m0', '#F7A21B')); }
-  for (let y = -h + 36; y < 0; y += 8) { marigold(-w / 2, y, 4, col('m0', '#F7A21B')); marigold(w / 2, y, 4, col('m0', '#F7A21B')); }
-  if (!hid('bell')) { L([0, -h - 4, 0, -h + 10], '#8A6A4A', 1); C(0, -h + 13, 4, col('bell', '#E3B23C')); } };
-SP.stall = o => { // 一般小攤：棚子＋架上商品
-  const w = o.w || 70; if (!hid('awn')) { R(-w / 2 - 4, -66, w + 8, 10, col('awn', '#2FA39A')); for (let x = -w / 2; x < w / 2; x += 12) R(x, -66, 6, 10, 'rgba(255,255,255,.55)'); for (let x = -w / 2; x <= w / 2; x += 12) C(x + 3, -55, 3, col('awn', '#2FA39A')); }
-  R(-w / 2, -56, 3, 56, '#8A6A4A'); R(w / 2 - 3, -56, 3, 56, '#8A6A4A'); R(-w / 2, -24, w, 18, col('table', '#B57A45'), 2);
-  (o.g || []).forEach(([t, c], i) => { if (hid('g' + i)) return; const x = -w / 2 + 10 + i * ((w - 20) / Math.max(1, o.g.length - 1)), cc = col('g' + i, c);
-    if (t === 'pot') { E(x, -30, 6, 6, cc); R(x - 3, -37, 6, 2, cc); } else if (t === 'ring') { S(g => g.arc(x, -32, 5, 0, TAU), cc, 2.4); S(g => g.arc(x, -35, 5, 0, TAU), cc, 2.4); } else if (t === 'ball') { C(x - 4, -28, 4, cc); C(x + 4, -28, 4, cc); C(x, -34, 4, cc); } else if (t === 'jar') { R(x - 5, -38, 10, 14, cc, 3); R(x - 4, -40, 8, 3, '#8A6A4A'); } else if (t === 'cloth') { R(x - 7, -36, 14, 12, cc, 2); L([x - 7, -32, x + 7, -32], 'rgba(255,255,255,.5)', 1); } });
-};
-SP.memorial = o => { R(-50, -10, 100, 10, '#9A9488'); R(-30, -18, 60, 8, col('stone', '#3B3735')); if (!hid('flame')) { C(0, -24, 6, 'rgba(255,170,70,.35)'); F(g => { g.moveTo(0, -34); g.quadraticCurveTo(5, -24, 0, -19); g.quadraticCurveTo(-5, -24, 0, -34); }, col('flame', '#FFA531')); } (o.fl || [-22, -12, 12, 22]).forEach((x, i) => { if (!hid('fl' + i)) marigold(x, -20, 3.2, col('fl' + i, '#F7A21B')); }); };
-SP.mirrorwall = o => { // 鏡宮牆：拱形龕＋鏡片花紋
-  R(-180, -232, 360, 232, col('wall', '#F3E6CF'));
-  const cols = [-130, -65, 0, 65, 130];
-  cols.forEach((x, i) => { parch(x - 26, -30, 52, 150, col('n' + i, '#E2CDA8')); parch(x - 20, -34, 40, 136, '#F8EEDB');
-    for (let r = 0; r < 5; r++) for (let c = -1; c <= 1; c++) { const k = `d${i}${r}${c + 1}`; if (hid(k)) continue; const cx = x + c * 11, cy = -60 - r * 20; P([cx, cy - 5, cx + 4, cy, cx, cy + 5, cx - 4, cy], col(k, (r + c) % 2 ? '#9FC9D9' : '#E3B23C')); } });
-  R(-180, -30, 360, 30, '#D9C3A0'); for (let x = -170; x < 180; x += 20) C(x, -15, 4, col('band', '#C2457E'));
-};
-SP.houses = o => { // 一排房子
-  const w = o.w || 60, cs = o.cs || ['#E98C86', '#F2C27A', '#8FC9C2', '#E8A3C0', '#C9B6E4', '#F2D07A'];
-  (o.n ? [...Array(o.n)].map((_, i) => i) : [0, 1, 2]).forEach(i => { const x = -((o.n || 3) * w) / 2 + i * w, h = (o.hs || [90, 110, 80, 100, 95, 105])[i % 6], c = col('h' + i, cs[i % cs.length]);
-    R(x, -h, w, h, c); R(x, -h - 4, w, 4, 'rgba(0,0,0,.08)'); for (let k = 0; k < w; k += 8) R(x + k + 1, -h - 8, 5, 4, c);
-    for (let f = 0; f < 2; f++) for (let j = 0; j < 2; j++) { const wx = x + 10 + j * (w - 30), wy = -h + 14 + f * 32, key = `w${i}${f}${j}`; arch(wx, wy + 18, 10, 18, '#FFF3E6'); if (!hid(key)) arch(wx + 1.5, wy + 17, 7, 15, col(key, '#2E8A80')); }
-    if (!hid('bal' + i)) { R(x + 6, -h + 56, w - 12, 3, '#FFF3E6'); for (let k = x + 8; k < x + w - 6; k += 5) R(k, -h + 49, 1.4, 7, '#FFF3E6'); }
-    if (o.awn && !hid('aw' + i)) { P([x + 4, -30, x + w - 4, -30, x + w, -20, x, -20], col('aw' + i, ['#2FA39A', '#E8507A', '#F2C230', '#5B4FA0'][i % 4])); R(x + 12, -20, w - 24, 20, '#5B4636'); }
-    else if (!o.awn) arch(x + w / 2 - 8, 0, 16, 26, col('door' + i, '#7A4A34')); });
-};
-
+/* ---------- 遠景 ---------- */
+SP.alps = o => { const w = o.w || 360, h = o.ht || 70, c = col('mt', o.c || '#8A9CB8'), n = o.n || 5; // 北阿爾卑斯的雪山
+  F(g => { g.moveTo(-w / 2, 0); for (let i = 0; i <= n * 2; i++) { const x = -w / 2 + i * w / (n * 2), y = i % 2 ? -h * (.7 + ((i * 37) % 30) / 100) : -h * (.25 + ((i * 53) % 20) / 100); g.lineTo(x, y); } g.lineTo(w / 2, 0); g.closePath(); }, c);
+  if (!hid('snow')) for (let i = 1; i <= n * 2; i += 2) { const x = -w / 2 + i * w / (n * 2), y = -h * (.7 + ((i * 37) % 30) / 100), d = w / (n * 2) * .45; if (hid('sn' + i)) continue; P([x, y, x + d, y + h * .2, x + d * .3, y + h * .14, x, y + h * .22, x - d * .4, y + h * .13, x - d, y + h * .2], col('sn' + i, '#FFFFFF')); } };
+SP.hills = o => { const w = o.w || 360, h = o.ht || 40, c = col('hill', o.c || '#6E9A6A'); F(g => { g.moveTo(-w / 2, 0); g.bezierCurveTo(-w * .3, -h, -w * .1, -h * 1.2, 0, -h * .6); g.bezierCurveTo(w * .15, -h * .2, w * .3, -h * 1.1, w / 2, -h * .4); g.lineTo(w / 2, 0); g.closePath(); }, c);
+  if (o.sugi) for (let i = 0; i < 14; i++) { const x = -w / 2 + 10 + i * (w - 20) / 13, y = -h * .35 - ((i * 29) % 12); if (!hid('t' + i)) P([x, y - 18, x + 5, y, x - 5, y], col('t' + i, '#24402C')); } };
 /* ---------- 建築（底部中間為原點） ---------- */
-SP.hawa = o => {
-  const pink = col('wall', '#E98C86'), pinkD = '#D06F6A', trim = '#FFF3E6', win = '#8A3B47';
-  [[-87, -52, 174, 52, 9, 2], [-71, -78, 142, 26, 7, 1], [-55, -98, 110, 20, 5, 1], [-37, -114, 74, 16, 3, 1]].forEach(([x, y, w, h, n, rows], ti) => {
-    R(x, y, w, h, pink); R(x, y, w, 3, pinkD);
-    for (let i = 0; i <= n; i++) { const cx = x + 6 + i * (w - 12) / n; if (hid('t' + ti + i)) continue; F(g => g.arc(cx, y, 4.5, Math.PI, 0), col('t' + ti + i, trim)); R(cx - .6, y - 8, 1.2, 4, trim); }
-    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
-      const cw = (w - 12) / n, wx = x + 6 + i * cw + cw / 2, wy = y + 9 + r * 20, ww = Math.min(9, cw - 5), wh = 11, key = 'w' + ti + r + i;
-      if (ti === 0 && r === 1 && i === 4) continue;
-      R(wx - ww / 2 - 1.5, wy - 1.5, ww + 3, wh + 3, trim, [ww / 2 + 1.5, ww / 2 + 1.5, 1, 1]);
-      if (!hid(key)) R(wx - ww / 2, wy, ww, wh, col(key, o.glow ? '#FFD27A' : win), [ww / 2, ww / 2, 0, 0]);
-    }
-  });
-  arch(-13, 0, 26, 28, trim); arch(-10, 0, 20, 25, col('door', '#7A3440'));
-  if (o.flag && !hid('flag')) { R(-.8, -142, 1.6, 26, '#8A6A4A'); P([.8, -142, 14, -137, .8, -132], col('flag', '#F28C28')); }
+SP.gassho = o => { // 合掌屋：陡陡的茅草屋頂
+  const w = o.w || 80, h = o.ht || 70, rc = col('roof', '#8A6E4A'), wall = '#4E3A28';
+  R(-w * .42, -h * .32, w * .84, h * .32, wall); R(-w * .42, -h * .32, w * .84, 3, '#3A2A1C');
+  [[-w * .32], [-w * .12], [w * .08], [w * .26]].forEach(([x], i) => { if (!hid('w' + i)) { R(x, -h * .26, w * .12, h * .14, col('w' + i, o.lit ? '#FFD890' : '#F4E8CC')); L([x + w * .06, -h * .26, x + w * .06, -h * .12], wall, 1); } });
+  if (!hid('door')) R(-w * .06, -h * .2, w * .12, h * .2, col('door', '#2A1E14'));
+  P([0, -h * 1.05, w * .58, -h * .3, -w * .58, -h * .3], rc);
+  P([0, -h * 1.05, -w * .58, -h * .3, -w * .4, -h * .3], 'rgba(255,255,255,.12)');
+  for (let k = 1; k < 6; k++) { const y = -h * 1.05 + k * h * .75 / 6, xx = k / 6 * w * .58; L([-xx, y, xx, y], 'rgba(60,40,20,.35)', 1); }
+  if (!hid('gw')) { R(-w * .08, -h * .7, w * .16, h * .12, col('gw', o.lit ? '#FFD890' : '#F4E8CC')); L([0, -h * .7, 0, -h * .58], wall, 1); }
+  R(-w * .06, -h * 1.08, w * .12, 5, '#5A4430');
+  if (o.kaki && !hid('kaki')) { L([w * .3, -h * .32, w * .3, -h * .1], '#6A4A2A', 1); for (let i = 0; i < 4; i++) C(w * .3, -h * .3 + i * 5, 2.2, col('kaki', '#E8802A')); } };
+SP.machiya = o => { // 高山的町家：深色木格子、暖簾、杉玉、紅燈籠
+  const w = o.w || 90, h = o.ht || 64, wd = col('wood', '#4A2E1C');
+  R(-w / 2, -h, w, h, wd); R(-w / 2 + 4, -h + 8, w - 8, h * .3, '#5E3A24'); for (let x = -w / 2 + 6; x < w / 2 - 6; x += 3.4) R(x, -h + 9, 1.2, h * .3 - 2, '#3A2414');
+  if (!hid('win2')) R(-w / 2 + 8, -h + 11, w * .35, h * .22, col('win2', o.lit ? '#FFD890' : '#F4E8CC'));
+  P([-w / 2 - 6, -h * .6, w / 2 + 6, -h * .6, w / 2, -h * .52, -w / 2, -h * .52], '#2A1E16');
+  P([-w / 2 - 6, -h - 2, w / 2 + 6, -h - 2, w / 2, -h - 10, -w / 2, -h - 10], col('roof', '#3A3A40'));
+  R(-w / 2 + 4, -h * .5, w - 8, h * .5, '#6A4428'); for (let x = -w / 2 + 6; x < w / 2 - 6; x += 2.6) R(x, -h * .48, 1, h * .48, '#4A2E1A');
+  if (!hid('noren')) { const nc = col('noren', '#2E3E6E'); R(-12, -h * .5, 24, h * .26, nc); L([-4, -h * .5, -4, -h * .24], '#1E1610', 1); L([4, -h * .5, 4, -h * .24], '#1E1610', 1); if (!hid('mon')) C(0, -h * .4, 3, '#F4F0E6'); }
+  if (!hid('sugi')) { const sx = -w / 2 + 12, sy = -h * .36; L([sx, -h * .52, sx, sy - 6], '#2A1E16', 1); C(sx, sy, 7, col('sugi', '#5A6A2E')); C(sx - 2, sy - 2, 3.4, 'rgba(255,255,255,.12)'); }
+  if (!hid('lan')) { const lx = w / 2 - 12, ly = -h * .4; L([lx, -h * .52, lx, ly - 6], '#2A1E16', 1); E(lx, ly, 4.4, 6, col('lan', '#D8402E')); R(lx - 3, ly - 6.5, 6, 1.6, '#1E1610'); R(lx - 3, ly + 5, 6, 1.6, '#1E1610'); if (o.lit) C(lx, ly, 11, 'rgba(255,170,100,.3)'); }
+  if (o.sign && !hid('sign')) { R(-w / 2 + 6, -h - 22, 26, 11, '#2A1E16'); R(-w / 2 + 8, -h - 20, 22, 7, col('sign', '#C8A24A')); } };
+SP.chaya = o => { // 東茶屋街的茶屋：二樓細細的紅褐色木虫籠格子
+  const w = o.w || 100, h = o.ht || 76, wc = col('wood', '#8A3A22');
+  R(-w / 2, -h, w, h, '#3A2418');
+  R(-w / 2 + 3, -h + 6, w - 6, h * .34, wc); for (let x = -w / 2 + 4; x < w / 2 - 4; x += 2.2) R(x, -h + 6, .9, h * .34, 'rgba(40,16,8,.55)');
+  if (!hid('sudare')) R(w * .1, -h + 7, w * .3, h * .2, col('sudare', '#C8A878'));
+  P([-w / 2 - 7, -h * .56, w / 2 + 7, -h * .56, w / 2, -h * .5, -w / 2, -h * .5], '#2A2A30');
+  P([-w / 2 - 7, -h - 1, w / 2 + 7, -h - 1, w / 2, -h - 10, -w / 2, -h - 10], col('roof', '#3A3A40'));
+  R(-w / 2 + 3, -h * .48, w - 6, h * .48, wc); for (let x = -w / 2 + 4; x < w / 2 - 4; x += 2.2) R(x, -h * .48, .9, h * .48, 'rgba(40,16,8,.55)');
+  if (!hid('door')) { R(-10, -h * .42, 20, h * .42, '#F4E8CC'); L([0, -h * .42, 0, 0], '#6A4428', 1); if (!hid('noren')) R(-12, -h * .42, 24, h * .16, col('noren', '#4E2E5E')); }
+  if (!hid('lamp')) { const lx = -w / 2 + 14; R(lx - 4, -h * .42, 8, 10, col('lamp', o.lit ? '#FFE0A0' : '#F4ECD8')); R(lx - 5, -h * .44, 10, 2, '#2A1E16'); if (o.lit) C(lx, -h * .37, 12, 'rgba(255,200,120,.3)'); } };
+SP.castle = o => { // 金澤城：石垣、白牆、鉛瓦屋頂（綠灰色）
+  const w = o.w || 120, rc = col('roof', '#7A9AA2');
+  P([-w / 2 - 8, 0, -w / 2, -24, w / 2, -24, w / 2 + 8, 0], col('stone', '#9A9488')); for (let r = 0; r < 3; r++) L([-w / 2 - 6 + r * 2.6, -6 - r * 6, w / 2 + 6 - r * 2.6, -6 - r * 6], 'rgba(70,66,60,.4)', 1);
+  R(-w * .42, -56, w * .84, 32, '#F6F2EA'); R(-w * .42, -36, w * .84, 12, '#3A3E44'); for (let x = -w * .42; x < w * .42; x += 6) L([x, -36, x + 6, -24], 'rgba(240,240,236,.7)', .8);
+  [-.3, -.1, .1, .3].forEach((u, i) => { if (!hid('w' + i)) R(u * w - 4, -52, 8, 9, col('w' + i, '#3A3430')); });
+  P([-w / 2 - 6, -54, w / 2 + 6, -54, w * .38, -66, -w * .38, -66], rc);
+  R(-w * .28, -90, w * .56, 24, '#F6F2EA'); [-.15, .05].forEach((u, i) => { if (!hid('u' + i)) R(u * w, -84, 8, 8, col('u' + i, '#3A3430')); });
+  if (!hid('hafu')) P([-10, -66, 0, -76, 10, -66], rc);
+  P([-w * .38, -88, w * .38, -88, w * .2, -102, -w * .2, -102], rc); R(-w * .2, -104, w * .4, 3, '#5A6A72');
+  if (!hid('shachi')) [-w * .2, w * .2].forEach(x => { E(x, -108, 2.4, 4, col('shachi', '#E8C04A')); P([x - 2, -111, x, -116, x + 2, -111], col('shachi', '#E8C04A')); }); };
+SP.torii = o => { const w = o.w || 60, h = o.ht || 64, c = col('red', '#D23C2A');
+  R(-w / 2 + 2, -h + 8, 6, h - 8, c); R(w / 2 - 8, -h + 8, 6, h - 8, c); R(-w / 2, -8, 10, 8, '#2A2420'); R(w / 2 - 10, -8, 10, 8, '#2A2420');
+  R(-w / 2 - 4, -h + 18, w + 8, 4, c); R(-w / 2 - 6, -h + 6, w + 12, 5, c);
+  F(g => { g.moveTo(-w / 2 - 12, -h - 2); g.quadraticCurveTo(0, -h + 4, w / 2 + 12, -h - 2); g.lineTo(w / 2 + 10, -h + 6); g.quadraticCurveTo(0, -h + 9, -w / 2 - 10, -h + 6); g.closePath(); }, '#2A2420');
+  if (!hid('gaku')) { R(-4, -h + 6, 8, 13, '#2A2420'); R(-3, -h + 7, 6, 11, col('gaku', '#D8B04A')); }
+  if (o.shime && !hid('shime')) { F(g => { g.moveTo(-w / 2 + 8, -h + 26); g.quadraticCurveTo(0, -h + 34, w / 2 - 8, -h + 26); g.lineTo(w / 2 - 8, -h + 29); g.quadraticCurveTo(0, -h + 37, -w / 2 + 8, -h + 29); g.closePath(); }, '#C8A85A');
+    [-.5, 0, .5].forEach((u, i) => { if (!hid('sd' + i)) P([u * w * .5 - 2, -h + 31, u * w * .5 + 2, -h + 31, u * w * .5 + 2, -h + 40, u * w * .5 - 2, -h + 40], '#FFFFFF'); }); } };
+SP.shrine = o => { // 神社的拜殿：屋頂、鈴、賽錢箱
+  const w = o.w || 90; R(-w / 2, -40, w, 40, '#E8DCC2'); R(-w / 2, -40, w, 4, '#6A4428'); [-w / 2, -w / 6, w / 6 - 5, w / 2 - 5].forEach(x => R(x, -40, 5, 40, col('post', '#C8392A')));
+  F(g => { g.moveTo(-w / 2 - 18, -36); g.quadraticCurveTo(-w / 2, -44, -w * .3, -62); g.lineTo(w * .3, -62); g.quadraticCurveTo(w / 2, -44, w / 2 + 18, -36); g.closePath(); }, col('roof', '#4A5A4E'));
+  R(-w * .32, -66, w * .64, 5, '#3A4A3E'); if (!hid('chigi')) { L([-w * .3, -66, -w * .36, -78], '#3A4A3E', 3); L([w * .3, -66, w * .36, -78], '#3A4A3E', 3); }
+  if (!hid('bell')) { L([0, -40, 0, -24], col('rope', '#E8402E'), 3.4); C(0, -37, 5.4, col('bell', '#D8B04A')); }
+  if (!hid('box')) { R(-14, -12, 28, 12, '#6A4428'); for (let x = -12; x < 12; x += 3) R(x, -12, 1.4, 4, '#3A2414'); }
+  if (!hid('shime')) { F(g => { g.moveTo(-w / 2 + 6, -36); g.quadraticCurveTo(0, -28, w / 2 - 6, -36); g.lineTo(w / 2 - 6, -33); g.quadraticCurveTo(0, -25, -w / 2 + 6, -33); g.closePath(); }, '#C8A85A'); } };
+SP.dam = o => { // 黑部水壩：弧形的混凝土牆、觀光放水、水霧上的彩虹
+  const w = o.w || 200, h = o.ht || 80;
+  F(g => { g.moveTo(-w / 2, -h); g.quadraticCurveTo(0, -h + 14, w / 2, -h); g.lineTo(w / 2 - 10, 0); g.quadraticCurveTo(0, 10, -w / 2 + 10, 0); g.closePath(); }, col('wall', '#C2C4C2'));
+  for (let i = 1; i < 6; i++) L([-w / 2 + 2 + i * 1.6, -h + i * h / 6, w / 2 - 2 - i * 1.6, -h + i * h / 6], 'rgba(100,104,108,.35)', 1);
+  R(-w / 2, -h - 4, w, 5, '#A8AAAC'); if (!hid('rail')) for (let x = -w / 2 + 4; x < w / 2; x += 8) R(x, -h - 9, 1.4, 5, '#8A8C8E');
+  if (!hid('spray')) { const n = o.jets || 1; for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * 30; F(g => { g.moveTo(x - 4, -h + 8); g.quadraticCurveTo(x + 14, -h * .5, x + 10, 0); g.lineTo(x - 14, 0); g.quadraticCurveTo(x - 10, -h * .5, x - 4, -h + 8); g.closePath(); }, 'rgba(255,255,255,.85)'); } E(0, -6, 40, 10, 'rgba(255,255,255,.7)'); }
+  if (!hid('rb')) ['#FF6A6A', '#FFB84A', '#FFE86A', '#7AD07A', '#6AA8FF', '#A87AE0'].forEach((c, i) => S(g => g.arc(0, 0, 50 - i * 3, Math.PI * 1.1, Math.PI * 1.9), c + '88', 2.6)); };
+SP.kappa = o => { // 河童橋：木頭吊橋
+  const w = o.w || 140; R(-w / 2 - 4, -36, 5, 40, '#6A5A4A'); R(w / 2 - 1, -36, 5, 40, '#6A5A4A');
+  R(-w / 2, -4, w, 4, col('deck', '#8A6A4A')); if (!hid('rope')) { S(g => { g.moveTo(-w / 2 - 2, -36); g.quadraticCurveTo(0, 4, w / 2 + 2, -36); }, col('rope', '#4A4038'), 1.4); for (let i = 1; i < 14; i++) { const u = i / 14, x = -w / 2 + u * w, y = -36 + 40 * 4 * u * (1 - u) * .9; L([x, y, x, -4], '#4A4038', .7); } }
+  if (!hid('lamp')) [-w / 2 + 1, w / 2 + 2].forEach(x => { R(x - 3, -44, 6, 7, col('lamp', '#F4E8C8')); R(x - 4, -46, 8, 2, '#4A4038'); }); };
+SP.nakabashi = o => { // 高山的中橋：紅色的拱橋
+  const w = o.w || 110; F(g => { g.moveTo(-w / 2, 0); g.quadraticCurveTo(0, -26, w / 2, 0); g.lineTo(w / 2, 4); g.quadraticCurveTo(0, -22, -w / 2, 4); g.closePath(); }, col('red', '#D23C2A'));
+  S(g => { g.moveTo(-w / 2, -10); g.quadraticCurveTo(0, -36, w / 2, -10); }, col('red', '#D23C2A'), 2.4);
+  for (let i = 0; i <= 8; i++) { const u = i / 8, x = -w / 2 + u * w, y = -26 * 4 * u * (1 - u) * .5; if (!hid('p' + i)) L([x, y - 1, x, y - 11], col('red', '#D23C2A'), 2); }
+  if (!hid('giboshi')) [-w / 2, w / 2].forEach(x => C(x, -12, 2.4, col('giboshi', '#D8B04A'))); };
+SP.snowwall = o => { // 雪之大谷：比人高很多的雪牆
+  const w = o.w || 360, h = o.ht || 100;
+  F(g => { g.moveTo(-w / 2, 0); for (let x = -w / 2; x <= w / 2; x += 10) g.lineTo(x, -h - 6 * Math.sin(x / 23) - 3 * Math.sin(x / 7)); g.lineTo(w / 2, 0); g.closePath(); }, '#F4F8FC');
+  for (let k = 1; k < 9; k++) { if (hid('ly' + k)) continue; S(g => { g.moveTo(-w / 2, -k * h / 9); for (let x = -w / 2; x <= w / 2; x += 12) g.lineTo(x, -k * h / 9 + 2 * Math.sin(x / 30 + k)); }, col('ly' + k, k % 3 ? 'rgba(140,165,200,.35)' : 'rgba(120,150,190,.6)'), k % 3 ? 1 : 1.8); }
+  if (o.sign && !hid('sign')) { R(o.sign - 1, -h + 18, 2, 30, '#6A6A6A'); R(o.sign - 16, -h + 8, 32, 14, col('sign', '#2E6E4A'), 2); R(o.sign - 13, -h + 12, 26, 2, '#FFFFFF'); R(o.sign - 10, -h + 16, 20, 2, '#FFFFFF'); } };
+SP.falls = o => { const h = o.ht || 90, w = o.w || 18; P([-w * 1.6, 0, -w * 1.2, -h - 10, -w * .6, -h, -w * .6, 0], col('rock', '#6E6A62')); P([w * .6, 0, w * .6, -h, w * 1.3, -h - 6, w * 1.7, 0], col('rock', '#6E6A62'));
+  R(-w * .6, -h, w * 1.2, h, col('water', '#E6F4F8')); for (let i = 0; i < 5; i++) R(-w * .5 + i * w * .24, -h, 1.4, h, 'rgba(160,200,220,.6)'); if (!hid('mist')) [[-12, -2, 16], [10, -4, 14], [0, -10, 12]].forEach(([x, y, r]) => C(x, y, r, 'rgba(255,255,255,.75)')); };
+SP.ropeway = o => { // 立山空中纜車：一根纜線、懸著的車廂
+  const w = o.span || 300; L([-w / 2, o.y1 || -60, w / 2, o.y2 || 20], '#4A4A52', 1.2); L([-w / 2, (o.y1 || -60) + 4, w / 2, (o.y2 || 20) + 4], '#4A4A52', .8);
+  const cx = o.cx || 0, cy = (o.y1 || -60) + ((o.y2 || 20) - (o.y1 || -60)) * (cx + w / 2) / w; L([cx, cy, cx, cy + 12], '#3A3A40', 1.6); if (!hid('wheel')) R(cx - 5, cy - 3, 10, 5, '#3A3A40', 2);
+  R(cx - 16, cy + 12, 32, 22, col('cab', '#E8402E'), 4); R(cx - 13, cy + 15, 26, 8, '#CFE6F2', 2); if (!hid('band')) R(cx - 16, cy + 27, 32, 3, col('band', '#FFFFFF')); };
+SP.bus = o => { // 立山高原巴士
+  const w = o.w || 92; R(-w / 2, -34, w, 28, col('body', '#F2EEE4'), 6); R(-w / 2, -16, w, 5, col('stripe', '#2E7A4A')); R(-w / 2, -11, w, 3, col('stripe2', '#E8B830'));
+  for (let i = 0; i < 5; i++) if (!hid('w' + i)) R(-w / 2 + 6 + i * (w - 20) / 5, -30, (w - 20) / 5 - 3, 10, col('w' + i, '#5A8AAE'), 2);
+  R(w / 2 - 12, -30, 9, 16, '#7AAACE', 2); if (!hid('light')) R(w / 2 - 4, -12, 3, 3, col('light', '#FFE08A'));
+  [-w * .3, w * .3].forEach(x => { C(x, -5, 6, '#2A2A2A'); C(x, -5, 2.4, '#9A9A9A'); }); if (!hid('sign')) R(-w / 2 + 6, -38, 26, 5, col('sign', '#2E7A4A'), 2); };
+SP.train = o => { // 北陸新幹線 W7：白色車身、銅色和藍色的線
+  const w = o.w || 220; F(g => { g.moveTo(-w / 2, -6); g.lineTo(-w / 2, -30); g.lineTo(w / 2 - 34, -30); g.quadraticCurveTo(w / 2 - 6, -28, w / 2 + 6, -8); g.lineTo(w / 2 + 6, -6); g.closePath(); }, '#F4F4F0');
+  R(-w / 2, -14, w - 10, 4, col('copper', '#B8794A')); R(-w / 2, -10, w - 4, 3, col('blue', '#2E5AA8'));
+  for (let i = 0; i < 9; i++) if (!hid('w' + i)) R(-w / 2 + 6 + i * 18, -26, 12, 7, col('w' + i, '#3A4A6A'), 2);
+  if (!hid('nose')) P([w / 2 - 30, -27, w / 2 - 12, -27, w / 2 - 4, -18, w / 2 - 30, -18], col('nose', '#2E3A5A')); R(-w / 2, -6, w + 6, 3, '#8A8A8A'); };
+SP.rickshaw = o => { // 人力車
+  E(-6, -14, 13, 13, '#2A2228'); E(-6, -14, 10, 10, col('wheel', '#C8A26A')); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 6; L([-6 - Math.cos(a) * 10, -14 - Math.sin(a) * 10, -6 + Math.cos(a) * 10, -14 + Math.sin(a) * 10], '#6A4A2A', .8); }
+  R(-20, -30, 24, 12, col('seat', '#B8282E'), 3); if (!hid('hood')) F(g => { g.moveTo(-22, -30); g.quadraticCurveTo(-24, -50, -4, -50); g.lineTo(4, -30); g.closePath(); }, col('hood', '#1E1A1C'));
+  L([4, -22, 30, -16], '#2A2228', 2); if (!hid('man')) { R(28, -34, 9, 18, col('happi', '#2E3E6E'), 2); C(32, -38, 4, '#F2D8B8'); if (!hid('hat')) P([25, -40, 32, -46, 39, -40], col('hat', '#C8A060')); R(28, -16, 3, 16, '#1E1A1C'); R(34, -16, 3, 16, '#1E1A1C'); } };
+SP.lantern = o => { L([0, -10, 0, 0], '#6F5A48', 1); E(0, 8, 7, 9, col('c', o.c || '#D8402E')); R(-4, -1, 8, 2, '#2A2220'); R(-4, 16, 8, 2, '#2A2220'); if (!hid('mon')) R(-1, 4, 2, 7, 'rgba(0,0,0,.5)'); if (!hid('tassel')) { L([0, 18, 0, 25], '#2A2220', 2); C(0, 26, 2, '#2A2220'); } if (o.lit) C(0, 8, 13, 'rgba(255,200,120,.3)'); };
+SP.chochin = o => { const w = o.w || 200, n = o.n || 7; S(g => { g.moveTo(-w / 2, 0); g.quadraticCurveTo(0, 22, w / 2, 0); }, '#4A3A2A', 1); // 一串紅白燈籠
+  for (let i = 0; i < n; i++) { const u = (i + .5) / n, x = -w / 2 + u * w, y = 22 * 4 * u * (1 - u) * .5; if (hid('l' + i)) continue; E(x, y + 7, 4.6, 6, col('l' + i, i % 2 ? '#F4F0E6' : '#D8402E')); R(x - 3, y, 6, 1.4, '#2A2220'); R(x - 3, y + 12.6, 6, 1.4, '#2A2220'); if (o.lit) C(x, y + 7, 10, 'rgba(255,200,120,.28)'); } };
+SP.ishidoro = o => { // 石燈籠
+  const c = col('stone', '#8A8A86'); R(-9, -4, 18, 4, c); R(-3, -26, 6, 22, c); R(-8, -30, 16, 4, c); R(-6, -42, 12, 12, c);
+  if (!hid('fire')) R(-3.5, -39, 7, 6, col('fire', o.lit ? '#FFD890' : '#3A3A38')); P([-13, -42, 0, -52, 13, -42], c); if (!hid('top')) { C(0, -54, 3.6, c); R(-1.2, -60, 2.4, 4, c); } if (o.lit) C(0, -36, 14, 'rgba(255,200,120,.3)'); };
+SP.kotoji = o => { // 徽軫燈籠：兩隻腳一長一短
+  const c = col('stone', '#6A6A6A'); E(14, 0, 12, 4, '#8A8A86'); R(-12, -42, 3, 46, c); if (!hid('leg2')) R(10, -42, 3, 40, c);
+  R(-8, -54, 18, 12, c); R(-4, -51, 10, 6, col('fire', o.lit ? '#FFD890' : '#E8DCC2')); F(g => { g.moveTo(-22, -54); g.quadraticCurveTo(1, -70, 24, -54); g.lineTo(24, -51); g.lineTo(-22, -51); g.closePath(); }, c); if (!hid('top')) C(1, -70, 3, c); };
+SP.tree = o => {
+  const t = o.t || 'sakura';
+  if (t === 'sakura') { S(g => { g.moveTo(0, 0); g.quadraticCurveTo(-3, -20, 2, -34); }, '#6A4A3A', 6); const c = col('leaf', '#F4B6C8'); [[-16, -40, 15], [14, -42, 16], [0, -56, 17], [-4, -36, 12], [18, -30, 10]].forEach(([x, y, r]) => C(x, y, r, c)); C(-6, -60, 7, 'rgba(255,255,255,.3)');
+    [[-12, -46], [10, -38], [5, -60], [16, -50], [-18, -34]].forEach(([x, y], i) => { if (!hid('f' + i)) C(x, y, 3.4, col('f' + i, '#E8789A')); }); }
+  else if (t === 'pine') { S(g => { g.moveTo(0, 0); g.quadraticCurveTo(-8, -20, 4, -34); g.quadraticCurveTo(10, -44, 0, -56); }, '#5A4030', 5); const c = col('leaf', '#2E5A3A');
+    [[-18, -30, 18], [14, -38, 16], [-6, -50, 14], [6, -60, 10]].forEach(([x, y, r], i) => { if (hid('b' + i)) return; E(x, y, r, r * .38, c); E(x - 2, y - 2, r * .7, r * .2, 'rgba(255,255,255,.12)'); });
+    if (o.yuki && !hid('yuki')) { L([0, -56, 0, -80], '#8A7A5A', 1.4); for (let k = 0; k < 9; k++) L([0, -80, -30 + k * 7.5, -26 - Math.abs(k - 4) * 3], col('yuki', '#C8B07A'), .7); } }
+  else if (t === 'sugi') { R(-2, -10, 4, 10, '#6A4A3A'); const c = col('leaf', '#3E6A4A'); P([0, -70, 12, -10, -12, -10], c); P([0, -70, -12, -10, -6, -10], 'rgba(255,255,255,.1)'); }
+  else if (t === 'larch') { R(-1.5, -6, 3, 6, '#6A4A3A'); const c = col('leaf', '#8AB45A'); for (let k = 0; k < 4; k++) P([0, -60 + k * 12, 6 + k * 2.4, -46 + k * 12, -6 - k * 2.4, -46 + k * 12], c); }
+  else if (t === 'maple') { R(-3, -26, 6, 26, '#6A4A3A'); const c = col('leaf', '#E2502E'); [[-14, -34, 13], [12, -36, 14], [0, -48, 14]].forEach(([x, y, r]) => C(x, y, r, c)); }
+  else if (t === 'bush') { const c = col('leaf', '#4E8A4E'); E(0, -11, 16, 11, c); E(-10, -7, 10, 7, c); E(10, -7, 10, 7, c); [[-8, -12], [3, -17], [10, -9], [-2, -6], [-12, -6]].forEach(([x, y], i) => { if (!hid('fl' + i)) C(x, y, 2.6, col('fl' + i, o.fl || '#E8608A')); }); }
 };
-SP.taj = o => {
-  const wh = col('marble', '#FBF8F2'), sh = '#EAE2D4', gd = '#C9A85A';
-  const minar = (x, sc, i) => { if (hid('m' + i)) return; const w = 8 * sc, h = 112 * sc; P([x - w / 2, 0, x + w / 2, 0, x + w * .38, -h, x - w * .38, -h], wh); [.33, .62, .88].forEach(t => R(x - w * .62, -h * t, w * 1.24, 2.4 * sc, sh)); if (!hid('mt' + i)) { R(x - w * .55, -h - 2, w * 1.1, 2, wh); L([x - w * .4, -h - 2, x - w * .4, -h - 6 * sc], wh, 1); L([x + w * .4, -h - 2, x + w * .4, -h - 6 * sc], wh, 1); dome(x, -h - 6 * sc, w * .95, w * .9, col('mt' + i, wh)); R(x - .4, -h - 6 * sc - w * .9 - 3, .8, 3, gd); } };
-  minar(-74, .82, 2); minar(74, .82, 3);
-  R(-104, -12, 208, 12, col('plinth', '#EDE6DA')); R(-104, -12, 208, 2, sh);
-  R(-56, -74, 112, 62, wh); R(-56, -74, 14, 62, sh); R(42, -74, 14, 62, sh);
-  R(-24, -78, 48, 66, wh); R(-22, -78, 44, 3, sh);
-  parch(-17, -12, 34, 56, col('iwan', '#E3D9C8')); parch(-11, -12, 22, 26, col('door', '#9C8A74'));
-  [[-38, -46], [-38, -16], [30, -46], [30, -16]].forEach(([x, y], i) => { if (!hid('a' + i)) parch(x, y, 9, 22, col('a' + i, '#DCD2C2')); });
-  if (!hid('inlay')) { L([-22, -74, 22, -74], col('inlay', '#8C9AA8'), 1); L([-22, -73, -22, -14], col('inlay', '#8C9AA8'), .8); L([22, -73, 22, -14], col('inlay', '#8C9AA8'), .8); }
-  [-1, 1].forEach((d, i) => { if (!hid('ch' + i)) chhatri(d * 42, -74, 14, wh, col('ch' + i, wh)); });
-  R(-28, -88, 56, 12, wh); R(-28, -88, 56, 2, sh);
-  dome(0, -88, 70, 56, col('dome', wh)); F(g => { g.moveTo(-6, -92); g.quadraticCurveTo(-26, -104, -16, -128); g.quadraticCurveTo(-24, -106, -2, -92); g.closePath(); }, 'rgba(255,255,255,.6)');
-  if (!hid('fin')) { R(-1, -158, 2, 16, gd); C(0, -146, 2.4, gd); C(0, -152, 1.8, gd); S(g => g.arc(0, -160, 2.6, .2, Math.PI - .2, true), gd, 1); }
-  minar(-96, 1, 0); minar(96, 1, 1);
-};
-SP.gate = o => {
-  const st = col('stone', '#E2C9A6'), dk = '#CDB088';
-  R(-66, -8, 132, 8, '#D8C3A6');
-  R(-50, -110, 100, 102, st); R(-50, -110, 9, 102, dk); R(41, -110, 9, 102, dk);
-  arch(-21, -8, 42, 74, col('arch', '#A98E6E'));
-  R(-56, -116, 112, 7, dk); R(-50, -86, 100, 3, dk);
-  R(-38, -134, 76, 18, st); R(-38, -134, 76, 3, dk);
-  if (!hid('txt')) for (let i = 0; i < 5; i++) R(-24 + i * 10, -127, 7, 4, col('txt', '#B89A72'));
-  if (!hid('bowl')) { R(-18, -140, 36, 6, st); F(g => { g.moveTo(-14, -140); g.quadraticCurveTo(0, -152, 14, -140); g.closePath(); }, col('bowl', dk)); }
-  [-1, 1].forEach((d, i) => { if (!hid('n' + i)) arch(d * 34 - 6, -24, 12, 30, col('n' + i, '#C9AD86')); if (!hid('r' + i)) C(d * 34, -98, 4, col('r' + i, '#C9AD86')); });
-};
-SP.qutub = o => {
-  const red = col('red', '#C8704F'), lt = col('top', '#E7C9A9'), bd = '#A9563A';
-  const lev = [[0, 15, 13, 56], [56, 13, 11, 40], [96, 11, 9.5, 30], [126, 9.5, 8, 22], [148, 8, 7, 18]];
-  lev.forEach(([y, w0, w1, h], i) => { const c = i < 3 ? red : lt; P([-w0, -y, w0, -y, w1, -y - h, -w1, -y - h], c); for (let k = -2; k <= 2; k++) L([k * w0 * .35, -y, k * w1 * .35, -y - h], 'rgba(0,0,0,.08)', 1.2);
-    if (i < 3 && !hid('band' + i)) { R(-w0 * .9, -y - h * .45, w0 * 1.8, 3, col('band' + i, '#E7C9A9')); }
-    if (!hid('b' + i)) { E(0, -y - h, w1 + 5, 3, col('b' + i, bd)); for (let k = -2; k <= 2; k++) L([k * (w1 + 4) / 2.5, -y - h, k * (w1 + 4) / 2.5, -y - h + 4], bd, .8); } });
-  if (!hid('kiosk')) { R(-5, -172, 10, 6, lt); dome(0, -172, 11, 8, col('kiosk', lt)); }
-};
-SP.fort = o => {
-  const w = o.w || 300, c = col('wall', o.c || '#C2553E'), d = 'rgba(0,0,0,.12)', top = -(o.ht || 56);
-  R(-w / 2, top, w, -top, c); R(-w / 2, -10, w, 10, d);
-  for (let x = -w / 2; x < w / 2 - 4; x += 12) R(x + 2, top - 6, 7, 6, c);
-  if (o.pal) { R(-w * .32, top - 46, w * .64, 46, col('pal', o.palc || '#E8C58A')); for (let i = 0; i < 8; i++) { const k = 'pw' + i; if (!hid(k)) arch(-w * .29 + i * w * .58 / 8 + 3, top - 10, 8, 18, col(k, '#8A5A3C')); } for (let i = 0; i < 8; i++) { const k = 'pu' + i; if (!hid(k)) arch(-w * .29 + i * w * .58 / 8 + 3, top - 30, 8, 12, col(k, '#8A5A3C')); } }
-  (o.tw || [-w / 2 + 16, w / 2 - 16]).forEach((x, i) => { R(x - 16, top - 22, 32, 22 - top, c); R(x - 16, top - 22, 32, 4, d); for (let k = -14; k < 14; k += 9) R(x + k, top - 28, 6, 6, c); if (!hid('ch' + i)) chhatri(x, top - 28, 16, col('chc', '#F4E6D0'), col('ch' + i, '#F4E6D0')); });
-  R(-30, top - 32, 60, 32 - top, c); R(-30, top - 32, 60, 4, d); arch(-15, 0, 30, 46, col('gate', '#5B2E24')); L([0, -2, 0, -38], 'rgba(255,255,255,.2)', 1);
-  if (!hid('inlay')) [[-22, top - 18], [22, top - 18], [-22, top - 2], [22, top - 2]].forEach(([x, y]) => star4(x, y, 5, col('inlay', '#F4E6D0')));
-  if (!hid('flag')) { R(-1, top - 66, 2, 34, '#6F5A48'); if (o.india) { R(1, top - 66, 22, 5, '#FF9933'); R(1, top - 61, 22, 5, '#FFF'); R(1, top - 56, 22, 5, '#138808'); C(12, top - 58.5, 1.6, '#000080'); } else P([1, top - 66, 18, top - 60, 1, top - 54], col('flag', '#F28C28')); }
-  (o.win || []).forEach((x, i) => { if (!hid('w' + i)) arch(x - 5, top + 30, 10, 18, col('w' + i, 'rgba(60,20,15,.45)')); });
-};
-SP.jal = o => {
-  const c = col('wall', '#E0B06A'), d = '#C99550';
-  G.save(); G.globalAlpha = .28; G.scale(1, -.6); R(-70, -58, 140, 58, c); G.restore();
-  R(-72, -62, 144, 62, c); R(-72, -62, 144, 4, d); R(-72, -30, 144, 3, d);
-  for (let i = 0; i < 9; i++) { const k = 'w' + i; if (!hid(k)) arch(-62 + i * 14.5, -36, 8, 18, col(k, '#7A4A34')); }
-  for (let i = 0; i < 9; i++) { const k = 'v' + i; if (!hid(k)) arch(-62 + i * 14.5, -6, 8, 14, col(k, '#7A4A34')); }
-  [-60, -20, 20, 60].forEach((x, i) => { if (!hid('ch' + i)) chhatri(x, -62, 18, col('cc', '#F4E2BE'), col('ch' + i, '#F4E2BE')); });
-};
-SP.tomb = o => {
-  const red = col('wall', '#B85A3C'), wh = '#F5EFE6';
-  R(-86, -14, 172, 14, '#A84E34');
-  R(-72, -64, 144, 50, red); R(-72, -64, 144, 3, 'rgba(0,0,0,.12)');
-  [-56, -32, 0, 32, 56].forEach((x, i) => { const w = i === 2 ? 28 : 14, h = i === 2 ? 44 : 30; parch(x - w / 2 - 2, -14, w + 4, h + 4, wh); if (!hid('a' + i)) parch(x - w / 2, -14, w, h, col('a' + i, '#7A3A28')); });
-  if (o.min) [-72, -24, 24, 72].forEach((x, i) => { if (hid('m' + i)) return; R(x - 4, -118, 8, 54, wh); R(x - 6, -98, 12, 2, '#DCD2C2'); dome(x, -118, 10, 9, col('m' + i, wh)); });
-  else { R(-24, -78, 48, 14, red); dome(0, -78, 54, 46, col('dome', wh)); if (!hid('fin')) { R(-1, -138, 2, 14, '#C9A85A'); C(0, -128, 2, '#C9A85A'); } [-1, 1].forEach((dd, i) => { if (!hid('ch' + i)) chhatri(dd * 52, -64, 16, wh, col('ch' + i, wh)); }); }
-};
-SP.temple = o => {
-  const wh = col('marble', '#F8F6F2'), sh = '#E5E0D6';
-  R(-74, -10, 148, 10, '#E2DCD0'); R(-66, -16, 132, 6, '#ECE7DD');
-  R(-56, -52, 112, 36, wh); for (let x = -50; x <= 50; x += 12.5) R(x - 2, -50, 4, 34, sh);
-  parch(-10, -16, 20, 30, col('door', '#C9A85A'));
-  [-1, 1].forEach((d, i) => { if (hid('s' + i)) return; F(g => { g.moveTo(d * 44 - 12, -52); g.quadraticCurveTo(d * 44 - 12, -78, d * 44, -88); g.quadraticCurveTo(d * 44 + 12, -78, d * 44 + 12, -52); g.closePath(); }, wh); C(d * 44, -89, 2.4, '#C9A85A'); });
-  F(g => { g.moveTo(-26, -52); g.quadraticCurveTo(-28, -110, 0, -138); g.quadraticCurveTo(28, -110, 26, -52); g.closePath(); }, wh);
-  for (let k = -2; k <= 2; k++) L([k * 9, -52, k * 3, -132], sh, 1.2); for (let y = -64; y > -128; y -= 12) L([-24 + (-y - 52) * .12, y, 24 - (-y - 52) * .12, y], sh, 1);
-  if (!hid('kal')) { E(0, -140, 6, 3, col('kal', '#C9A85A')); C(0, -145, 3, col('kal', '#C9A85A')); }
-  if (!hid('flag')) { L([0, -146, 0, -168], '#8A6A4A', 1.2); P([0, -168, 16, -162, 0, -156], col('flag', '#F28C28')); }
-  if (!hid('bell')) { L([-30, -52, -30, -44], '#8A6A4A', .8); F(g => { g.moveTo(-34, -38); g.quadraticCurveTo(-30, -48, -26, -38); g.closePath(); }, col('bell', '#E3B23C')); }
-};
-SP.akshar = o => {
-  const pk = col('stone', '#E7A88C'), dk = '#D08E72';
-  R(-120, -16, 240, 16, col('frieze', '#C98A6E')); for (let x = -112; x < 120; x += 16) E(x, -8, 5, 4, 'rgba(255,255,255,.25)');
-  R(-96, -64, 192, 48, pk); for (let x = -90; x <= 90; x += 12) R(x - 2, -60, 4, 44, dk);
-  R(-24, -84, 48, 20, pk); dome(0, -84, 54, 44, col('d2', pk)); if (!hid('fin')) { R(-1, -140, 2, 14, '#C9A85A'); C(0, -138, 2.2, '#C9A85A'); }
-  [-80, -46, 46, 80].forEach((x, i) => { const k = 'd' + (i < 2 ? i : i + 1); R(x - 10, -74, 20, 10, pk); if (!hid(k)) dome(x, -74, 22, 22, col(k, pk)); });
-  [-1, 1].forEach((d, i) => { if (!hid('e' + i)) { const x = d * 70; E(x, -26, 8, 6, col('e' + i, '#B07A62')); C(x - d * 8, -29, 4, col('e' + i, '#B07A62')); } });
-};
-SP.stepwell = o => {
-  const c = col('stone', '#D9B88A'), d = '#BC9A6A';
-  R(-170, -170, 340, 22, '#E7CFA6'); R(-170, -150, 340, 3, d);
-  for (let i = 0; i < 6; i++) { const y = -148 + i * 20, w = 150 - i * 20; P([-w - 10, y, w + 10, y, w, y + 20, -w, y + 20], i % 2 ? c : '#E2C49A');
-    const n = Math.round(w / 10); for (let k = -n; k < n; k++) { const key = `v${i}_${k + n}`; if (hid(key)) continue; const x = k * 10 + 5; P([x - 5, y + 17, x, y + 6, x + 5, y + 17], col(key, d)); } }
-  R(-30, -28, 60, 28, col('water', '#5FA7A0')); L([-20, -16, 20, -16], 'rgba(255,255,255,.4)', 1);
-  for (let i = 0; i < 5; i++) { const k = 'a' + i; if (!hid(k)) arch(-60 + i * 26, -170, 14, 16, col(k, '#8A6A4A')); }
-};
-SP.jantar = o => {
-  const y = col('stone', '#E9C88E'), d = '#C9A267';
-  [[-1, 'arc0'], [1, 'arc1']].forEach(([dd, k]) => { F(g => { g.moveTo(dd * 28, 0); g.lineTo(dd * 28, -6); g.quadraticCurveTo(dd * 34, -60, dd * 104, -66); g.lineTo(dd * 104, 0); g.closePath(); }, col(k, y)); R(dd > 0 ? 28 : -104, -6, 76, 6, d);
-    for (let i = 1; i < 9; i++) { const t = i / 9, x = (1 - t) * (1 - t) * 28 + 2 * (1 - t) * t * 34 + t * t * 104, yy = (1 - t) * (1 - t) * -6 + 2 * (1 - t) * t * -60 + t * t * -66; L([dd * x, yy, dd * x, yy + 5], d, 1); } });
-  P([-34, 0, 22, 0, 22, -142, 14, -142], y); P([14, -142, 22, -142, 22, 0, 8, 0], d);
-  if (!hid('stairs')) for (let i = 0; i < 12; i++) { const t = (i + .5) / 12; R(-32 + t * 46 - 1, -t * 140 - 1, 9, 2.4, col('stairs', '#B88E56')); }
-  if (!hid('top')) chhatri(18, -142, 14, '#F4E2BE', col('top', '#F4E2BE'));
-  if (!hid('bowl')) { F(g => g.arc(132, -12, 14, 0, Math.PI), col('bowl', d)); R(116, -14, 32, 3, y); }
-};
-SP.albert = o => {
-  const c = col('wall', '#EBC79A'), w = '#FFF6E8', d = '#D7A876';
-  R(-110, -60, 220, 60, c); R(-110, -60, 220, 3, d);
-  for (let i = 0; i < 7; i++) { const x = -96 + i * 32, k = 'a' + i; parch(x - 2, -6, 20, 32, w); if (!hid(k)) parch(x, -6, 16, 28, col(k, '#B97A4A')); }
-  R(-36, -96, 72, 36, c); parch(-14, -60, 28, 30, w); if (!hid('win')) parch(-10, -62, 20, 24, col('win', '#5F8FA8'));
-  R(-26, -104, 52, 8, w); dome(0, -104, 46, 36, col('dome', w)); if (!hid('fin')) { R(-1, -150, 2, 10, '#C9A85A'); C(0, -141, 2, '#C9A85A'); }
-  [-1, 1].forEach((dd, i) => { R(dd * 92 - 12, -86, 24, 26, c); if (!hid('ch' + i)) chhatri(dd * 92, -86, 18, w, col('ch' + i, w)); });
-  if (!hid('clock')) { C(0, -78, 6, col('clock', '#FFFDF6')); L([0, -78, 0, -82], '#3B3330', 1); L([0, -78, 3, -78], '#3B3330', 1); }
-};
-SP.rbh = o => { // 總統府
-  const lo = col('base', '#C9805F'), up = col('upper', '#EBD3B0'), dm = col('dome', '#B8704F');
-  R(-140, -26, 280, 26, lo); R(-140, -26, 280, 3, 'rgba(0,0,0,.1)');
-  R(-120, -66, 240, 40, up); for (let x = -112; x <= 112; x += 14) { if (!hid('c' + Math.round((x + 112) / 14))) R(x - 2.5, -64, 5, 38, col('c' + Math.round((x + 112) / 14), '#F7E8D2')); }
-  R(-124, -70, 248, 5, lo);
-  R(-34, -90, 68, 20, up); R(-36, -92, 72, 4, lo);
-  F(g => { g.moveTo(-32, -92); g.quadraticCurveTo(-32, -130, 0, -134); g.quadraticCurveTo(32, -130, 32, -92); g.closePath(); }, dm);
-  if (!hid('flag')) { R(-.8, -162, 1.6, 28, '#8A8A8A'); R(.8, -162, 18, 4, '#FF9933'); R(.8, -158, 18, 4, '#FFF'); R(.8, -154, 18, 4, '#138808'); }
-  [-90, -60, 60, 90].forEach((x, i) => { if (!hid('ch' + i)) chhatri(x, -70, 14, '#D9A57E', col('ch' + i, '#D9A57E')); });
-};
-SP.pgate = o => {
-  const wall = col('wall', '#EDB85A'), d = '#D39A3A';
-  R(-120, -150, 240, 150, wall); R(-120, -150, 240, 6, d); R(-120, -10, 240, 10, d);
-  for (let x = -116; x < 120; x += 14) R(x, -158, 9, 8, wall);
-  parch(-38, -10, 76, 112, '#FFF3E0'); parch(-32, -10, 64, 102, col('door', '#2E8AA6'));
-  // 孔雀
-  if (!hid('pea')) { for (let i = 0; i < 9; i++) { const a = Math.PI + .25 + i * (Math.PI - .5) / 8; L([0, -66, Math.cos(a) * 26, -66 + Math.sin(a) * 26], col('fan', '#3FAF7A'), 3); C(Math.cos(a) * 26, -66 + Math.sin(a) * 26, 3, col('fan', '#3FAF7A')); C(Math.cos(a) * 26, -66 + Math.sin(a) * 26, 1.4, '#1F3F78'); }
-    E(0, -60, 6, 9, col('pbody', '#1F5FA8')); C(-2, -72, 4, col('pbody', '#1F5FA8')); }
-  [-1, 1].forEach((dd, i) => { if (!hid('n' + i)) { parch(dd * 80 - 14, -30, 28, 64, '#FFF3E0'); parch(dd * 80 - 10, -32, 20, 56, col('n' + i, '#3FAF7A')); } if (!hid('l' + i)) { L([dd * 50, -112, dd * 50, -104], '#6F5A48', 1); E(dd * 50, -98, 5, 7, col('l' + i, '#E8507A')); } });
-  if (!hid('bal')) { R(-30, -128, 60, 6, '#FFF3E0'); for (let x = -26; x < 30; x += 6) R(x, -136, 2, 8, '#FFF3E0'); }
-};
-SP.ruins = o => {
-  const s = col('stone', '#C8B49A'), d = '#A8937A';
-  R(-110, -16, 220, 16, d); R(-100, -22, 200, 6, s);
-  [-80, -48, -16, 16, 48, 80].forEach((x, i) => { if (hid('p' + i)) return; const h = [70, 82, 60, 76, 84, 66][i]; R(x - 7, -22 - h, 14, h, s); R(x - 9, -22 - h - 4, 18, 4, d); for (let y = -30; y > -22 - h + 6; y -= 12) R(x - 6, y, 12, 3, col('cv' + i, d)); });
-  R(-96, -106, 68, 6, d); R(28, -110, 70, 6, d);
-  if (!hid('top')) { F(g => { g.moveTo(-14, -22); g.quadraticCurveTo(-16, -78, 0, -96); g.quadraticCurveTo(16, -78, 14, -22); g.closePath(); }, col('top', '#B9A486')); for (let y = -36; y > -88; y -= 10) L([-12, y, 12, y], d, 1); }
-  (o.panels || [-64, 64]).forEach((x, i) => { if (!hid('c' + i)) { R(x - 8, -52, 16, 18, col('c' + i, '#B9A486'), 2); C(x, -43, 4, d); } });
-};
+SP.grass = o => (o.p || []).forEach(([x, y], i) => { if (!hid('g' + i)) [-3, 0, 3].forEach(d => L([x + d, y, x + d * 1.6, y - 7], col('g' + i, '#5E9A4A'), 1.4)); });
+SP.flowers = o => (o.p || []).forEach(([x, y, c], i) => { if (hid('f' + i)) return; L([x, y, x, y - 8], '#4E8A3E', 1.2); C(x, y - 10, 3.2, col('f' + i, c || '#E8608A')); C(x, y - 10, 1.2, '#FFE07A'); });
+SP.tulips = o => { const w = o.w || 120, cs = o.cs || ['#E8402E', '#F2C230', '#F08AA8', '#FFFFFF', '#A87AE0']; for (let r = 0; r < 3; r++) { if (hid('r' + r)) continue; const c = col('r' + r, cs[r % cs.length]); for (let x = -w / 2 + r * 4; x < w / 2; x += 9) { L([x, -r * 7, x, -r * 7 - 7], '#4E8A3E', 1.2); E(x, -r * 7 - 9, 2.6, 3.4, c); } } };
+/* ---------- 動物 ---------- */
+SP.raicho = o => { G.scale(1.5, 1.5); const c = col('body', o.summer ? '#8A7A60' : '#FFFFFF'); E(0, -8, 9, 7, c); C(7, -14, 5, c); E(-8, -10, 4, 3, c); S(g => g.arc(0, -8, 9, 0, TAU), 'rgba(80,80,90,.5)', .8); C(8.6, -15, 1, '#1E1E1E'); if (!hid('brow')) R(5.6, -18.6, 5.6, 2.4, col('brow', '#E2403A')); P([11, -14, 14, -13, 11, -12], '#1E1E1E'); if (!hid('tail')) P([-9, -11, -15, -12, -15, -6, -9, -7], '#1E1E1E'); R(-2, -2, 1.4, 3, '#C8B8A0'); R(2, -2, 1.4, 3, '#C8B8A0'); };
+SP.cow = o => { const c = col('body', '#2A2220'); R(-18, -26, 32, 16, c, 6); R(10, -32, 12, 12, c, 4); R(18, -24, 5, 5, '#5A4A44', 2); [-14, -6, 4, 10].forEach(x => R(x, -12, 4, 12, c)); if (!hid('horn')) { R(10.4, -39, 2.8, 8, '#E8DCC0'); R(18.8, -39, 2.8, 8, '#E8DCC0'); } C(15, -28, 1.2, '#FFFFFF');
+  if (!hid('bell')) { L([11, -20, 20, -20], col('band', '#D8402E'), 3.2); C(15.5, -16, 3.4, col('bell', '#E8C04A')); } if (!hid('tail')) L([-18, -22, -22, -10], c, 2); };
+SP.duck = o => { G.scale(1.4, 1.4); E(0, -6, 10, 6, col('body', '#A8906E')); C(8, -12, 4.6, col('head', '#2E7A4A')); P([12, -12, 17, -11, 12, -10], '#E8B830'); C(9, -13, 1, '#1E1E1E'); if (!hid('ring')) R(4.4, -9.4, 7, 2.2, '#FFFFFF'); if (!hid('tail')) P([-9, -9, -16, -13, -15, -4, -9, -4], '#2A2A2A'); E(0, 0, 12, 1.6, 'rgba(255,255,255,.4)'); };
+SP.koi = o => (o.p || []).forEach(([x, y, c, f], i) => { if (hid('k' + i)) return; const d = f ? -1 : 1, cc = col('k' + i, c || '#E8603A'); E(x, y, 8, 3.4, cc); P([x - d * 7, y, x - d * 12, y - 3.6, x - d * 12, y + 3.6], cc); if (!hid('s' + i)) E(x + d * 2, y - .6, 3, 1.8, '#FFFFFF'); });
+SP.dog = o => { const c = col('fur', '#E8A85A'); E(0, -9, 12, 7, c); C(11, -16, 6, c); P([7, -21, 8, -27, 12, -21], c); P([12, -21, 15, -27, 16, -19], c); C(13, -17, 1, '#2A2A2A'); E(15, -14, 2, 1.4, '#F4E8D8'); [-8, -3, 4, 8].forEach(x => R(x, -4, 3, 5, c)); if (!hid('tail')) S(g => { g.moveTo(-11, -10); g.quadraticCurveTo(-16, -18, -10, -18); }, c, 3); if (!hid('collar')) R(6, -12.6, 9, 3.2, col('collar', '#D8402E')); };
+/* ---------- 小東西 ---------- */
+SP.koinobori = o => { const h = o.ht || 110; R(-1.6, -h, 3.2, h, '#C8B08A'); C(0, -h - 3, 3, '#E8C04A'); if (!hid('fuki')) { for (let k = 0; k < 5; k++) R(2, -h + 4 + k * 2.4, 34, 2.4, ['#2E5AA8', '#D8402E', '#F2C230', '#2E7A4A', '#FFFFFF'][k]); }
+  [['#1E1E2A', 34], ['#D8402E', 30], ['#2E7AC8', 26]].forEach(([c0, L0], i) => { if (hid('k' + i)) return; const y = -h + 20 + i * 18, c = col('k' + i, c0); F(g => { g.moveTo(2, y - 5); g.lineTo(2 + L0, y - 4); g.lineTo(2 + L0 - 5, y); g.lineTo(2 + L0, y + 4); g.lineTo(2, y + 5); g.closePath(); }, c); C(8, y, 3, '#FFFFFF'); C(8, y, 1.4, '#1E1E1E'); for (let k = 0; k < 3; k++) S(g => g.arc(14 + k * 6, y, 3, -1, 1), 'rgba(255,255,255,.5)', 1); }); };
+SP.nodate = o => { // 野點傘＋緣台
+  R(-1, -48, 2, 48, '#8A6A4A'); if (!hid('umb')) { F(g => { g.moveTo(-30, -40); g.quadraticCurveTo(0, -62, 30, -40); g.closePath(); }, col('umb', '#D23C2A')); for (let k = -3; k <= 3; k++) L([0, -54, k * 9, -40], 'rgba(0,0,0,.2)', .7); }
+  R(-26, -16, 52, 5, col('bench', '#D23C2A')); R(-24, -11, 3, 11, '#6A4428'); R(21, -11, 3, 11, '#6A4428'); if (!hid('cup')) { R(-14, -21, 8, 5, '#2E2A2A'); E(-10, -21, 4, 1.4, '#6AA84A'); } if (!hid('sweet')) { E(8, -18, 6, 2, '#F4F0E6'); C(8, -20, 2.6, col('sweet', '#F08AA8')); } };
+SP.barrels = o => { const B = (x, y, i) => { if (hid('b' + i)) return; R(x - 12, y - 22, 24, 22, '#E8DAB0', 4); for (let k = 1; k < 6; k++) L([x - 12 + k * 4, y - 20, x - 12 + k * 4, y - 2], 'rgba(150,120,60,.35)', .7); L([x - 12, y - 16, x + 12, y - 16], '#6A4A2A', 1.4); L([x - 12, y - 5, x + 12, y - 5], '#6A4A2A', 1.4); R(x - 6, y - 14, 12, 8, col('l' + i, '#C8282E')); R(x - 4, y - 12, 8, 4, '#F8F2E4'); }; B(-13, 0, 0); B(13, 0, 1); B(0, -22, 2); };
+SP.furin = o => { const n = o.n || 4; L([-n * 9, -40, n * 9, -40], '#6A4A2A', 2); for (let i = 0; i < n; i++) { const x = -n * 9 + 9 + i * 18; if (hid('f' + i)) continue; L([x, -40, x, -34], '#4A3A2A', .7); F(g => { g.arc(x, -28, 5.4, Math.PI, 0); g.lineTo(x + 5.4, -27); g.lineTo(x - 5.4, -27); }, 'rgba(220,240,255,.9)'); R(x - 4, -32, 8, 1.6, col('f' + i, ['#D8402E', '#2E7AC8', '#E8608A', '#2E9A5A'][i % 4])); L([x, -27, x, -18], '#4A3A2A', .6); R(x - 2, -18, 4, 7, col('p' + i, '#F4E8CC')); } };
+SP.wagasa = o => { const c = col('c', o.c || '#2E5AA8'); L([0, 0, 0, -30], '#8A6A4A', 1.4); F(g => { g.moveTo(-22, -26); g.quadraticCurveTo(0, -44, 22, -26); g.closePath(); }, c); if (!hid('ring')) S(g => g.arc(0, -30, 9, Math.PI * 1.1, Math.PI * 1.9), 'rgba(255,255,255,.7)', 2.4); for (let k = -2; k <= 2; k++) L([0, -38, k * 10, -26], 'rgba(0,0,0,.18)', .6); };
+SP.stall = o => { // 宮川朝市的攤子：白棚子＋籃子
+  const w = o.w || 70; if (!hid('awn')) { R(-w / 2 - 4, -56, w + 8, 10, col('awn', '#F4F0E6')); for (let x = -w / 2; x < w / 2; x += 12) R(x, -56, 6, 10, col('st', 'rgba(46,90,168,.55)')); }
+  R(-w / 2, -46, 3, 46, '#8A6A4A'); R(w / 2 - 3, -46, 3, 46, '#8A6A4A'); R(-w / 2, -20, w, 16, col('table', '#A87A4A'), 2);
+  (o.g || []).forEach(([t, c], i) => { if (hid('g' + i)) return; const x = -w / 2 + 10 + i * ((w - 20) / Math.max(1, o.g.length - 1)), cc = col('g' + i, c);
+    E(x, -21, 8, 3, '#C8A060'); if (t === 'apple') { C(x - 3, -25, 3.2, cc); C(x + 3, -25, 3.2, cc); C(x, -29, 3.2, cc); } else if (t === 'veg') { E(x, -25, 6, 3, cc); L([x + 4, -25, x + 9, -29], '#4E8A3E', 1.4); } else if (t === 'flower') { [-3, 0, 3].forEach(d => { L([x + d, -22, x + d, -30], '#4E8A3E', 1); C(x + d, -31, 2.2, cc); }); } else if (t === 'pickle') { R(x - 5, -30, 10, 9, cc, 2); R(x - 6, -31, 12, 2, '#6A4A2A'); } });
+  if (o.sign && !hid('sign')) { R(-w / 2 + 4, -44, 22, 9, '#F4F0E6'); R(-w / 2 + 6, -42, 18, 1.6, col('sign', '#D8402E')); R(-w / 2 + 6, -39, 12, 1.6, col('sign', '#D8402E')); } };
+SP.bench = o => { R(-24, -12, 48, 4, col('c', '#8A6A4A')); R(-22, -8, 3, 8, '#5A4030'); R(19, -8, 3, 8, '#5A4030'); if (!hid('back')) R(-24, -22, 48, 3, col('c', '#8A6A4A')); };
+SP.vending = o => { R(-12, -46, 24, 46, col('body', '#D8402E'), 2); R(-9, -42, 18, 18, '#F4F4F0', 1); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) if (!hid('d' + (r * 4 + k))) R(-8 + k * 4.4, -40 + r * 8, 3, 6, col('d' + (r * 4 + k), ['#2E7AC8', '#E8B830', '#2E9A5A', '#A87A4A'][k])); R(-9, -16, 18, 6, '#2A2A2A'); if (!hid('light')) R(-9, -22, 18, 3, col('light', '#FFF4C0')); };
+SP.post = o => { R(-2, -16, 4, 16, '#C8282E'); R(-9, -42, 18, 28, col('body', '#D8302A'), 4); R(-9, -46, 18, 6, '#D8302A', 3); if (!hid('slot')) R(-6, -36, 12, 2, '#3A1A1A'); if (!hid('mark')) { R(-3, -28, 6, 1.4, '#FFFFFF'); R(-3, -25, 6, 1.4, '#FFFFFF'); R(-.7, -25, 1.4, 5, '#FFFFFF'); } };
+SP.ema = o => { const n = o.n || 5; R(-n * 8 - 4, -46, n * 16 + 8, 4, '#6A4428'); R(-n * 8 - 4, -46, 3, 46, '#6A4428'); R(n * 8 + 1, -46, 3, 46, '#6A4428'); for (let i = 0; i < n; i++) { if (hid('e' + i)) continue; const x = -n * 8 + 2 + i * 16; P([x, -36, x + 6, -40, x + 12, -36, x + 12, -26, x, -26], '#E8C898'); R(x + 2, -33, 8, 1.2, col('e' + i, '#8A3A22')); R(x + 2, -30, 6, 1.2, col('e' + i, '#8A3A22')); } };
+SP.goshuin = o => { R(-14, -20, 28, 20, '#F4F0E6'); R(-14, -20, 28, 3, col('cover', '#2E3E6E')); if (!hid('stamp')) C(4, -9, 5, col('stamp', '#D8402E')); L([-8, -14, -8, -4], '#1E1E1E', 1.4); L([-4, -15, -4, -6], '#1E1E1E', 1.4); };
+SP.fountain = o => { E(0, 0, 26, 6, '#8A8A86'); E(0, -1, 22, 4.4, '#8EC6D8'); if (!hid('jet')) { R(-1.6, -o.ht || -40, 3.2, o.ht || 40, 'rgba(230,246,255,.9)'); C(0, -(o.ht || 40), 4, 'rgba(255,255,255,.85)'); [-1, 1].forEach(d => S(g => { g.moveTo(0, -(o.ht || 40)); g.quadraticCurveTo(d * 10, -(o.ht || 40) - 4, d * 14, -4); }, 'rgba(230,246,255,.7)', 1.2)); } };
+SP.pond = o => { const w = o.w || 120, h = o.hh || 22; E(0, 0, w / 2 + 4, h / 2 + 3, '#8A8A86'); E(0, 0, w / 2, h / 2, col('water', '#6AAABE')); for (let i = 0; i < 4; i++) R(-w * .3 + i * w * .18, -2 + (i % 2) * 4, w * .1, 1.2, 'rgba(255,255,255,.5)'); if (o.lily) [[-w * .25, 2], [w * .2, -3]].forEach(([x, y], i) => { if (!hid('lp' + i)) { E(x, y, 6, 2.6, '#4E8A4E'); if (!hid('lf' + i)) C(x + 2, y - 2.6, 3.4, col('lf' + i, '#F4B6C8')); } }); };
+SP.stones = o => (o.p || []).forEach(([x, y, r = 5], i) => { if (hid('s' + i)) return; E(x, y, r * 1.3, r * .7, col('s' + i, '#9A968E')); E(x - r * .3, y - r * .3, r * .5, r * .22, 'rgba(255,255,255,.3)'); });
+SP.people = o => (o.p || []).forEach(([x, c, k], i) => { if (hid('p' + i)) return; const cc = col('p' + i, c || '#2E5AA8'); R(x - 4, -22, 8, 14, cc, 3); C(x, -26, 4, '#F2D8B8'); R(x - 3, -8, 2.4, 8, '#2A2A30'); R(x + .6, -8, 2.4, 8, '#2A2A30'); if (k === 'hat' && !hid('h' + i)) P([x - 6, -28, x, -33, x + 6, -28], col('h' + i, '#C8A060')); if (k === 'umb' && !hid('h' + i)) F(g => { g.moveTo(x - 10, -30); g.quadraticCurveTo(x, -42, x + 10, -30); g.closePath(); }, col('h' + i, '#E8608A')); if (k === 'bag' && !hid('h' + i)) R(x + 4, -18, 5, 6, col('h' + i, '#E8B830'), 1); });
+SP.signpost = o => { R(-1.4, -40, 2.8, 40, '#6A4A2A'); R(-20, -40, 30, 9, col('a', '#F4E8CC')); P([10, -40, 16, -35.5, 10, -31], col('a', '#F4E8CC')); if (!hid('b')) { R(-10, -28, 30, 9, col('b2', '#F4E8CC')); P([-10, -28, -16, -23.5, -10, -19], col('b2', '#F4E8CC')); } R(-16, -37, 18, 1.4, '#4A3A2A'); };
+SP.gondola = o => { // 黑部平的地下纜車／觀光船
+  const w = o.w || 70; F(g => { g.moveTo(-w / 2 - 6, -10); g.quadraticCurveTo(0, 6, w / 2 + 6, -10); g.closePath(); }, col('hull', '#F4F4F0')); R(-w / 2 - 6, -12, w + 12, 3, col('rim', '#2E5AA8')); R(-w * .25, -26, w * .5, 14, '#F4F4F0', 3); for (let i = 0; i < 3; i++) if (!hid('w' + i)) R(-w * .22 + i * w * .16, -23, w * .12, 7, col('w' + i, '#5A8AAE'), 1); if (!hid('flag')) { L([w * .3, -12, w * .3, -30], '#6A6A6A', 1); P([w * .3, -30, w * .3 + 10, -27, w * .3, -24], col('flag', '#D8402E')); } };
+SP.hotspring = o => { E(0, 0, 40, 9, '#6A6A66'); E(0, -1, 36, 7, col('water', '#8ECAC8')); [[-26, -4, 8], [22, -3, 9], [-4, -6, 6]].forEach(([x, y, r]) => E(x, y - 2, r, r * .6, '#7A7A76')); if (!hid('steam')) for (let i = 0; i < 3; i++) S(g => { const x = -14 + i * 14; g.moveTo(x, -8); g.quadraticCurveTo(x - 5, -16, x, -22); g.quadraticCurveTo(x + 5, -28, x, -34); }, 'rgba(255,255,255,.75)', 2); if (o.monkey && !hid('monkey')) { E(10, -6, 6, 5, '#A8907A'); C(10, -12, 4.4, '#E8A8A0'); C(8.6, -13, .8, '#2A2A2A'); C(11.4, -13, .8, '#2A2A2A'); } };
 
-/* ---------- 場景背景 ---------- */
 const SKY = { day: ['#BFE3F0', '#FCE6CC'], morning: ['#CFE9F7', '#FFF1DD'], dusk: ['#F4A77E', '#FCE0B5'], night: ['#22305A', '#4E5E92'], inside: ['#F3E6CF', '#F3E6CF'] };
-const GROUND = { road: ['#EFD9B5', '#E4C99D'], grass: ['#A8D37A', '#93C267'], sand: ['#EED3A0', '#E2C08A'], plaza: ['#EADFCB', '#DCCDB3'], lake: ['#86C9DA', '#74BBCF'], river: ['#7FB8C9', '#6BA9BC'], dirt: ['#D9BB8E', '#C9A87A'], floor: ['#E9D9BC', '#D9C3A0'] };
+const GROUND = { road: ['#EFD9B5', '#E4C99D'], grass: ['#A8D37A', '#93C267'], sand: ['#EED3A0', '#E2C08A'], plaza: ['#EADFCB', '#DCCDB3'], lake: ['#86C9DA', '#74BBCF'], river: ['#7FB8C9', '#6BA9BC'], dirt: ['#D9BB8E', '#C9A87A'], floor: ['#E9D9BC', '#D9C3A0'], snow: ['#F2F6FA', '#DCE6F0'], stone: ['#A8A49C', '#8E8A82'] };
 function spBg(bg) {
   const s = SKY[bg.sky || 'day'], gd = GROUND[bg.gd || 'road'], hz = bg.hz || 168;
   const gr = G.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, s[0]); gr.addColorStop(1, s[1]); G.fillStyle = gr; G.fillRect(0, 0, SPW, SPH);
@@ -478,212 +232,10 @@ function spRender(g, lv, ops) {
   P2.filter(([, o]) => o.lit).forEach(sp => spProp(g, sp));
 }
 
-/* ================= 印度找碴：50 關（每關 8 個可以變的地方，每次挑 5 個） ================= */
-const cl = (x, y, s = 1, big) => ['cloud', { x, y, s, big }];
-const cyp = (x, y, s = 1, k) => ['tree', { t: 'cypress', x, y, s, k }];
-const SPOT_LV = [
-  { n: '粉紅城街角', pl: '齋浦爾', t: '風之宮', bg: { sky: 'day', gd: 'road', hz: 168 }, P: [
-    ['sun', { x: 318, y: 36 }], cl(150, 30), cl(250, 52, .8), cl(30, 80, .7), ['kite', { x: 70, y: 39, sx: 14, sy: 110 }],
-    ['hawa', { x: 205, y: 168 }], ['chai', { x: 219, y: 205 }], ['tuktuk', { x: 62, y: 200 }], ['cow', { x: 310, y: 203 }], ['pot', { x: 118, y: 170 }], ['pigeons', { p: [[150, 194], [162, 197]] }]],
-    D: [['c', 4, 'kite', '#2FA39A'], ['c', 5, 'w104', '#2E8A80'], ['h', 7, 'flag'], ['h', 8, 's1'], ['h', 6, 'cup1'], ['h', 9, 'fl'], ['h', 10, 'p1'], ['h', 0, 'rays']] },
-  { n: '奶茶攤', pl: '德里', t: '印度奶茶', bg: { sky: 'day', gd: 'road', hz: 170 }, P: [
-    ['sun', { x: 40, y: 34 }], cl(200, 28), ['houses', { x: 180, y: 170, n: 5, w: 72, hs: [96, 120, 88, 112, 100] }], ['bunting', { x: 20, y: 40, w: 320, n: 14 }],
-    ['chai', { x: 110, y: 208 }], ['tuktuk', { x: 270, y: 210, s: .95 }], ['cow', { x: 34, y: 216, s: .8, f: 1 }], ['dog', { x: 180, y: 212 }], ['pots', { p: [[150, 210, 6], [163, 210, 6]] }]],
-    D: [['c', 2, 'w101', '#E8507A'], ['h', 2, 'bal3'], ['c', 3, 'b5', '#2FA39A'], ['h', 4, 'sign'], ['h', 4, 'cup2'], ['c', 5, 'roof', '#2F6FA8'], ['h', 6, 'garland'], ['c', 7, 'collar', '#E8507A']] },
-  { n: '印度門的傍晚', pl: '新德里', t: '印度門', bg: { sky: 'dusk', gd: 'grass', hz: 165 }, P: [
-    ['sunset', { x: 290, y: 150 }], cl(80, 40), ['birds', { p: [[200, 50], [214, 44], [226, 54], [120, 70]] }], ['gate', { x: 180, y: 168 }],
-    ['balloons', { x: 60, y: 150 }], ['dog', { x: 110, y: 214 }], ['tree', { x: 330, y: 200, s: .9 }], ['bench', { x: 250, y: 215 }], ['lamp', { x: 20, y: 214 }], ['kite', { x: 150, y: 40, s: .7, sx: -30, sy: 80 }], ['pigeons', { p: [[196, 214], [208, 218], [220, 213]] }]],
-    D: [['h', 3, 'bowl'], ['c', 3, 'n0', '#8FC9C2'], ['h', 3, 'txt'], ['c', 4, 'b1', '#5B4FA0'], ['h', 5, 'collar'], ['h', 8, 'glass'], ['h', 10, 'p2'], ['h', 7, 'back']] },
-  { n: '神牛過馬路', pl: '阿格拉', t: '神牛', bg: { sky: 'morning', gd: 'road', hz: 160 }, P: [
-    ['sun', { x: 60, y: 40 }], cl(260, 34), ['stall', { x: 80, y: 176, w: 80, g: [['pot', '#C8653B'], ['pot', '#B8622E'], ['ring', '#E8507A'], ['ring', '#2FA39A']] }], ['fruit', { x: 270, y: 178 }],
-    ['cow', { x: 90, y: 216, cloth: '#C2457E' }], ['cow', { x: 230, y: 222, f: 1, s: .9 }], ['cow', { x: 326, y: 212, s: .7 }], ['pigeons', { p: [[166, 200], [180, 204]] }], ['kite', { x: 180, y: 40, s: .8, sx: -40, sy: 70 }]],
-    D: [['h', 4, 'cloth'], ['h', 5, 's0'], ['c', 5, 'horn', '#C2553E'], ['h', 6, 'garland'], ['c', 3, 'umb', '#E8507A'], ['h', 3, 'g4'], ['c', 2, 'g2', '#F2C230'], ['c', 8, 'half', '#2FA39A']] },
-  { n: '泰姬瑪哈陵・清晨', pl: '阿格拉', t: '泰姬瑪哈陵', bg: { sky: 'morning', gd: 'grass', hz: 150 }, P: [
-    ['sun', { x: 60, y: 40 }], cl(130, 34), ['birds', { p: [[300, 70], [316, 62], [330, 74]] }], ['taj', { x: 180, y: 156, s: .9 }], ['pool', { x: 180, y: 232, w: 140, t: 20, ht: 76, j: [-56, -28] }],
-    cyp(70, 196, 1.1), cyp(290, 196, 1.1), cyp(40, 226, 1.2), cyp(320, 226, 1.2), ['peacock', { x: 110, y: 226, s: .9 }], ['bench', { x: 250, y: 224 }]],
-    D: [['h', 3, 'fin'], ['h', 3, 'mt1'], ['c', 3, 'door', '#5F8FA8'], ['h', 3, 'a0'], ['h', 2, 'b1'], ['h', 4, 'j0'], ['h', 9, 'crest'], ['c', 6, 'leaf', '#7FBF5E']] },
-  { n: '嘟嘟車大塞車', pl: '德里', t: '嘟嘟車', bg: { sky: 'day', gd: 'road', hz: 150 }, P: [
-    ['houses', { x: 180, y: 150, n: 5, w: 72, hs: [80, 96, 70, 90, 84] }], ['tuktuk', { x: 70, y: 196, s: .8 }], ['tuktuk', { x: 190, y: 198, s: .8, k: { body: '#2E7D4F', roof: '#F2C230' } }], ['tuktuk', { x: 300, y: 200, s: .8, f: 1 }],
-    ['cow', { x: 140, y: 228, s: .7 }], ['dog', { x: 250, y: 230, s: .8 }], ['birds', { p: [[60, 30], [74, 24]] }], ['sun', { x: 320, y: 26, s: .7 }]],
-    D: [['h', 1, 'mirror'], ['c', 2, 'stripe', '#2FA39A'], ['h', 3, 'flag'], ['c', 3, 'body', '#F28C28'], ['h', 0, 'w311'], ['h', 0, 'bal1'], ['h', 4, 's0'], ['c', 5, 'ear', '#3B3330']] },
-  { n: '芒果攤', pl: '齋浦爾', t: '芒果', bg: { sky: 'day', gd: 'road', hz: 166 }, P: [
-    ['sun', { x: 40, y: 30 }], ['tree', { x: 290, y: 172, s: 1.3, fruit: '#F7B32B' }], ['parrot', { x: 250, y: 96 }], ['parrot', { x: 330, y: 104 }],
-    ['fruit', { x: 150, y: 210 }], ['cart', { x: 50, y: 214, s: .9, g: ['#F7B32B', '#F7B32B', '#7FBF5E', '#F7B32B', '#F28C28'] }], ['dog', { x: 250, y: 216 }], ['monkey', { x: 330, y: 214, banana: 1 }]],
-    D: [['h', 1, 'f1'], ['c', 1, 'f3', '#7FBF5E'], ['c', 2, 'body', '#7FB8E0'], ['c', 3, 'tail', '#E8507A'], ['c', 4, 'g2', '#F7B32B'], ['h', 4, 'sign'], ['h', 5, 'g3'], ['h', 7, 'banana']] },
-  { n: '香料市場', pl: '舊德里', t: '馬薩拉', bg: { sky: 'day', gd: 'road', hz: 170, line: false }, P: [
-    ['houses', { x: 180, y: 170, n: 5, w: 72, awn: 1, hs: [100, 110, 96, 116, 104] }], ['spice', { x: 120, y: 210 }],
-    ['stall', { x: 270, y: 210, w: 70, g: [['jar', '#E0503A'], ['jar', '#F2C230'], ['jar', '#7FBF5E'], ['jar', '#F28C28']] }], ['dog', { x: 36, y: 216, tongue: 1 }], ['cow', { x: 330, y: 224, s: .7 }],
-    ['bunting', { x: 0, y: 40, w: 360, n: 16 }], ['pots', { p: [[200, 216, 6], [213, 216, 6]] }]],
-    D: [['c', 1, 'g1', '#7FBF5E'], ['c', 1, 'g4', '#F2C230'], ['c', 1, 'awning', '#2FA39A'], ['c', 2, 'g2', '#5B4FA0'], ['c', 0, 'w401', '#E8507A'], ['h', 3, 'collar'], ['c', 5, 'b7', '#F2C230'], ['h', 6, 'p1']] },
-  { n: '沙漠駱駝隊', pl: '拉賈斯坦', t: '普希卡駱駝節', bg: { sky: 'day', gd: 'sand', hz: 150 }, P: [
-    ['sun', { x: 300, y: 40 }], ['dunes', { x: 180, y: 160 }], ['camel', { x: 80, y: 208 }], ['camel', { x: 200, y: 214, k: { blanket: '#2FA39A' } }], ['camel', { x: 300, y: 205, f: 1, s: .85, k: { blanket: '#F2C230', trim: '#C2457E' } }],
-    ['birds', { p: [[140, 40], [154, 34], [168, 44]] }], ['tree', { t: 'palm', x: 24, y: 180, s: .7 }], ['pennant', { x: 346, y: 192 }]],
-    D: [['h', 2, 'tassel'], ['c', 2, 'blanket', '#5B4FA0'], ['h', 3, 'rope'], ['c', 3, 'trim', '#E8507A'], ['h', 4, 'blanket'], ['h', 5, 'b2'], ['c', 6, 'leaf', '#7FBF5E'], ['h', 7, 'flag']] },
-  { n: '阿格拉堡', pl: '阿格拉', t: '阿格拉堡', bg: { sky: 'day', gd: 'sand', hz: 175 }, P: [
-    ['sun', { x: 50, y: 36 }], cl(300, 34), ['birds', { p: [[150, 40], [165, 48]] }], ['fort', { x: 180, y: 178, w: 330, c: '#C2553E', tw: [-150, -80, 80, 150], win: [-120, -56, 56, 120], ht: 60 }],
-    ['tree', { x: 26, y: 215, s: .8 }], ['monkey', { x: 300, y: 214 }], ['pigeons', { p: [[120, 210], [134, 214], [246, 212]] }], ['cart', { x: 90, y: 224, s: .9 }]],
-    D: [['h', 3, 'ch1'], ['c', 3, 'flag', '#2FA39A'], ['h', 3, 'inlay'], ['h', 3, 'w2'], ['h', 2, 'b1'], ['s', 5, 'baby', 1], ['h', 6, 'p1'], ['c', 7, 'g2', '#F2D03A']] },
-  { n: '古達明納塔', pl: '德里', t: '古達明納塔', bg: { sky: 'day', gd: 'grass', hz: 178 }, P: [
-    ['sun', { x: 310, y: 30 }], cl(70, 40, 1, 1), cl(250, 70, .7), ['qutub', { x: 180, y: 182, s: .92 }], ['wall', { x: 180, y: 192, w: 360, ht: 30, a: [-150, -110, -70, 70, 110, 150] }],
-    ['tree', { x: 40, y: 200 }], ['tree', { t: 'palm', x: 320, y: 205 }], ['parrot', { x: 280, y: 118 }], ['monkey', { x: 110, y: 205 }], ['monkey', { x: 250, y: 206, banana: 1 }], ['pigeons', { p: [[150, 220], [168, 224]] }]],
-    D: [['h', 3, 'b1'], ['c', 3, 'band1', '#F2D07A'], ['h', 3, 'kiosk'], ['h', 4, 'a1'], ['c', 7, 'body', '#7FB8E0'], ['h', 9, 'banana'], ['c', 8, 'face', '#E8A090'], ['h', 6, 'c0']] },
-  { n: '水之宮殿', pl: '齋浦爾', t: '水之宮殿', bg: { sky: 'day', gd: 'lake', hz: 150 }, P: [
-    ['sun', { x: 300, y: 36 }], ['hill', { x: 80, y: 151, w: 220, ht: 60, c: '#A7B98A', h: { path: 1 } }], ['hill', { x: 280, y: 151, w: 240, ht: 75, c: '#98AE7E', h: { path: 1 } }], cl(170, 40),
-    ['birds', { p: [[60, 40], [74, 34], [88, 44]] }], ['jal', { x: 180, y: 180 }], ['boat', { x: 70, y: 212, s: .9 }], ['boat', { x: 300, y: 222, s: .8, k: { canopy: '#E8507A' } }]],
-    D: [['h', 5, 'ch2'], ['c', 5, 'w4', '#2E8A80'], ['h', 5, 'v7'], ['h', 6, 'oar'], ['c', 7, 'canopy', '#2FA39A'], ['h', 4, 'b2'], ['h', 0, 'rays'], ['h', 3, '*']] },
-  { n: '琥珀堡的大象', pl: '齋浦爾', t: '琥珀堡', bg: { sky: 'day', gd: 'dirt', hz: 172 }, P: [
-    ['sun', { x: 40, y: 34 }], cl(300, 40), ['hill', { x: 180, y: 173, w: 420, ht: 90 }], ['fort', { x: 190, y: 118, s: .6, w: 320, c: '#D9A856', pal: 1, palc: '#EFD39A', tw: [-150, 150], ht: 50 }],
-    ['elephant', { x: 90, y: 216, howdah: 1 }], ['jeep', { x: 280, y: 216, s: .85 }], ['tree', { t: 'palm', x: 346, y: 200, s: .8 }], ['pigeons', { p: [[175, 214], [188, 218]] }]],
-    D: [['c', 4, 'cloth', '#2FA39A'], ['h', 4, 'head'], ['h', 4, 'tusk'], ['c', 5, 'body', '#C2553E'], ['h', 7, 'p1'], ['h', 3, 'pw1'], ['h', 3, 'ch1'], ['h', 1, '*']] },
-  { n: '草地上的板球', pl: '德里', t: '板球', bg: { sky: 'day', gd: 'grass', hz: 150 }, P: [
-    ['sun', { x: 320, y: 30 }], cl(60, 30), cl(200, 50, .7), ['tree', { x: 50, y: 172, s: .9 }], ['tree', { x: 310, y: 168, s: .8 }],
-    ['wickets', { x: 110, y: 206 }], ['bat', { x: 200, y: 214 }], ['dog', { x: 280, y: 214, tongue: 1 }], ['birds', { p: [[120, 40], [134, 34]] }], ['bench', { x: 180, y: 168, s: .7 }], ['kite', { x: 250, y: 60, s: .8, sx: -60, sy: 90, k: { kite: '#5B4FA0' } }], ['pigeons', { p: [[60, 214], [74, 218]] }]],
-    D: [['h', 5, 'bail'], ['c', 6, 'ball', '#F2E3C4'], ['c', 6, 'bat', '#C2553E'], ['h', 7, 'ear'], ['c', 7, 'collar', '#E8507A'], ['c', 4, 'leaf', '#4E9F5E'], ['h', 8, 'b0'], ['h', 9, 'back']] },
-  { n: '灑紅節', pl: '齋浦爾', t: '灑紅節', bg: { sky: 'day', gd: 'road', hz: 176, line: false }, P: [
-    ['houses', { x: 180, y: 176, n: 5, w: 72 }], ['puff', { x: 60, y: 112, c: '#E8507A' }], ['puff', { x: 150, y: 80, c: '#F2C230' }], ['puff', { x: 250, y: 100, c: '#2FA39A' }], ['puff', { x: 320, y: 58, c: '#5B4FA0' }],
-    ['bunting', { x: 0, y: 30, w: 360, n: 14 }], ['dog', { x: 100, y: 218, k: { fur: '#F2E3C4' } }], ['pots', { p: [[200, 216, 7], [216, 216, 7], [232, 216, 7]], c: '#E8507A', k: { p1: '#F2C230', p2: '#2FA39A' } }], ['balloons', { x: 300, y: 176 }]],
-    D: [['c', 2, 'c', '#F28C28'], ['h', 4, '*'], ['c', 6, 'collar', '#E8507A'], ['h', 7, 'p1'], ['c', 8, 'b2', '#E8507A'], ['c', 5, 'b3', '#E8507A'], ['h', 0, 'w210'], ['h', 0, 'bal4']] },
-  { n: '齋浦爾天文台', pl: '齋浦爾', t: '齋浦爾天文台', bg: { sky: 'day', gd: 'plaza', hz: 180 }, P: [
-    ['sun', { x: 320, y: 30 }], cl(60, 30), ['jantar', { x: 150, y: 184 }], ['tree', { x: 330, y: 190, s: .8 }], ['pigeons', { p: [[200, 212], [214, 216], [60, 216]] }],
-    ['bench', { x: 280, y: 224 }], ['kite', { x: 260, y: 60, s: .7, sx: -20, sy: 60 }], ['dog', { x: 40, y: 224 }]],
-    D: [['h', 2, 'stairs'], ['c', 2, 'arc1', '#D98A6A'], ['h', 2, 'top'], ['h', 2, 'bowl'], ['h', 4, 'p1'], ['h', 6, 'tail'], ['h', 5, 'back'], ['c', 7, 'fur', '#8A5A3C']] },
-  { n: '城市宮殿孔雀門', pl: '齋浦爾', t: '城市宮殿', bg: { sky: 'day', gd: 'plaza', hz: 190 }, P: [
-    cl(50, 20, .7), ['pgate', { x: 180, y: 192 }], ['peacock', { x: 70, y: 226, fan: 1, s: .9 }], ['lamp', { x: 310, y: 224 }], ['pots', { p: [[244, 226, 8], [262, 226, 8]], band: '#F5B82E' }], ['pigeons', { p: [[128, 224], [144, 228]] }]],
-    D: [['c', 1, 'door', '#3FAF7A'], ['h', 1, 'n0'], ['c', 1, 'n1', '#E8507A'], ['h', 1, 'l0'], ['h', 1, 'bal'], ['c', 2, 'e3', '#E8507A'], ['h', 4, 'p1'], ['h', 5, 'p0']] },
-  { n: '比爾拉神廟', pl: '齋浦爾', t: '比爾拉神廟', bg: { sky: 'dusk', gd: 'grass', hz: 176 }, P: [
-    ['sunset', { x: 60, y: 140 }], ['birds', { p: [[260, 50], [274, 44], [288, 56]] }], ['temple', { x: 190, y: 182 }], ['tree', { t: 'bush', x: 70, y: 208, fl: '#E8507A' }], ['tree', { t: 'bush', x: 316, y: 208, fl: '#F2C230' }],
-    ['diyas', { p: [[150, 216], [170, 218], [210, 218], [230, 216]], lit: 1 }], ['tree', { t: 'palm', x: 20, y: 200, s: .9 }]],
-    D: [['c', 2, 'flag', '#E8507A'], ['h', 2, 'kal'], ['h', 2, 's1'], ['h', 2, 'bell'], ['h', 5, 'f2'], ['c', 3, 'fl1', '#F2C230'], ['h', 4, 'fl3'], ['h', 1, 'b0']] },
-  { n: '阿爾伯特博物館', pl: '齋浦爾', t: '阿爾伯特博物館', bg: { sky: 'day', gd: 'plaza', hz: 176 }, P: [
-    ['sun', { x: 40, y: 30 }], cl(290, 32), ['albert', { x: 180, y: 180 }], ['fountain', { x: 180, y: 224 }], ['pigeons', { p: [[90, 212], [104, 216], [258, 214], [272, 210]] }], ['lamp', { x: 26, y: 224 }], ['lamp', { x: 334, y: 224, f: 1 }]],
-    D: [['h', 2, 'ch1'], ['c', 2, 'win', '#E8507A'], ['h', 2, 'ch0'], ['c', 2, 'a5', '#5F8FA8'], ['h', 3, 'jet'], ['h', 4, 'p3'], ['h', 6, 'glass'], ['h', 2, 'fin']] },
-  { n: '城牆上的猴子', pl: '齋浦爾', t: '猴子', bg: { sky: 'day', gd: 'dirt', hz: 150 }, P: [
-    ['sun', { x: 300, y: 30 }], cl(70, 30), ['tree', { x: 110, y: 150, s: 1.2 }], ['wall', { x: 180, y: 198, w: 360, ht: 50, c: '#C98A6A', a: [-140, -80, 80, 140] }],
-    ['monkey', { x: 60, y: 146 }], ['monkey', { x: 150, y: 146, baby: 1 }], ['monkey', { x: 240, y: 146, banana: 1 }], ['monkey', { x: 320, y: 146, f: 1 }], ['monkey', { x: 180, y: 224 }], ['pigeons', { p: [[90, 222], [270, 224]] }]],
-    D: [['h', 3, 'a1'], ['h', 5, 'baby'], ['h', 6, 'banana'], ['f', 7], ['c', 8, 'face', '#E8A090'], ['c', 4, 'fur', '#7A5A3A'], ['h', 9, 'p1'], ['h', 1, '*']] },
-  { n: '孔雀花園', pl: '阿格拉', t: '國鳥和國花', bg: { sky: 'morning', gd: 'grass', hz: 150 }, P: [
-    ['sun', { x: 60, y: 34 }], ['tree', { x: 300, y: 162, s: 1.1 }], ['tree', { t: 'bush', x: 40, y: 172, fl: '#E8507A' }], ['peacock', { x: 110, y: 216, fan: 1, s: 1.2 }], ['peacock', { x: 250, y: 212 }],
-    ['peacock', { x: 320, y: 228, f: 1, s: .8, fan: 1 }], ['birds', { p: [[180, 40], [194, 34]] }], ['grass', { p: [[180, 222], [200, 228], [30, 228]] }], ['parrot', { x: 296, y: 98 }]],
-    D: [['c', 3, 'e4', '#E8507A'], ['h', 3, 'crest'], ['h', 4, 'e1'], ['c', 5, 'body', '#3FAF7A'], ['h', 2, 'fl2'], ['c', 8, 'wing', '#5B4FA0'], ['h', 6, 'b1'], ['h', 0, 'rays']] },
-  { n: '叢林裡的老虎', pl: '拉賈斯坦', t: '國獸', bg: { sky: 'day', gd: 'grass', hz: 150 }, P: [
-    ['sun', { x: 320, y: 30 }], ['tree', { x: 60, y: 172, s: 1.3 }], ['tree', { x: 300, y: 162, s: 1.1 }], ['tree', { t: 'palm', x: 200, y: 162, s: .9 }], ['tiger', { x: 170, y: 216, s: 1.2 }],
-    ['deer', { x: 320, y: 222, s: .8, f: 1 }], ['tree', { t: 'bush', x: 50, y: 228 }], ['tree', { t: 'bush', x: 250, y: 232 }], ['parrot', { x: 88, y: 98 }], ['birds', { p: [[150, 40], [164, 34]] }]],
-    D: [['h', 4, 'st2'], ['h', 4, 'tailtip'], ['h', 4, 'brow'], ['h', 5, 'ant'], ['h', 6, 'fl1'], ['c', 7, 'fl3', '#F2C230'], ['c', 8, 'body', '#F2C230'], ['h', 3, 'c0']] },
-  { n: '阿克巴陵墓', pl: '阿格拉', t: '阿克巴陵墓', bg: { sky: 'day', gd: 'grass', hz: 166 }, P: [
-    ['sun', { x: 320, y: 30 }], cl(70, 30), ['tomb', { x: 180, y: 172, min: 1 }], ['deer', { x: 80, y: 214 }], ['deer', { x: 290, y: 218, f: 1, s: .9, h: { ant: 1 } }], ['monkey', { x: 200, y: 216 }],
-    ['peacock', { x: 130, y: 222, s: .8 }], cyp(20, 200), cyp(345, 200)],
-    D: [['h', 2, 'm1'], ['c', 2, 'a2', '#3F5F7A'], ['h', 3, 'ant'], ['s', 5, 'baby', 1], ['f', 4], ['c', 7, 'leaf', '#6CB66E'], ['h', 6, 'crest'], ['c', 8, 'leaf', '#6CB66E']] },
-  { n: '石柱神廟', pl: '阿巴內里', t: '哈爾沙特瑪塔神廟', bg: { sky: 'day', gd: 'dirt', hz: 180 }, P: [
-    ['sun', { x: 40, y: 30 }], cl(260, 34), ['ruins', { x: 180, y: 186 }], ['tree', { x: 330, y: 202, s: .8 }], ['monkey', { x: 40, y: 216, baby: 1 }], ['pigeons', { p: [[150, 212], [204, 214]] }], ['birds', { p: [[300, 70], [314, 64]] }]],
-    D: [['h', 2, 'p4'], ['h', 2, 'top'], ['h', 2, 'c0'], ['c', 2, 'cv5', '#E7C9A9'], ['h', 4, 'baby'], ['h', 5, 'p1'], ['h', 6, 'b0'], ['c', 3, 'leaf', '#8FBF5E']] },
-  { n: '總統府', pl: '新德里', t: '總統府', bg: { sky: 'day', gd: 'grass', hz: 170 }, P: [
-    ['sun', { x: 320, y: 30 }], cl(60, 40, 1, 1), ['rbh', { x: 180, y: 178 }], ['road', { x: 180, y: 212 }], ['tree', { x: 30, y: 202, s: .7 }], ['tree', { x: 330, y: 202, s: .7 }],
-    ['birds', { p: [[120, 40], [134, 34]] }], ['jeep', { x: 90, y: 226, s: .7 }]],
-    D: [['h', 2, 'ch2'], ['h', 2, 'c6'], ['c', 2, 'dome', '#D9A070'], ['h', 2, 'ch3'], ['h', 6, 'b1'], ['h', 7, 'flag'], ['c', 7, 'body', '#3B3330'], ['c', 5, 'leaf', '#4E9F5E']] },
-  { n: '阿克薩達姆的黃昏', pl: '德里', t: '阿克薩達姆神廟', bg: { sky: 'dusk', gd: 'plaza', hz: 180 }, P: [
-    ['sunset', { x: 300, y: 120 }], ['birds', { p: [[80, 50], [94, 44]] }], ['akshar', { x: 180, y: 184 }], ['fountain', { x: 70, y: 224 }], ['fountain', { x: 290, y: 224 }],
-    ['tree', { t: 'bush', x: 180, y: 228, fl: '#F7A21B' }], ['lamp', { x: 20, y: 224, lit: 1 }]],
-    D: [['h', 2, 'd0'], ['h', 2, 'd4'], ['c', 2, 'd2', '#EBD7A0'], ['h', 2, 'e1'], ['h', 2, 'e0'], ['h', 4, 'jet'], ['c', 5, 'fl2', '#E8507A'], ['h', 1, 'b1']] },
-  { n: '火車站', pl: '德里', t: '印度鐵路', bg: { sky: 'day', gd: 'plaza', hz: 120 }, P: [
-    cl(60, 30), ['sun', { x: 320, y: 30, s: .8 }], ['train', { x: 230, y: 178, n: 2 }], ['platform', { x: 180, y: 196 }], ['chai', { x: 90, y: 228, s: .8 }],
-    ['dog', { x: 200, y: 226 }], ['bench', { x: 290, y: 228 }], ['pigeons', { p: [[150, 224], [164, 228]] }]],
-    D: [['c', 2, 'w02', '#F2C230'], ['h', 2, 'w13'], ['h', 2, 'light'], ['h', 2, 'horn'], ['c', 3, 'edge', '#E8507A'], ['h', 4, 'cup2'], ['c', 5, 'collar', '#F2C230'], ['h', 7, 'p0']] },
-  { n: '曬花布', pl: '齋浦爾', t: '木刻印花布', bg: { sky: 'day', gd: 'sand', hz: 180 }, P: [
-    ['sun', { x: 320, y: 26 }], cl(60, 30), ['cloths', { x: 180, y: 176, ht: 120, cw: 36, ch: 56, cs: ['#E8507A', '#2FA39A', '#F2C230', '#5B4FA0', '#F28C28', '#3FAF7A', '#C2457E'], pc: ['#FFF3DA', '#FFF3DA', '#8A3B47', '#FFF3DA', '#FFF3DA', '#FFF3DA', '#F5B82E'] }],
-    ['basket', { x: 60, y: 222 }], ['basket', { x: 300, y: 224 }], ['dog', { x: 180, y: 224 }], ['pots', { p: [[112, 222, 8], [250, 222, 8]], band: '#F5B82E' }]],
-    D: [['c', 2, 'c1', '#8FC9C2'], ['c', 2, 'p3', '#F2C230'], ['h', 2, 'p5'], ['c', 2, 'c6', '#2E5FA8'], ['h', 3, 'leaf'], ['c', 4, 'b', '#8A5A3C'], ['h', 5, 'ear'], ['h', 6, 'p1']] },
-  { n: '大象婚禮', pl: '齋浦爾', t: '印度婚禮', bg: { sky: 'dusk', gd: 'grass', hz: 170 }, P: [
-    ['sunset', { x: 50, y: 130 }], ['bunting', { x: 0, y: 20, w: 360, n: 16 }], ['marigoldarch', { x: 190, y: 214, w: 130, ht: 120 }], ['elephant', { x: 72, y: 222, s: .9, howdah: 1 }],
-    ['lantern', { x: 292, y: 56, c: '#E8507A', lit: 1 }], ['lantern', { x: 332, y: 68, c: '#F2C230', lit: 1 }], ['rangoli', { x: 190, y: 220 }], ['pots', { p: [[270, 222, 8], [288, 222, 8]], band: '#F5B82E' }], ['diyas', { p: [[140, 226], [240, 226]], lit: 1 }]],
-    D: [['c', 2, 'm1', '#2FA39A'], ['h', 8, 'f0'], ['c', 3, 'canopy', '#F2C230'], ['h', 3, 'ank'], ['c', 4, 'c', '#2FA39A'], ['c', 6, 'petal', '#F7A21B'], ['h', 7, 'p1'], ['c', 1, 'b10', '#F2C230']] },
-  { n: '帕尼普里小攤', pl: '德里', t: '帕尼普里', bg: { sky: 'dusk', gd: 'road', hz: 170 }, P: [
-    ['sunset', { x: 300, y: 132 }], ['houses', { x: 180, y: 170, n: 5, w: 72, awn: 1 }], ['stall', { x: 110, y: 212, w: 90, g: [['ball', '#E9C98E'], ['jar', '#7FBF5E'], ['jar', '#C2553E'], ['ball', '#E9C98E']] }],
-    ['cups', { p: [[180, 216], [192, 216], [204, 216]] }], ['lamp', { x: 30, y: 216, lit: 1 }], ['tuktuk', { x: 292, y: 216, s: .8 }], ['dog', { x: 232, y: 222, s: .9 }]],
-    D: [['c', 2, 'awn', '#E8507A'], ['h', 2, 'g3'], ['c', 2, 'g1', '#F2C230'], ['h', 3, 'c1'], ['h', 4, 'top'], ['c', 5, 'body', '#2FA39A'], ['h', 6, 'ear'], ['h', 1, 'aw3']] },
-  { n: '排燈節之夜', pl: '齋浦爾', t: '排燈節', bg: { sky: 'night', gd: 'road', hz: 172, line: false }, P: [
-    ['moon', { x: 300, y: 40, lit: 1 }], ['stars', { p: [[40, 30], [80, 52], [140, 24], [200, 44], [250, 20]], lit: 1 }], ['houses', { x: 180, y: 172, n: 5, w: 72 }],
-    ['firework', { x: 90, y: 60, c: '#F2C230', lit: 1 }], ['firework', { x: 200, y: 80, c: '#E8507A', n: 10, lit: 1 }], ['lantern', { x: 60, y: 96, c: '#E8507A', lit: 1 }], ['lantern', { x: 300, y: 100, c: '#F2C230', lit: 1 }],
-    ['diyas', { p: [[60, 208], [90, 212], [130, 208], [230, 208], [270, 212], [300, 208]], lit: 1 }], ['rangoli', { x: 180, y: 214, s: 1.2, lit: 1 }]],
-    D: [['s', 4, 'n', 6], ['c', 3, 'c', '#2FA39A'], ['c', 5, 'c', '#2FA39A'], ['c', 6, 'c', '#E8507A'], ['h', 7, 'f3'], ['c', 8, 'dot', '#E8507A'], ['c', 8, 'p2', '#F2C230'], ['h', 7, 'f0']] },
-  { n: '恆河邊的黃昏', pl: '瓦拉納西', t: '恆河', bg: { sky: 'dusk', gd: 'river', hz: 140 }, P: [
-    ['sunset', { x: 280, y: 138 }], ['houses', { x: 180, y: 106, n: 6, w: 60, hs: [60, 74, 56, 70, 64, 76] }], ['ghat', { x: 180, y: 141, p: [[-120], [-30], [60], [140]] }], ['boat', { x: 100, y: 192 }],
-    ['boat', { x: 250, y: 208, s: .9, k: { canopy: '#E8507A' } }], ['diyas', { p: [[150, 182], [170, 188], [200, 180], [320, 192]], lit: 1 }], ['birds', { p: [[60, 40], [74, 32]] }]],
-    D: [['c', 2, 'u1', '#5B4FA0'], ['h', 2, 'u3'], ['h', 3, 'canopy'], ['c', 4, 'hull', '#2E5F7A'], ['h', 5, 'f1'], ['h', 6, 'b0'], ['h', 1, 'w500'], ['h', 1, 'bal4']] },
-  { n: '山坡上的茶園', pl: '大吉嶺', t: '印度的茶', bg: { sky: 'morning', gd: 'grass', hz: 110 }, P: [
-    ['sun', { x: 300, y: 36 }], ['hill', { x: 100, y: 112, w: 280, ht: 50, c: '#8FBF6E', h: { path: 1 } }], ['hill', { x: 280, y: 112, w: 260, ht: 40, c: '#7FAF5E', h: { path: 1 } }],
-    ['tree', { t: 'tea', x: 100, y: 150 }], ['tree', { t: 'tea', x: 260, y: 150 }], ['tree', { t: 'tea', x: 60, y: 188 }], ['tree', { t: 'tea', x: 240, y: 188 }], ['tree', { t: 'tea', x: 300, y: 226 }],
-    ['basket', { x: 140, y: 226 }], ['basket', { x: 334, y: 194 }], ['cups', { p: [[40, 226], [52, 226]] }], ['birds', { p: [[150, 40], [164, 34]] }], cl(60, 40)],
-    D: [['h', 8, 'leaf'], ['c', 9, 'b', '#8A5A3C'], ['h', 10, 'c1'], ['h', 11, 'b1'], ['h', 0, 'rays'], ['c', 5, 'leaf', '#5DAF6A'], ['h', 12, '*'], ['c', 1, 'hill', '#A7C98A']] },
-  { n: '晨光瑜伽', pl: '瑞詩凱詩', t: '瑜伽', bg: { sky: 'morning', gd: 'grass', hz: 160 }, P: [
-    ['sunset', { x: 180, y: 160, k: { sun: '#FFC46E' } }], ['birds', { p: [[60, 50], [74, 44], [300, 60]] }], ['tree', { t: 'palm', x: 30, y: 172, s: .9 }], ['tree', { t: 'palm', x: 330, y: 174, s: .9, f: 1 }],
-    ['mats', { x: 90, y: 214, cs: ['#E8507A', '#2FA39A', '#F2C230', '#5B4FA0'] }], ['pots', { p: [[300, 214, 7]] }], ['dog', { x: 332, y: 232, s: .8 }], ['cups', { p: [[40, 226], [52, 228]] }]],
-    D: [['c', 4, 'm1', '#F28C28'], ['h', 4, 'm3'], ['h', 1, 'b2'], ['h', 2, 'c0'], ['c', 3, 'leaf', '#6CB66E'], ['h', 5, 'p0'], ['h', 6, 'collar'], ['h', 7, 'c0']] },
-  { n: '拉西優格飲', pl: '齋浦爾', t: '拉西', bg: { sky: 'day', gd: 'road', hz: 170, line: false }, P: [
-    ['houses', { x: 180, y: 170, n: 5, w: 72, hs: [96, 108, 92, 110, 100] }], ['stall', { x: 140, y: 212, w: 110, g: [['pot', '#B8622E'], ['pot', '#B8622E'], ['jar', '#FFF8EE'], ['pot', '#B8622E'], ['jar', '#F2D07A']] }],
-    ['cups', { p: [[226, 216], [238, 216], [250, 216], [262, 216]] }], ['cow', { x: 322, y: 228, s: .7, f: 1 }], ['dog', { x: 40, y: 226, s: .9 }], ['sun', { x: 330, y: 26, s: .6 }]],
-    D: [['c', 1, 'awn', '#F2C230'], ['h', 1, 'g3'], ['c', 1, 'g4', '#E8A3C0'], ['h', 2, 'c2'], ['c', 2, 'in1', '#E8A3C0'], ['h', 3, 's1'], ['c', 4, 'fur', '#F2E3C4'], ['c', 0, 'w210', '#E8507A']] },
-  { n: '烤餅的窯', pl: '德里', t: '烤餅', bg: { sky: 'day', gd: 'dirt', hz: 150 }, P: [
-    ['wall', { x: 180, y: 152, w: 360, ht: 60, c: '#D9A27A', a: [-140, -100, 100, 140] }], ['tandoor', { x: 180, y: 216, s: 1.3 }], ['pots', { p: [[60, 216, 10], [84, 216, 8]], band: '#F5B82E' }],
-    ['basket', { x: 300, y: 222 }], ['dog', { x: 244, y: 228, s: .8 }], ['lantern', { x: 60, y: 66, c: '#F2C230' }], ['lantern', { x: 300, y: 70, c: '#E8507A' }], ['cups', { p: [[110, 224], [122, 224]] }], ['sun', { x: 180, y: 34, s: .8 }], ['birds', { p: [[110, 40], [124, 34], [250, 44]] }]],
-    D: [['h', 1, 'fire'], ['h', 1, 'n1'], ['c', 1, 'n0', '#C9954E'], ['h', 2, 'p1'], ['h', 3, 'leaf'], ['h', 5, '*'], ['c', 6, 'c', '#2FA39A'], ['h', 0, 'a2']] },
-  { n: '庭院下棋', pl: '齋浦爾', t: '西洋棋', bg: { sky: 'day', gd: 'plaza', hz: 120 }, P: [
-    ['wall', { x: 180, y: 122, w: 360, ht: 50, c: '#E8B85F', a: [-150, -110, 110, 150] }], ['chess', { x: 190, y: 230, pc: [[-10, -40, 1, 'k'], [20, -48, 0, 'k'], [30, -20, 1, 'h'], [60, -34, 0, 'p'], [72, -12, 0, 'h'], [0, -10, 1, 'p'], [45, -6, 1, 'p']] }],
-    ['peacock', { x: 60, y: 202, s: .9 }], cyp(330, 162), cyp(24, 152, .9), ['pots', { p: [[100, 172, 8]], band: '#F5B82E' }], ['pigeons', { p: [[300, 212], [314, 216]] }], ['sun', { x: 300, y: 34, s: .8 }], ['birds', { p: [[90, 40], [104, 34]] }]],
-    D: [['h', 1, 'pc2'], ['c', 1, 'pc3', '#FFF8EE'], ['h', 1, 'pc6'], ['h', 0, 'a0'], ['h', 2, 'crest'], ['c', 3, 'leaf', '#5DAF6A'], ['h', 5, 'p0'], ['h', 6, 'p1']] },
-  { n: '紅堡', pl: '舊德里', t: '紅堡', bg: { sky: 'day', gd: 'grass', hz: 176 }, P: [
-    ['sun', { x: 40, y: 30 }], cl(300, 30), ['fort', { x: 180, y: 180, w: 340, c: '#B84A36', tw: [-150, -100, 100, 150], india: 1, ht: 64, win: [-128, -66, 66, 128] }], ['tree', { x: 20, y: 204, s: .7 }],
-    ['pigeons', { p: [[120, 214], [134, 218], [250, 214]] }], ['tuktuk', { x: 300, y: 224, s: .6 }], ['birds', { p: [[200, 30], [214, 24]] }]],
-    D: [['h', 2, 'ch2'], ['h', 2, 'ch0'], ['h', 2, 'w1'], ['h', 2, 'inlay'], ['c', 5, 'body', '#2E7D4F'], ['h', 4, 'p2'], ['h', 6, 'b1'], ['h', 5, 'flag']] },
-  { n: '山頂的大砲', pl: '齋浦爾', t: '齋加爾堡', bg: { sky: 'day', gd: 'dirt', hz: 150 }, P: [
-    ['sun', { x: 310, y: 30 }], ['hill', { x: 180, y: 151, w: 420, ht: 70, c: '#BFA270', h: { path: 1 } }], ['fort', { x: 180, y: 112, s: .55, w: 360, c: '#C99A5A', tw: [-170, -60, 60, 170] }],
-    ['cannon', { x: 170, y: 212, s: 1.3 }], ['pennant', { x: 40, y: 212 }], ['pigeons', { p: [[270, 214], [284, 218]] }], ['monkey', { x: 320, y: 216 }], ['birds', { p: [[100, 30], [114, 24]] }]],
-    D: [['h', 3, 'balls'], ['c', 3, 'barrel', '#8A6A4A'], ['c', 4, 'flag', '#2FA39A'], ['h', 2, 'ch1'], ['h', 2, 'flag'], ['h', 5, 'p0'], ['s', 6, 'banana', 1], ['h', 7, 'b0']] },
-  { n: '高架地鐵', pl: '德里', t: '德里地鐵', bg: { sky: 'day', gd: 'grass', hz: 190 }, P: [
-    ['sun', { x: 40, y: 30 }], cl(280, 30), ['tree', { x: 60, y: 150 }], ['tree', { x: 300, y: 150, s: 1.1 }], ['wall', { x: 180, y: 198, w: 360, ht: 50, c: '#C9C2B8', a: [-150, -90, -30, 30, 90, 150] }],
-    ['train', { x: 250, y: 148, n: 3, k: { body: '#F2F4F6', stripe: '#E8507A' } }], ['birds', { p: [[140, 40], [154, 34]] }], ['dog', { x: 100, y: 224 }], ['tuktuk', { x: 260, y: 230, s: .7 }], ['kite', { x: 330, y: 40, s: .7, sx: -40, sy: 70 }]],
-    D: [['c', 5, 'w12', '#E8507A'], ['h', 5, 'w21'], ['h', 5, 'light'], ['h', 4, 'a2'], ['h', 6, 'b0'], ['c', 8, 'body', '#2FA39A'], ['c', 9, 'kite', '#5B4FA0'], ['h', 7, 'ear']] },
-  { n: '舊德里巷弄', pl: '舊德里', t: '新德里和舊德里', bg: { sky: 'day', gd: 'road', hz: 150, line: false }, P: [
-    ['houses', { x: 180, y: 150, n: 6, w: 60, hs: [100, 120, 92, 112, 104, 96] }], ['bunting', { x: 0, y: 38, w: 360, n: 18 }], ['bunting', { x: 0, y: 62, w: 360, n: 12, cs: ['#F7A21B', '#E8507A'] }],
-    ['cart', { x: 80, y: 202 }], ['tuktuk', { x: 240, y: 208, s: .8 }], ['cow', { x: 322, y: 218, s: .7, f: 1 }], ['dog', { x: 150, y: 224, s: .9 }], ['pigeons', { p: [[190, 216], [204, 220], [30, 222]] }]],
-    D: [['c', 0, 'w411', '#E8507A'], ['h', 0, 'w011'], ['h', 0, 'bal5'], ['c', 1, 'b9', '#2FA39A'], ['h', 2, 'b5'], ['c', 3, 'g4', '#F7B32B'], ['h', 4, 'stripe'], ['h', 7, 'p2']] },
-  { n: '手工地毯店', pl: '阿格拉', t: '手工地毯', bg: { sky: 'day', gd: 'plaza', hz: 170 }, P: [
-    ['houses', { x: 180, y: 170, n: 5, w: 72, hs: [110, 124, 104, 118, 112] }], ['cloths', { x: 180, y: 214, ht: 120, cw: 52, ch: 92, fringe: 1, cs: ['#B8325E', '#2E5F7A', '#C2553E', '#1F6F6B', '#8A3B47'], pc: ['#F5B82E', '#F2E3C4', '#F2E3C4', '#F5B82E', '#F2E3C4'] }],
-    ['dog', { x: 30, y: 226, s: .8 }], ['pigeons', { p: [[336, 224], [322, 228]] }]],
-    D: [['c', 1, 'p0', '#F2E3C4'], ['c', 1, 'c2', '#5B4FA0'], ['h', 1, 'p3'], ['c', 1, 'p4', '#2FA39A'], ['c', 0, 'w101', '#E8507A'], ['h', 0, 'w300'], ['h', 2, 'collar'], ['h', 3, 'p1']] },
-  { n: '粉紅城的夜晚', pl: '齋浦爾', t: '粉紅城市齋浦爾', bg: { sky: 'night', gd: 'road', hz: 168 }, P: [
-    ['moon', { x: 60, y: 40, lit: 1 }], ['stars', { p: [[120, 20], [160, 40], [280, 24], [320, 50], [30, 84], [220, 16]], lit: 1 }], ['hawa', { x: 205, y: 168, glow: 1 }], ['tuktuk', { x: 62, y: 202 }],
-    ['lamp', { x: 140, y: 210, lit: 1 }], ['lamp', { x: 334, y: 210, lit: 1, f: 1 }], ['dog', { x: 290, y: 212 }], ['firework', { x: 300, y: 70, c: '#E8507A', lit: 1 }]],
-    D: [['h', 2, 'w003'], ['h', 2, 'w102'], ['c', 2, 'w204', '#8A3B47'], ['c', 0, 'moon', '#FFD27A'], ['h', 3, 'flag'], ['h', 4, 'glass'], ['c', 7, 'c', '#2FA39A'], ['h', 6, 'collar']] },
-  { n: '國旗飄揚', pl: '新德里', t: '印度國旗', bg: { sky: 'day', gd: 'grass', hz: 170 }, P: [
-    ['sun', { x: 320, y: 30 }], ['gate', { x: 180, y: 174, s: .85 }], ['mflag', { x: 40, y: 216 }], ['mflag', { x: 296, y: 216 }], ['balloons', { x: 110, y: 150, cs: ['#FF9933', '#FFFFFF', '#138808'] }],
-    ['balloons', { x: 250, y: 150, cs: ['#FF9933', '#FFFFFF', '#138808'] }], ['kite', { x: 90, y: 40, s: .7, k: { kite: '#FF9933', half: '#138808' } }], ['birds', { p: [[200, 40], [214, 34], [228, 44]] }], ['dog', { x: 200, y: 222 }]],
-    D: [['h', 1, 'r1'], ['h', 1, 'bowl'], ['c', 4, 'b0', '#E8507A'], ['h', 5, 'b2'], ['h', 6, 'tail'], ['h', 7, 'b2'], ['c', 8, 'collar', '#FF9933'], ['h', 1, 'n0']] },
-  { n: '河對岸的泰姬', pl: '阿格拉', t: '亞穆納河', bg: { sky: 'dusk', gd: 'river', hz: 150 }, P: [
-    ['sunset', { x: 300, y: 120 }], ['birds', { p: [[60, 50], [74, 44], [88, 54]] }], ['taj', { x: 180, y: 152, s: .7 }], ['boat', { x: 90, y: 198 }], ['boat', { x: 260, y: 212, s: .9, k: { canopy: '#E8507A' } }],
-    ['diyas', { p: [[150, 192], [180, 198], [330, 188]], lit: 1 }], ['tree', { t: 'palm', x: 20, y: 152, s: .7 }], ['tree', { t: 'palm', x: 345, y: 152, s: .7, f: 1 }]],
-    D: [['h', 2, 'm0'], ['h', 2, 'fin'], ['h', 2, 'a1'], ['c', 2, 'door', '#C2553E'], ['h', 3, 'canopy'], ['h', 4, 'oar'], ['h', 5, 'f2'], ['h', 1, 'b2']] },
-  { n: '沙漠裡的城堡', pl: '拉賈斯坦', t: '拉賈斯坦', bg: { sky: 'dusk', gd: 'sand', hz: 150 }, P: [
-    ['sunset', { x: 70, y: 118 }], ['dunes', { x: 180, y: 168 }], ['fort', { x: 200, y: 152, s: .7, w: 320, c: '#D9A856', pal: 1, palc: '#EFD39A' }], ['camel', { x: 80, y: 214 }],
-    ['camel', { x: 180, y: 220, s: .9 }], ['camel', { x: 292, y: 216, f: 1, k: { blanket: '#2FA39A' } }], ['tree', { t: 'palm', x: 342, y: 182, s: .7 }], ['birds', { p: [[250, 40], [264, 34]] }]],
-    D: [['h', 2, 'pu2'], ['h', 2, 'pw5'], ['h', 2, 'ch0'], ['c', 3, 'trim', '#2FA39A'], ['h', 4, 'tassel'], ['c', 5, 'rope', '#F2C230'], ['c', 6, 'leaf', '#7FBF5E'], ['h', 7, 'b1']] },
-  { n: '月亮水井', pl: '阿巴內里', t: '月亮水井', bg: { sky: 'day', gd: 'plaza', hz: 62 }, P: [
-    ['sun', { x: 320, y: 24, s: .7 }], ['stepwell', { x: 180, y: 232 }], ['pigeons', { p: [[40, 82], [300, 84]] }], ['monkey', { x: 30, y: 86, s: .7 }]],
-    D: [['h', 1, 'v1_5'], ['h', 1, 'v3_2'], ['h', 1, 'v4_9'], ['c', 1, 'v2_10', '#8FC9C2'], ['h', 1, 'a2'], ['c', 1, 'water', '#8CCFE0'], ['h', 2, 'p1'], ['c', 1, 'v5_3', '#C2553E']] },
-  { n: '泰姬瑪哈陵・月夜', pl: '阿格拉', t: '泰姬瑪哈陵', bg: { sky: 'night', gd: 'grass', hz: 150 }, P: [
-    ['moon', { x: 300, y: 40, lit: 1 }], ['stars', { p: [[40, 30], [90, 20], [140, 46], [220, 24], [250, 60], [340, 84], [20, 90]], lit: 1 }], ['taj', { x: 180, y: 150, s: .95 }], ['pool', { x: 180, y: 232, w: 140, t: 20, ht: 82, j: [-60, -30] }],
-    cyp(70, 196, 1.1), cyp(290, 196, 1.1), cyp(40, 226, 1.2), cyp(320, 226, 1.2), ['lamp', { x: 120, y: 222, lit: 1, s: .8 }], ['lamp', { x: 240, y: 222, lit: 1, f: 1, s: .8 }]],
-    D: [['h', 2, 'mt0'], ['h', 2, 'ch1'], ['h', 2, 'inlay'], ['h', 2, 'a3'], ['h', 1, 's4'], ['h', 3, 'j1'], ['h', 9, 'glass'], ['f', 8]] },
-  { n: '琥珀堡鏡宮', pl: '齋浦爾', t: '琥珀堡鏡宮', bg: { sky: 'inside', gd: 'floor', hz: 202 }, P: [
-    ['mirrorwall', { x: 180, y: 202 }], ['diyas', { p: [[60, 224], [120, 228], [240, 228], [300, 224]] }], ['rangoli', { x: 180, y: 222, s: 1.1 }], ['pots', { p: [[20, 228, 8], [340, 228, 8]], band: '#F5B82E' }]],
-    D: [['h', 0, 'd021'], ['c', 0, 'd132', '#E8507A'], ['h', 0, 'd240'], ['c', 0, 'd311', '#2FA39A'], ['h', 0, 'd422'], ['c', 0, 'band', '#2FA39A'], ['c', 2, 'dot', '#E8507A'], ['h', 1, 'f2']] },
-  { n: '金三角煙火夜', pl: '德里・阿格拉・齋浦爾', t: ['印度門', '泰姬瑪哈陵', '風之宮'], bg: { sky: 'night', gd: 'grass', hz: 176 }, P: [
-    ['moon', { x: 330, y: 30, s: .8, lit: 1 }], ['firework', { x: 60, y: 50, c: '#F2C230', lit: 1 }], ['firework', { x: 180, y: 30, c: '#E8507A', lit: 1 }], ['firework', { x: 280, y: 60, c: '#2FA39A', lit: 1 }],
-    ['gate', { x: 62, y: 182, s: .6 }], ['taj', { x: 180, y: 182, s: .62 }], ['hawa', { x: 300, y: 182, s: .5, glow: 1 }], ['diyas', { p: [[120, 212], [150, 216], [210, 216], [240, 212]], lit: 1 }],
-    ['dog', { x: 40, y: 228, s: .8 }], ['dog', { x: 330, y: 228, s: .8, f: 1, k: { fur: '#F2E3C4' } }], ['stars', { p: [[110, 84], [240, 20], [350, 92]], lit: 1 }]],
-    D: [['c', 1, 'c', '#E8507A'], ['h', 5, 'fin'], ['h', 5, 'm1'], ['h', 4, 'bowl'], ['c', 6, 'door', '#2E8A80'], ['h', 7, 'f1'], ['h', 9, 'collar'], ['f', 8]] },
-];
+/* ================= 北陸找碴：50 關（每關 8 個可以變的地方，每次挑 5 個） ================= */
+const SPOT_LV = [{"n": "合掌村的午後", "pl": "白川鄉", "t": ["白川鄉", "合掌造"], "bg": {"sky": "day", "gd": "grass", "hz": 150}, "P": [["sun", {"x": 320, "y": 34}], ["cloud", {"x": 160, "y": 30, "s": 1, "big": false}], ["cloud", {"x": 60, "y": 52, "s": 0.8, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 70, "n": 5}], ["hills", {"x": 180, "y": 152, "ht": 26, "sugi": true}], ["gassho", {"x": 80, "y": 180, "w": 86, "ht": 78, "kaki": true}], ["gassho", {"x": 230, "y": 176, "w": 74, "ht": 66}], ["gassho", {"x": 318, "y": 182, "w": 60, "ht": 54}], ["tree", {"t": "sakura", "x": 160, "y": 196, "s": 0.9}], ["flowers", {"p": [[20, 214, "#E8608A"], [130, 220, "#F2C230"], [200, 222, "#FFFFFF"], [290, 216, "#A87AE0"]]}], ["dog", {"x": 150, "y": 222}]], "D": [["h", 0, "rays"], ["h", 5, "kaki"], ["c", 6, "roof", "#5E4A32"], ["h", 5, "w2"], ["h", 8, "f2"], ["h", 9, "f1"], ["h", 3, "sn3"], ["c", 10, "collar", "#2E7AC8"]]}, {"n": "合掌村點燈", "pl": "白川鄉", "t": ["白川鄉", "合掌造"], "bg": {"sky": "night", "gd": "grass", "hz": 150}, "P": [["moon", {"x": 60, "y": 40}], ["stars", {"p": [[120, 20, 4], [200, 36, 5], [260, 18, 4], [330, 44, 4], [160, 60, 4]]}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 60, "n": 4, "c": "#3A4A6A"}], ["hills", {"x": 180, "y": 152, "ht": 24, "sugi": true, "c": "#2E4A3A"}], ["gassho", {"x": 70, "y": 182, "w": 80, "ht": 72, "lit": true}], ["gassho", {"x": 190, "y": 178, "w": 90, "ht": 80, "lit": true}], ["gassho", {"x": 310, "y": 184, "w": 66, "ht": 58, "lit": true}], ["ishidoro", {"x": 130, "y": 212, "lit": true}], ["ishidoro", {"x": 250, "y": 216, "lit": true, "s": 0.9}], ["people", {"p": [[150, "#2E3E6E", "umb"], [290, "#8A3A22", "hat"]], "y": 228}]], "D": [["c", 0, "moon", "#F2B866"], ["h", 1, "s2"], ["h", 5, "gw"], ["c", 4, "w1", "#3A2A1C"], ["h", 7, "top"], ["c", 9, "h0", "#2E9A5A"], ["h", 6, "door"], ["c", 6, "roof", "#5E4A32"]]}, {"n": "從展望台看合掌村", "pl": "白川鄉", "t": ["荻町城跡展望台", "白川鄉"], "bg": {"sky": "morning", "gd": "grass", "hz": 120}, "P": [["cloud", {"x": 80, "y": 30, "s": 0.9, "big": false}], ["cloud", {"x": 270, "y": 24, "s": 1, "big": false}], ["alps", {"x": 180, "y": 120, "w": 380, "ht": 64, "n": 6}], ["hills", {"x": 180, "y": 124, "ht": 22, "sugi": true}], ["gassho", {"x": 50, "y": 160, "w": 50, "ht": 46}], ["gassho", {"x": 120, "y": 166, "w": 54, "ht": 48}], ["gassho", {"x": 200, "y": 158, "w": 46, "ht": 42}], ["gassho", {"x": 270, "y": 168, "w": 56, "ht": 50}], ["gassho", {"x": 330, "y": 160, "w": 44, "ht": 40}], ["tree", {"t": "sugi", "x": 160, "y": 180}], ["tree", {"t": "sakura", "x": 40, "y": 214, "s": 0.8}], ["bench", {"x": 250, "y": 222}], ["birds", {"p": [[150, 50], [170, 44], [190, 52]]}]], "D": [["h", 6, "w1"], ["c", 7, "roof", "#6A5236"], ["h", 12, "b1"], ["h", 11, "back"], ["h", 10, "f0"], ["h", 2, "sn5"], ["c", 4, "door", "#C8392A"], ["h", 3, "t9"]]}, {"n": "展望台的黃昏", "pl": "白川鄉", "t": ["荻町城跡展望台", "庄川"], "bg": {"sky": "dusk", "gd": "grass", "hz": 120}, "P": [["sunset", {"x": 300, "y": 96}], ["alps", {"x": 180, "y": 120, "w": 380, "ht": 58, "n": 5, "c": "#7A6A8A"}], ["hills", {"x": 180, "y": 124, "ht": 22, "sugi": true, "c": "#5A6A4A"}], ["gassho", {"x": 70, "y": 168, "w": 60, "ht": 54, "lit": true}], ["gassho", {"x": 160, "y": 160, "w": 50, "ht": 44, "lit": true}], ["gassho", {"x": 240, "y": 170, "w": 64, "ht": 56, "lit": true}], ["gassho", {"x": 320, "y": 162, "w": 48, "ht": 42, "lit": true}], ["koinobori", {"x": 200, "y": 222, "ht": 90}], ["people", {"p": [[60, "#2E5AA8", "bag"], [90, "#E8608A", "hat"], [300, "#4E8A4E"]], "y": 226}]], "D": [["h", 7, "k1"], ["c", 7, "k2", "#2E9A5A"], ["h", 5, "gw"], ["h", 8, "h1"], ["c", 8, "p2", "#C8282E"], ["h", 3, "w3"], ["h", 7, "fuki"], ["h", 1, "sn1"]]}, {"n": "上三之町的老街", "pl": "飛驒高山", "t": ["上三之町", "杉玉"], "bg": {"sky": "day", "gd": "plaza", "hz": 176, "line": false}, "P": [["cloud", {"x": 100, "y": 26, "s": 1, "big": false}], ["cloud", {"x": 280, "y": 40, "s": 0.8, "big": false}], ["machiya", {"x": 60, "y": 184, "w": 110, "ht": 80, "sign": true}], ["machiya", {"x": 180, "y": 184, "w": 110, "ht": 86}], ["machiya", {"x": 300, "y": 184, "w": 110, "ht": 78, "sign": true}], ["rickshaw", {"x": 120, "y": 218}], ["people", {"p": [[220, "#2E5AA8", "hat"], [250, "#E8608A", "umb"], [330, "#4E8A4E", "bag"]], "y": 222}], ["dog", {"x": 40, "y": 224}]], "D": [["c", 2, "noren", "#6E2A26"], ["h", 3, "sugi"], ["h", 4, "lan"], ["h", 5, "hat"], ["c", 5, "seat", "#2E5AA8"], ["h", 6, "h1"], ["h", 2, "sign"], ["h", 3, "mon"]]}, {"n": "老街的傍晚", "pl": "飛驒高山", "t": ["飛驒高山", "上三之町"], "bg": {"sky": "dusk", "gd": "plaza", "hz": 176, "line": false}, "P": [["machiya", {"x": 70, "y": 184, "w": 130, "ht": 84, "lit": true, "sign": true}], ["machiya", {"x": 210, "y": 184, "w": 120, "ht": 80, "lit": true}], ["machiya", {"x": 330, "y": 184, "w": 100, "ht": 88, "lit": true}], ["chochin", {"x": 180, "y": 40, "w": 320, "n": 9, "lit": true}], ["barrels", {"x": 150, "y": 222}], ["vending", {"x": 280, "y": 224}], ["people", {"p": [[40, "#2E3E6E", "umb"], [100, "#8A3A22"]], "y": 226}]], "D": [["h", 3, "l3"], ["c", 3, "l6", "#2E7AC8"], ["h", 4, "b2"], ["c", 4, "l0", "#2E5AA8"], ["h", 5, "d5"], ["c", 5, "body", "#2E7AC8"], ["h", 1, "noren"], ["h", 0, "win2"]]}, {"n": "宮川朝市", "pl": "飛驒高山", "t": ["宮川朝市", "飛驒高山"], "bg": {"sky": "morning", "gd": "plaza", "hz": 150, "line": false}, "P": [["sun", {"x": 40, "y": 34}], ["cloud", {"x": 200, "y": 26, "s": 1, "big": false}], ["hills", {"x": 180, "y": 150, "ht": 30, "sugi": true}], ["stall", {"x": 70, "y": 210, "w": 90, "g": [["apple", "#D8402E"], ["veg", "#8A5AA8"], ["apple", "#F2C230"], ["pickle", "#C8A84A"]], "sign": true}], ["stall", {"x": 200, "y": 210, "w": 90, "g": [["flower", "#E8608A"], ["flower", "#F2C230"], ["veg", "#E8802A"], ["pickle", "#6A8A3A"]]}], ["stall", {"x": 318, "y": 210, "w": 70, "g": [["apple", "#D8402E"], ["apple", "#7AB04A"], ["pickle", "#E8D8A0"]]}], ["people", {"p": [[140, "#2E5AA8", "bag"], [260, "#E8608A", "hat"]], "y": 224}]], "D": [["c", 3, "g0", "#7AB04A"], ["h", 4, "g1"], ["h", 3, "sign"], ["c", 5, "st", "rgba(216,64,46,.55)"], ["h", 5, "g2"], ["h", 6, "h0"], ["h", 0, "rays"], ["c", 4, "g3", "#C8282E"]]}, {"n": "朝市的攤子", "pl": "飛驒高山", "t": ["宮川朝市", "朴葉味噌"], "bg": {"sky": "day", "gd": "plaza", "hz": 150, "line": false}, "P": [["cloud", {"x": 80, "y": 28, "s": 1, "big": false}], ["cloud", {"x": 300, "y": 22, "s": 0.8, "big": false}], ["nakabashi", {"x": 180, "y": 150, "w": 160}], ["stall", {"x": 90, "y": 214, "w": 110, "g": [["pickle", "#C8A84A"], ["pickle", "#8A3A22"], ["veg", "#8A5AA8"], ["apple", "#D8402E"], ["flower", "#F2C230"]], "sign": true}], ["stall", {"x": 270, "y": 214, "w": 110, "g": [["apple", "#D8402E"], ["apple", "#F2C230"], ["flower", "#E8608A"], ["veg", "#E8802A"]]}], ["dog", {"x": 180, "y": 226}], ["flowers", {"p": [[20, 226, "#E8608A"], [340, 228, "#F2C230"]]}]], "D": [["h", 2, "giboshi"], ["c", 4, "st", "rgba(216,64,46,.55)"], ["c", 3, "g1", "#2E7A4A"], ["h", 3, "g4"], ["c", 4, "awn", "#F2C8A0"], ["h", 4, "g2"], ["h", 5, "tail"], ["h", 6, "f0"]]}, {"n": "中橋與櫻花", "pl": "飛驒高山", "t": ["中橋", "飛驒高山"], "bg": {"sky": "day", "gd": "river", "hz": 170}, "P": [["sun", {"x": 320, "y": 32}], ["cloud", {"x": 120, "y": 30, "s": 1, "big": false}], ["alps", {"x": 180, "y": 130, "w": 380, "ht": 50, "n": 4}], ["machiya", {"x": 50, "y": 170, "w": 100, "ht": 60}], ["machiya", {"x": 310, "y": 170, "w": 100, "ht": 60}], ["nakabashi", {"x": 180, "y": 176, "w": 150}], ["tree", {"t": "sakura", "x": 40, "y": 200}], ["tree", {"t": "sakura", "x": 330, "y": 204}], ["koi", {"p": [[150, 210, "#E8603A"], [210, 220, "#F4F0E6", true], [260, 205, "#E8A83A"]]}]], "D": [["h", 5, "p2"], ["c", 5, "giboshi", "#2E2A28"], ["h", 8, "k1"], ["c", 8, "k0", "#2A2A2A"], ["h", 6, "f3"], ["h", 4, "lan"], ["h", 7, "f4"], ["h", 2, "sn1"]]}, {"n": "中橋的夜櫻", "pl": "飛驒高山", "t": ["中橋", "高山祭"], "bg": {"sky": "night", "gd": "river", "hz": 170}, "P": [["moon", {"x": 300, "y": 40}], ["alps", {"x": 180, "y": 130, "w": 380, "ht": 46, "n": 4, "c": "#3A4A6A"}], ["nakabashi", {"x": 180, "y": 176, "w": 170}], ["tree", {"t": "sakura", "x": 50, "y": 196, "s": 1.1}], ["tree", {"t": "sakura", "x": 310, "y": 200, "s": 1.1}], ["chochin", {"x": 180, "y": 110, "w": 300, "n": 8, "lit": true}], ["lantern", {"x": 110, "y": 150, "lit": true}], ["lantern", {"x": 250, "y": 150, "lit": true}], ["koi", {"p": [[150, 214, "#E8603A"], [230, 222, "#E8A83A", true]]}]], "D": [["h", 5, "l2"], ["c", 5, "l5", "#F2C230"], ["c", 6, "c", "#2E7AC8"], ["c", 7, "c", "#F4F0E6"], ["h", 4, "f1"], ["h", 2, "p6"], ["h", 8, "k0"], ["c", 0, "moon", "#F2B866"]]}, {"n": "飛驒牛的牧場", "pl": "飛驒高山", "t": ["飛驒牛", "北阿爾卑斯"], "bg": {"sky": "day", "gd": "grass", "hz": 150}, "P": [["sun", {"x": 50, "y": 36}], ["cloud", {"x": 200, "y": 24, "s": 1, "big": true}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 74, "n": 5}], ["hills", {"x": 180, "y": 152, "ht": 20}], ["cow", {"x": 90, "y": 196}], ["cow", {"x": 230, "y": 206, "f": true}], ["cow", {"x": 310, "y": 188, "s": 0.8}], ["gassho", {"x": 330, "y": 160, "w": 40, "ht": 36}], ["flowers", {"p": [[30, 214, "#F2C230"], [150, 220, "#FFFFFF"], [190, 212, "#E8608A"], [280, 224, "#F2C230"]]}], ["grass", {"p": [[60, 222], [170, 228], [260, 230]]}]], "D": [["h", 4, "bell"], ["c", 5, "band", "#2E7AC8"], ["h", 6, "horn"], ["h", 5, "tail"], ["h", 8, "f2"], ["c", 8, "f0", "#A87AE0"], ["h", 7, "gw"], ["h", 2, "sn5"]]}, {"n": "牧場的早晨", "pl": "飛驒高山", "t": ["飛驒牛", "飛驒高山"], "bg": {"sky": "morning", "gd": "grass", "hz": 150}, "P": [["cloud", {"x": 80, "y": 30, "s": 1, "big": false}], ["cloud", {"x": 260, "y": 40, "s": 0.8, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 64, "n": 4}], ["tree", {"t": "larch", "x": 40, "y": 170}], ["tree", {"t": "larch", "x": 60, "y": 176, "s": 0.8}], ["cow", {"x": 150, "y": 200, "s": 1.2}], ["cow", {"x": 270, "y": 196, "f": true}], ["dog", {"x": 80, "y": 220}], ["birds", {"p": [[180, 60], [200, 54]]}]], "D": [["h", 5, "horn"], ["c", 5, "bell", "#C8C8C8"], ["h", 6, "bell"], ["f", 7], ["h", 8, "b0"], ["h", 4, "*"], ["h", 2, "snow"], ["c", 7, "fur", "#F4F0E6"]]}, {"n": "河童橋", "pl": "上高地", "t": ["河童橋", "穗高連峰"], "bg": {"sky": "day", "gd": "river", "hz": 168}, "P": [["cloud", {"x": 70, "y": 28, "s": 1, "big": false}], ["cloud", {"x": 250, "y": 20, "s": 1, "big": true}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 96, "n": 6}], ["hills", {"x": 180, "y": 154, "ht": 20, "sugi": true, "c": "#4E7A4E"}], ["kappa", {"x": 180, "y": 172, "w": 170}], ["tree", {"t": "larch", "x": 40, "y": 186}], ["tree", {"t": "larch", "x": 330, "y": 188}], ["duck", {"x": 120, "y": 206}], ["duck", {"x": 260, "y": 214, "f": true}], ["people", {"p": [[150, "#E8402E", "hat"], [200, "#2E5AA8", "bag"]], "y": 170}]], "D": [["h", 4, "lamp"], ["c", 4, "deck", "#C8A060"], ["h", 7, "ring"], ["c", 8, "head", "#8A6A4A"], ["h", 9, "p1"], ["h", 2, "sn7"], ["h", 3, "t3"], ["h", 6, "*"]]}, {"n": "河童橋的傍晚", "pl": "上高地", "t": ["上高地", "威斯頓"], "bg": {"sky": "dusk", "gd": "river", "hz": 168}, "P": [["sunset", {"x": 70, "y": 110}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 90, "n": 5, "c": "#6A6A8A"}], ["kappa", {"x": 180, "y": 172, "w": 190}], ["tree", {"t": "larch", "x": 30, "y": 190}], ["tree", {"t": "larch", "x": 60, "y": 184, "s": 0.8}], ["tree", {"t": "larch", "x": 330, "y": 190}], ["duck", {"x": 200, "y": 212}], ["signpost", {"x": 300, "y": 226}]], "D": [["h", 2, "rope"], ["c", 2, "lamp", "#FFD890"], ["h", 6, "tail"], ["h", 7, "b"], ["c", 7, "a", "#C8E0F0"], ["h", 4, "*"], ["h", 1, "sn5"], ["c", 0, "sun", "#FFC8A0"]]}, {"n": "大正池的清晨", "pl": "上高地", "t": ["大正池", "燒岳"], "bg": {"sky": "morning", "gd": "lake", "hz": 150}, "P": [["alps", {"x": 180, "y": 150, "w": 380, "ht": 84, "n": 4, "c": "#8A8AA8"}], ["hills", {"x": 180, "y": 152, "ht": 18, "c": "#5E7A5A"}], ["cloud", {"x": 280, "y": 40, "s": 0.9, "big": false}], ["tree", {"t": "larch", "x": 40, "y": 176}], ["tree", {"t": "larch", "x": 320, "y": 172, "s": 0.9}], ["stones", {"p": [[100, 196], [130, 204, 4], [240, 200, 6], [280, 214, 4]]}], ["duck", {"x": 180, "y": 192}], ["gondola", {"x": 90, "y": 220, "w": 50}]], "D": [["h", 5, "s2"], ["c", 5, "s0", "#6E6A62"], ["h", 6, "ring"], ["h", 7, "flag"], ["c", 7, "rim", "#D8402E"], ["h", 0, "sn3"], ["h", 4, "*"], ["h", 7, "w1"]]}, {"n": "池畔的野鴨", "pl": "上高地", "t": ["大正池", "梓川"], "bg": {"sky": "day", "gd": "lake", "hz": 150}, "P": [["sun", {"x": 300, "y": 34}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 70, "n": 5}], ["duck", {"x": 80, "y": 190}], ["duck", {"x": 150, "y": 202, "f": true}], ["duck", {"x": 240, "y": 196}], ["duck", {"x": 300, "y": 212, "f": true, "s": 0.8}], ["stones", {"p": [[40, 220, 7], [330, 196, 5]]}], ["flowers", {"p": [[20, 230, "#FFFFFF"], [60, 232, "#F2C230"]]}]], "D": [["c", 2, "head", "#8A6A4A"], ["h", 3, "ring"], ["f", 4], ["c", 5, "head", "#8A6A4A"], ["h", 6, "s1"], ["h", 7, "f1"], ["h", 0, "rays"], ["c", 4, "body", "#D8C8A8"]]}, {"n": "黑部水壩的放水", "pl": "黑部水壩", "t": ["黑部水壩", "黑部的太陽"], "bg": {"sky": "day", "gd": "river", "hz": 196}, "P": [["sun", {"x": 40, "y": 34}], ["cloud", {"x": 280, "y": 30, "s": 1, "big": false}], ["alps", {"x": 180, "y": 110, "w": 380, "ht": 60, "n": 5}], ["hills", {"x": 180, "y": 120, "ht": 30, "sugi": true, "c": "#4E6A4A"}], ["dam", {"x": 180, "y": 196, "w": 230, "ht": 86, "jets": 2}], ["people", {"p": [[120, "#E8402E", "hat"], [150, "#2E5AA8"], [230, "#E8B830", "bag"]], "y": 110}], ["birds", {"p": [[90, 70], [104, 62]]}]], "D": [["h", 4, "rb"], ["s", 4, "jets", 1], ["h", 4, "rail"], ["h", 5, "p1"], ["c", 5, "p0", "#2E9A5A"], ["h", 6, "b1"], ["h", 2, "sn3"], ["h", 0, "rays"]]}, {"n": "水壩上的彩虹", "pl": "黑部水壩", "t": ["黑部水壩", "黑部湖"], "bg": {"sky": "morning", "gd": "river", "hz": 196}, "P": [["cloud", {"x": 90, "y": 28, "s": 1, "big": true}], ["cloud", {"x": 280, "y": 44, "s": 0.8, "big": false}], ["alps", {"x": 180, "y": 110, "w": 380, "ht": 70, "n": 4}], ["dam", {"x": 180, "y": 196, "w": 260, "ht": 90, "jets": 3}], ["raicho", {"x": 320, "y": 226, "summer": true}], ["signpost", {"x": 40, "y": 226}], ["vending", {"x": 80, "y": 228, "s": 0.8}]], "D": [["s", 3, "jets", 2], ["h", 4, "brow"], ["c", 4, "body", "#FFFFFF"], ["h", 5, "b"], ["c", 6, "body", "#2E9A5A"], ["h", 6, "light"], ["h", 2, "sn1"], ["h", 3, "rb"]]}, {"n": "黑部湖的遊覽船", "pl": "黑部湖", "t": ["黑部湖", "黑部水壩"], "bg": {"sky": "day", "gd": "lake", "hz": 150}, "P": [["sun", {"x": 320, "y": 30}], ["cloud", {"x": 140, "y": 32, "s": 1, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 90, "n": 5}], ["hills", {"x": 180, "y": 152, "ht": 22, "sugi": true, "c": "#3E6A4A"}], ["gondola", {"x": 180, "y": 200, "w": 90}], ["gondola", {"x": 310, "y": 180, "w": 46}], ["duck", {"x": 60, "y": 196}], ["birds", {"p": [[200, 70], [216, 62], [232, 70]]}]], "D": [["h", 4, "flag"], ["c", 4, "rim", "#2E9A5A"], ["h", 4, "w2"], ["c", 5, "hull", "#E8C04A"], ["h", 6, "ring"], ["h", 7, "b2"], ["h", 3, "t7"], ["h", 2, "sn9"]]}, {"n": "湖邊的步道", "pl": "黑部湖", "t": ["黑部湖", "黑部平"], "bg": {"sky": "dusk", "gd": "lake", "hz": 150}, "P": [["sunset", {"x": 290, "y": 118}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 80, "n": 4, "c": "#6A6A8A"}], ["gondola", {"x": 120, "y": 196, "w": 80}], ["tree", {"t": "sugi", "x": 30, "y": 214}], ["tree", {"t": "maple", "x": 330, "y": 222}], ["bench", {"x": 250, "y": 226}], ["dog", {"x": 200, "y": 228}]], "D": [["h", 2, "w0"], ["c", 2, "flag", "#F2C230"], ["c", 4, "leaf", "#E8B830"], ["h", 5, "back"], ["h", 6, "collar"], ["f", 6], ["h", 1, "sn3"], ["c", 5, "c", "#C8392A"]]}, {"n": "立山空中纜車", "pl": "大觀峰", "t": ["立山空中纜車", "大觀峰"], "bg": {"sky": "day", "gd": "grass", "hz": 190}, "P": [["cloud", {"x": 60, "y": 30, "s": 1, "big": false}], ["cloud", {"x": 300, "y": 50, "s": 0.8, "big": false}], ["alps", {"x": 180, "y": 190, "w": 400, "ht": 150, "n": 4}], ["ropeway", {"x": 180, "y": 100, "span": 380, "y1": -60, "y2": 40, "cx": 40}], ["tree", {"t": "larch", "x": 40, "y": 220}], ["tree", {"t": "maple", "x": 320, "y": 226}], ["raicho", {"x": 180, "y": 226}]], "D": [["c", 3, "cab", "#2E7AC8"], ["h", 3, "band"], ["h", 3, "wheel"], ["s", 3, "cx", 100], ["h", 6, "tail"], ["c", 5, "leaf", "#E8B830"], ["h", 2, "sn5"], ["h", 1, "*"]]}, {"n": "大觀峰的展望台", "pl": "大觀峰", "t": ["大觀峰", "黑部平"], "bg": {"sky": "morning", "gd": "plaza", "hz": 196, "line": false}, "P": [["sun", {"x": 320, "y": 34}], ["alps", {"x": 180, "y": 196, "w": 400, "ht": 130, "n": 5}], ["ropeway", {"x": 180, "y": 110, "span": 380, "y1": -40, "y2": 60, "cx": -60}], ["people", {"p": [[90, "#E8402E", "hat"], [130, "#2E5AA8", "bag"], [270, "#E8B830"]], "y": 226}], ["signpost", {"x": 200, "y": 228}], ["bench", {"x": 320, "y": 228}]], "D": [["c", 2, "band", "#E8C04A"], ["s", 2, "cx", 20], ["h", 3, "h0"], ["c", 3, "p2", "#2E9A5A"], ["h", 4, "b"], ["h", 5, "back"], ["h", 1, "sn3"], ["h", 0, "rays"]]}, {"n": "雪之大谷的高原巴士", "pl": "室堂", "t": ["雪之大谷", "高原巴士"], "bg": {"sky": "day", "gd": "road", "hz": 196}, "P": [["sun", {"x": 180, "y": 30}], ["cloud", {"x": 80, "y": 26, "s": 1, "big": false}], ["snowwall", {"x": 180, "y": 196, "w": 380, "ht": 150, "sign": 70}], ["bus", {"x": 110, "y": 224}], ["bus", {"x": 280, "y": 218, "s": 0.7, "f": true}], ["people", {"p": [[200, "#E8402E", "hat"], [228, "#2E5AA8"]], "y": 222}]], "D": [["c", 3, "stripe", "#2E5AA8"], ["h", 3, "sign"], ["h", 3, "w2"], ["c", 4, "body", "#E8C04A"], ["h", 2, "sign"], ["h", 2, "ly3"], ["h", 5, "h0"], ["h", 0, "rays"]]}, {"n": "走在雪牆中間", "pl": "室堂", "t": ["雪之大谷", "室堂"], "bg": {"sky": "day", "gd": "road", "hz": 200}, "P": [["cloud", {"x": 260, "y": 26, "s": 1, "big": true}], ["snowwall", {"x": 180, "y": 200, "w": 380, "ht": 160}], ["people", {"p": [[60, "#E8402E", "hat"], [90, "#2E5AA8", "bag"], [180, "#E8608A", "umb"], [260, "#4E8A4E"], [300, "#8A3A22", "hat"]], "y": 228}], ["dog", {"x": 220, "y": 230}], ["raicho", {"x": 130, "y": 60}]], "D": [["h", 2, "p3"], ["c", 2, "p1", "#E8B830"], ["h", 2, "h2"], ["c", 2, "h4", "#2E5AA8"], ["h", 3, "tail"], ["h", 4, "brow"], ["h", 1, "ly6"], ["h", 1, "ly2"]]}, {"n": "室堂的雷鳥", "pl": "室堂", "t": ["雷鳥", "室堂"], "bg": {"sky": "day", "gd": "snow", "hz": 170}, "P": [["sun", {"x": 50, "y": 34}], ["cloud", {"x": 260, "y": 30, "s": 1, "big": false}], ["alps", {"x": 180, "y": 170, "w": 400, "ht": 110, "n": 3}], ["pond", {"x": 180, "y": 192, "w": 140, "hh": 20}], ["raicho", {"x": 70, "y": 212}], ["raicho", {"x": 290, "y": 218, "f": true}], ["raicho", {"x": 240, "y": 226, "s": 0.8}], ["stones", {"p": [[40, 226], [130, 222, 4], [330, 230, 6]]}]], "D": [["h", 4, "brow"], ["c", 5, "body", "#8A7A60"], ["f", 6], ["h", 5, "tail"], ["c", 3, "water", "#3A8AAE"], ["h", 7, "s1"], ["h", 2, "sn3"], ["h", 1, "*"]]}, {"n": "御庫裏池", "pl": "室堂", "t": ["御庫裏池", "立山"], "bg": {"sky": "morning", "gd": "snow", "hz": 170}, "P": [["cloud", {"x": 120, "y": 30, "s": 1, "big": false}], ["alps", {"x": 180, "y": 170, "w": 400, "ht": 100, "n": 4}], ["pond", {"x": 170, "y": 196, "w": 180, "hh": 26}], ["raicho", {"x": 320, "y": 222}], ["people", {"p": [[50, "#E8402E", "hat"], [80, "#2E5AA8", "bag"]], "y": 226}], ["signpost", {"x": 260, "y": 228}]], "D": [["c", 2, "water", "#9AC8D8"], ["h", 3, "tail"], ["h", 4, "h1"], ["c", 4, "p0", "#2E9A5A"], ["h", 5, "b"], ["h", 1, "sn5"], ["h", 1, "sn1"], ["h", 0, "*"]]}, {"n": "稱名瀑布", "pl": "立山", "t": ["稱名瀑布", "立山"], "bg": {"sky": "day", "gd": "river", "hz": 200}, "P": [["cloud", {"x": 60, "y": 28, "s": 1, "big": false}], ["hills", {"x": 180, "y": 200, "ht": 120, "c": "#4E7A4E", "sugi": true}], ["falls", {"x": 180, "y": 200, "ht": 150, "w": 20}], ["tree", {"t": "maple", "x": 60, "y": 210}], ["tree", {"t": "maple", "x": 300, "y": 214}], ["tree", {"t": "sugi", "x": 340, "y": 210}], ["people", {"p": [[110, "#E8402E", "hat"], [250, "#2E5AA8"]], "y": 228}]], "D": [["h", 2, "mist"], ["c", 2, "rock", "#8A7A62"], ["c", 3, "leaf", "#E8B830"], ["h", 5, "*"], ["h", 6, "h0"], ["h", 1, "t3"], ["h", 1, "t10"], ["c", 6, "p1", "#E8608A"]]}, {"n": "瀑布前的紅葉", "pl": "立山", "t": ["稱名瀑布", "美女平"], "bg": {"sky": "morning", "gd": "river", "hz": 200}, "P": [["hills", {"x": 180, "y": 200, "ht": 130, "c": "#5A7A4A"}], ["falls", {"x": 160, "y": 200, "ht": 160, "w": 16}], ["tree", {"t": "maple", "x": 40, "y": 214}], ["tree", {"t": "maple", "x": 270, "y": 212, "s": 1.2}], ["tree", {"t": "maple", "x": 330, "y": 222, "s": 0.8}], ["stones", {"p": [[100, 222, 6], [210, 226, 5]]}], ["bench", {"x": 300, "y": 230}]], "D": [["h", 1, "mist"], ["c", 1, "water", "#9AC8D8"], ["c", 3, "leaf", "#E8802A"], ["h", 4, "*"], ["h", 5, "s1"], ["h", 6, "back"], ["c", 2, "leaf", "#E8B830"], ["c", 0, "hill", "#8AA060"]]}, {"n": "美女平的立山杉", "pl": "美女平", "t": ["美女平", "立山杉"], "bg": {"sky": "day", "gd": "dirt", "hz": 180}, "P": [["sun", {"x": 300, "y": 30}], ["tree", {"t": "sugi", "x": 30, "y": 200, "s": 1.6}], ["tree", {"t": "sugi", "x": 90, "y": 190, "s": 1.3}], ["tree", {"t": "sugi", "x": 280, "y": 196, "s": 1.5}], ["tree", {"t": "sugi", "x": 340, "y": 204, "s": 1.2}], ["bus", {"x": 180, "y": 222}], ["flowers", {"p": [[130, 226, "#FFFFFF"], [250, 228, "#F2C230"]]}], ["birds", {"p": [[170, 60], [186, 52]]}]], "D": [["h", 2, "*"], ["c", 3, "leaf", "#5A8A5A"], ["c", 5, "body", "#E8C04A"], ["h", 5, "sign"], ["h", 5, "w3"], ["h", 6, "f0"], ["h", 7, "b0"], ["h", 0, "rays"]]}, {"n": "杉林裡的步道", "pl": "美女平", "t": ["立山杉", "立山纜車"], "bg": {"sky": "morning", "gd": "dirt", "hz": 180}, "P": [["tree", {"t": "sugi", "x": 40, "y": 196, "s": 1.5}], ["tree", {"t": "sugi", "x": 120, "y": 186, "s": 1.2}], ["tree", {"t": "sugi", "x": 240, "y": 190, "s": 1.3}], ["tree", {"t": "sugi", "x": 320, "y": 200, "s": 1.6}], ["signpost", {"x": 180, "y": 222}], ["people", {"p": [[90, "#E8402E", "hat"], [280, "#2E5AA8", "bag"]], "y": 228}], ["raicho", {"x": 210, "y": 230, "summer": true}], ["flowers", {"p": [[150, 230, "#A87AE0"], [330, 232, "#FFFFFF"]]}]], "D": [["h", 2, "*"], ["h", 4, "b"], ["c", 4, "a", "#E8C04A"], ["h", 5, "h1"], ["c", 5, "p0", "#2E9A5A"], ["h", 6, "brow"], ["h", 7, "f1"], ["f", 6]]}, {"n": "金澤城", "pl": "金澤", "t": ["金澤城", "金澤"], "bg": {"sky": "day", "gd": "grass", "hz": 180}, "P": [["sun", {"x": 50, "y": 32}], ["cloud", {"x": 280, "y": 28, "s": 1, "big": false}], ["castle", {"x": 180, "y": 186, "w": 150}], ["tree", {"t": "sakura", "x": 40, "y": 204, "s": 1.1}], ["tree", {"t": "sakura", "x": 320, "y": 206, "s": 1.1}], ["tree", {"t": "pine", "x": 100, "y": 214, "s": 0.8}], ["people", {"p": [[200, "#E8608A", "umb"], [250, "#2E5AA8"]], "y": 226}]], "D": [["h", 2, "shachi"], ["c", 2, "roof", "#4A4A52"], ["h", 2, "w2"], ["h", 2, "hafu"], ["h", 3, "f1"], ["h", 5, "b2"], ["h", 6, "h0"], ["h", 0, "rays"]]}, {"n": "金澤城的夜櫻", "pl": "金澤", "t": ["金澤城", "櫻花前線"], "bg": {"sky": "night", "gd": "grass", "hz": 180}, "P": [["moon", {"x": 60, "y": 40}], ["stars", {"p": [[140, 24, 4], [280, 30, 5], [330, 60, 4]]}], ["castle", {"x": 200, "y": 186, "w": 140}], ["tree", {"t": "sakura", "x": 60, "y": 206, "s": 1.2}], ["tree", {"t": "sakura", "x": 330, "y": 208}], ["chochin", {"x": 180, "y": 150, "w": 340, "n": 10, "lit": true}], ["ishidoro", {"x": 120, "y": 226, "lit": true, "s": 0.8}]], "D": [["h", 2, "u1"], ["c", 2, "shachi", "#C8C8C8"], ["h", 5, "l4"], ["c", 5, "l7", "#2E7AC8"], ["h", 3, "f3"], ["h", 6, "top"], ["h", 1, "s1"], ["c", 0, "moon", "#F2B866"]]}, {"n": "兼六園的徽軫燈籠", "pl": "金澤", "t": ["兼六園", "徽軫燈籠"], "bg": {"sky": "day", "gd": "lake", "hz": 176}, "P": [["cloud", {"x": 100, "y": 30, "s": 1, "big": false}], ["cloud", {"x": 280, "y": 24, "s": 0.8, "big": false}], ["hills", {"x": 180, "y": 178, "ht": 36, "c": "#5E8A5A"}], ["tree", {"t": "pine", "x": 280, "y": 196, "s": 1.4, "yuki": true}], ["tree", {"t": "sakura", "x": 60, "y": 190, "s": 0.9}], ["kotoji", {"x": 130, "y": 212}], ["koi", {"p": [[200, 214, "#E8603A"], [240, 224, "#F4F0E6", true]]}], ["nakabashi", {"x": 200, "y": 196, "w": 60, "s": 0.8}]], "D": [["h", 5, "leg2"], ["h", 5, "top"], ["h", 3, "yuki"], ["c", 3, "yuki", "#E8402E"], ["h", 4, "f2"], ["h", 6, "k1"], ["c", 7, "red", "#9A968E"], ["h", 3, "b1"]]}, {"n": "雪吊的唐崎松", "pl": "金澤", "t": ["雪吊", "兼六園"], "bg": {"sky": "morning", "gd": "grass", "hz": 176}, "P": [["sun", {"x": 320, "y": 34}], ["tree", {"t": "pine", "x": 150, "y": 210, "s": 1.8, "yuki": true}], ["tree", {"t": "pine", "x": 300, "y": 206, "s": 1, "yuki": true}], ["pond", {"x": 280, "y": 224, "w": 120, "hh": 18, "lily": true}], ["ishidoro", {"x": 50, "y": 222}], ["fountain", {"x": 60, "y": 196, "ht": 40, "s": 0.8}], ["people", {"p": [[230, "#E8608A", "umb"]], "y": 210}]], "D": [["h", 1, "b3"], ["c", 2, "yuki", "#8A6A4A"], ["h", 3, "lf0"], ["h", 4, "fire"], ["h", 5, "jet"], ["c", 6, "h0", "#2E5AA8"], ["h", 3, "lp1"], ["h", 0, "rays"]]}, {"n": "東茶屋街", "pl": "金澤", "t": ["東茶屋街", "金箔"], "bg": {"sky": "day", "gd": "plaza", "hz": 184, "line": false}, "P": [["cloud", {"x": 180, "y": 24, "s": 1, "big": false}], ["chaya", {"x": 60, "y": 190, "w": 120, "ht": 90}], ["chaya", {"x": 190, "y": 190, "w": 130, "ht": 96}], ["chaya", {"x": 320, "y": 190, "w": 110, "ht": 88}], ["people", {"p": [[120, "#E8608A", "umb"], [150, "#2E3E6E", "bag"], [260, "#8A3A22", "hat"]], "y": 226}], ["rickshaw", {"x": 300, "y": 226, "s": 0.8, "f": true}]], "D": [["h", 1, "lamp"], ["c", 2, "noren", "#2E5A3E"], ["h", 3, "sudare"], ["c", 2, "wood", "#5A3A22"], ["h", 4, "h0"], ["c", 4, "p1", "#E8B830"], ["h", 5, "hood"], ["h", 1, "noren"]]}, {"n": "茶屋街的夜晚", "pl": "金澤", "t": ["東茶屋街", "九谷燒"], "bg": {"sky": "night", "gd": "plaza", "hz": 184, "line": false}, "P": [["moon", {"x": 300, "y": 36}], ["chaya", {"x": 80, "y": 190, "w": 150, "ht": 96, "lit": true}], ["chaya", {"x": 250, "y": 190, "w": 150, "ht": 92, "lit": true}], ["ishidoro", {"x": 170, "y": 226, "lit": true, "s": 0.8}], ["chochin", {"x": 180, "y": 60, "w": 340, "n": 8, "lit": true}], ["people", {"p": [[40, "#4E2E5E", "umb"], [320, "#2E3E6E"]], "y": 228}]], "D": [["h", 1, "lamp"], ["c", 2, "lamp", "#FFFFFF"], ["h", 2, "sudare"], ["h", 3, "top"], ["h", 4, "l1"], ["c", 4, "l6", "#F2C230"], ["h", 5, "h0"], ["c", 0, "moon", "#F2B866"]]}, {"n": "近江町市場", "pl": "金澤", "t": ["近江町市場", "富山灣"], "bg": {"sky": "inside", "gd": "floor", "hz": 150}, "P": [["chochin", {"x": 180, "y": 30, "w": 360, "n": 10}], ["stall", {"x": 70, "y": 210, "w": 100, "g": [["veg", "#E8603A"], ["veg", "#F4B6C8"], ["pickle", "#2E5AA8"], ["apple", "#D8402E"]], "sign": true}], ["stall", {"x": 200, "y": 210, "w": 100, "g": [["pickle", "#E8D8A0"], ["veg", "#8A5AA8"], ["apple", "#F2C230"], ["flower", "#E8608A"]]}], ["stall", {"x": 320, "y": 210, "w": 70, "g": [["veg", "#E8603A"], ["pickle", "#C8A84A"], ["apple", "#7AB04A"]]}], ["people", {"p": [[140, "#2E5AA8", "bag"], [262, "#E8608A", "hat"]], "y": 226}]], "D": [["h", 0, "l3"], ["c", 0, "l8", "#2E7AC8"], ["c", 1, "g1", "#2E9A5A"], ["h", 1, "sign"], ["h", 2, "g2"], ["c", 3, "awn", "#F2C8A0"], ["h", 3, "g0"], ["h", 4, "h1"]]}, {"n": "市場的海鮮攤", "pl": "金澤", "t": ["近江町市場", "白蝦"], "bg": {"sky": "inside", "gd": "floor", "hz": 150}, "P": [["stall", {"x": 100, "y": 212, "w": 150, "g": [["veg", "#E8603A"], ["veg", "#F8C8C0"], ["veg", "#E8603A"], ["pickle", "#2E5AA8"], ["pickle", "#C8282E"]], "sign": true}], ["stall", {"x": 270, "y": 212, "w": 130, "g": [["apple", "#F2C230"], ["flower", "#E8608A"], ["pickle", "#E8D8A0"], ["veg", "#7AB04A"]]}], ["barrels", {"x": 190, "y": 230, "s": 0.7}], ["vending", {"x": 345, "y": 226, "s": 0.8}], ["chochin", {"x": 180, "y": 40, "w": 300, "n": 7}]], "D": [["h", 0, "g2"], ["c", 0, "st", "rgba(216,64,46,.55)"], ["h", 1, "g1"], ["h", 2, "b0"], ["c", 2, "l2", "#2E7A4A"], ["c", 3, "body", "#2E7AC8"], ["h", 4, "l5"], ["c", 1, "table", "#6A4428"]]}, {"n": "北陸新幹線", "pl": "金澤", "t": ["北陸新幹線", "新幹線"], "bg": {"sky": "day", "gd": "grass", "hz": 170}, "P": [["sun", {"x": 320, "y": 34}], ["cloud", {"x": 120, "y": 28, "s": 1, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 70, "n": 5}], ["train", {"x": 170, "y": 196, "w": 260}], ["tulips", {"x": 180, "y": 230, "w": 330}], ["tree", {"t": "sakura", "x": 330, "y": 198, "s": 0.8}]], "D": [["c", 3, "copper", "#2E5AA8"], ["h", 3, "w4"], ["c", 3, "nose", "#B8794A"], ["h", 4, "r1"], ["c", 4, "r0", "#FFFFFF"], ["h", 5, "f0"], ["h", 2, "sn3"], ["h", 0, "rays"]]}, {"n": "新幹線經過鄉間", "pl": "富山", "t": ["北陸新幹線", "富山縣"], "bg": {"sky": "dusk", "gd": "grass", "hz": 170}, "P": [["sunset", {"x": 70, "y": 110}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 80, "n": 4, "c": "#7A6A8A"}], ["train", {"x": 200, "y": 196, "w": 240, "f": true}], ["gassho", {"x": 60, "y": 222, "w": 50, "ht": 44, "lit": true}], ["tree", {"t": "sugi", "x": 320, "y": 226}], ["flowers", {"p": [[120, 228, "#F2C230"], [200, 230, "#E8608A"], [260, 228, "#FFFFFF"]]}]], "D": [["h", 2, "w2"], ["c", 2, "blue", "#E8B830"], ["h", 2, "nose"], ["h", 3, "gw"], ["h", 4, "*"], ["h", 5, "f1"], ["h", 1, "sn1"], ["c", 0, "sun", "#FFC8A0"]]}, {"n": "熱田神宮的鳥居", "pl": "名古屋", "t": ["熱田神宮", "鳥居"], "bg": {"sky": "day", "gd": "plaza", "hz": 180, "line": false}, "P": [["sun", {"x": 40, "y": 32}], ["tree", {"t": "sugi", "x": 40, "y": 200, "s": 1.3}], ["tree", {"t": "sugi", "x": 330, "y": 200, "s": 1.4}], ["shrine", {"x": 180, "y": 180, "w": 110}], ["torii", {"x": 180, "y": 222, "w": 120, "ht": 96, "shime": true}], ["ishidoro", {"x": 90, "y": 224}], ["ishidoro", {"x": 270, "y": 224}]], "D": [["h", 4, "gaku"], ["h", 4, "sd1"], ["h", 3, "bell"], ["c", 3, "roof", "#6A4A3A"], ["h", 5, "fire"], ["h", 6, "top"], ["h", 3, "chigi"], ["c", 4, "red", "#8A6A4A"]]}, {"n": "掛滿繪馬的神社", "pl": "名古屋", "t": ["繪馬", "御守"], "bg": {"sky": "morning", "gd": "plaza", "hz": 180, "line": false}, "P": [["shrine", {"x": 200, "y": 180, "w": 130}], ["ema", {"x": 80, "y": 222, "n": 5}], ["goshuin", {"x": 300, "y": 226}], ["people", {"p": [[170, "#2E5AA8", "bag"], [230, "#E8608A"]], "y": 226}], ["tree", {"t": "sugi", "x": 340, "y": 200, "s": 1.2}]], "D": [["h", 1, "e2"], ["c", 1, "e4", "#2E5AA8"], ["h", 2, "stamp"], ["c", 2, "cover", "#C8282E"], ["h", 0, "box"], ["c", 0, "rope", "#2E7AC8"], ["h", 3, "h0"], ["h", 0, "shime"]]}, {"n": "富山的鬱金香", "pl": "富山", "t": ["鬱金香", "富山縣"], "bg": {"sky": "day", "gd": "grass", "hz": 150}, "P": [["sun", {"x": 320, "y": 34}], ["cloud", {"x": 140, "y": 26, "s": 1, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 80, "n": 4}], ["tulips", {"x": 180, "y": 184, "w": 340, "cs": ["#E8402E", "#F2C230", "#F08AA8"]}], ["tulips", {"x": 180, "y": 214, "w": 340, "cs": ["#FFFFFF", "#A87AE0", "#E8402E"]}], ["koinobori", {"x": 300, "y": 200, "ht": 100}], ["dog", {"x": 80, "y": 228}]], "D": [["c", 3, "r1", "#FFFFFF"], ["h", 4, "r0"], ["c", 4, "r2", "#F2C230"], ["h", 5, "k2"], ["c", 5, "k0", "#E8608A"], ["h", 6, "collar"], ["h", 2, "sn5"], ["h", 0, "rays"]]}, {"n": "花田旁的風車", "pl": "富山", "t": ["鬱金香", "環水公園"], "bg": {"sky": "morning", "gd": "grass", "hz": 150}, "P": [["cloud", {"x": 80, "y": 26, "s": 1, "big": false}], ["cloud", {"x": 260, "y": 36, "s": 0.8, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 70, "n": 5}], ["tulips", {"x": 180, "y": 190, "w": 340, "cs": ["#F08AA8", "#FFFFFF", "#F2C230"]}], ["bench", {"x": 100, "y": 226}], ["people", {"p": [[200, "#E8402E", "hat"], [240, "#2E5AA8", "umb"]], "y": 228}], ["tree", {"t": "sakura", "x": 330, "y": 218}]], "D": [["c", 3, "r0", "#E8402E"], ["h", 3, "r2"], ["h", 4, "back"], ["h", 5, "h1"], ["c", 5, "p0", "#4E8A4E"], ["h", 6, "f4"], ["h", 2, "sn7"], ["h", 1, "*"]]}, {"n": "旅館的露天溫泉", "pl": "下呂溫泉", "t": ["溫泉禮儀", "浴衣"], "bg": {"sky": "dusk", "gd": "stone", "hz": 170}, "P": [["sunset", {"x": 290, "y": 100}], ["hills", {"x": 180, "y": 170, "ht": 60, "sugi": true, "c": "#4E6A4A"}], ["hotspring", {"x": 180, "y": 210, "monkey": true}], ["ishidoro", {"x": 60, "y": 214, "lit": true}], ["tree", {"t": "maple", "x": 320, "y": 210}], ["wagasa", {"x": 270, "y": 226, "c": "#D8402E"}]], "D": [["h", 2, "steam"], ["h", 2, "monkey"], ["c", 2, "water", "#C8E0D8"], ["h", 3, "top"], ["c", 4, "leaf", "#E8B830"], ["h", 5, "ring"], ["h", 1, "t4"], ["c", 5, "c", "#2E5AA8"]]}, {"n": "溫泉街", "pl": "下呂溫泉", "t": ["溫泉禮儀", "自動販賣機"], "bg": {"sky": "night", "gd": "stone", "hz": 180}, "P": [["moon", {"x": 60, "y": 40}], ["machiya", {"x": 110, "y": 186, "w": 140, "ht": 80, "lit": true}], ["machiya", {"x": 270, "y": 186, "w": 120, "ht": 74, "lit": true, "sign": true}], ["vending", {"x": 200, "y": 226}], ["hotspring", {"x": 80, "y": 226, "s": 0.6}], ["people", {"p": [[250, "#2E3E6E", "umb"], [300, "#8A3A22"]], "y": 228}], ["post", {"x": 340, "y": 228, "s": 0.8}]], "D": [["h", 1, "lan"], ["c", 2, "noren", "#6E2A26"], ["h", 3, "light"], ["c", 3, "body", "#2E9A5A"], ["h", 4, "steam"], ["h", 6, "mark"], ["h", 5, "h0"], ["h", 2, "sign"]]}, {"n": "飄揚的鯉魚旗", "pl": "白川鄉", "t": ["黃金週", "合掌造"], "bg": {"sky": "day", "gd": "grass", "hz": 160}, "P": [["sun", {"x": 40, "y": 30}], ["cloud", {"x": 250, "y": 24, "s": 1, "big": false}], ["alps", {"x": 180, "y": 160, "w": 380, "ht": 70, "n": 5}], ["koinobori", {"x": 110, "y": 210, "ht": 130}], ["koinobori", {"x": 250, "y": 214, "ht": 110}], ["gassho", {"x": 320, "y": 200, "w": 60, "ht": 56}], ["flowers", {"p": [[30, 226, "#E8608A"], [190, 228, "#F2C230"], [290, 230, "#FFFFFF"]]}]], "D": [["h", 3, "k1"], ["c", 3, "k2", "#E8B830"], ["h", 4, "fuki"], ["c", 4, "k0", "#2E9A5A"], ["h", 5, "w0"], ["h", 6, "f0"], ["h", 2, "sn3"], ["h", 1, "*"]]}, {"n": "野點茶席", "pl": "金澤", "t": ["兼六園", "和服"], "bg": {"sky": "day", "gd": "grass", "hz": 170}, "P": [["sun", {"x": 320, "y": 30}], ["tree", {"t": "sakura", "x": 60, "y": 200, "s": 1.2}], ["tree", {"t": "pine", "x": 300, "y": 206, "s": 1.1}], ["nodate", {"x": 180, "y": 220}], ["wagasa", {"x": 100, "y": 226, "c": "#E8608A"}], ["furin", {"x": 280, "y": 136, "n": 4}], ["dog", {"x": 250, "y": 228}]], "D": [["c", 3, "umb", "#2E5AA8"], ["h", 3, "cup"], ["c", 3, "sweet", "#7AB04A"], ["h", 4, "ring"], ["h", 5, "f2"], ["c", 5, "p0", "#E8C04A"], ["h", 1, "f2"], ["h", 6, "collar"]]}, {"n": "上高地的星空", "pl": "上高地", "t": ["上高地", "穗高連峰"], "bg": {"sky": "night", "gd": "river", "hz": 168}, "P": [["moon", {"x": 300, "y": 36}], ["stars", {"p": [[40, 20, 4], [90, 40, 5], [150, 18, 4], [200, 50, 4], [250, 26, 4], [120, 70, 4]]}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 90, "n": 5, "c": "#3A4A6A"}], ["kappa", {"x": 180, "y": 172, "w": 170}], ["tree", {"t": "larch", "x": 40, "y": 190}], ["tree", {"t": "larch", "x": 330, "y": 194}], ["ishidoro", {"x": 100, "y": 222, "lit": true, "s": 0.8}]], "D": [["h", 1, "s3"], ["h", 1, "s5"], ["c", 3, "lamp", "#FFD890"], ["h", 3, "rope"], ["h", 4, "*"], ["h", 6, "fire"], ["h", 2, "sn5"], ["c", 0, "moon", "#F2B866"]]}, {"n": "梓川的清流", "pl": "上高地", "t": ["梓川", "河童橋"], "bg": {"sky": "morning", "gd": "river", "hz": 168}, "P": [["cloud", {"x": 100, "y": 28, "s": 1, "big": false}], ["alps", {"x": 180, "y": 150, "w": 380, "ht": 84, "n": 6}], ["tree", {"t": "larch", "x": 30, "y": 186}], ["tree", {"t": "larch", "x": 70, "y": 180, "s": 0.8}], ["tree", {"t": "larch", "x": 320, "y": 186}], ["stones", {"p": [[120, 200, 6], [200, 214, 5], [270, 204, 4]]}], ["duck", {"x": 160, "y": 206}], ["duck", {"x": 240, "y": 222, "f": true}], ["koi", {"p": [[100, 222, "#8A8A8A"], [300, 226, "#8A8A8A", true]]}]], "D": [["h", 5, "s1"], ["h", 6, "ring"], ["c", 7, "head", "#8A6A4A"], ["h", 8, "k0"], ["h", 3, "*"], ["h", 1, "sn9"], ["h", 1, "sn3"], ["h", 0, "*"]]}];
 
-/* ================= 印度找碴：遊戲畫面 ================= */
+/* ================= 北陸找碴：遊戲畫面 ================= */
 const SPT = { on: false };
 const spSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 const spLastAll = () => { try { return JSON.parse(localStorage.getItem('dogtrip-spotlast') || '{}') || {}; } catch (e) { return {}; } };
@@ -717,7 +269,7 @@ function spStart(n) {
   clearInterval(SPT.tk); Object.assign(SPT, { n, lv, sel: spPick(n), found: new Set(), left: spTime(n), T: spTime(n), hints: 3, over: false, pause: false, miss: 0, lastIn: Date.now(), t0: Date.now() });
   SPT.box = spBoxes(lv, SPT.sel); SPT.ops = SPT.sel.map(k => lv.D[k]);
   const ov = $('#spov'); ov.innerHTML = `<div class="spw">
-  <div class="sptop"><button class="spx" data-sp="close" aria-label="離開">✕</button><div class="sptt"><b>印度找碴・第 ${n} 關</b><small>${esc(lv.pl)}・${esc(lv.n)}</small></div>${sndBtn('spsnd')}<span class="spclk" id="spclk"></span></div>
+  <div class="sptop"><button class="spx" data-sp="close" aria-label="離開">✕</button><div class="sptt"><b>北陸找碴・第 ${n} 關</b><small>${esc(lv.pl)}・${esc(lv.n)}</small></div>${sndBtn('spsnd')}<span class="spclk" id="spclk"></span></div>
   <div class="spbar"><i id="spbar"></i></div>
   <div class="spfound"><span>找出 5 個不一樣</span><div class="sppaws" id="sppaws">${'<span>🐾</span>'.repeat(5)}</div></div>
   <div class="sppic" data-sp="pic" id="spA"><canvas></canvas><span class="splab">原圖</span></div>
@@ -750,7 +302,7 @@ const spStars = () => SPT.left >= SPT.T * .5 ? 3 : SPT.left >= SPT.T * .25 ? 2 :
 function spFactHTML(t) { const L = (typeof TRIVIA !== 'undefined' ? TRIVIA : []), ts = [].concat(t || []), m = L.filter(r => ts.includes(r[0])), pool = m.length ? m : L; if (!pool.length) return '';
   const f = pool[Math.floor(Math.random() * pool.length)], P = (typeof TRIVIA_PH !== 'undefined' && TRIVIA_PH[f[0]]) || null, ph = P ? 'photos/' + P[Math.floor(Math.random() * P.length)] + '.webp' : '';
   if (ph && typeof triviaPhoto === 'function') setTimeout(triviaPhoto, 0);
-  return `<div class="spfact">${ph ? `<img class="trph" data-p="${ph}" alt="" hidden>` : ''}<small>🇮🇳 ${m.length ? '這關景點的小知識' : '印度小知識'}</small><b>${esc(f[0])}</b>${esc(f[1])}</div>`; }
+  return `<div class="spfact">${ph ? `<img class="trph" data-p="${ph}" alt="" hidden>` : ''}<small>🗻 ${m.length ? '這關景點的小知識' : '北陸小知識'}</small><b>${esc(f[0])}</b>${esc(f[1])}</div>`; }
 async function spWin() {
   if (SPT.over) return; SPT.over = true; clearInterval(SPT.tk); sfx('win');
   const n = SPT.n, st = spStars(), last = n >= SPOT_LV.length, loc = spLocalAll(); if (!loc[n] || st > loc[n]) { loc[n] = st; spSave('dogtrip-spot', loc); }
@@ -773,7 +325,7 @@ function spGrid() {
   clearInterval(SPT.tk); SPT.over = true; sndStop();
   const done = Object.assign({}, spLocalAll(), ((TEAM.st || {}).inv || {}).spot || {}); let next = 1; while (next <= SPOT_LV.length && done[next]) next++;
   const total = Object.values(done).reduce((a, b) => a + b, 0);
-  $('#spov').innerHTML = `<div class="spw"><div class="sptop"><button class="spx" data-sp="close" aria-label="離開">✕</button><div class="sptt"><b>印度找碴・選關</b><small>已過 ${Object.keys(done).length} 關・⭐ ${total} / ${SPOT_LV.length * 3}</small></div></div>
+  $('#spov').innerHTML = `<div class="spw"><div class="sptop"><button class="spx" data-sp="close" aria-label="離開">✕</button><div class="sptt"><b>北陸找碴・選關</b><small>已過 ${Object.keys(done).length} 關・⭐ ${total} / ${SPOT_LV.length * 3}</small></div></div>
   <div class="spgrid">${SPOT_LV.map((lv, i) => { const k = i + 1, s = done[k] || 0, lock = k > next; return `<button class="spcell${lock ? ' lock' : ''}${k === next ? ' nx' : ''}" data-sp="lv" data-l="${k}" ${lock ? 'disabled' : ''}><b>${k}</b><small>${lock ? '🔒' : esc(lv.n)}</small><span>${lock ? '' : '★'.repeat(s) + '<em>' + '★'.repeat(3 - s) + '</em>'}</span></button>`; }).join('')}</div>
   <p class="sptip">過了前一關才能玩下一關，過關過的都可以重玩</p></div>`;
   const nx = $('#spov .spcell.nx'); if (nx) setTimeout(() => nx.scrollIntoView({ block: 'center' }), 50);

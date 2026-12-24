@@ -2956,11 +2956,11 @@ function sokoCardHTML(me) {
     <button class="tbtn tgplay skgo" data-t="skplay" data-l="${all ? SOKO_LV.length : next}">${all ? '🎉 全部過關！再玩最後一關' : `挑戰第 ${next} 關<small>${tier(next)}・最少 ${SOKO_OPT[next - 1]} 步</small>`}</button>
   ${gRank('推箱子排行榜', list, me, r => `過了 ${r.lines} 關`, r => `${r.best.toLocaleString()}`, '分', '還沒有人過關，搶第一名吧！')}</div>`;
 }
-/* ---- 印度找碴：卡片（遊戲本體 spot.js 第一次玩才下載） ---- */
+/* ---- 北陸找碴：卡片（遊戲本體 spot.js 第一次玩才下載） ---- */
 const SPOT_N = 50;
 let spotP = null;
 function spotLoad() { if (window.spotOpen) return Promise.resolve(); if (spotP) return spotP;
-  spotP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'spot.js?v=475bf2a8d2'; sc.onload = ok; sc.onerror = () => { spotP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return spotP; }
+  spotP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'spot.js?v=232e9f0f8e'; sc.onload = ok; sc.onerror = () => { spotP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return spotP; }
 const spotDone = () => { let l = {}; try { l = JSON.parse(localStorage.getItem('tydog-spot') || '{}') || {}; } catch (e) { } const s = ((TEAM.st || {}).inv || {}).spot || {}; Object.keys(s).forEach(k => { l[k] = Math.max(l[k] || 0, s[k]); }); return l; };
 function spotCardHTML(me) {
   const done = spotDone(), cleared = Object.keys(done).length, stars = Object.values(done).reduce((a, b) => a + b, 0), list = ((TEAM.st.games || {}).spot || []).filter(r => memberOf(r.slot));
@@ -2973,7 +2973,7 @@ function spotCardHTML(me) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="spplay"]'); if (!b || b.disabled) return; const l = b.dataset.l, t0 = Date.now(), old = b.innerHTML; if (!window.spotOpen) b.innerHTML = '下載遊戲中…';
   spotLoad().then(() => { b.innerHTML = old; spotOpen(l === 'grid' ? 'grid' : +l); }).catch(() => { b.innerHTML = old; tToast('網路不太好，遊戲還沒下載好，請再按一次'); }); });
-/* ---- 瑪薩拉消消樂：卡片（遊戲本體 masala.js 第一次玩才下載） ---- */
+/* ---- 和菓子消消樂：卡片（遊戲本體 masala.js 第一次玩才下載） ---- */
 const MM_N = 50;
 let mmP = null;
 function mmLoad() { if (window.masalaOpen) return Promise.resolve(); if (mmP) return mmP;
@@ -3215,7 +3215,7 @@ function twPaint(now) {
   const alt = TW.cam / TW.bh, [c0, c1, c2] = twSkyCol(alt), sky = g.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, c0); sky.addColorStop(.7, c1); sky.addColorStop(1, c2); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   twZones(g, W, H, alt);
-  // 遠景：印度風天際線（泰姬瑪哈陵、風之宮殿、清真寺尖塔、棕櫚樹），高處有風箏和飛鳥
+  // 遠景：立山連峰、金澤城、合掌屋、松樹和櫻花，高處有風箏和飛鳥
   g.save(); g.translate(0, TW.cam * .25); g.globalAlpha = Math.max(0, Math.min(1, 1 - (alt - 14) / 8)); // 地面附近的雲、風箏、鳥：飛高了就淡掉
   g.fillStyle = 'rgba(255,255,255,.8)'; [[.15, .18], [.7, .1], [.45, .32], [.85, .4]].forEach(([cx, cy], i) => { const x = cx * W, y = cy * H - i * 300; g.beginPath(); g.ellipse(x, y, 34, 11, 0, 0, 7); g.ellipse(x + 22, y - 7, 22, 11, 0, 0, 7); g.fill(); });
   [['#E8506A', .2, -260], ['#3FA0D8', .78, -620], ['#F2A81E', .4, -1000], ['#7A4AC8', .66, -1500], ['#2EA86A', .25, -2100]].forEach(([col, kx, ky], i) => { const x = kx * W + Math.sin(TW.t * .8 + i) * 10, yk = ky + Math.cos(TW.t * .6 + i) * 6;
@@ -3510,7 +3510,7 @@ function bbBind(wrap, ov) {
 document.addEventListener('click', e => { if (e.target.closest('#team [data-t="bbplay"]')) bbOpen(); });
 window.addEventListener('hashchange', () => { if (BB.on && location.hash !== '#team') bbClose(); });
 
-/* ================= 小遊戲：印度合合樂（同樣的碰在一起變大） ================= */
+/* ================= 小遊戲：北陸合合樂（同樣的碰在一起變大） ================= */
 const MG_T = [
   ['🌸', '櫻花', '#FFE0EA'], ['🍡', '三色糰子', '#F6F0E2'], ['🍙', '飯糰', '#EEF2E6'], ['🍘', '仙貝', '#F6E6C8'], ['🍶', '飛驒地酒', '#E6EEF6'],
   ['🏮', '提燈', '#FFE2D8'], ['🎎', '人形', '#FCE6EE'], ['🚡', '立山纜車', '#E2EEF8'], ['⛩️', '鳥居', '#FBE2DA'], ['🏯', '金澤城', '#F2F2EE'], ['🏔️', '立山', '#E8F2FA'],
@@ -3590,7 +3590,7 @@ function mgMerge(a, b) {
   MG.score += (t + 1) * (t + 2) / 2; if (t > MG.maxT) { MG.maxT = t; if (t >= 5) mgPopMsg(`合成${MG_T[t][1]}！`); }
   for (let i = 0; i < 10; i++) MG.fx.push({ x, y, vx: Math.cos(i * .63) * 160, vy: Math.sin(i * .63) * 160, t: 0, c: MG_T[t][2] });
   buzz(t >= 7 ? [30, 30, 40] : t >= 4 ? 25 : 12); sfx('merge', t); mgHud();
-  if (t === MG_T.length - 1) { mgPopMsg('合出泰姬瑪哈陵！太厲害了！'); sfx('win'); }
+  if (t === MG_T.length - 1) { mgPopMsg('合出立山！太厲害了！'); sfx('win'); }
 }
 function mgPopMsg(s) { const p = $('#mgpop'); if (!p) return; p.textContent = s; p.style.color = '#8A3B1E'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 function mgItem(g, o, now) {
@@ -3785,7 +3785,7 @@ document.addEventListener('click', async e => {
   TEAM.busy = false;
 });
 
-/* ================= 小遊戲：階梯井下樓梯 ================= */
+/* ================= 小遊戲：黑部水壩下樓梯 ================= */
 function dsCardHTML(me) {
   const list = ((TEAM.st.games || {}).stairs || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const art = `<svg viewBox="0 0 120 44" class="dsart"><rect x="6" y="6" width="34" height="7" rx="3" fill="#D9A86A"/><rect x="6" y="6" width="34" height="2.5" rx="1.2" fill="#F2CC92"/>
@@ -3882,7 +3882,7 @@ function dsStep(dt) {
   if (p.on) { const pl = p.on; p.y = pl.y; if (pl.gone || p.x + DS.pw * .28 < pl.x || p.x - DS.pw * .28 > pl.x + DS.plw) { p.on = null; p.vy = 40; } }
   if (!p.on) { p.vy = Math.min(560, p.vy + 1350 * dt); p.y += p.vy * dt;
     if (p.vy > 0 && p.drop <= 0) for (const pl of DS.plats) { if (pl.gone) continue; if (prevY <= pl.y + 2 && p.y >= pl.y && p.x + DS.pw * .28 > pl.x && p.x - DS.pw * .28 < pl.x + DS.plw) { dsLand(pl); break; } } }
-  // 吃到印度零食補血
+  // 吃到日本小吃補血
   if (p.on && p.on.snack && Math.abs(p.x - (p.on.x + p.on.snack.ox)) < DS.pw * .55) { const s = p.on.snack; p.on.snack = null; const add = Math.min(s.hp, DS_HP - DS.hp); DS.hp = Math.min(DS_HP, DS.hp + s.hp); dsHud(); buzz(25);
     dsPop(add > 0 ? `${s.e} ${s.name}！+${add} 血` : `${s.e} ${s.name}！好好吃`, '#3E8A3A');
     for (let i = 0; i < 8; i++) DS.fx.push({ x: p.x + (Math.random() - .5) * 20, y: p.y - DS.ph * .6, vx: (Math.random() - .5) * 90, vy: -100 - Math.random() * 120, t: 0, c: '#4FB35A', k: 'h' }); }
@@ -4064,7 +4064,7 @@ function bkHitBrick(br, b) {
 function bkEat(it) {
   BK.score += 50; buzz(20); BK.hop = BK.t; sfx(it.k === 'fire' || it.k === 'multi' ? 'power' : 'eat');
   if (it.k === 'fat') { if (BK.fat < 1.9) { BK.fat = Math.min(1.9, BK.fat + .3); bkPop(BK.fat >= 1.9 ? '吃太飽，變成圓滾滾！' : '好吃！變胖了', '#C9601A'); } else bkPop('已經圓滾滾了！', '#C9601A'); BK.fatT = 0; }
-  else if (it.k === 'multi') { const add = []; BK.balls.filter(b => !b.held).slice(0, 2).forEach(b => { [-.35, .35].forEach(d => { const a = Math.atan2(b.vy, b.vx) + d; add.push({ x: b.x, y: b.y, vx: Math.cos(a) * BK.spd, vy: Math.sin(a) * BK.spd }); }); }); BK.balls.push(...add.slice(0, 4)); bkPop('芒果！球變多了', '#D98A1E'); }
+  else if (it.k === 'multi') { const add = []; BK.balls.filter(b => !b.held).slice(0, 2).forEach(b => { [-.35, .35].forEach(d => { const a = Math.atan2(b.vy, b.vx) + d; add.push({ x: b.x, y: b.y, vx: Math.cos(a) * BK.spd, vy: Math.sin(a) * BK.spd }); }); }); BK.balls.push(...add.slice(0, 4)); bkPop('鯉魚旗！球變多了', '#D98A1E'); }
   else if (it.k === 'fire') { BK.fire = 7; bkPop('七味好辣！噴火球', '#C8413A'); }
   for (let i = 0; i < 6; i++) BK.fx.push({ x: BK.x, y: bkDogY() - 20, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 100, t: 0, c: '#E8546A', heart: 1 });
   bkHud();
@@ -4844,7 +4844,7 @@ function workersHTML(slot) {
 </div>`;
 }
 
-/* ================= 小遊戲：狗狗溜印度大街（過馬路＋渡恆河） ================= */
+/* ================= 小遊戲：狗狗溜高山老街（過馬路＋渡宮川） ================= */
 function stCardHTML(me) {
   const list = ((TEAM.st.games || {}).street || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const art = `<svg viewBox="0 0 120 50" class="start"><rect width="120" height="16" fill="#7F8558"/><rect x="10" y="5" width="30" height="7" rx="3" fill="#9A6438"/><rect x="70" y="4" width="22" height="8" rx="4" fill="#4A4A52"/><rect y="16" width="120" height="6" fill="#E8C994"/><rect y="22" width="120" height="22" fill="#A08D70"/><rect y="32" width="120" height="1.5" fill="#F2E6B0" stroke-dasharray="6 6"/><rect x="18" y="24" width="18" height="9" rx="3" fill="#F2C14E"/><rect x="18" y="24" width="18" height="4" rx="2" fill="#3E8A3A"/><rect x="72" y="34" width="30" height="9" rx="2" fill="#E07A1A"/><rect y="44" width="120" height="6" fill="#E8C994"/></svg>`;
@@ -5228,7 +5228,7 @@ function ngGrid(game, title, open) { document.querySelectorAll('.nggrid').forEac
 async function ngSubmit(game, lv, st, el) { ngSave(game, lv, st); try { const r = await scoreSubmit({ game, level: lv, stars: st }); const s = $(el); if (s) s.textContent = (r.first ? '過新關卡！' : r.better ? '刷新這一關的星星！' : '') + (r.pts ? `　獲得 ${r.pts} 積分` : ''); teamLoad(); }
   catch (e) { const s = $(el); if (s) s.textContent = e.message === 'queued' ? '沒有網路，成績先存在手機，有網路會自動送出' : e.message === 'locked' ? '要先過前一關' : '成績沒有送出'; } }
 
-/* ---- 市集踩地雷：市集的格子下面埋著炸彈，用萬壽菊標記 ---- */
+/* ---- 朝市踩地雷：格子下面埋著炸彈，用櫻花標記 ---- */
 const MS = { on: false };
 const msLvCfg = L => { const W = 7 + Math.min(3, Math.floor((L - 1) / 12)), H = [9, 11, 12, 14][W - 7], N = Math.round(W * H * (.1 + .11 * (L - 1) / (NG_N - 1))); return { W, H, N, par: Math.round(W * H * .9) }; };
 function msCardHTML() { return ngCard('msweep', '朝市踩地雷', '宮川朝市的格子下面埋著炸彈！數字是旁邊有幾顆炸彈，用櫻花把炸彈標起來，翻開所有安全的格子就過關。一共 50 關，越後面格子越多、炸彈也越多', 'msplay', '踩地雷排行榜'); }
@@ -5473,7 +5473,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
   const M = { ttplay: [ttQuit, ttOpen], twplay: [twQuit, twOpen], bbplay: [bbQuit, bbOpen], mgplay: [mgQuit, mgOpen], dsplay: [dsQuit, dsOpen], bkplay: [bkQuit, bkOpen], frplay: [frQuit, frOpen], stplay: [stQuit, stOpen], swplay: [swQuit, swOpen] }[b.dataset.g];
   if (M) { M[0](); setTimeout(M[1], 60); } }, true);
 
-/* ================= 小遊戲：恆河大胃王（大魚吃小魚：吃比你小的，躲比你大的） ================= */
+/* ================= 小遊戲：黑部湖大胃王（大魚吃小魚：吃比你小的，躲比你大的） ================= */
 // [emoji, 名稱, 大小等級, 分數]
 const SW_T = [['🦐', '小蝦', 1, 10], ['🐟', '岩魚', 2, 20], ['🐸', '森青蛙', 3, 35], ['🦆', '上高地的鴨子', 4, 55], ['🐢', '烏龜', 5, 80], ['🐠', '虹鱒', 6, 110], ['🦦', '水獺', 7, 150], ['🐲', '小龍', 8, 220], ['🐉', '黑部龍神', 9, 320]];
 function swCardHTML(me) {
@@ -5485,7 +5485,7 @@ function swCardHTML(me) {
     <g transform="translate(52 22)"><rect x="0" y="6" width="16" height="6" fill="#D98E3A"/><rect x="12" y="2" width="6" height="7" fill="#D98E3A"/><rect x="12" y="0" width="2" height="3" fill="#D98E3A"/><rect x="16" y="0" width="2" height="3" fill="#D98E3A"/><rect x="15" y="4" width="1.4" height="1.4" fill="#2A1A0A"/><rect x="-3" y="5" width="3" height="2" fill="#D98E3A"/><rect x="1" y="12" width="2" height="3" fill="#B8702A"/><rect x="12" y="12" width="2" height="3" fill="#B8702A"/><rect x="1" y="7" width="13" height="2" fill="#F6E6C8"/></g>
     <g transform="translate(84 28)"><path d="M0 4h22q4 0 6-2v4q-2 2-6 2H2z" fill="#5E7A3A"/><rect x="2" y="2" width="16" height="3" fill="#6E8A44"/><rect x="22" y="3" width="1.4" height="1.4" fill="#F2E6A0"/><path d="M0 6l-6 2 6 1z" fill="#5E7A3A"/></g>
     <g fill="rgba(255,255,255,.6)"><circle cx="76" cy="20" r="1.2"/><circle cx="79" cy="15" r="1.6"/><circle cx="48" cy="12" r="1"/></g></svg>`;
-  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>黑部湖大胃王</b><small>狗狗跳進翡翠綠的黑部湖游泳！手指拖著狗狗游，吃掉比你小的小蝦、岩魚、青蛙…越吃越大隻；碰到比你大的小龍、黑部龍神就會被咬一口。漂來的櫻花能讓你 4 秒無敵・小心河上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
+  return `<div class="tgcard sw"><div class="tgart">${art}</div><div class="tgtitle"><b>黑部湖大胃王</b><small>狗狗跳進翡翠綠的黑部湖游泳！手指拖著狗狗游，吃掉比你小的小蝦、岩魚、青蛙…越吃越大隻；碰到比你大的小龍、黑部龍神就會被咬一口。漂來的櫻花能讓你 4 秒無敵・小心湖上漂的垃圾（瓶子、袋子、鞋子），吃了會拉肚子，拉 3 次少一顆愛心</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>最大長到 ${SW_T[Math.min(8, Math.max(0, my.lines - 1))][1]} 等級・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(SW, 'swplay', '游')}
   ${gRank('黑部湖大胃王排行榜', list, me, r => `長到 ${SW_T[Math.min(8, Math.max(0, r.lines - 1))][1]}`, r => `${r.best.toLocaleString()}`, '分', '還沒有人下水過，搶第一名吧！')}</div>`;
@@ -5541,7 +5541,7 @@ function swPop(txt, col) { const p = $('#swpop'); if (!p) return; p.textContent 
 function swSpawn(init) {
   // 大部分比自己小一點，少部分比自己大，越後面大傢伙越多
   const me = SW.lv, r = Math.random(); let k;
-  if (Math.random() < .08 && !init && SW.t > 4) { const fromL = Math.random() < .5; SW.objs.push({ k: 'junk', e: ['🥤', '🛍️', '👟', '🥫', '🧴'][Math.floor(Math.random() * 5)], x: fromL ? -20 : SW.W + 20, y: SW.U * 3 + Math.random() * (SW.H - SW.U * 6), vx: (fromL ? 1 : -1) * SW.U * (2 + Math.random() * 1.5), ph: Math.random() * 6, rot: Math.random() * 6 }); return; } // 恆河垃圾：吃到會拉肚子
+  if (Math.random() < .08 && !init && SW.t > 4) { const fromL = Math.random() < .5; SW.objs.push({ k: 'junk', e: ['🥤', '🛍️', '👟', '🥫', '🧴'][Math.floor(Math.random() * 5)], x: fromL ? -20 : SW.W + 20, y: SW.U * 3 + Math.random() * (SW.H - SW.U * 6), vx: (fromL ? 1 : -1) * SW.U * (2 + Math.random() * 1.5), ph: Math.random() * 6, rot: Math.random() * 6 }); return; } // 湖裡的垃圾：吃到會拉肚子
   if (Math.random() < .045 && !init) { const fromL = Math.random() < .5; SW.objs.push({ k: 'lotus', x: fromL ? -20 : SW.W + 20, y: SW.U * 3 + Math.random() * (SW.H - SW.U * 6), vx: (fromL ? 1 : -1) * SW.U * 2.2, ph: Math.random() * 6 }); return; }
   if (r < .62) k = Math.max(1, Math.floor(me) - Math.floor(Math.random() * 3)); else if (r < .82) k = Math.min(9, Math.floor(me) + (Math.random() < .5 ? 0 : 1)); else k = Math.min(9, Math.floor(me) + 1 + Math.floor(Math.random() * 3));
   if (init) k = Math.max(1, Math.min(k, Math.floor(me))); k = Math.max(1, Math.min(9, k));
