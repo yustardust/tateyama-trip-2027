@@ -1846,11 +1846,11 @@ function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEA
     const hs = mHash(L.t % 100000 + m.slot.charCodeAt(0) + li * 7), x = -8 + (SC.W + 16) * u + Math.sin(ts / 2300 + hs) * 1.2, y = SC.RIV + 14 + (hs % 10) + Math.sin(ts / 1900 + hs) * .5;
     lampPaint(g, x, y, ts, hs, glow); out.push({ x, y, m, L }); })); }
 /* 廣場上會擋住人的立體物件（櫓台、石燈籠、鳥居、櫻花樹、旗子、公車站牌）：跟狗狗一起照前後順序畫，走到後面會被擋住 */
-const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'torii', x: 100, y: 204 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
+const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'torii', x: 100, y: 216 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
   { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
-  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [72, 74, 36, 72], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
+  const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [90, 93, 45, 90], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
   const Q = SC.S / 2, c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q; const g = c.getContext('2d'), L = [];
   const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
   const ell = (cx, cy, rx, ry, col) => { rx = Math.max(.5, rx); ry = Math.max(.5, ry); const R = Math.ceil(ry); for (let dy = -R; dy <= R; dy++) { const q = 1 - dy * dy / (ry * ry); if (q < 0) continue; const w = Math.round(rx * Math.sqrt(q)); f(cx - w, cy + dy, 2 * w + 1, 1, col); } };
@@ -1879,7 +1879,7 @@ function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
   if (k === 'torii') { // 朱紅的明神鳥居：兩端上翹的黑色笠木、島木、額束和金框的匾額、穿出柱子的貫、黑色根卷、白色龜腹，貫下掛著注連繩和紙垂
     const h2 = v => Math.round(v * 2) / 2, F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(h2(x) * Q, h2(y) * Q, Math.max(.5, h2(w)) * Q, Math.max(.5, h2(h)) * Q); };
     const VR = '#CC3628', VL = '#E8583E', VD = '#9A2420', VDD = '#7A1A18', BK = '#1C1818', BK2 = '#3A3232', GD = '#D8B24E';
-    g.save(); g.scale(1.2, 1.2); g.translate(2 * Q, 4 * Q); // 整座放大 1.2 倍；笠木兩端翹起來，往下、往右挪一點才不會被切到
+    g.save(); g.scale(1.5, 1.5); g.translate(2 * Q, 4 * Q); // 整座放大 1.5 倍；笠木兩端翹起來，往下、往右挪一點才不會被切到
     ell(28, 56, 27, 2, 'rgba(40,60,20,.25)');
     // 柱子（下面粗一點），左邊亮、右邊暗
     [10, 46].forEach(cx => { for (let y = 9; y < 52; y += .5) { const w = 3.8 + (y - 9) / 43 * .9, x0 = cx - w / 2; F(x0, y, w, .5, VR); F(x0, y, .5, .5, VL); F(x0 + w - 1, y, 1, .5, VD); F(x0 + w - .5, y, .5, .5, VDD); }
@@ -1922,33 +1922,36 @@ function plztGlow(g, ts) { if (SC.ph !== 'night' && SC.ph !== 'dusk') return; co
 const CATS = [{ k: 'kk', name: '可可' }, { k: 'mm', name: '美美' }];
 const CAT_SEG = 14000, CAT_SPD = 13;
 // 貓咪可以待的地方：不在建築物後面、不在水車／水路／池子／溫泉／花園／枯山水上（廣場會擋住人的東西都用 OBSTS，山車停在原位時的範圍也算）
-const CAT_ZR = [[16, 88, 86, 134], [114, 88, 184, 134], [140, 201, 200, 219], [140, 201, 160, 252]], CAT_ZE = [[31, 147, 20, 11], [164, 147, 24, 13.5], [100, 70, 27, 14]];
-function catFree(x, y, m = 7) { if (x < 14 || x > 186 || y < 92 || y > 238) return false;
+const CAT_ZR = [[140, 201, 200, 219], [140, 201, 160, 252]], CAT_ZE = [[31, 147, 20, 11], [164, 147, 24, 13.5], [100, 70, 27, 14], [37, 111, 17, 11], [63, 113, 15, 10], [27, 104, 6, 5], [158, 116, 7, 7]]; // 水路；枯山水兩片、溫泉、苔庭裡的瓢簞池、石組、雪見燈籠（苔庭的草地可以走）
+function catFree(x, y, m = 7) { if (x < 14 || x > 186 || y < 76 || y > 238) return false;
   for (const dx of [-m, 0, m]) { const px = x + dx; if (OBSTS.some(o => obIn(o, px, y))) return false; if (CAT_ZR.some(([a, b, c, d]) => px >= a && px <= c && y >= b && y <= d)) return false; if (CAT_ZE.some(([cx, cy, rx, ry]) => ((px - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1)) return false; }
   return true; }
 const catClear = (a, b, m = 6) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let i = 0; i <= n; i++) if (!catFree(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, m)) return false; return true; };
-let CAT_WP, CAT_PAIR, CAT_CHASE, CAT_NAP, CAT_G;
+let CAT_WP, CAT_NODES, CAT_PAIR, CAT_CHASE, CAT_NAP, CAT_G;
 function catInit() { if (CAT_WP) return; // 第一次用到才算（障礙物在後面才定義）
-CAT_WP = (() => { const L = []; for (let y = 96; y <= 236; y += 10) for (let x = 18; x <= 182; x += 12) if (catFree(x, y, 8)) L.push([x, y]); return L; })();
-// 只留下彼此走得到的那一大片（被建築物隔開、走不出來的角落不要）
-{ const n = CAT_WP.length, adj = CAT_WP.map((a, i) => CAT_WP.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 40 && catClear(a, b) ? j : -1).filter(j => j >= 0)), comp = new Array(n).fill(-1); let best = -1, bestN = 0;
+let NODES = []; for (let y = 76; y <= 236; y += 6) for (let x = 16; x <= 184; x += 6) if (catFree(x, y, 4)) NODES.push([x, y]);
+// 只留下彼此走得到的那一大片（被建築物隔開、走不出來的角落不要）；能停下來的點要比較寬敞
+{ const n = NODES.length, adj = NODES.map((a, i) => NODES.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 9 && catClear(a, b, 4) ? j : -1).filter(j => j >= 0)), comp = new Array(n).fill(-1); let best = -1, bestN = 0;
   for (let s = 0; s < n; s++) { if (comp[s] >= 0) continue; const q = [s]; comp[s] = s; let c = 0; while (q.length) { const v = q.pop(); c++; adj[v].forEach(w => { if (comp[w] < 0) { comp[w] = s; q.push(w); } }); } if (c > bestN) { bestN = c; best = s; } }
-  CAT_WP = CAT_WP.filter((_, i) => comp[i] === best); }
+  NODES = NODES.filter((_, i) => comp[i] === best); }
+CAT_NODES = NODES; CAT_WP = NODES.filter(([x, y]) => (x % 12 === 4) && (y % 12 === 4) && catFree(x, y, 8));
 // 兩隻一起玩的地方：左右各留 18 格；追著跑的地方：左右各 40 格都要是空地
 CAT_PAIR = CAT_WP.filter(([x, y]) => catFree(x - 18, y, 4) && catFree(x + 18, y, 4) && catClear([x - 6, y], [x + 6, y]));
 CAT_CHASE = CAT_PAIR.filter(([x, y]) => catClear([x - 40, y], [x + 40, y], 4));
 CAT_NAP = CAT_PAIR.slice().sort((a, b) => Math.hypot(a[0] - 132, a[1] - 226) - Math.hypot(b[0] - 132, b[1] - 226))[0] || [132, 226];
 // 兩點之間怎麼走：直走會穿過東西，就沿著空地上的點繞過去（先算好每兩點之間最短的路）
-CAT_G = (() => { const n = CAT_WP.length, D = Array.from({ length: n }, () => new Float64Array(n).fill(1e9)), N = Array.from({ length: n }, () => new Int16Array(n).fill(-1));
-  for (let i = 0; i < n; i++) { D[i][i] = 0; N[i][i] = i; for (let j = i + 1; j < n; j++) { const a = CAT_WP[i], b = CAT_WP[j], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 40 && catClear(a, b)) { D[i][j] = D[j][i] = d; N[i][j] = j; N[j][i] = i; } } }
-  for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) { const Dik = D[i][k]; if (Dik >= 1e9) continue; for (let j = 0; j < n; j++) if (Dik + D[k][j] < D[i][j]) { D[i][j] = Dik + D[k][j]; N[i][j] = N[i][k]; } }
-  return { D, N }; })(); }
+CAT_G = CAT_NODES.map((a, i) => CAT_NODES.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 9 && catClear(a, b, 4) ? j : -1).filter(j => j >= 0)); } // 每個點連到旁邊走得過去的點
 const CAT_PC = {};
 function catPath(s, e) { catInit(); const key = s.join() + '>' + e.join(); if (CAT_PC[key]) return CAT_PC[key]; let P;
-  if (catClear(s, e)) P = [s, e];
-  else { const near = p => CAT_WP.map((w, i) => [i, Math.hypot(w[0] - p[0], w[1] - p[1])]).filter(([i]) => catClear(p, CAT_WP[i])).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0]);
-    let best = null; for (const a of near(s)) for (const b of near(e)) { const c = Math.hypot(CAT_WP[a][0] - s[0], CAT_WP[a][1] - s[1]) + CAT_G.D[a][b] + Math.hypot(CAT_WP[b][0] - e[0], CAT_WP[b][1] - e[1]); if (CAT_G.D[a][b] < 1e9 && (!best || c < best[0])) best = [c, a, b]; }
-    if (!best) P = [s, e]; else { P = [s]; let i = best[1]; P.push(CAT_WP[i]); while (i !== best[2]) { i = CAT_G.N[i][best[2]]; P.push(CAT_WP[i]); } P.push(e); } }
+  if (catClear(s, e, 4)) P = [s, e];
+  else { const near = p => CAT_NODES.map((w, i) => [i, Math.hypot(w[0] - p[0], w[1] - p[1])]).filter(([i, d]) => d < 20 && catClear(p, CAT_NODES[i], 4)).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    const n = CAT_NODES.length, dist = new Float64Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n), goal = new Map(near(e).map(([i, d]) => [i, d]));
+    near(s).forEach(([i, d]) => { dist[i] = d; });
+    let best = -1, bestC = 1e9;
+    for (;;) { let v = -1, dv = 1e9; for (let i = 0; i < n; i++) if (!done[i] && dist[i] < dv) { dv = dist[i]; v = i; } if (v < 0 || dv >= bestC) break; done[v] = 1;
+      if (goal.has(v) && dv + goal.get(v) < bestC) { bestC = dv + goal.get(v); best = v; }
+      CAT_G[v].forEach(w => { const a = CAT_NODES[v], b = CAT_NODES[w], nd = dv + Math.hypot(a[0] - b[0], a[1] - b[1]); if (nd < dist[w]) { dist[w] = nd; prev[w] = v; } }); }
+    if (best < 0) P = [s, e]; else { const R = []; for (let v = best; v >= 0; v = prev[v]) R.push(CAT_NODES[v]); P = [s, ...R.reverse(), e]; } }
   const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
   return CAT_PC[key] = { P, L, len: L[L.length - 1] }; }
 function catAlong(pa, d) { const { P, L, len } = pa; if (d >= len) return [P[P.length - 1][0], P[P.length - 1][1], P.length > 1 ? Math.sign(P[P.length - 1][0] - P[P.length - 2][0]) || 1 : 1];
@@ -5525,9 +5528,9 @@ function fwDraw(g, ts) {
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
 const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋住的地方一起圍起來）
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
-const ELEO = { x: 34, y: 193, rx: 36, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
+const ELEO = { x: 34, y: 193, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 100, y: 189, rx: 27, ry: 16 }, // 鳥居（放大後）
+const PLZ_OB = [{ x: 100, y: 197, rx: 28, ry: 20 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
   { x: 9, y: 162, rx: 6, ry: 11 }, { x: 66, y: 162, rx: 6, ry: 11 }, // 旗子（細細的，只圍旗桿下半段，才不會跟櫓台黏在一起把路堵住）
