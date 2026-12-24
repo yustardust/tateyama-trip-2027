@@ -1413,17 +1413,18 @@ function sceneBG(phase = 'day', trunk = 0) {
   for (let x = 0; x < SC.W; x += .5) F2(x, 53 + Math.sin(x / 7) * .6, .5, 9, '#4A7650');
   // ---- 左：合掌村（茅草屋擠在一起的小聚落，前後兩排）----
   for (let y = 55; y < 62; y += 2.5) { F2(0, y, 72, 1.6, '#AED6E4'); F2(0, y, 72, .5, '#C8E6F0'); F2(0, y + 1.6, 72, .9, '#7FA860'); F2(0, y + 2.2, 72, .3, '#6A9050'); for (let x = 2 + (y % 3); x < 70; x += 6) F2(x, y + .5, .5, .5, '#E6F6FA'); }
-  const gassho = (cx, by, w) => { const rh = w * 1.05, bh = w * .34, top = by - bh - rh;
+  const GQ = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round(x * SC.S), Y = Math.round(y * SC.S); g.fillRect(X, Y, Math.max(1, Math.round((x + w) * SC.S) - X), Math.max(1, Math.round((y + h) * SC.S) - Y)); };
+  const gassho = (cx, by, w) => { const rh = w * 1.05, bh = w * .34, top = by - bh - rh, sd = cx * 7 + by;
     E2(cx + 1, by + .2, w * .62, .8, 'rgba(30,50,20,.25)'); F2(cx - w / 2 + .5, by - .8, w - 1, .8, '#8E8A80'); F2(cx - w / 2 + .5, by - .8, w - 1, .3, '#A8A498');
     F2(cx - w / 2 + 1, by - bh, w - 2, bh - .8, '#4A3020'); F2(cx - w / 2 + 1, by - bh + .6, w - 2, .4, '#2E1C10');
-    for (let x = cx - w / 2 + 1.6; x < cx + w / 2 - 2.6; x += 2.6) { const ww = 2, hh = bh - 2.4; F2(x, by - bh + 1.2, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .25, by - bh + 1.2, .5, hh, '#B8A888'); for (let yy = by - bh + 2.2; yy < by - 1.6; yy += 1) F2(x, yy, ww, .3, '#C8B898'); WIN.push([x, by - bh + 1.2, ww, hh]); F2(x + ww, by - bh + 1, .6, hh + .4, '#2E1C10'); }
-    for (let dy = 0; dy < rh; dy += .5) { const k = (dy + 1) / rh, hw = (w / 2 + 2) * k, y = top + dy, band = ((dy * 2) | 0) % 6 === 0;
-      for (let x = cx - hw; x < cx + hw; x += .5) { const right = x > cx, edge = x < cx - hw + .8 || x > cx + hw - 1.3, str = ((x * 2 + dy * .5) | 0) % 3 === 0;
-        F2(x, y, .5, .5, edge ? '#4E3820' : band ? (right ? '#5E4428' : '#7A5C36') : right ? (str ? '#86663E' : '#765834') : (str ? '#B0905E' : '#9C7C50')); } }
-    F2(cx - w / 2 - 2, by - bh - 1.4, w + 4, 1.4, '#5A4026'); for (let x = cx - w / 2 - 1.6; x < cx + w / 2 + 2; x += 1) F2(x, by - bh - 1.2, .5, 1, '#7A5A36'); // 茅草屋簷的切口
+    for (let x = cx - w / 2 + 1.6; x < cx + w / 2 - 2.6; x += 2.6) { const ww = 2, hh = bh - 2.4; F2(x, by - bh + 1.2, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .25, by - bh + 1.2, .5, hh, '#B8A888'); for (let yy = by - bh + 2.2; yy < by - 1.6; yy += 1) F2(x, yy, ww, .3, '#C8B898'); WIN.push([x, by - bh + 1.2, ww, hh, 'g']); F2(x + ww, by - bh + 1, .6, hh + .4, '#2E1C10'); }
+    for (let dy = 0; dy < rh; dy += .25) { const k = (dy + 1) / rh, hw = (w / 2 + 2) * k, y = top + dy, band = ((dy * 4) | 0) % 11 === 0, band2 = ((dy * 4) | 0) % 11 === 1; // 茅草：一束束的草莖、一層層的段差，左邊照到光、右邊陰影，邊緣深色
+      for (let x = cx - hw; x < cx + hw; x += .25) { const right = x > cx, u = (x - cx) / hw, edge = u < -.93 || u > .9, n = Math.sin(x * 9.7 + dy * 1.3 + sd) + Math.sin(x * 3.1 - dy * 5.3), str = n > .9, dk = n < -1.1, moss = Math.sin(x * 1.3 + sd) * Math.sin(dy * .9 + sd) > .72 && dy > rh * .45;
+        GQ(x, y, .25, .25, edge ? (right ? '#3E2C18' : '#5A4026') : band ? (right ? '#5A4026' : '#74583A') : band2 ? (right ? '#9A7C4E' : '#C4A672') : moss ? (right ? '#5E5A36' : '#7A7444') : right ? (str ? '#8A6C42' : dk ? '#62482A' : '#765A36') : (str ? '#C2A26C' : dk ? '#8A6C44' : u < -.4 ? '#AE8E5C' : '#A0804F')); } }
+    GQ(cx - w / 2 - 2, by - bh - 1.6, w + 4, 1.6, '#4E3620'); for (let x = cx - w / 2 - 1.8; x < cx + w / 2 + 2; x += .5) { GQ(x, by - bh - 1.5, .25, 1.2, ((x * 2) | 0) % 2 ? '#8A6A40' : '#A08050'); GQ(x + .25, by - bh - 1.4, .25, 1, '#6E5030'); } GQ(cx - w / 2 - 2, by - bh - 1.7, w + 4, .25, '#C8A870'); GQ(cx - w / 2 - 2, by - bh - .1, w + 4, .3, '#2E1E10'); // 茅草屋簷剪齊的切口
     const gh = rh * .6, gb = by - bh - 1.4; for (let dy = 0; dy < gh; dy += .5) { const hw = w * .31 * ((dy + .5) / gh); F2(cx - hw, gb - gh + dy, hw * 2, .5, '#5A3C24'); for (let x = cx - hw + .5; x < cx + hw; x += 1) F2(x, gb - gh + dy, .5, .5, '#4E3220'); }
     F2(cx - w * .31, gb - .5, w * .62, .5, '#3A2414'); F2(cx - w * .2, gb - gh * .42, w * .4, .4, '#3A2414');
-    const win = (x, y, ww, hh) => { F2(x - .3, y - .3, ww + .6, hh + .6, '#2E1C10'); F2(x, y, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .2, y, .4, hh, '#B8A888'); F2(x, y + hh / 2 - .2, ww, .3, '#C8B898'); WIN.push([x, y, ww, hh]); };
+    const win = (x, y, ww, hh) => { F2(x - .3, y - .3, ww + .6, hh + .6, '#2E1C10'); F2(x, y, ww, hh, '#EDE3C8'); F2(x + ww / 2 - .2, y, .4, hh, '#B8A888'); F2(x, y + hh / 2 - .2, ww, .3, '#C8B898'); WIN.push([x, y, ww, hh, 'g']); };
     if (w > 14) { win(cx - w * .2, gb - gh * .3, w * .14, 1.8); win(cx + w * .06, gb - gh * .3, w * .14, 1.8); win(cx - w * .07, gb - gh * .62, w * .14, 1.5); } else win(cx - 1, gb - gh * .45, 2, 1.4);
     F2(cx - 1.4, top - 1.2, 1, 2.2, '#3A2414'); F2(cx + .4, top - 1.2, 1, 2.2, '#3A2414'); F2(cx - 1, top - .4, 2, 1, '#4A3020'); // 屋脊交叉的木頭
     for (let i = 0; i < 5; i++) { const yy = top + rh * (.25 + i * .14), xx = cx - (w / 2 + 2) * (.25 + i * .14) * .8 + i * .6; F2(xx, yy, w * .1, .5, '#F4F6F8'); F2(xx + .5, yy + .5, w * .06, .5, '#E0E6EC'); } };
@@ -1679,6 +1680,7 @@ function sceneBG(phase = 'day', trunk = 0) {
       // 寶珠
       F2(x - 1.4, ry - 3.9, 2.8, .6, '#8A867C'); E2(x, ry - 5, 1.5, 1.3, '#A29E92'); E2(x - .5, ry - 5.4, .6, .5, '#C8C4B8'); F2(x - .3, ry - 6.6, .6, .6, '#9A968C'); }
     // 內橋亭：水上的茶亭（細緻版）：入母屋瓦屋頂＋正面的破風和懸魚、白色小壁、紙門、中間拉開看得到榻榻米和掛軸、木欄杆、石柱插在水裡
+    const PK = 1.4, pax = 25, pay = top(25) + 13.6, w0 = WIN.length, p0 = PAV.length; g.save(); g.translate(pax * SC.S, pay * SC.S); g.scale(PK, PK); g.translate(-pax * SC.S, -pay * SC.S); // 內橋亭放大 1.4 倍（以水面上的柱腳為基準）
     { const x0 = 10, x1 = 40, fy = top(25) + 7, cx = (x0 + x1) / 2, S4 = SC.S, F4 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S4), Math.round(y * S4), Math.max(1, Math.round(w * S4)), Math.max(1, Math.round(h * S4))); };
       // 倒影
       for (let y = fy + 6; y < Math.min(SC.H, fy + 17); y += .5) { const k = (y - fy - 6) / 11, wob = Math.sin(y * 3) * .5; F2(x0 + 2 + wob, y, x1 - x0 - 4, .5, `rgba(238,232,218,${.22 * (1 - k)})`); if (((y * 2) | 0) % 3 === 0) F2(cx - 14 + wob, y, 28, .5, `rgba(60,54,48,${.16 * (1 - k)})`); }
@@ -1712,6 +1714,7 @@ function sceneBG(phase = 'day', trunk = 0) {
       E2(cx, fy - 18.6, .9, .7, '#F0EADA'); F4(cx - .15, fy - 18.2, .3, 1.2, '#E4DCC8'); // 懸魚
       F4(cx - 7.4, fy - 20.6, 14.8, .9, '#2E2A26'); F4(cx - 7.4, fy - 20.6, 14.8, .25, '#5A544E'); F4(cx - 8.2, fy - 21.2, 1.2, 1.5, '#2A2622'); F4(cx + 7, fy - 21.2, 1.2, 1.5, '#2A2622'); // 屋脊＋鬼瓦
       F4(x0 - 4, fy - 9.7, x1 - x0 + 8, .2, 'rgba(255,255,255,.12)'); }
+    g.restore(); for (let i = w0; i < WIN.length; i++) { const w = WIN[i]; WIN[i] = [pax + (w[0] - pax) * PK, pay + (w[1] - pay) * PK, w[2] * PK, w[3] * PK, ...w.slice(4)]; } for (let i = p0; i < PAV.length; i++) { const [a0, a1, af] = PAV[i]; PAV[i] = [pax + (a0 - pax) * PK, pax + (a1 - pax) * PK, pay + (af - pay) * PK]; }
     // 蓬萊島：龜形的小島，石頭、青苔、修剪的小松
     { const cx = 66, cy = 276; E2(cx + .5, cy + 1.2, 12.5, 3.8, 'rgba(20,50,40,.4)'); E2(cx, cy, 11.4, 3.5, '#6E6A62'); E2(cx, cy - .4, 11, 3.1, '#8A867C'); E2(cx, cy - .8, 10, 2.6, '#5E8C4C'); E2(cx - 2, cy - 1.2, 6.4, 1.6, '#72A85A');
       for (let i = 0; i < 20; i++) F2(cx - 9 + hh(i, 31) * 18, cy - 2 + hh(i, 33) * 2.6, .5, .5, i % 2 ? '#94C27A' : '#4A7A42'); rock(cx - 6.5, cy - .4, 1.7); rock(cx + 6.5, cy + .2, 1.3); rock(cx + 3, cy - 1.4, .9);
@@ -1742,6 +1745,10 @@ function sceneBG(phase = 'day', trunk = 0) {
       const S4 = SC.S, F4 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S4), Math.round(y * S4), Math.max(1, Math.round(w * S4)), Math.max(1, Math.round(h * S4))); };
       const halo = (x, y, w, h, a) => { const cx = x + w / 2, cy = y + h / 2, r = Math.max(w, h) * .9 + 2, gr = g.createRadialGradient(cx * S4, cy * S4, 0, cx * S4, cy * S4, r * S4); gr.addColorStop(0, `rgba(255,196,110,${a})`); gr.addColorStop(1, 'rgba(255,196,110,0)'); g.fillStyle = gr; g.globalCompositeOperation = 'lighter'; g.fillRect((cx - r) * S4, (cy - r) * S4, 2 * r * S4, 2 * r * S4); g.globalCompositeOperation = 'source-over'; };
       WIN.forEach(([x, y, w, h, lat, cols, koshi]) => {
+        if (lat === 'g') { const on = ((x * 13 + y * 7) | 0) % 5 !== 0 || !night; if (!on) { F4(x, y, w, h, 'rgba(40,30,30,.55)'); return; } const a = night ? 1 : .55;
+          F4(x - .2, y - .2, w + .4, h + .4, night ? '#3A2414' : 'rgba(58,36,20,.5)'); F4(x, y, w, h, night ? '#E0943E' : 'rgba(224,148,62,.45)'); F4(x + w * .12, y + h * .12, w * .76, h * .76, night ? '#F4BE62' : 'rgba(244,190,98,.45)'); F4(x + w * .28, y + h * .25, w * .44, h * .5, night ? '#FFDC94' : 'rgba(255,220,148,.45)'); F4(x + w * .38, y + h * .34, w * .24, h * .3, night ? '#FFF0C4' : 'rgba(255,240,196,.4)');
+          for (let gx = x + w / 2; gx < x + w - .1; gx += w / 2) F4(gx - .1, y, .2, h, `rgba(110,56,20,${.6 * a})`); for (let gy = y + .75; gy < y + h - .1; gy += .75) F4(x, gy, w, .15, `rgba(110,56,20,${.45 * a})`);
+          if (night) { F4(x, y + h - .3, w, .3, 'rgba(120,60,20,.6)'); halo(x, y, w, h, .2); } return; }
         if (lat === 's') { // 紙門亮燈：中間最亮、邊緣比較橘，木格子（組子）的影子、下面的腰板，外面一圈暖光
           const a = night ? 1 : .7; F4(x, y, w, h, night ? '#E9A64E' : 'rgba(240,170,80,.6)'); F4(x + .3, y + .3, w - .6, h - koshi - .5, night ? '#F7C873' : 'rgba(250,205,120,.6)'); F4(x + w * .2, y + h * .18, w * .6, (h - koshi) * .55, night ? '#FFDE9A' : 'rgba(255,225,160,.55)'); F4(x + w * .32, y + h * .26, w * .36, (h - koshi) * .3, night ? '#FFEBBE' : 'rgba(255,236,190,.5)');
             for (let gx = x + w / cols; gx < x + w - .2; gx += w / cols) F4(gx, y, .2, h - koshi, `rgba(120,64,24,${.55 * a})`); for (let gy = y + 1; gy < y + h - koshi - .2; gy += 1) F4(x, gy, w, .2, `rgba(120,64,24,${.45 * a})`);
@@ -1898,7 +1905,7 @@ function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEA
     const hs = mHash(L.t % 100000 + m.slot.charCodeAt(0) + li * 7), x = -8 + (SC.W + 16) * u + ((hs >>> 5) % 11 - 5) * 3.2 + Math.sin(ts / 2300 + hs) * 1.2, y = SC.RIV + 15 + (hs % 13) + Math.sin(ts / 1900 + hs) * .5;
     lampPaint(g, x, y, ts, hs, glow); out.push({ x, y, m, L }); })); }
 /* 廣場上會擋住人的立體物件（櫓台、石燈籠、鳥居、櫻花樹、旗子、公車站牌）：跟狗狗一起照前後順序畫，走到後面會被擋住 */
-const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
+const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'toro', x: 66, y: 128 }, { k: 'toro', x: 30, y: 131 }, { k: 'toro', x: 72, y: 193 }, { k: 'toro', x: 130, y: 195 }, { k: 'toro', x: 59, y: 243 }, { k: 'toro', x: 139, y: 247 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
   { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
@@ -5586,7 +5593,9 @@ const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
 const ELEO = { x: 34, y: 193, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
+const PLZ_OB = [{ x: 25, y: 247, rx: 28, ry: 10 }, // 放大後的內橋亭（屋頂蓋到岸上）
+  ...[[66, 128], [30, 131], [72, 193], [130, 195], [59, 243], [139, 247]].map(([x, y]) => ({ x, y: y - 1, rx: 4.5, ry: 2.6 })), // 新加的石燈籠
+  { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
   { x: 9, y: 162, rx: 6, ry: 11 }, { x: 66, y: 162, rx: 6, ry: 11 }, // 旗子（細細的，只圍旗桿下半段，才不會跟櫓台黏在一起把路堵住）
@@ -5723,9 +5732,10 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 /* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
 // 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
-const TEA = { shore: [30, 243], x0: 10, x1: 40, max: 20 * 60e3 };
-const teaFy = () => PLZ_RV_TOP(25) + 7, teaDoor = () => { const fy = teaFy(); return { x: TEA.x0 + 14.8, y: fy - 7.1, w: 4.4, h: 5.9, floor: fy - 2.3 }; };
-const teaHit = (wx, wy) => { const fy = teaFy(); return wx > TEA.x0 - 5 && wx < TEA.x1 + 5 && wy > fy - 22 && wy < fy + 7; };
+const TEA = { shore: [57, 251], x0: 10, x1: 40, max: 20 * 60e3, K: 1.4 }; // 茶屋放大 1.4 倍
+const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => 25 + (x - 25) * TEA.K, teaMy = y => teaAy() + (y - teaAy()) * TEA.K;
+const teaDoor = () => { const fy = teaFy(); return { x: teaMx(TEA.x0 + 14.8), y: teaMy(fy - 7.1), w: 4.4 * TEA.K, h: 5.9 * TEA.K, floor: teaMy(fy - 2.3) }; };
+const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < fy + 7; };
 const teaRider = () => Object.values(SC.dogs || {}).find(o => o && o.m && !o.npc && o.ride === 5) || null;
 function teaGo(d) { const o = teaRider(); if (o && o !== d) return tToast(`${o.m.nick || '家人'} 正在內橋亭裡喝茶，等一下再來～`);
   if (d.wheel && d.wheel > Date.now()) return tToast('先從水車下來，再去玩吧～'); if (d.ride) return tToast('先下來，再去內橋亭喝茶吧～');
