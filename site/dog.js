@@ -1533,7 +1533,6 @@ function sceneBG(phase = 'day', trunk = 0) {
     for (let s = 0; s < pts.length - 1; s++) { const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], L = Math.hypot(x1 - x0, y1 - y0); for (let d = 4; d < L - 2; d += 7) { const u = d / L, x = x0 + (x1 - x0) * u + (rnd() - .5) * 1.5, y = y0 + (y1 - y0) * u; E2(x, y + .4, w * .26, w * .14, '#A29C8E'); E2(x, y, w * .25, w * .13, '#C2BCB0'); E2(x - .6, y - .3, w * .12, w * .06, '#D8D3C8'); } } };
   path([[100, 77], [100, 134]], 12); path([[100, 166], [100, 250]], 12);
   path([[64, 156], [44, 182]], 9); path([[136, 156], [150, 198]], 9);
-  path([[90, 78], [62, 84], [44, 90]], 8); path([[104, 222], [118, 236]], 8);
   // ---- 祭典廣場：石板鋪的大圓場，中間是櫓台（櫓台是會擋人的立體物件，另外畫）----
   E2(100, 150.6, 41, 19, '#A8A296'); E2(100, 150, 40, 18, '#CFCBC0');
   for (let y = 133; y < 168; y += 3) { const hw = 40 * Math.sqrt(Math.max(0, 1 - ((y + 1.5 - 150) / 18) ** 2)); if (hw < 2) continue; F2(100 - hw + 1, y, hw * 2 - 2, .5, '#B8B3A6'); for (let x = 100 - hw + ((y / 3) % 2 ? 2 : 4); x < 100 + hw - 1; x += 4) F2(x, y, .5, 3, '#B8B3A6'); }
@@ -1784,7 +1783,7 @@ function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEA
     lampPaint(g, x, y, ts, hs, glow); out.push({ x, y, m, L }); })); }
 /* 廣場上會擋住人的立體物件（櫓台、石燈籠、鳥居、櫻花樹、旗子、公車站牌）：跟狗狗一起照前後順序畫，走到後面會被擋住 */
 const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'torii', x: 100, y: 204 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
-  { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }, { k: 'bus', x: 50, y: 89 }].map(o => Object.assign(o, { tp: 1 }));
+  { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
   const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], torii: [56, 58, 28, 56], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
@@ -1892,7 +1891,7 @@ function sceneLoop(ts) {
     if (d.hx) return tukDraw(g, d, null, ts);
     if (d.npc) return marnieDraw(g, d, ts);
     if (d.onWheel) return wheelDogDraw(g, d);
-    if (d.ride >= 2 && !d.hop) return tukDraw(g, TUKS[d.ride - 2], d, ts);
+    if (d.ride >= 2 && !d.hop && TUKS[d.ride - 2]) return tukDraw(g, TUKS[d.ride - 2], d, ts);
     const rlT = plzRolling(d) ? Date.now() - plzRolling(d) : 0, pose = rlT ? 'a' : !d.awake ? 'z' : d.moving && (d.ph * 6 | 0) % 2 ? 'b' : 'a';
     const fx = (d.m && d.m.fx) || {}, nowF = Date.now(), round = fx.round > nowF, rx = 1, ry = 1, sp0 = dogSprite(d.m.dog, pose), sp = round ? fatSprite(sp0) : sp0, wing = fx.wing > nowF, hov = wing ? Math.round(1.5 + Math.sin(ts / 260) * 1.5) : 0;
     const pz = plzState(d, fx, nowF, ts), hv = hov + pz.lift, DK = 1.25, w = sp.w * SC.S * DK, h = sp.h * SC.S * DK, x = Math.round(d.x * SC.S - w / 2), y = Math.round((d.y + 1 - hv) * SC.S - h); // 廣場的狗狗大一點（設施不變）
@@ -1976,7 +1975,7 @@ document.addEventListener('click', e => {
     { const ci = COWS.findIndex(c => c.x > -10 && c.x < 210 && Math.abs(wx - c.x) < 11 && wy > c.y - 16 && wy < c.y + 2); if (ci >= 0 && !d.ride) { if (SC.ph === 'day') return rideGo(9 + ci); sndMoo(); return; } }
     if (d.ride === 1) { if (eleHit(wx, wy)) return rideAsk(d);
       const [ex, ey] = eleClamp(x, y); d.tx = ex; d.ty = ey; d.rideT = Date.now(); SC.tap = { x: ex, y: ey, t: performance.now() }; sfx('tap'); return myMove(ex, ey); }
-    if (d.ride >= 2) { const t = TUKS[d.ride - 2]; if (tukHit(t, wx, wy)) return rideAsk(d);
+    if (d.ride >= 2 && TUKS[d.ride - 2]) { const t = TUKS[d.ride - 2]; if (tukHit(t, wx, wy)) return rideAsk(d);
       d.tx = x; d.ty = y; d.rideT = Date.now(); SC.tap = { x, y, t: performance.now() }; if (Math.random() < .35) sfx('horn'); else sfx('tap'); return myMove(x, y); }
     if (Math.hypot(wx - WH.x, wy - WH.y) < WH.r + 2.5) { if (wheelWho() || (SC.dogs._marnie && SC.dogs._marnie.onWheel)) return wheelBoost(); return wheelAsk(); }
     if (onPond(wx, wy)) { d.board = null; return poolAsk(wx, wy); }
@@ -5160,7 +5159,7 @@ function eleDraw(g, ts) { const S = SC.S, a = SC.trunk, t = a ? (ts - a.t0) / 10
   const d = eleRider(), mn = SC.dogs._marnie; if (d && !d.hop) { if (mn && mn.onEle && mn.duo) { mnEleRide(g, mn, ts, 7); eleRiderDraw(g, d, ts, -6); } else eleRiderDraw(g, d, ts); } g.restore();
   if (d && !d.hop) { d.el.style.left = ((ELEM.x + ELE.seatDx * ELEM.dir) / SC.W * 100) + '%'; d.el.style.top = ((ELEM.y + ELE.seatDy - 12) / SC.H * 100) + '%'; d.el.style.height = (18 / SC.H * 100) + '%'; d.el.style.zIndex = 10 + Math.round(ELEM.y); } }
 const TUK_COL = [{ body: '#F4F4EE', hi: '#FFFFFF', dk: '#8A949C', stripe: '#3E9A5A', roof: '#F4F4EE', rhi: '#FFFFFF', rf2: '#C2C8CE' }, { body: '#2E5E9A', hi: '#4A7EBA', dk: '#1A3A66', stripe: '#F4F0E4', roof: '#F4F0E4', rhi: '#FFFFFF', rf2: '#C9C2B0' }];
-const TUKS = [{ hx: 26, hy: 90, hd: 1 }, { hx: 122, hy: 236, hd: -1 }].map((t, i) => Object.assign(t, { i, x: t.hx, y: t.hy, dir: t.hd, ph: 0 }));
+const TUKS = [].map((t, i) => Object.assign(t, { i, x: t.hx, y: t.hy, dir: t.hd, ph: 0 }));
 const TUK_CV = [], TUK_IDLE = 60e3; // 停著不開 1 分鐘就自動下車
 const ELE_IDLE = 180e3; // 騎在山車上 3 分鐘沒走動就自己爬下來
 function tukSprite(i) { if (TUK_CV[i]) return TUK_CV[i]; const Q = SC.S / 2, C = TUK_COL[i], c = document.createElement('canvas'); c.width = 70 * Q; c.height = 56 * Q; const g = c.getContext('2d');
