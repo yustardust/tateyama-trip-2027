@@ -6686,6 +6686,7 @@ function lanternTree(f, ell, tx, ty, kind, FB) { const C = LT_PAL[kind] || LT_PA
   [[tx, ty - 10, 17, 13], [tx - 11, ty - 5, 9, 7], [tx + 11, ty - 6, 9, 7]].forEach(([x, y, a, b]) => ell(x, y, a + .8, b + .8, C[0]));
   [[tx, ty - 10, 17, 13], [tx - 11, ty - 5, 9, 7], [tx + 11, ty - 6, 9, 7]].forEach(([x, y, a, b]) => ell(x, y, a, b, C[1]));
   [[tx - 5, ty - 15, 8, 5], [tx + 6, ty - 14, 6, 4], [tx - 12, ty - 7, 4, 3]].forEach(([x, y, a, b]) => ell(x, y, a, b, C[2])); [[tx - 7, ty - 18, 3, 1.6], [tx + 4, ty - 17, 2.4, 1.3]].forEach(([x, y, a, b]) => ell(x, y, a, b, C[3]));
+  { let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, BL = [[tx, ty - 10, 17, 13], [tx - 11, ty - 5, 9, 7], [tx + 11, ty - 6, 9, 7]]; for (let i = 0; i < 900; i++) { const a = rn() * Math.PI * 2, d = Math.sqrt(rn()) * .94, B = BL[i % 3], lx = B[0] + Math.cos(a) * d * B[2], ly = B[1] + Math.sin(a) * d * B[3], up = Math.sin(a) < -.15; f(lx, ly, .5, .5, up ? (rn() < .5 ? C[2] : C[3]) : rn() < .6 ? C[0] : C[1]); if (up && rn() < .3) f(lx + .25, ly - .25, .25, .25, '#FFFFFF33'); } } // 樹冠的葉子顆粒
   if (FB === 'night') { ell(tx, ty - 20, 13, 3.6, '#FFFFFF'); ell(tx - 11, ty - 10, 6, 2.2, '#F4F8FC'); ell(tx + 11, ty - 11, 6, 2.2, '#F4F8FC'); }
   LT_LAMPS.forEach(([dx, dy], i) => { const x = tx + dx, y = ty + dy; f(x, y - 3, .4, 3, '#4A3420'); const col = ['#E8402E', '#F2A23A', '#E8402E', '#D8306A'][i % 4]; f(x - 1.2, y, 2.8, 3.4, '#5A2A10'); f(x - .9, y + .3, 2.2, 2.8, col); f(x - .4, y + .6, .8, 2, '#FFE08A'); f(x - .6, y + 3.4, 1.6, .6, '#F2C14E'); }); }
 /* ---- 第三區（河邊市集）的配置：座標是河邊自己的 0–200 ---- */
@@ -7039,18 +7040,30 @@ const RV_POND = [34, 258, 20, 8.5]; // 水路流進的小池 [中心 x, y, 半�
 const RV_BLK = [{ x0: 2, x1: 3, y0: 18, y1: 284 },
   { x0: RV_POND[0] - RV_POND[2], x1: RV_POND[0] + RV_POND[2], y0: RV_POND[1] - RV_POND[3] + 1, y1: RV_POND[1] + RV_POND[3] }, { x0: 73, x1: 91, y0: 253, y1: 266 }, { x0: 167, x1: 196, y0: 94, y1: 111 }, { x0: 51, x1: 99, y0: 19, y1: 28 }, { x0: 62, x1: 86, y0: 44, y1: 51 }, { x0: 56, x1: 72, y0: 63, y1: 68.5 }, { x0: 56, x1: 60, y0: 48, y1: 52.5 },
   ...Object.values(RV_SHOP).map(([x, y]) => ({ x0: x - 24, x1: x + 24, y0: y - 22, y1: y + 2 })), { x0: 6, x1: 32, y0: 110, y1: 122 }, { x0: 56, x1: 90, y0: 154, y1: 165 }, { x0: 2, x1: 24, y0: 228, y1: 241 }, { x0: 41, x1: 47, y0: 121, y1: 125 }, { x0: 167, x1: 173, y0: 233, y1: 237 }, { x0: 183, x1: 189, y0: 186, y1: 190 }, { x0: 189, x1: 195, y0: 228, y1: 232 }, { x0: 83, x1: 89, y0: 278, y1: 282 }, { x0: 4, x1: 10, y0: 30, y1: 34 }, { x0: 193, x1: 199, y0: 137, y1: 141 }, { x0: 26, x1: 32, y0: 280, y1: 284 }, { x0: 98, x1: 102, y0: 165, y1: 169 }]; // 小店、杜鵑花叢、柴薪棚、竹林、鯉魚旗竿 // 水路（橋的地方可以過）、小池、唐崎松、四間合掌造小店
-// 日本庭園的黑松（一層層修剪成雲朵狀的枝葉）和檜木（尖尖的圓錐形）
-function rvPine(f, ell, rnd, x, y, s) { ell(x + 1, y + .8, 8 * s, 1.8 * s, 'rgba(20,40,20,.32)');
-  const tr = [[0, 0], [.8, -3], [-.4, -6], [.6, -9], [0, -12]].map(([dx, dy]) => [x + dx * s, y + dy * s]);
-  for (let i = 0; i < tr.length - 1; i++) { const [ax, ay] = tr[i], [bx, by] = tr[i + 1], w = (1.6 - i * .28) * s; for (let t = 0; t <= 1; t += .1) { const px = ax + (bx - ax) * t, py = ay + (by - ay) * t; f(px - w / 2, py, w, .4, '#4A2E1C'); f(px - w / 2, py, w * .35, .4, '#7A5236'); if (((py * 4) | 0) % 5 === 0) f(px - w / 2, py, w, .25, '#2E1C10'); } }
-  const PADS = [[-6, -5.6, 5.2, 1.9], [5.6, -7.4, 4.6, 1.7], [-3.6, -10, 4, 1.6], [3.4, -12.2, 3.6, 1.5], [0, -14.4, 3.4, 1.6]];
-  PADS.forEach(([dx, dy, rx, ry]) => { const cx = x + dx * s, cy = y + dy * s; rvLine(f, x + (dx > 0 ? .4 : -.4) * s, cy + 1.4 * s, cx, cy + .6 * s, '#4A2E1C', .5); });
-  PADS.forEach(([dx, dy, rx, ry]) => { const cx = x + dx * s, cy = y + dy * s, R = rx * s, H = ry * s; ell(cx + .3, cy + .5, R, H, '#16361E'); ell(cx, cy, R, H, '#1E4A2A'); ell(cx - R * .1, cy - H * .25, R * .86, H * .7, '#2A5E34'); ell(cx - R * .25, cy - H * .45, R * .55, H * .38, '#3A7440');
-    for (let i = 0; i < R * 5; i++) { const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()); const px = cx + Math.cos(a) * q * R * .95, py = cy + Math.sin(a) * q * H * .9; if (py > cy + H * .2) continue; f(px, py, .25, .5, rnd() < .5 ? '#4E8A4E' : '#6AA458'); } }); }
-function rvCypress(f, ell, x, y, h) { ell(x + .6, y + .6, h * .26, 1.4, 'rgba(20,40,20,.32)'); f(x - .5, y - 2.4, 1, 2.4, '#5A3A22'); f(x - .5, y - 2.4, .35, 2.4, '#8A5E3A');
-  for (let yy = y - 2; yy > y - h; yy -= .25) { const k = (y - 2 - yy) / (h - 2), w = h * .2 * (1 - k) * (1 + .12 * Math.sin(yy * 2.1)) + .4; const tier = ((y - yy) / 2.2 | 0) % 2;
-    f(x - w, yy, w * 2, .25, tier ? '#1E4A30' : '#245436'); f(x - w, yy, w * .5, .25, tier ? '#2E6A42' : '#367648'); f(x + w * .55, yy, w * .45, .25, '#163A26'); if (((y - yy) * 4 | 0) % 9 === 0) f(x - w - .25, yy, w * 2 + .5, .25, '#122E1E'); }
-  f(x - .25, y - h - .6, .5, .8, '#2E6A42'); }
+// 日本庭園的黑松：彎彎的樹幹有龜甲狀的樹皮，枝葉修成一層層雲朵，每團由很多小簇松針組成，上亮下暗
+function rvPine(f, ell, rnd, x, y, s) { ell(x + 1, y + .8, 8.4 * s, 1.9 * s, 'rgba(20,40,20,.32)'); ell(x, y + .2, 2.4 * s, .7 * s, '#5E8A44');
+  const tr = [[0, 0], [.9, -2.6], [-.5, -5.4], [.7, -8.4], [-.2, -11.4], [.2, -13.6]].map(([dx, dy]) => [x + dx * s, y + dy * s]);
+  for (let i = 0; i < tr.length - 1; i++) { const [ax, ay] = tr[i], [bx, by] = tr[i + 1], w = (1.9 - i * .3) * s; for (let t = 0; t <= 1; t += .08) { const px = ax + (bx - ax) * t, py = ay + (by - ay) * t; f(px - w / 2, py, w, .3, '#4A2E1C'); f(px - w / 2, py, w * .3, .3, '#8A6040'); f(px + w * .25, py, w * .25, .3, '#2E1C10'); if (((py * 4) | 0) % 4 === 0) f(px - w / 2 + (i % 2) * .4, py, w * .6, .25, '#2E1C10'); } } // 龜甲樹皮
+  const PADS = [[-6.4, -5.4, 5.4, 2], [5.8, -7.2, 4.8, 1.8], [-3.8, -9.8, 4.2, 1.7], [3.6, -12, 3.8, 1.6], [0, -14.6, 3.6, 1.7]];
+  PADS.forEach(([dx, dy]) => { const cx = x + dx * s, cy = y + dy * s; rvLine(f, x + (dx > 0 ? .4 : -.4) * s, cy + 1.6 * s, cx, cy + .8 * s, '#4A2E1C', .6); rvLine(f, x + (dx > 0 ? .4 : -.4) * s, cy + 1.4 * s, cx, cy + .6 * s, '#6E4A30', .25); });
+  PADS.forEach(([dx, dy, rx, ry]) => { const cx = x + dx * s, cy = y + dy * s, R = rx * s, H = ry * s; ell(cx + .4, cy + .7, R, H * .9, 'rgba(10,30,15,.45)'); ell(cx, cy + .2, R, H, '#173A22');
+    const tuft = (tx, ty, sc, c1, c2) => { for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * .38; for (let q = .2; q < 1.4 * sc; q += .25) f(tx + Math.cos(a) * q, ty + Math.sin(a) * q * .7, .25, .25, q > 1.1 * sc ? c2 : c1); } };
+    for (let i = 0; i < R * 2.6; i++) { const a = rnd() * Math.PI * 2, q = Math.sqrt(rnd()) * .9, tx = cx + Math.cos(a) * q * R, ty = cy + Math.sin(a) * q * H + .3, up = ty < cy; tuft(tx, ty, .9 + rnd() * .4, up ? '#36703E' : '#285834', up ? '#6AAA5E' : '#44804A'); }
+    for (let i = 0; i < R * 2.2; i++) { const a = Math.PI + rnd() * Math.PI, q = .3 + rnd() * .6; tuft(cx + Math.cos(a) * q * R * .85, cy + Math.sin(a) * q * H * .75 - .2, .8, '#5A9A54', '#9ACE7A'); } // 頂上照到光的新芽
+    f(cx - R * .8, cy + H * .7, R * 1.6, .25, 'rgba(10,30,15,.5)'); }); }
+// 檜木：尖尖的圓錐形，一層層往下垂的鱗片狀枝葉，左亮右暗
+function rvCypress(f, ell, x, y, h) { ell(x + .8, y + .6, h * .27, 1.5, 'rgba(20,40,20,.34)'); f(x - .55, y - 2.6, 1.1, 2.8, '#5A3A22'); f(x - .55, y - 2.6, .35, 2.8, '#9A6A44'); f(x + .3, y - 2.6, .25, 2.8, '#3A2414');
+  const T = Math.max(5, Math.round(h / 2.6)); for (let i = 0; i < T; i++) { const k0 = i / T, by = y - 2 - (h - 2) * k0, w = h * .21 * (1 - k0) + .7, th = (h - 2) / T * 1.6;
+    for (let q = 0; q < th; q += .25) { const yy = by - th + q, ww = w * (.35 + .65 * (q / th)), droop = (q / th) ** 2; for (let xx = -ww; xx < ww; xx += .25) { const u = xx / ww, yv = yy + Math.abs(u) * droop * .8, c = u < -.45 ? '#3A7A4E' : u > .45 ? '#14361F' : ((xx * 4 + q * 4) | 0) % 5 === 0 ? '#2E6A44' : '#21553A'; f(x + xx, yv, .25, .25, c); } }
+    for (let xx = -w + .3; xx < w; xx += .75) f(x + xx, by - .2 + Math.abs(xx / w) * .7, .5, .25, xx < 0 ? '#5E9A6E' : '#2E6A44'); } // 每層下緣的亮邊
+  f(x - .25, y - h - .8, .5, 1.2, '#3A7A4E'); }
+// 圓圓的闊葉樹（外圍樹林）：幾團葉叢疊起來，每團有暗邊、亮面和小葉子的顆粒，露出一點樹枝
+function rvRoundTree(f, ell, x, y, r) { let q = Math.abs(Math.round(x * 13 + y * 7)) + 1; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, C = ['#173E1C', '#24642A', '#2E7A34', '#48A04A', '#6CC060'];
+  ell(x + 1, y + r * .85, r * .95, r * .3, 'rgba(30,60,20,.3)'); f(x - 1.1, y + r * .1, 2.2, r * .85, '#5A3A1E'); f(x - 1.1, y + r * .1, .6, r * .85, '#8A5E34');
+  const CL = [[0, -.15, .8], [-.55, .1, .55], [.55, .05, .55], [-.3, -.55, .5], [.35, -.5, .48], [0, .25, .6]].map(([dx, dy, s]) => [x + dx * r, y + dy * r, s * r * (.9 + rn() * .2)]);
+  CL.forEach(([cx, cy, R]) => ell(cx, cy, R + .5, R * .86 + .5, C[0])); CL.forEach(([cx, cy, R]) => { ell(cx, cy, R, R * .86, C[1]); ell(cx - R * .12, cy - R * .16, R * .8, R * .66, C[2]); ell(cx - R * .3, cy - R * .34, R * .42, R * .32, C[3]); });
+  for (let i = 0; i < r * r * .9; i++) { const a = rn() * Math.PI * 2, d = Math.sqrt(rn()) * r * .95, lx = x + Math.cos(a) * d, ly = y - r * .1 + Math.sin(a) * d * .85, up = Math.sin(a) < -.1; f(lx, ly, .5, .5, up ? (rn() < .5 ? C[3] : C[4]) : C[0]); f(lx + .25, ly - .25, .25, .25, up ? '#8AD070' : C[1]); }
+  rvLine(f, x, y + r * .2, x - r * .35, y - r * .05, '#5A3A1E', .4); rvLine(f, x, y + r * .15, x + r * .4, y - r * .1, '#5A3A1E', .4); }
 function rvLine(f, x0, y0, x1, y1, col, w) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / .4); for (let i = 0; i <= n; i++) f(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w || .4, w || .4, col); }
 function rvKoi(f, ell, x, y, dir, c) { ell(x, y, 1.3, .55, c); ell(x - dir * 1.4, y, .6, .4, c); f(x + dir * .7, y - .4, .4, .3, '#FFFFFF'); }
 function rvVillage(f, ell, rnd, txt) {
@@ -7103,10 +7116,8 @@ function rvVillage(f, ell, rnd, txt) {
     f(lx - 3, ly - 5, .8, 5.6, '#8E8A80'); f(lx + 2.2, ly - 5, .8, 8, '#8E8A80'); ell(lx + 2.6, ly + 3.2, 1.8, .5, 'rgba(220,244,240,.6)');
     f(lx - 1.8, ly - 8.4, 3.6, 3, '#A8A396'); f(lx - 1, ly - 7.8, 2, 1.8, '#3A3630'); f(lx - 3.6, ly - 5.4, 7.2, .8, '#9E9A8E');
     for (let k = 0; k < 2.4; k += .5) f(lx - 5.4 + k * 1.3, ly - 9 - k, 10.8 - k * 2.6, .5, k < .5 ? '#7E7A70' : '#949086'); ell(lx, ly - 11.6, .8, .7, '#9E9A8E'); }
-  { const px = 82, py = 264; ell(px, py + .8, 11, 2, 'rgba(30,50,20,.3)'); f(px - .7, py - 9, 1.4, 9, '#5A3A22'); rvLine(f, px, py - 4, px - 6, py - 6.4, '#5A3A22', .8); rvLine(f, px, py - 6, px + 7, py - 7.6, '#5A3A22', .8);
-    [[px, py - 9.4, 9.6], [px - 5.4, py - 7, 4.6], [px + 6, py - 8.2, 4.6], [px, py - 12.4, 6]].forEach(([x, y, r]) => { ell(x, y + .6, r, 1.9, '#1E4A2A'); ell(x, y, r * .92, 1.6, '#2E6236'); for (let k = 0; k < r * 1.4; k++) f(x - r * .85 + rnd() * r * 1.7, y - .6 + rnd() * 1.4, .5, .5, '#4A8A4A'); });
-    const top = py - 26; f(px - .3, top, .6, py - 12 - top, '#C8A46A'); ell(px, top, .7, .6, '#E0C088');
-    for (let i = 0; i <= 14; i++) rvLine(f, px, top + .4, px - 10.4 + i * 1.48, py - 9.4 - Math.abs(i - 7) * .2, 'rgba(232,212,150,.85)', .3); }
+  { const px = 82, py = 264; rvPine(f, ell, rnd, px, py, 1.15); const top = py - 27; f(px - .3, top, .6, py - 14 - top, '#C8A46A'); f(px - .3, top, .25, py - 14 - top, '#E8CC8A'); ell(px, top, .8, .7, '#E0C088'); ell(px, top - .2, .4, .3, '#FFF0C0'); // 唐崎松＋雪吊
+    for (let i = 0; i <= 18; i++) { const ex = px - 11.6 + i * 1.29, ey = py - 7 - Math.abs(i - 9) * .45; rvLine(f, px, top + .4, ex, ey, i % 2 ? 'rgba(232,212,150,.9)' : 'rgba(210,186,120,.85)', .25); f(ex - .25, ey, .5, .5, '#C8A46A'); } }
   // 春天的杜鵑花叢（原本水井的位置）：一團團修剪圓圓的つつじ，開滿桃紅、粉紅的花，底下是青苔和兩顆庭石
   { const AZ = [[14, 116, 7, 4.4, '#E0407A'], [25, 119, 5.6, 3.6, '#F07AA6'], [19, 109, 5, 3.2, '#E85A92']];
     ell(19, 121, 14, 2.4, 'rgba(30,50,20,.28)'); for (let i = 0; i < 60; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()); f(19 + Math.cos(a) * r * 13, 120 + Math.sin(a) * r * 2.4, .25, .25, rnd() < .5 ? '#4E7A3A' : '#6A9A48'); }
@@ -7141,7 +7152,7 @@ function rvVillage(f, ell, rnd, txt) {
   [[44, 124, .85], [170, 236, 1.05], [28, 283, .8]].forEach(([x, y, s]) => rvPine(f, ell, rnd, x, y, s)); // 黑松
   [[7, 33, 18], [186, 189, 20], [192, 231, 22], [86, 281, 19], [196, 140, 16]].forEach(([x, y, h]) => rvCypress(f, ell, x, y, h)); // 檜木
   // 小店前面的花盆、野花
-  [[34, 108], [94, 176], [18, 196], [86, 246], [16, 28], [28, 246]].forEach(([x, y], i) => { ell(x, y, 3, 1.6, '#3E7A42'); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 1.5 * Math.sqrt(k / 7); ell(x + Math.cos(a) * r * 1.4, y - .6 + Math.sin(a) * r, .8, .7, ['#8A9AE0', '#F2C040', '#F4A0B8'][i % 3]); } });
+  [[34, 108], [94, 176], [18, 196], [62, 250], [16, 28], [28, 246]].forEach(([x, y], i) => { ell(x, y, 3, 1.6, '#3E7A42'); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 1.5 * Math.sqrt(k / 7); ell(x + Math.cos(a) * r * 1.4, y - .6 + Math.sin(a) * r, .8, .7, ['#8A9AE0', '#F2C040', '#F4A0B8'][i % 3]); } });
   rvChaya(f, ell, rnd, txt);
   RV_LANT.forEach(([x, y]) => { ell(x + .5, y + .7, 3.2, 1, 'rgba(30,50,20,.32)'); f(x - 2, y - 1.4, 4, 1.4, '#7E7A70'); f(x - 2, y - 1.4, 4, .3, '#A8A396'); // 基礎
     f(x - .7, y - 6.2, 1.4, 4.8, '#9E9A8E'); f(x - .7, y - 6.2, .4, 4.8, '#BAB6AA'); f(x + .45, y - 6.2, .25, 4.8, '#7E7A70'); f(x - .9, y - 4.2, 1.8, .3, '#8A867C'); // 竿
@@ -7149,8 +7160,9 @@ function rvVillage(f, ell, rnd, txt) {
     f(x - 1.7, y - 9.8, 3.4, 2.8, '#A8A396'); f(x - 1.7, y - 9.8, .4, 2.8, '#C2BEB2'); f(x - .9, y - 9.4, 1.8, 2, '#3A3630'); f(x - .9, y - 9.4, 1.8, .3, '#2A2622'); f(x - .1, y - 9.4, .2, 2, '#6E6A62'); // 火袋和窗
     for (let k = 0; k < 2.2; k += .25) { const w = 7.6 - k * 2.6; f(x - w / 2, y - 10.2 - k, w, .25, k < .5 ? '#6E6A62' : k < 1.2 ? '#8A867C' : '#9E9A8E'); } f(x - 3.9, y - 10.6, .5, .5, '#6E6A62'); f(x + 3.4, y - 10.6, .5, .5, '#6E6A62'); // 笠（兩端微微翹起）
     ell(x, y - 12.8, .9, .8, '#9E9A8E'); ell(x - .25, y - 13, .4, .35, '#C2BEB2'); f(x - .2, y - 14, .4, .5, '#8A867C'); for (let i = 0; i < 6; i++) f(x - 2 + (i * 1.3) % 4, y - 1.6 - (i % 3) * 3.6, .25, .25, '#5E8A44'); });
-  [[150, 290], [158, 296], [196, 252]].forEach(([x, y]) => { ell(x, y + .5, 2.6, .8, 'rgba(30,50,20,.3)'); f(x - .5, y - 12, 1, 12, '#F2F0EA'); for (let k = 0; k < 5; k++) f(x - .5, y - 11 + k * 2.3, 1, .4, '#3A3630'); [[0, -14, 3.6], [-2, -11, 2.6], [2.2, -12, 2.6]].forEach(([dx, dy, r]) => ell(x + dx, y + dy, r, r * .8, dx ? '#8AC060' : '#9ACE6A')); }); // 上高地的白樺
-  { const x = 180, y = 278; [[x - 9, y - 2], [x + 9, y - 3]].forEach(([tx, ty]) => { ell(tx, ty + 1, 3, .8, 'rgba(30,50,20,.3)'); f(tx - .5, ty - 5, 1, 5, '#5A3A22'); for (let k = 0; k < 4; k++) ell(tx, ty - 6 - k * 3, 3.9 * (1 - k * .2), 2.4, ['#1E4A2E', '#285A36', '#2E6A3C', '#3A7A46'][k]); });
+  [[150, 290, 1], [158, 296, .9], [196, 252, 1.1]].forEach(([x, y, s]) => { ell(x + .6, y + .6, 4 * s, 1 * s, 'rgba(30,50,20,.3)'); const h = 13 * s; f(x - .6, y - h, 1.2, h, '#F4F2EC'); f(x + .3, y - h, .3, h, '#C8C4B8'); for (let k = 0; k < 7; k++) { const yy = y - h + 1 + k * 1.8 + (k % 2) * .4; f(x - .6 + (k % 2) * .5, yy, .6 + (k % 3) * .2, .3, '#2E2A26'); } rvLine(f, x, y - h * .6, x + 3 * s, y - h * .85, '#E8E4DA', .4); rvLine(f, x, y - h * .7, x - 2.6 * s, y - h * .95, '#E8E4DA', .4); // 上高地的白樺
+    [[0, -h - 2.4 * s, 3.8], [-2.6, -h - .6 * s, 2.8], [2.8, -h - 1 * s, 2.8], [-.6, -h - 4.4 * s, 2.6]].forEach(([dx, dy, r]) => { const cx = x + dx * s, cy = y + dy, R = r * s; ell(cx, cy + .3, R + .3, R * .78 + .3, '#4E8A34'); ell(cx, cy, R, R * .78, '#7AB84E'); ell(cx - R * .2, cy - R * .25, R * .6, R * .45, '#9ACE6A'); for (let i = 0; i < R * 4; i++) { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R; f(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .78, .5, .25, Math.sin(a) < 0 ? '#B8E080' : '#5E9A40'); } }); });
+  { const x = 180, y = 278; [[x - 9, y - 2, 15], [x + 9, y - 3, 17]].forEach(([tx, ty, h]) => rvCypress(f, ell, tx, ty, h));
     ell(x, y + .6, 6, 1.2, 'rgba(30,50,20,.3)'); f(x - 4.4, y - 6, 8.8, 6, '#6A4428'); f(x - 4, y - 5.6, 8, 5.2, '#8A5A34'); f(x - 1.4, y - 4.6, 2.8, 4.6, '#3A2414'); f(x - .6, y - 3.4, 1.2, 1, '#E8C060');
     for (let k = 0; k < 3; k += .5) f(x - 6 + k * 1.3, y - 6.4 - k, 12 - k * 2.6, .5, k < .5 ? '#2E2A26' : '#4A4440'); f(x - 6.6, y - 6.6, 13.2, .6, '#2E2A26'); }
   { const x = 66, y = 286; ell(x, y + .4, 2.4, .7, 'rgba(30,50,20,.3)'); f(x - 1.6, y - 1, 3.2, 1, '#8A867C'); ell(x, y - 3, 1.6, 2.2, '#A8A396'); ell(x, y - 6, 1.3, 1.3, '#B4B0A4'); f(x - 1.4, y - 4.6, 2.8, 1.4, '#E8402E'); f(x - 1, y - 6.4, .4, .4, '#3A3630'); f(x + .6, y - 6.4, .4, .4, '#3A3630'); } }
@@ -8165,7 +8177,7 @@ function bigBG() { const DS = FMS.ds || {}, key = 'big|' + [DS.rtree, DS.rfence,
   // 第三區：河邊浴場（座標 0–200，畫的時候往右移 400）
   const fq = (x, y, w, h, col) => { g.fillStyle = col; const X = Math.round((x + BIG_WX) * S), Y = Math.round(y * S); g.fillRect(X, Y, Math.max(1, Math.round((x + BIG_WX + w) * S) - X), Math.max(1, Math.round((y + h) * S) - Y)); };
   const eq = (cx, cy, rx, ry, col) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); fq(cx - w, cy + dy, w * 2, .25, col); } };
-  riverBG(fq, eq, rnd, PL, (x, y, r) => tree(x + BIG_WX, y, r), H, grassy, FB, DS.rstone, (x, y, s, sz, col) => { g.save(); g.font = `900 ${sz * S}px 'Noto Sans TC', 'PingFang TC', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, (x + BIG_WX) * S, y * S); g.restore(); });
+  riverBG(fq, eq, rnd, PL, (x, y, r) => (!DS.rtree || DS.rtree === 'forest') && !['beach', 'desert', 'night'].includes(FB) ? rvRoundTree(fq, eq, x, y, r) : tree(x + BIG_WX, y, r), H, grassy, FB, DS.rstone, (x, y, s, sz, col) => { g.save(); g.font = `900 ${sz * S}px 'Noto Sans TC', 'PingFang TC', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, (x + BIG_WX) * S, y * S); g.restore(); });
   { // 河邊也跟著農場風景換：花瓣、落葉、雪、海、沙漠的沙紋（沙紋、小花、貝殼不會畫進河裡）
     const keep = ['sakura', 'dusk', 'night'].includes(FB), inR = (x, y) => y > 16 && Math.abs(x - RV_C(y)) < RV_W(y) + 2;
     fbgExtrasR(FB, (x, y, w, h, col) => { if (!keep && inR(x, y)) return; f(x + BIG_WX, y, w, h, col); }, (cx, cy, rx, ry, col) => { if (!keep && inR(cx, cy)) return; ell(cx + BIG_WX, cy, rx, ry, col); }, rnd, H); }
