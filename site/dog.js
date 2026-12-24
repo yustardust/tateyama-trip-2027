@@ -1549,16 +1549,25 @@ function sceneBG(phase = 'day', trunk = 0) {
       for (let k = 0; k < r * 1.6; k += .5) { const w = r * 1.15 * Math.sqrt(1 - (k / (r * 1.7)) ** 2); F2(x - w, y + r * .4 - k, w * 2, .5, k < r * .4 ? '#6E6A62' : '#8A867C'); F2(x - w, y + r * .4 - k, w * .6, .5, '#A8A498'); F2(x + w * .5, y + r * .4 - k, w * .5, .5, '#6E6A62'); }
       F2(x - r * .5, y - r * 1.1, r * .5, .5, '#C8C4B8'); }); };
   kare(31, 147, 17, 8.5, [[24, 147, 2.4], [36, 149, 1.6], [32, 145, 1.1]]); kare(169, 146, 15, 8, [[163, 146.5, 1.9], [174, 148, 2.6]]);
-  // ---- 兩片鬱金香花田（竹籬笆圍起來）----
-  const FL = [['#E23A48', '#FF8A94'], ['#F4C430', '#FFE680'], ['#FFFFFF', '#E8E4DA'], ['#F27AA6', '#FFC2D6'], ['#9A72D0', '#C8B0EE']];
-  const bed = (x0, y0, x1, y1, off) => { P(x0, y0, x1 - x0, y1 - y0, '#9C7D5A');
-    for (let r = 0, y = y0 + 4; y < y1 - 1; r++, y += 4) { P(x0 + 1, y + 1, x1 - x0 - 2, 1, '#8A6C4C'); const c = FL[(r + off) % 5];
-      for (let x = x0 + 3 + (r % 2); x < x1 - 2; x += 3) { P(x, y, 1, 1, '#4C8F4E'); f(x * 2 - 1, y * 2 + 1, 1, 1, '#5FA858'); P(x, y - 2, 1, 2, c[0]); f(x * 2, y * 2 - 4, 1, 1, c[1]); f(x * 2 + 1, y * 2 - 5, 1, 1, c[0]); f(x * 2 - 1, y * 2 - 3, 1, 1, c[0]); } }
-    for (let x = x0; x <= x1; x += 4) { F2(x, y0 - 3, .8, 4, '#8A7444'); F2(x, y1 - 2, .8, 4, '#8A7444'); }
-    for (let y = y0 - 3; y <= y1; y += 4) { F2(x0 - .8, y, .8, 3, '#8A7444'); F2(x1, y, .8, 3, '#8A7444'); }
-    [[y0 - 2.4], [y0 - .8], [y1 - 1.4], [y1 + .2]].forEach(([y]) => F2(x0 - .8, y, x1 - x0 + 1.6, .6, '#D2BE84'));
-    F2(x0 - .8, y0 - 3, .6, y1 - y0 + 4, '#D2BE84'); F2(x1 + .2, y0 - 3, .6, y1 - y0 + 4, '#D2BE84'); };
-  bed(18, 92, 84, 130, 0); bed(116, 92, 182, 130, 2);
+  // ---- 左：芝櫻花園（粉紅、白、桃紅、淡紫一條條波浪，邊上一圈小石頭、圓圓的皋月杜鵑）----
+  const blobIn = (x, y, cx, cy, rx, ry, ph) => { const nx = (x - cx) / rx, ny = (y - cy) / ry, a = Math.atan2(ny, nx); return Math.hypot(nx, ny) <= 1 + .08 * Math.sin(3 * a + ph) + .05 * Math.sin(5 * a + ph * 2); };
+  const azalea = (x, y, r, c1, c2) => { E2(x + .5, y + r * .45, r * 1.05, r * .45, 'rgba(30,50,20,.3)'); E2(x, y, r, r * .72, '#3E7A42'); E2(x - r * .2, y - r * .2, r * .75, r * .5, '#52904E');
+    for (let i = 0; i < r * 9; i++) { const a = i * 2.39, d = Math.sqrt(i / (r * 9)) * .9; F2(x + Math.cos(a) * r * d, y + Math.sin(a) * r * .66 * d, .5, .5, i % 3 ? c1 : c2); } F2(x - r * .5, y - r * .45, .5, .5, '#FFFFFF'); };
+  { const cx = 51, cy = 111, rx = 34, ry = 19.5, ph = 1.3, SB = [['#F27AA6', '#FFB0CC'], ['#FFFFFF', '#F4E8F0'], ['#D8488A', '#F27AB0'], ['#B8A0E0', '#D8C8F4'], ['#F59ABC', '#FFD0E0']];
+    for (let y = cy - ry - 2; y < cy + ry + 2; y += .5) for (let x = cx - rx - 2; x < cx + rx + 2; x += .5) { if (!blobIn(x, y, cx, cy, rx, ry, ph)) continue;
+      const f = (y - cy) + 3.2 * Math.sin(x / 7) + 1.8 * Math.sin(x / 3.3 + 1), bi = ((Math.floor(f / 4.2) % 5) + 5) % 5, sp = hh(Math.round(x * 2), Math.round(y * 2)), c = SB[bi];
+      F2(x, y, .5, .5, sp > .9 ? '#5E9A4E' : sp > .55 ? c[1] : c[0]); }
+    for (let a = 0; a < 6.283; a += .12) { const rm = 1 + .08 * Math.sin(3 * a + ph) + .05 * Math.sin(5 * a + ph * 2), x = cx + Math.cos(a) * rx * rm * 1.02, y = cy + Math.sin(a) * ry * rm * 1.03; E2(x, y + .3, 1.3, .8, '#86827A'); E2(x - .2, y, 1.1, .6, '#B4B0A4'); }
+    [[24, 99], [80, 104], [70, 126], [30, 124]].forEach(([x, y], i) => azalea(x, y, 3.2 + (i % 2) * .6, i % 2 ? '#F05A7A' : '#FF8AA8', '#FFC2D0'));
+    [[46, 102, 2], [58, 119, 1.5]].forEach(([x, y, r]) => { E2(x + .4, y + r * .5, r * 1.3, r * .5, 'rgba(30,50,20,.3)'); E2(x, y, r * 1.1, r * .7, '#8A867C'); E2(x - .3, y - .3, r * .8, r * .45, '#B4B0A4'); }); }
+  // ---- 右：礪波鬱金香（一塊塊圓弧形的花島，每塊一個顏色，竹子圍邊，旁邊是修剪成圓球的杜鵑）----
+  { const IS = [[128, 99, 11, 6, '#E23A48', '#FF8A94'], [152, 103, 12.5, 6.5, '#F4C430', '#FFE680'], [174, 98, 8.5, 5.5, '#FFFFFF', '#E8E4DA'], [134, 121, 13, 6.5, '#F27AA6', '#FFC2D6'], [162, 122, 14, 7, '#9A72D0', '#C8B0EE']];
+    IS.forEach(([cx, cy, rx, ry, c0, c1], k) => { const ph = k * 1.7;
+      for (let y = cy - ry - 1; y < cy + ry + 1; y += .5) for (let x = cx - rx - 1; x < cx + rx + 1; x += .5) if (blobIn(x, y, cx, cy, rx, ry, ph)) F2(x, y, .5, .5, ((y * 2) | 0) % 4 === 0 ? '#86684A' : '#9C7D5A');
+      for (let y = cy - ry + 2; y < cy + ry - .5; y += 2.2) for (let x = cx - rx + 1.5 + ((y * 1.3) % 1.5); x < cx + rx - 1; x += 2.2) { if (!blobIn(x, y, cx, cy, rx * .9, ry * .82, ph)) continue;
+        F2(x, y + 1, .5, 1, '#4C8F4E'); F2(x - .5, y + 1.5, .5, .5, '#5FA858'); F2(x + .5, y + 1.2, .5, .5, '#5FA858'); F2(x - .5, y - .5, 1.5, 1.5, c0); F2(x - .5, y - 1, .5, .5, c0); F2(x + .5, y - 1, .5, .5, c0); F2(x, y - .5, .5, .5, c1); }
+      for (let a = 0; a < 6.283; a += .16) { const rm = 1 + .08 * Math.sin(3 * a + ph) + .05 * Math.sin(5 * a + ph * 2), x = cx + Math.cos(a) * rx * rm * 1.04, y = cy + Math.sin(a) * ry * rm * 1.06; F2(x, y, .8, .5, '#C9B47A'); F2(x, y - .5, .5, .5, '#E2D29C'); } });
+    [[116, 108, 3], [184, 112, 3.4], [148, 129, 2.8], [184, 129, 2.6], [118, 129, 2.4]].forEach(([x, y, r], i) => azalea(x, y, r, i % 2 ? '#E8303A' : '#FF6A80', '#FFB0B8')); }
   // ---- 山車的停放處（碎石地）----
   E2(32, 216, 31, 17, '#ABA597'); E2(32, 215.5, 30, 16, '#C8C2B4'); for (let i = 0; i < 60; i++) F2(6 + rnd() * 52, 205 + rnd() * 20, .5, .5, i % 2 ? '#A29C8E' : '#DCD8CC');
   // ---- 水車小屋：石頭砌的水路從右邊流過水車底下，再轉彎流進池塘；水車裝在茅草小屋旁邊 ----
@@ -4504,7 +4513,7 @@ async function lawnPick(p) {
 /* ================= 花園玫瑰：在花圃大便，40 分鐘後長出一枝特別的玫瑰，誰先看到誰摘 ================= */
 const ROSE_COL = { rose_red: ['#E8213E', '#FF7A8C', '#8E0E24'], rose_pink: ['#E06A96', '#FFD6E4', '#8E1E4A'], rose_orange: ['#FF8A24', '#FFD0A0', '#A8460A'], rose_blue: ['#2462D8', '#B8D4FF', '#0E2A78'], rose_moon: ['#EAF0FF', '#FFFFFF', '#8EA2D8'], rose_gold: ['#FFC21E', '#FFF0A0', '#B8800E'], rose_rb: null };
 const RB6 = ['#FF5A6E', '#FF9F2E', '#FFD93A', '#5BCB6A', '#4AA8F0', '#9A6AE0'];
-const PLZ_BED = (x, y) => [[18, 94, 90, 138], [112, 94, 184, 138]].some(([x0, y0, x1, y1]) => x >= x0 + 2 && x <= x1 - 2 && y >= y0 + 2 && y <= y1 + 1); // 廣場的兩片花圃
+const PLZ_BED = (x, y) => [[16, 90, 86, 132], [114, 90, 186, 132]].some(([x0, y0, x1, y1]) => x >= x0 + 2 && x <= x1 - 2 && y >= y0 + 2 && y <= y1 + 1); // 廣場的兩片花圃
 function gardenRules() { const R = (TEAM.st && TEAM.st.rules) || {}; return { grow: R.ROSE_GROW || 24e5, life: R.ROSE_LIFE || 864e5, n: R.ROSE_N || 3 }; }
 function gardenList(now) { const R = gardenRules(); return ((TEAM.st && TEAM.st.garden) || []).filter(r => now - r.ts < R.grow + R.life && (r.picks || []).length < R.n); }
 function gardenHit(wx, wy) { const now = Date.now(); return gardenList(now).find(r => Math.abs(wx - (r.x + 9)) < 7 && wy > r.y - 13 && wy < r.y + 3) || null; }
