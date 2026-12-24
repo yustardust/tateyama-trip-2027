@@ -2262,7 +2262,7 @@ document.addEventListener('click', e => {
     if (teaHit(wx, wy) && !d.hop) { if (d.ride === 5) { sfx('tap'); return teaOut(d, TEA.shore[0] + 6, TEA.shore[1] - 4, '從內橋亭出來囉～'); } return teaGo(d); }
     if (d.ride === 5 && !d.hop) { sfx('tap'); return teaOut(d, x, y, '從內橋亭出來囉～'); }
     { const lp = (SC.lampHit || []).find(l => Math.hypot(l.x - wx, l.y - 2 - wy) < 7); if (lp) { sfx('tap'); return tToast(`🏮 ${lp.m.nick || '家人'}：${lp.L.text}`); } }
-    if (wy < 63 && wx > 58 && wx < 142 && !(d.ride >= 1)) { sfx('tap'); return ftOpen(); } // 點泰姬瑪哈陵：進占卜師的房間
+    if (wy > 104 && wy < 166 && wx > 80 && wx < 120 && !(d.ride >= 1)) { sfx('tap'); return ftOpen(); } // 點盆踊り櫓：進占卜師的房間
     { const gr = gardenHit(wx, wy); if (gr && !(d.ride >= 2)) return rosePick(gr); }
     const gp = lawnList(Date.now()).find(p => p.pc === 'gold' && p.id && p.who !== TEAM.st.me && Math.hypot(wx - p.x, wy - (p.y - 3)) < 6); if (gp) return lawnPick(gp);
     { const pi = peaHit(wx, wy); if (pi >= 0 && !(d.ride >= 2) && Math.hypot(d.x - PEAS[pi].x, (d.y - PEAS[pi].y) * 1.3) < 36) return peaScare(pi); } // 離孔雀太遠就不能嚇，點了會走過去（跑到旁邊孔雀自己會嚇到）
@@ -7607,7 +7607,7 @@ function treePop(i) { document.querySelectorAll('.stpop').forEach(o => o.remove(
     catch (er) { tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } TEAM.busy = false; }); }
 /* ---- 攤販老闆：點攤位會跳出像小店櫃台的視窗，老闆站在櫃台後面跟你說話（點畫面換下一句） ---- */
 const BOSS = {
-  ft: { nm: '占卜師 薩拉絲瓦蒂', bg: '#3A1A6E', lines: ['歡迎來到泰姬瑪哈陵的密室……我等你很久了。', '把名字和生日告訴我，我替你抽三張塔羅牌。', '水晶球今天特別清澈，是占卜的好日子。', '同一天問同一件事，抽到的牌都一樣喔。', '別緊張，好運跟壞運都只是一陣風。'] },
+  ft: { nm: '占卜師 月讀', bg: '#3A1A6E', lines: ['歡迎來到櫓台上的占卜小屋……我等你很久了。', '把名字和生日告訴我，我替你抽三張塔羅牌。', '水晶球今天特別清澈，是占卜的好日子。', '同一天問同一件事，抽到的牌都一樣喔。', '別緊張，好運跟壞運都只是一陣風。'] },
   fw: { nm: '花火師傅 源太', bg: '#2E4A7A', lines: ['歡迎光臨！夏祭的花火，今天特別便宜喔。', '線香花火拿在手上，火花小小的最好看。', '大花火要站遠一點看，狗狗才不會嚇到。', '顏色越多，夜空就越漂亮！', '這些花火都是我一支一支包好的。'], thanks: ['謝謝惠顧！放的時候要小心喔～', '好眼光！晚上放最漂亮。'] },
   food: { nm: '茶屋大叔 松吉', bg: '#8A2A1E', lines: ['來串剛烤好的五平餅吧！', '合掌村的味道，只有這裡吃得到。', '焙茶是我自己炒的，喝起來特別香。', '彈珠汽水一打開，會冒出好多泡泡喔。', '竹筒冰茶喝多了，身體會變得長長的呢。'], thanks: ['謝謝！趁熱吃最好吃。', '慢慢享用，不夠再來找我。'] },
   gem: { nm: '金箔師傅 金澤先生', bg: '#4A2A6A', lines: ['歡迎！聽說你挖到了不少好東西？', '賣給我，價錢比別的地方多 5 倍喔！', '這顆的顏色真漂亮，貼上金箔一定更美。', '我從金澤來，不一定什麼時候會再來。', '亮晶晶的東西我最喜歡了，有多少收多少！'], thanks: ['成交！我會把它做成金箔工藝品。', '好貨！下次挖到再留給我。'] },
@@ -8668,7 +8668,7 @@ function ftCast(done) { const o = document.createElement('div'); o.className = '
     if (t > 3.8) { const u = Math.min(1, (t - 3.8) / .7); glow(cx, cy, 30 + u * VW, '255,250,235', .95 * Math.sin(u * Math.PI)); } // 最後柔和的白光
     requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 function ftOpen() { document.querySelectorAll('.stpop').forEach(x => x.remove()); tarotLoad().catch(() => { }); const o = document.createElement('div'); o.className = 'anpmod stpop ftsp'; const k = 'ft', BS = BOSS.ft;
-  o.innerHTML = `<div class="kbox anp stbox ftstall"><button class="fbx" data-ft="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>泰姬瑪哈陵的占卜師</b><small>${BS.nm.split(' ')[1]}</small></div></div><div class="bsc" data-ft="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><div class="ftbody">${ftFormHTML()}</div></div>`;
+  o.innerHTML = `<div class="kbox anp stbox ftstall"><button class="fbx" data-ft="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>盆踊り櫓的占卜師</b><small>${BS.nm.split(' ')[1]}</small></div></div><div class="bsc" data-ft="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><div class="ftbody">${ftFormHTML()}</div></div>`;
   document.body.appendChild(o); sfx('pop');
   { const cv = o.querySelector('.bcv'), pt = o.querySelector('.bport'), g = cv.getContext('2d'), pg = pt.getContext('2d'); g.imageSmoothingEnabled = false; pg.imageSmoothingEnabled = false; o._li = -1;
     const tick = ts => { if (!o.isConnected) return; ftSeerDraw(g, ts, o._talk, 'scene'); pg.fillStyle = BS.bg; pg.fillRect(0, 0, 36, 36); ftSeerDraw(pg, ts, o._talk, 'face'); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
