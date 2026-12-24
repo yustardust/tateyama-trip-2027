@@ -1917,11 +1917,13 @@ function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg *
 let CATN = [];
 function catObjs() { CATN = catState(Date.now()); return CATN; }
 const CAT_FACE = { walk: -1, pair_run: -1 }; // 原圖的方向：跑步的圖頭朝左
+const CAT_SC = 1.25; // 貓咪放大到跟狗狗差不多（以可可走路的大小對齊狗狗）
 function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
   const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' ? Math.sin(t * 1.6) * .3 : 0;
-  const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = cv.width, h = cv.height, X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
+  const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
   g.save(); g.fillStyle = 'rgba(30,50,20,.28)'; g.beginPath(); g.ellipse(X, Math.round(o.y * S), w * .34, Math.max(2, S * .9), 0, 0, 7); g.fill();
-  if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h); g.restore();
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
   o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
   const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 2.6); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
