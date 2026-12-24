@@ -1,6 +1,6 @@
 
 /* ================= 狗狗團員基地（聊天室・印度農場・排行榜） ================= */
-const TEAM_SLOTS = [['by', '博宇'], ['hy', '慧玉'], ['gp', '光平'], ['lx', '樂嫙'], ['th', '亭瀚']];
+const TEAM_SLOTS = [['by', '博宇'], ['hy', '慧玉'], ['gp', '光平'], ['lx', '樂嫙'], ['th', '亭瀚'], ['yy', '毓茵']];
 const DOGLIST = [
   ['shiba', '柴犬'], ['corgi', '柯基'], ['gsd', '狼犬'], ['collie', '牧羊犬'], ['doberman', '杜賓犬'],
   ['husky', '哈士奇'], ['golden', '黃金獵犬'], ['maltese', '瑪爾濟斯'], ['dachs', '臘腸狗'],
@@ -1341,7 +1341,7 @@ const YORKIE = {
 };
 const SAYS = ['汪汪', '早安', '喝咖啡囉', '晚安', '出發囉', '幫我拿一下點心', '（搓手）'], SAY_KEEP = 2 * 3600e3, SAY_SHOW = 30 * 60e3;
 const sayText = v => typeof v === 'number' ? SAYS[v] : String(v);
-const SC = { HOME: [[78, 172], [124, 176], [94, 86], [150, 164], [64, 160]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
+const SC = { HOME: [[78, 172], [124, 176], [94, 86], [150, 164], [64, 160], [40, 214]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S); }
 /* 白天 / 傍晚 / 晚上（依手機時間） */
 // 白天 6:30–15:00、午後金黃 15:00–17:30、夕陽 17:30–19:00（清晨 5:00–6:30 也是）、晚上
