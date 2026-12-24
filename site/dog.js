@@ -2033,7 +2033,7 @@ function sceneLoop(ts) {
     for (let i = 0; i < 6; i++) { const fx = (i * 37 + 13 + Math.sin(ts / 1700 + i) * 6) % 200, fy = 70 + (i * 29) % 170 + Math.sin(ts / 1300 + i * 2) * 3, a = .4 + .6 * Math.max(0, Math.sin(ts / 600 + i * 1.7));
       g.fillStyle = `rgba(230,255,140,${a})`; g.fillRect(Math.round(fx) * SC.S, Math.round(fy) * SC.S, SC.S, SC.S); g.fillStyle = `rgba(230,255,140,${a * .25})`; g.fillRect((Math.round(fx) - 1) * SC.S, (Math.round(fy) - 1) * SC.S, 3 * SC.S, 3 * SC.S); } }
   else if (SC.ph === 'dusk') { g.fillStyle = 'rgba(255,140,80,.06)'; g.fillRect(0, 0, cv.width, cv.height); }
-  { const k = plzSmog(); if (k > 0) plzSmogDraw(g, ts, k, cv); } // 清晨、白天、下午有時空氣不好
+  { const k = plzSmog(); if (k > 0) plzSmogDraw(g, ts, k, cv); } // 偶爾下雪
   plzLamps(g, ts);
   if (SC.tap) { const a = (ts - SC.tap.t) / 700; if (a >= 1) SC.tap = null; else { const r = 2 + a * 6, S = SC.S; g.strokeStyle = `rgba(255,255,255,${1 - a})`; g.lineWidth = S; g.beginPath(); g.ellipse(SC.tap.x * S, SC.tap.y * S, r * S, r * S * 0.5, 0, 0, Math.PI * 2); g.stroke(); } }
   SC.raf = requestAnimationFrame(sceneLoop);
@@ -2044,17 +2044,21 @@ function dogGreet(slot) { const me = TEAM.st && TEAM.st.me, d = me && SC.dogs[me
   const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600);
   const dist = Math.hypot(d.x - x, d.y - y); sfx('tap'); setTimeout(() => { sceneFx(me, '💕'); sfx('heart'); }, Math.min(4000, 250 + dist * 32)); }
 let moveT = 0, moveQ = null;
-// 白天的廣場有時候空氣不好：灰黃色的霧霾、空中飄著細細的灰塵（大家看到的時間都一樣：每 30 分鐘決定一次，大約三分之一的時間）
-function plzSmog(now = Date.now()) { const d = new Date(now), hr = d.getHours() + d.getMinutes() / 60; if (!(hr >= 6.5 && hr < 15)) return 0; /* 只有白天；清晨、黃昏不出現 */ const seg = Math.floor(now / 1800e3), h = ((seg * 2654435761) >>> 0) % 100; if (h >= 34) return 0; const u = (now % 1800e3) / 1800e3; return Math.min(1, u / .1, (1 - u) / .1); } // 開始、結束的 3 分鐘慢慢變濃、變淡
-function plzSmogDraw(g, ts, k, cv) { const S = SC.S, W = cv.width, H = cv.height, gr = g.createLinearGradient(0, 0, 0, H);
-  gr.addColorStop(0, `rgba(196,178,140,${.42 * k})`); gr.addColorStop(.35, `rgba(190,172,136,${.24 * k})`); gr.addColorStop(1, `rgba(170,156,126,${.14 * k})`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 4; i++) { const bx = ((i * 61 + ts / (90 + i * 25)) % 260) - 30, by = 40 + i * 52 + Math.sin(ts / 4000 + i) * 6, rg = g.createRadialGradient(bx * S, by * S, 0, bx * S, by * S, 46 * S); rg.addColorStop(0, `rgba(205,190,150,${.16 * k})`); rg.addColorStop(1, 'rgba(205,190,150,0)'); g.fillStyle = rg; g.fillRect((bx - 46) * S, (by - 46) * S, 92 * S, 92 * S); } // 一團一團慢慢飄的霧
-  const gc = (ts / 1000) % 9, gust = gc < 4 ? Math.sin(gc / 4 * Math.PI) : 0, wind = 1 + gust * 2.2; // 一陣一陣的風：風來的時候灰塵吹得又快又斜
-  for (let i = 0; i < 90; i++) { const sp = (7 + (i % 6) * 2.4) * wind, ph = ts / 1000 * (7 + (i % 6) * 2.4) + gust * i * .9, px = ((i * 47.3 + ph + (gust ? ts / 1000 * sp * .4 : 0)) % 216) - 8, py = ((i * 31.7) % 260) + Math.sin(ts / 700 + i * 1.3) * 4 + Math.sin(ts / 1900 + i) * 3 - gust * ((px * .06 + i) % 6), a = (.4 + .45 * (.5 + .5 * Math.sin(ts / 600 + i * 2.1))) * k, big = i % 5 === 0 ? 2.2 : i % 3 === 0 ? 1.6 : 1.15;
-    g.fillStyle = i % 3 ? `rgba(110,96,74,${a})` : `rgba(240,228,200,${a})`; g.save(); g.translate(px * S, py * S); g.rotate(ts / 400 + i); g.fillRect(-big * S / 2, -big * S / 2, big * S, big * S * (i % 4 === 0 ? .6 : 1)); g.restore(); } // 空中飄的灰塵、塵蟎（比較大顆、會轉）
-  if (gust > .05) { g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const u = ((gc / 4) * 1.6 + i * .17) % 1.3 - .15, lx = u * 240 - 30, ly = 20 + ((i * 53) % 230), len = 20 + (i % 3) * 10; g.strokeStyle = `rgba(250,244,225,${.78 * gust * k})`; g.lineWidth = (.75 + (i % 2) * .35) * S;
-    g.beginPath(); g.moveTo(lx * S, ly * S); g.quadraticCurveTo((lx + len * .5) * S, (ly - 2.5 - Math.sin(ts / 300 + i) * 1.5) * S, (lx + len) * S, (ly + .5) * S); g.stroke(); }
-    for (let i = 0; i < 4; i++) { const u = ((gc / 4) * 1.3 + i * .26) % 1.2 - .1, lx = u * 230 - 20, ly = 160 + i * 22 + Math.sin(u * 12 + i) * 4, r = 6 + i * 2; g.fillStyle = `rgba(214,196,150,${.22 * gust * k})`; g.beginPath(); g.ellipse(lx * S, ly * S, r * 1.8 * S, r * .6 * S, -.15, 0, 7); g.fill(); } } } // 風線、地上捲起的沙塵
+// 廣場偶爾下雪（取代印度版白天的沙塵）：大家看到的時間都一樣，每 30 分鐘決定一次，大約四分之一的時間會下；白天晚上都可能
+function plzSmog(now = Date.now()) { const seg = Math.floor(now / 1800e3), h = ((seg * 2654435761) >>> 0) % 100; if (h >= 25) return 0; const u = (now % 1800e3) / 1800e3; return Math.min(1, u / .1, (1 - u) / .1); } // 開始、結束的 3 分鐘慢慢變大、變小
+function plzSmogDraw(g, ts, k, cv) { const S = SC.S, W = cv.width, H = cv.height, night = SC.ph && SC.ph !== 'day';
+  // 天空灰白一點、空氣冷冷的
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgba(232,240,250,${(night ? .10 : .22) * k})`); gr.addColorStop(.4, `rgba(226,236,248,${(night ? .05 : .10) * k})`); gr.addColorStop(1, 'rgba(226,236,248,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // 地上慢慢積一層薄雪（固定的位置，雪下越久越白）
+  const acc = Math.min(1, k * 1.2); g.fillStyle = `rgba(250,252,255,${.55 * acc})`;
+  for (let i = 0; i < 260; i++) { const x = (i * 73.13) % 200, y = 66 + ((i * 41.7) % 182), w = 1.2 + (i % 4) * .7; g.beginPath(); g.ellipse(x * S, y * S, w * S, w * .45 * S, 0, 0, 7); g.fill(); }
+  // 雪花：大小不同、慢慢飄、左右搖
+  const t = ts / 1000, wind = Math.sin(t / 7) * 3;
+  for (let i = 0; i < 150; i++) { const layer = i % 3, v = 7 + layer * 5 + (i % 7) * .6, r = (.45 + layer * .38 + (i % 5 === 0 ? .35 : 0)),
+      y = ((i * 61.7 + t * v) % 300) - 14, x = ((i * 47.3 + t * wind * (1 + layer * .5) + Math.sin(t * (.6 + (i % 4) * .15) + i) * (2 + layer)) % 216 + 216) % 216 - 8,
+      a = (.55 + .35 * layer / 2) * k;
+    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(x * S, y * S, r * S, 0, 7); g.fill();
+    if (layer === 2 && i % 4 === 0) { g.fillStyle = `rgba(255,255,255,${a * .25})`; g.beginPath(); g.arc(x * S, y * S, r * 2.2 * S, 0, 7); g.fill(); } } }
 async function sendMove() { if (!moveQ) return; const q = moveQ; moveQ = null; moveT = Date.now(); try { const md = SC.dogs[TEAM.st.me]; await api('move', { x: q[0], y: q[1], r: (md && md.ride) || 0, mn: md && md.ride === 1 && MNI.with ? 1 : 0 }); } catch (e) { } if (moveQ) setTimeout(sendMove, 600); }
 document.addEventListener('click', e => {
   const cv = e.target.closest('#tsc'); if (!cv || !TEAM.st || !TEAM.st.me) return;
@@ -2205,7 +2209,7 @@ function marnieLine(now, act) {
   if (h >= 5 && h < 10 && r % 5 === 1) return '早安！';
   if ((h >= 21 || h < 2) && r % 5 === 1) return '早點睡喔，晚安';
   const dark = h >= 17 || h < 6, L = dark ? MARNIE_LINES.filter(t => !/太陽|曬|防曬|早安|戴帽子/.test(t)) : MARNIE_LINES; // 晚上不說曬太陽
-  if (plzSmog() > .5 && mHash(seg + 3) % 2) return ['今天空氣好差，咳咳…', '灰塵好多，記得戴口罩喔', '哈啾！鼻子好癢', '空氣霧霧的，看不清楚泰姬瑪哈陵了', '出門要戴口罩！'][mHash(seg + 11) % 5]; // 空氣不好的時候
+  if (plzSmog() > .5 && mHash(seg + 3) % 2) return ['下雪了！好漂亮～', '雪花飄飄，好冷喔', '哈啾！快穿外套', '雪落在山車上，白白的', '來堆雪人吧！'][mHash(seg + 11) % 5]; // 下雪的時候大家聊下雪
   return L[mHash(seg + 7) % L.length];
 }
 function marnieSync() { const o = SC.dogs && SC.dogs._marnie; if (o) { if (o.el) o.el.remove(); delete SC.dogs._marnie; } return; // 瑪妮的 NPC 不用了，改成 catState 的可可美美
