@@ -5,7 +5,7 @@ const DOGLIST = [
   ['shiba', '柴犬'], ['corgi', '柯基'], ['gsd', '狼犬'], ['collie', '牧羊犬'], ['doberman', '杜賓犬'],
   ['husky', '哈士奇'], ['golden', '黃金獵犬'], ['maltese', '瑪爾濟斯'], ['dachs', '臘腸狗'],
   ['shihtzu', '西施犬'], ['poodle', '貴賓犬'], ['beagle', '米格魯'],
-  ['bulldog', '英國鬥牛犬'], ['chihuahua', '吉娃娃'], ['samoyed', '薩摩耶'], ['bernese', '伯恩山犬'],
+  ['bulldog', '英國鬥牛犬'], ['pomeranian', '博美'], ['samoyed', '薩摩耶'], ['bernese', '伯恩山犬'],
 ];
 const DOGNAME = Object.fromEntries(DOGLIST);
 const RARE = ['', '稀有', '珍貴', '傳說'];
@@ -42,11 +42,13 @@ const DOGCFG = {
   samoyed: { f: '#FFFFFF', m: '#FFFFFF', ear: 'pt', ec: '#F7F3EC', ei: '#F6D3CC', line: '#D9CFC2', fluff: true },
   bulldog: { f: '#D9A46A', m: '#FFFFFF', ear: 'rose', ec: '#B98048', blaze: '#FFFFFF', wide: true, jowl: true, brow2: '#B98048' },
   chihuahua: { f: '#E8C08A', m: '#FFF3E2', ear: 'huge', ei: '#F6C9B0', bigeye: true },
+  pomeranian: { f: '#E8923A', m: '#FBD9A8', ear: 'sm', ei: '#F7C49A', pom: true }, // 博美：橘色蓬蓬毛、小立耳、圍脖
   yorkie: { f: '#D9A45A', m: '#E8BE7A', ear: 'sm', ei: '#E8BE7A', cap: '#5B6C80', saddle: true },
   beagle: { f: '#C98A4B', m: '#FFFFFF', ear: 'long', ec: '#8A5A2E', blaze: '#FFFFFF', cap: '#3A2A20' },
   bernese: { f: '#262124', m: '#FFFFFF', ear: 'flop', ec: '#1C181A', blaze: '#FFFFFF', brow: '#C46A30', cheek: '#C46A30', eye: '#6A3E22', leg: '#C46A30' }, // 伯恩山犬：黑色身體、白色鼻樑和胸口、咖啡色眉毛和臉頰
 };
 function DOG(id, size = 48) {
+  if (id === 'chihuahua') id = 'pomeranian';
   const c = DOGCFG[id] || DOGCFG.shiba, ec = c.ec || c.f, s = [];
   const ear = { rose: '<path d="M17 40 Q16 24 33 25 Q27 30 26 40Z" fill="EC"/><path d="M83 40 Q84 24 67 25 Q73 30 74 40Z" fill="EC"/>',
     huge: '<path d="M16 50 L4 4 L44 28Z" fill="EC"/><path d="M84 50 L96 4 L56 28Z" fill="EC"/><path d="M18 40 L10 14 L36 30Z" fill="EI"/><path d="M82 40 L90 14 L64 30Z" fill="EI"/>',
@@ -62,6 +64,7 @@ function DOG(id, size = 48) {
   let E = (ear[c.ear] || '').replace(/EC/g, ec).replace(/EI/g, c.ei || ec);
   if (c.line) E = E.replace(/\/>/g, ` stroke="${c.line}" stroke-width="2.2"/>`);
   if (earsBack) s.push(E);
+  if (c.pom) { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; s.push(`<circle cx="${50 + Math.cos(a) * 34}" cy="${60 + Math.sin(a) * 31}" r="9" fill="${c.f}"/>`); } s.push(`<ellipse cx="50" cy="84" rx="24" ry="10" fill="${c.m}"/>`); }
   if (c.puff) s.push(`<circle cx="50" cy="27" r="14" fill="${c.puff}"/><circle cx="40" cy="31" r="9" fill="${c.puff}"/><circle cx="60" cy="31" r="9" fill="${c.puff}"/>`);
   s.push(`<ellipse cx="50" cy="${c.wide ? 58 : 56}" rx="${c.wide ? 37 : c.bigeye ? 30 : 33}" ry="${c.wide ? 29 : 31}" fill="${c.f}"${c.line ? ` stroke="${c.line}" stroke-width="2.2"` : ''}/>`);
   if (c.cap && id !== 'beagle') s.push(`<path d="M24 44 Q50 20 76 44 Q66 36 50 36 Q34 36 24 44Z" fill="${c.cap}"/>`);
@@ -1759,7 +1762,134 @@ const DOGBODY = {
 };
 const DOGTRUNK = ['..tffffffffffff.', '...ffffffffffff.', '...fmmmmmmmmmf..'];
 const LEGS = { a: ['...f..f....f..f.', '...m..m....m..m.'], b: ['....ff......ff..', '....mm......mm..'], s: ['...m..m....m..m.'], l: ['......f....f..f.', '......m....m..m.'], ls: ['......m....m..m.'] };
-function dogSprite(id, pose) {
+/* ================= 廣場狗狗（細緻版）：每個犬種有自己的身形、耳朵、尾巴、毛色花紋；一格是半個單位，比原本細一倍 ================= */
+// 版面跟原本一樣（寬 16、高 11 個單位，頭在右上、身體在中間、腳在下面），帽子、翅膀這些配件才對得上
+const DOGB = {
+  shiba:     { leg: 6,   rx: 10.5, ry: 3.7, hr: 4.3, mz: 2.6, ear: 'sm',   tail: 'curl',  look: 'uraj' },
+  corgi:     { leg: 3.4, rx: 11.2, ry: 3.9, hr: 4.4, mz: 2.6, ear: 'big',  tail: 'stub',  look: 'corgi' },
+  gsd:       { leg: 6.6, rx: 11,   ry: 3.8, hr: 4.3, mz: 3.3, ear: 'pt',   tail: 'saber', look: 'gsd' },
+  collie:    { leg: 6.4, rx: 10.8, ry: 3.8, hr: 4.2, mz: 3.4, ear: 'fold', tail: 'plume', look: 'collie', fluff: 1 },
+  doberman:  { leg: 7,   rx: 10.4, ry: 3.4, hr: 4,   mz: 3.4, ear: 'tall', tail: 'stub',  look: 'dober' },
+  husky:     { leg: 6.4, rx: 10.8, ry: 3.8, hr: 4.3, mz: 3,   ear: 'pt',   tail: 'curl',  look: 'husky', fluff: .5 },
+  golden:    { leg: 6.4, rx: 11,   ry: 3.9, hr: 4.4, mz: 3,   ear: 'flop', tail: 'plume', look: 'golden', fluff: .6 },
+  maltese:   { leg: 4.4, rx: 9.2,  ry: 3.8, hr: 4.7, mz: 1.8, ear: 'fluff', tail: 'fcurl', look: 'white', fluff: 1 },
+  dachs:     { leg: 3.2, rx: 12.6, ry: 3.4, hr: 4.1, mz: 3.4, ear: 'long', tail: 'thin',  look: 'dachs' },
+  shihtzu:   { leg: 4.2, rx: 9.6,  ry: 3.9, hr: 4.8, mz: 1.4, ear: 'fluff', tail: 'fcurl', look: 'shihtzu', fluff: 1 },
+  poodle:    { leg: 5.6, rx: 9.6,  ry: 3.8, hr: 4.3, mz: 2.6, ear: 'fluff', tail: 'pom',  look: 'poodle', fluff: 1 },
+  samoyed:   { leg: 6,   rx: 10.8, ry: 4.2, hr: 4.6, mz: 2.6, ear: 'pt',   tail: 'curl',  look: 'white', fluff: 1.2, smile: 1 },
+  bulldog:   { leg: 3.6, rx: 10.4, ry: 4.4, hr: 4.8, mz: 1.4, ear: 'rose', tail: 'stub',  look: 'bulldog' },
+  beagle:    { leg: 5.4, rx: 10.4, ry: 3.8, hr: 4.4, mz: 2.9, ear: 'long', tail: 'up',    look: 'beagle' },
+  bernese:   { leg: 6.4, rx: 11,   ry: 4.1, hr: 4.6, mz: 2.8, ear: 'flop', tail: 'plume', look: 'bernese', fluff: .7 },
+  pomeranian:{ leg: 4,   rx: 9,    ry: 4.2, hr: 4.6, mz: 1.8, ear: 'sm',   tail: 'fcurl', look: 'pom', fluff: 1.4, smile: 1 },
+};
+const DOGB_ALIAS = { chihuahua: 'pomeranian' }; // 以前選吉娃娃的，改顯示成博美
+function dogArt(id, pose) {
+  const B = DOGB[id] || DOGB.shiba, c = DOGCFG[id] || DOGCFG.shiba, sleep = pose === 'z';
+  const W = 36, H = sleep ? 22 : 26, G = new Array(W * H).fill(''), at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? '' : G[y * W + x];
+  const put = (x, y, col) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) G[y * W + x] = col; };
+  const ell = (cx, cy, rx, ry, col, only) => { for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) { const q = ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2; if (q <= 1 && (!only || only(at(x, y), x, y))) put(x, y, col); } };
+  const rect = (x0, y0, w, h, col, only) => { for (let y = Math.round(y0); y < Math.round(y0 + h); y++) for (let x = Math.round(x0); x < Math.round(x0 + w); x++) if (!only || only(at(x, y), x, y)) put(x, y, col); };
+  const tri = (ax, ay, bx, by, cx2, cy2, col) => { const mnx = Math.floor(Math.min(ax, bx, cx2)), mxx = Math.ceil(Math.max(ax, bx, cx2)), mny = Math.floor(Math.min(ay, by, cy2)), mxy = Math.ceil(Math.max(ay, by, cy2));
+    const s = (px, py, x1, y1, x2, y2) => (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+    for (let y = mny; y <= mxy; y++) for (let x = mnx; x <= mxx; x++) { const px = x + .5, py = y + .5, d1 = s(px, py, ax, ay, bx, by), d2 = s(px, py, bx, by, cx2, cy2), d3 = s(px, py, cx2, cy2, ax, ay); if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) put(x, y, col); } };
+  const line = (x0, y0, x1, y1, t, col) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) ell(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, t / 2, t / 2, col); };
+  const F = c.f, M = c.m, E = c.ec || c.f, K = '#1E1A16', P = '#E98A8A', look = B.look, fl = B.fluff || 0;
+  // 花紋用的顏色
+  const T = { dober: '#B4632C', bernese: '#C46A30' }[look], CAP = c.cap || '#2B2320';
+  const bottom = sleep ? 20 : 24, legL = sleep ? 0 : B.leg, cx = 17.2, cy = sleep ? 16.2 : bottom - legL - B.ry + .6, rx = B.rx, ry = B.ry;
+  const hx = Math.min(35 - B.hr - B.mz * .9, cx + rx + 2.4), hy = sleep ? 13.6 : cy - B.ry - 2.4, hr = B.hr;
+  const sock = { corgi: M, collie: M, beagle: M, bernese: M, husky: M, dober: T, shihtzu: M, golden: null }[look], dark = col => shade(col, -.2);
+  // ---- 尾巴（畫在身體後面）----
+  const tx = cx - rx + .8, ty = cy - ry * .4;
+  if (B.tail === 'curl') { ell(tx + 1.6, cy - ry - 1.3, 2.6 + fl * .3, 2.2 + fl * .2, F); ell(tx + 1.9, cy - ry - 1.4, 1.1, .9, look === 'uraj' || look === 'husky' ? M : F); }
+  else if (B.tail === 'fcurl') { ell(tx + 1.6, cy - ry - 1.4, 3.2, 2.6, F); ell(tx + .2, cy - ry - .2, 2.4, 2, F); }
+  else if (B.tail === 'plume') { for (let i = 0; i <= 6; i++) { const u = i / 6; ell(tx - 1 - u * 3.4, ty + u * 2.6 - Math.sin(u * 3) * 1.4, 1.4 + fl * .5 - u * .2, 1.2 + fl * .4, i > 4 && (look === 'collie' || look === 'bernese') ? M : look === 'golden' && i > 2 ? M : F); } }
+  else if (B.tail === 'saber') { for (let i = 0; i <= 6; i++) { const u = i / 6; ell(tx - .6 - u * 2.6, ty + .4 + u * 4.2, 1.1, 1, F); } }
+  else if (B.tail === 'up') { line(tx, ty, tx - 2.4, ty - 4.4, 1.3, F); ell(tx - 2.5, ty - 4.8, .8, .8, M); }
+  else if (B.tail === 'thin') { line(tx, ty, tx - 3.6, ty - 2.2, 1.1, F); }
+  else if (B.tail === 'pom') { line(tx, ty, tx - 1.8, ty - 3, 1, F); ell(tx - 2.2, ty - 3.8, 1.9, 1.7, c.puff || F); }
+  else ell(tx - .4, ty - .6, 1.1, .9, F); // 短尾巴
+  // ---- 遠的那兩隻腳（暗一點）----
+  const legs = [], fx = cx + rx - 2.6, bx = cx - rx + 2.8, lt = sleep ? 0 : cy + ry - 1;
+  if (!sleep) { const sw = pose === 'b' ? 1.3 : 0;
+    legs.push([fx - 2.2, fx - 2.2 - sw, 1], [bx + 2, bx + 2 + sw, 1]); // 遠的
+    if (pose === 'l') legs.push([fx, fx, 0], [bx, null, 0]); else legs.push([fx, fx + sw, 0], [bx, bx - sw, 0]); }
+  const drawLeg = (x0, x1, far) => { const w = B.leg < 4 ? 1.9 : 1.6, col = far ? dark(F) : F, sk = sock ? (far ? dark(sock) : sock) : null;
+    if (x1 === null) { line(x0, lt + .5, x0 - 3.6, lt - .8, w, col); return; } // 抬腳
+    line(x0, lt, x1, bottom - 1, w, col); if (sk) line(x0 + (x1 - x0) * .55, lt + (bottom - lt) * .55, x1, bottom - 1, w, sk);
+    rect(x1 - w / 2 - .2, bottom - 1, w + .7, 1, far ? dark(sk || col) : (sk || col)); };
+  legs.filter(l => l[2]).forEach(l => drawLeg(...l));
+  // ---- 身體、胸口、脖子 ----
+  ell(cx, cy, rx, ry, F); ell(cx + rx - 2.4, cy - .6, 3.4, ry + .2, F); ell(cx + rx - .8, cy - ry - .6, 2.8, 3.2, F);
+  if (fl) { ell(cx - rx + 1.6, cy + .2, 2.4, ry + .3, F); ell(cx + rx - 1.4, cy + .4, 2.8, ry + .5, F); } // 毛多的狗：屁股、胸口圓一點
+  // 肚子、胸口的淺色
+  const belly = { uraj: M, corgi: M, collie: M, husky: M, beagle: M, bernese: M, bulldog: M, golden: M, pom: M, shihtzu: M }[look];
+  if (belly) { ell(cx + 1, cy + ry * .55, rx - 1.6, ry * .5, belly, v => v === F); ell(cx + rx - 1.6, cy + .2, 2.4, ry - .4, belly, v => v === F); }
+  if (look === 'collie' || look === 'pom' || look === 'bernese') ell(cx + rx - 1.2, cy - ry + .4, 2.8, 2.6, M, v => v === F); // 胸前的白毛圍脖
+  if (look === 'gsd' || look === 'beagle') ell(cx - 1, cy - ry * .45, rx - 1.4, ry * .62, CAP, v => v === F); // 背上的黑鞍
+  if (look === 'dober') ell(cx + rx - 1.4, cy - .2, 1.8, 1.8, T, v => v === F);
+  if (look === 'husky') ell(cx - .6, cy - ry * .5, rx - 1, ry * .55, shade(F, -.12), v => v === F);
+  // ---- 近的兩隻腳 ----
+  legs.filter(l => !l[2]).forEach(l => drawLeg(...l));
+  if (sleep) { ell(cx + rx + 2.2, bottom - 1.3, 3.4, 1.2, F); ell(cx + rx + 3.6, bottom - 1.2, 1.4, 1, sock || F); ell(cx - rx + 2.4, bottom - 1.2, 2.6, 1.1, dark(F)); } // 趴著：前腳往前伸、後腳收著
+  // ---- 頭 ----
+  const ear = B.ear, ex = hx - .6, ey = hy - hr + .9;
+  const earIn = c.ei || P, earC = E;
+  if (['sm', 'pt', 'big', 'tall', 'fold'].includes(ear)) { // 立耳（先畫後面那隻）
+    const h = { sm: 2.6, pt: 3.6, big: 4.6, tall: 5.2, fold: 3 }[ear], bw = { sm: 2.2, pt: 2.3, big: 3, tall: 1.9, fold: 2.4 }[ear];
+    tri(ex - bw - .4, ey + 1, ex + bw - .9, ey + .2, ex - 1.6, ey - h, dark(earC));
+    tri(ex - bw + 1.8, ey + .8, ex + bw + 1.6, ey + .6, ex + .8, ey - h - .2, earC);
+    if (ear !== 'fold') tri(ex - bw + 2.8, ey + .6, ex + bw + .6, ey + .5, ex + .9, ey - h + 1.4, earIn); else ell(ex + 1.6, ey - h + .8, 1.3, .9, dark(earC)); }
+  ell(hx, hy, hr, hr * .92, F); // 頭
+  if (fl > .9) { ell(hx - hr * .6, hy + hr * .5, 2.2, 2, F); ell(hx + .4, hy + hr * .75, 2.4, 1.6, F); }
+  const mx = hx + hr * .62, my = hy + 1.4, mz = B.mz;
+  ell(mx + mz * .45, my, mz * .75 + .6, 1.9, F); // 嘴巴的形狀
+  // 臉的花紋
+  if (look === 'uraj' || look === 'corgi' || look === 'pom') { ell(mx + mz * .4, my + .3, mz * .8 + .4, 1.7, M); ell(hx + .6, hy + hr * .55, 2.4, 1.4, M, v => v === F); }
+  if (look === 'husky') { ell(hx + 1, hy + 1, hr * .8, hr * .62, M, v => v === F); ell(mx + mz * .4, my + .2, mz * .8 + .4, 1.7, M); ell(hx + .4, hy - 1.8, 1, .8, M); }
+  if (look === 'gsd') ell(mx + mz * .5, my, mz * .75 + .5, 1.8, CAP);
+  if (look === 'dober') { ell(mx + mz * .4, my + .4, mz * .75 + .4, 1.5, T); ell(hx + 1.2, hy - 1.9, .8, .6, T); }
+  if (look === 'bernese') { ell(mx + mz * .4, my + .3, mz * .8 + .4, 1.6, M); rect(hx + .6, hy - hr + .6, 1.2, hr, M, v => v === F); ell(hx + 1, hy + 1.2, 1.4, 1, T, v => v === F); ell(hx + 1.3, hy - 1.9, .7, .6, T); }
+  if (look === 'collie' || look === 'beagle' || look === 'bulldog' || look === 'shihtzu') { rect(hx + .8, hy - hr + .5, 1.2, hr - .4, look === 'beagle' ? M : M, v => v === F); ell(mx + mz * .4, my + .3, mz * .8 + .4, 1.7, M); }
+  if (look === 'golden') ell(mx + mz * .4, my + .3, mz * .8 + .3, 1.5, M);
+  if (look === 'poodle') { ell(hx - .2, hy - hr + .2, 2.6, 2, c.puff || F); ell(hx + 1.6, hy - hr + .6, 1.8, 1.5, c.puff || F); }
+  if (look === 'bulldog') { ell(mx + .4, my + 1.6, 2.6, 1.7, M); ell(hx + .2, hy + hr * .62, 2.6, 1.4, M, v => v === F); line(hx - .4, hy - 1.6, hx + 1.4, hy - 2.1, .5, shade(F, -.25)); line(mx - .4, my - .8, mx + .8, my - 1.3, .5, shade(F, -.25)); }
+  // 垂耳（畫在臉上面）
+  if (ear === 'flop') { ell(ex - .8, hy + .4, 1.8, 3.2, earC); ell(ex - .4, hy - .6, 1.2, 1.4, shade(earC, .08)); }
+  if (ear === 'long') { ell(ex - .9, hy + 1.6, 1.8, 4.2, earC); ell(ex - .5, hy, 1.1, 1.6, shade(earC, .08)); }
+  if (ear === 'fluff') { ell(ex - 1, hy + 1.8, 2.3, 4.4, earC); for (let i = 0; i < 4; i++) ell(ex - 1.8 + (i % 2) * 1.6, hy + 4.4 + (i > 1 ? 1.2 : 0), 1.1, 1, earC); }
+  if (ear === 'rose') { ell(ex - .8, ey + .4, 1.7, 1.2, earC); ell(ex - .2, ey + .7, .8, .6, shade(earC, -.15)); }
+  // 眼睛、鼻子、嘴巴
+  const eyX = hx + 1.1, eyY = hy - .5;
+  if (sleep) { const X0 = Math.round(eyX), Y0 = Math.round(eyY + .5); put(X0 - 1, Y0, K); put(X0, Y0 + 1, K); put(X0 + 1, Y0 + 1, K); put(X0 + 2, Y0, K); } // 閉著的眼睛：彎彎的
+  else { const ec = c.eye || K, X0 = Math.round(eyX), Y0 = Math.round(eyY - .3); [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([dx, dy]) => put(X0 + dx, Y0 + dy, ec)); if (c.eye) put(X0 + 1, Y0 + 1, K); put(X0, Y0, '#FFFFFF'); } // 眼睛 2×2 格＋一點反光
+  const nx = mx + mz * .45 + mz * .75 + .1; rect(nx - .9, my - 1.2, 1.5, 1.2, K); put(nx - .7, my - 1.2, '#5A5250');
+  if (!sleep) { line(nx - 1, my + .4, nx - 2.2, my + 1.1, .5, shade(F, -.45)); if (B.smile) { put(nx - 1.6, my + 1, P); put(nx - 1, my + 1, P); } }
+  if (c.bow) { put(hx - .2, hy - hr - .2, c.bow); put(hx + .8, hy - hr - .2, c.bow); put(hx + .3, hy - hr + .3, c.bow); put(hx - .2, hy - hr + .6, c.bow); put(hx + .8, hy - hr + .6, c.bow); }
+  // ---- 蓬鬆的毛：肚子、胸口、尾巴下緣垂下一撮撮的毛；全身都蓬的狗（薩摩耶、博美、瑪爾濟斯）外圍再圓一點 ----
+  if (fl) { const add = []; for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) { if (at(x, y)) continue; const up = at(x, y - 1);
+      if (up && up !== K && up !== '#FFFFFF' && y < bottom - 1 && y > cy - 1 && (x + y) % 2 === 0) add.push([x, y, up]); } // 下緣的流蘇毛
+    if (fl >= 1) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (at(x, y)) continue; const n = [[1, 0], [-1, 0], [0, -1]].map(([dx, dy]) => at(x + dx, y + dy)).filter(v => v && v !== K && v !== '#FFFFFF'); if (n.length >= 2 && y < bottom - 1) add.push([x, y, n[0]]); } // 凹進去的角補圓
+    add.forEach(([x, y, col]) => put(x, y, col)); }
+  // ---- 輪廓＋光影 ----
+  const out = new Array(W * H).fill('');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = at(x, y);
+    if (!v) { if ([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy))) out[y * W + x] = 'rgba(46,34,26,.85)'; continue; }
+    let col = v; if (v !== K && v !== '#FFFFFF' && v !== P) { const lt = lum(v); if (!at(x, y - 1) || !at(x, y - 2)) col = shade(v, lt > .85 ? .04 : .12); else if (!at(x, y + 1) && y > cy) col = shade(v, lt > .85 ? -.04 : -.1); }
+    out[y * W + x] = col; }
+  return { out, W, H };
+}
+const lum = col => { if (col[0] !== '#') return .5; const n = parseInt(col.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
+// 顏色變亮／變暗（k > 0 變亮）
+function shade(col, k) { let r, g, b; if (col[0] === '#') { const n = parseInt(col.slice(1), 16); r = n >> 16; g = (n >> 8) & 255; b = n & 255; } else return col;
+  const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
+function dogSprite(id, pose) { id = DOGB_ALIAS[id] || id; if (id === 'yorkie') return dogSpriteOld(id, pose);
+  const key = id + pose; if (SC.spr[key]) return SC.spr[key];
+  const { out, W, H } = dogArt(id, pose), C = SC.S / 2, cv = document.createElement('canvas'); cv.width = W * C; cv.height = H * C; const g = cv.getContext('2d');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = out[y * W + x]; if (v) { g.fillStyle = v; g.fillRect(x * C, y * C, C, C); } }
+  const c = DOGCFG[id] || DOGCFG.shiba; return SC.spr[key] = { cv, h: H / 2, w: W / 2, id, flop: ['flop', 'fluff', 'long', 'rose'].includes(c.ear) };
+}
+function dogSpriteOld(id, pose) {
   const key = id + pose; if (SC.spr[key]) return SC.spr[key];
   const c = DOGCFG[id] || DOGCFG.shiba, flop = ['flop', 'fluff', 'long', 'rose'].includes(c.ear), short = id === 'corgi' || id === 'dachs' || id === 'bulldog';
   let rows = DOGBODY[flop ? 'flop' : 'up'].concat(DOGTRUNK);
@@ -2008,7 +2138,7 @@ function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_
 // 不要停在狗狗身上：每一段開始時看狗狗站在哪裡，把太近的點拿掉（記住結果，同一段裡不會換地方）
 const CAT_AV = {};
 function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Object.values(SC.dogs || {}).filter(d => d && d.m && !d.npc).map(d => [d.tx !== undefined ? d.tx : d.x, d.ty !== undefined ? d.ty : d.y]);
-  const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 24 && Math.abs(dy - y) < 13)); const r = ok.length ? ok : L;
+  const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 26 && Math.abs(dy - y) < 20)); const r = ok.length ? ok : L;
   const ks = Object.keys(CAT_AV); if (ks.length > 400) ks.slice(0, 200).forEach(k => delete CAT_AV[k]); return CAT_AV[key] = r; }
 const catWp = h => { catInit(); return CAT_WP[h % CAT_WP.length]; };
 function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: CAT_NAP[0], y: CAT_NAP[1] };
@@ -4583,7 +4713,7 @@ const WK_BASKET = pxSVG([
 const WK_IMG = {};
 function wkImg(dog, pose) { const k = dog + pose; if (!WK_IMG[k]) WK_IMG[k] = dogSprite(dog, pose).cv.toDataURL(); return WK_IMG[k]; }
 function workersHTML(slot) {
-  const all = ['shiba', 'maltese', 'poodle', 'beagle', 'samoyed', 'chihuahua', 'bulldog', 'shihtzu', 'dachs'].filter(d => DOGCFG[d]), h = mHash(slot.length * 7 + slot.charCodeAt(0));
+  const all = ['shiba', 'maltese', 'poodle', 'beagle', 'samoyed', 'pomeranian', 'bulldog', 'shihtzu', 'dachs'].filter(d => DOGCFG[d]), h = mHash(slot.length * 7 + slot.charCodeAt(0));
   const pick = [all[h % all.length], all[(h >> 3) % all.length], all[(h >> 6) % all.length]]; if (pick[1] === pick[0]) pick[1] = all[(h + 1) % all.length]; if (pick[2] === pick[0] || pick[2] === pick[1]) pick[2] = all[(h + 2) % all.length];
   return `<div class="wkdogs">
     <span class="wk wk1"><span class="wkb"><img class="wa" src="${wkImg(pick[0], 'a')}" alt=""><img class="wb" src="${wkImg(pick[0], 'b')}" alt=""></span><i class="wkt wkp">${WK_CAN}</i><i class="wkd"><b></b><b></b><b></b></i></span>
