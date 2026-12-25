@@ -4289,7 +4289,7 @@ function wheelDogDraw(g, d) {
 
 /* ================= 小遊戲卡關時，瑪妮出來加油 ================= */
 const MN_CHEER = ['加油！你可以的！', '汪！瑪妮幫你加油～', '深呼吸，再來一次', '我相信你！', '慢慢來，不要急', '撐住！快好了！', '你超厲害的啦'];
-const MN_CHEER_K = { masala: ['先找目標的和菓子～', '連 4 個會變金箔直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃飯糰變胖比較好接～'], street: ['等車子過去再走～', '大鯉魚要潛下去了，快跳！', '小心飛驒牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '能面追上來了，快跑！'] };
+const MN_CHEER_K = { masala: ['先找目標的和菓子～', '連 4 個會變金箔直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃飯糰變胖比較好接～'], street: ['等車子過去再走～', '大鯉魚要潛下去了，快跳！', '小心飛驒牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '雪女追上來了，快跑！'] };
 let mnCheerT = 0;
 function mnCheer(kind, force, text) { return;
   const now = Date.now(); if ((!text && now - mnCheerT < 18000) || (!force && Math.random() > .6) || !IMG.cat_happy) return; mnCheerT = now; document.querySelectorAll('.mncheer').forEach(x => x.remove());
@@ -4333,7 +4333,7 @@ try { const p = JSON.parse(localStorage.getItem('tydog-pend') || 'null'); if (p)
 function frCardHTML(me) {
   const list = ((TEAM.st.games || {}).firering || []).filter(r => memberOf(r.slot)), my = list.find(r => r.slot === me.slot), medal = ['🥇', '🥈', '🥉'];
   const art = `<svg viewBox="0 0 120 50" class="frart"><ellipse cx="60" cy="22" rx="10" ry="19" fill="none" stroke="#F2A33A" stroke-width="5"/><ellipse cx="60" cy="22" rx="10" ry="19" fill="none" stroke="#FFE27A" stroke-width="2" stroke-dasharray="3 4"/><rect x="0" y="44" width="120" height="6" fill="#E8C994"/><path d="M92 44 l4 -10 h12 l4 10z" fill="#C99A2E"/><path d="M98 34 q4 -10 8 0z" fill="#FF8A3A"/></svg>`;
-  return `<div class="tgcard fr"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗跳火圈</b><small>後面有能面在追！點畫面讓狗狗跳起來，穿過火圈、跳過篝火；遇到鳥居要按住「趴下」鑽過注連繩下面（柯基、臘腸腿短不用趴）。撞到會被追近一點，追太近能面會變成般若。路上撿到御守能擋住能面，提燈 4 秒不怕火，金幣和點心加分</small></div>
+  return `<div class="tgcard fr"><div class="tgart">${art}</div><div class="tgtitle"><b>狗狗跳火圈</b><small>後面有雪女在追！點畫面讓狗狗跳起來，穿過火圈、跳過篝火；遇到鳥居要按住「趴下」鑽過注連繩下面（柯基、臘腸腿短不用趴）。撞到會被追近一點，追太近雪女會吹起寒風。路上撿到御守能擋住雪女，提燈 4 秒不怕火，金幣和點心加分</small></div>
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>跑了 ${my.lines} 公尺・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(FR, 'frplay', '跳火圈')}
   ${gRank('跳火圈排行榜', list, me, r => `${r.lines} 公尺`, r => `${r.best.toLocaleString()}`, '分', '還沒有人跳過火圈，搶第一名吧！')}</div>`;
@@ -4399,7 +4399,7 @@ function frSpawn() {
 }
 const FR_ITEM = { sweet: [['🍦', '金箔霜淇淋', 80], ['🍡', '御手洗糰子', 60], ['🍘', '仙貝', 50]] };
 function frHit(why) {
-  if (FR.inv > 0) return; sfx('hit'); FR.lives--; if (FR.lives === 2 || FR.lives === 1) { FR.moo = FR.t; setTimeout(sndNoh, 350); } FR.inv = 1.3; FR.combo = 0; FR.hurtT = FR.t; buzz([60, 40, 60]); frPop(why === 'poop' ? '痛痛痛～踩到栗子刺球了！能面靠近了' : why === 'pot' ? '燙燙燙！能面追上來了' : why === 'low' ? '撞到鳥居！能面靠近了' : '撞到火圈！能面靠近了', '#C8413A'); FR.moo = FR.t;
+  if (FR.inv > 0) return; sfx('hit'); FR.lives--; if (FR.lives === 2 || FR.lives === 1) { FR.moo = FR.t; setTimeout(sndNoh, 350); } FR.inv = 1.3; FR.combo = 0; FR.hurtT = FR.t; buzz([60, 40, 60]); frPop(why === 'poop' ? '痛痛痛～踩到栗子刺球了！雪女靠近了' : why === 'pot' ? '燙燙燙！雪女追上來了' : why === 'low' ? '撞到鳥居！雪女靠近了' : '撞到火圈！雪女靠近了', '#C8413A'); FR.moo = FR.t;
   for (let i = 0; i < 10; i++) FR.fx.push({ x: FR.dx, y: FR.gy - FR.y - 16, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 90, t: 0, c: i % 2 ? '#8A8A8A' : '#BDBDBD', s: 4 + Math.random() * 4 });
   frHud(); if (FR.lives <= 0) frEnd(); else setTimeout(() => mnCheer('fire'), 700);
 }
@@ -4648,7 +4648,7 @@ function frPause() { if (FR.susp) return; if (FR.over) return; FR.pause = !FR.pa
 async function frEnd() {
   if (!FR.over) setTimeout(() => sfx('over'), 150);
   if (FR.over) return; FR.over = true; buzz([80, 60, 120]); const m = $('#frmsg'), meters = Math.floor(FR.dist / 10); m.hidden = false;
-  m.innerHTML = `<b>被能面追上了！</b><span>${FR.score.toLocaleString()} 分・跑了 ${meters} 公尺</span><small id="frsave">分數上傳中…</small><div class="ttmb"><button class="tbtn ghost" id="frquit">離開</button><button class="tbtn" id="fragain">再跳一次</button></div>`;
+  m.innerHTML = `<b>被雪女追上了！</b><span>${FR.score.toLocaleString()} 分・跑了 ${meters} 公尺</span><small id="frsave">分數上傳中…</small><div class="ttmb"><button class="tbtn ghost" id="frquit">離開</button><button class="tbtn" id="fragain">再跳一次</button></div>`;
   try { const r = await scoreSubmit({ game: 'firering', score: FR.score, lines: meters }); const s = $('#frsave'); if (s) s.textContent = (r.isBest ? '🎉 刷新你的最高分！' : `你的最高分是 ${r.best.toLocaleString()}`) + (r.pts ? `　獲得 ${r.pts} 積分` : ''); }
   catch (e) { const s = $('#frsave'); if (s) s.textContent = e.message === 'queued' ? '📶 沒有網路，成績先存在手機裡，有網路時會自動補傳' : '分數沒上傳成功，請再試一次'; }
 }
@@ -4657,89 +4657,58 @@ function frQuit() { sndStop(); liveEnd(FR); FR.on = false; cancelAnimationFrame(
 document.addEventListener('click', e => { if (e.target.closest('#team [data-t="frplay"]')) { if (sndAny()) sndCtx(); frOpen(); } });
 window.addEventListener('hashchange', () => { if (FR.on && location.hash !== '#team') frClose(); });
 
-// 能面：飄在半空中追過來的能面（離得遠是溫和的小面，被追近就變成長角的般若），後面拖著黑長髮和唐織衣袖，旁邊繞著藍色鬼火
+// 雪女：飄在半空中追過來的雪女（白色和服、淡藍色的雪花紋、長長的黑髮往後飄），身邊繞著雪花；被追近時眼睛發出冰藍色的光、吹出寒風
 function frCow(g, t) {
-  const run = FR.started && !FR.pause, bob = Math.sin(t * (run ? 5 : 2)) * 3, x = FR.cx + 8, cy = FR.gy - 40 + bob, angry = FR.lives <= 2 && FR.started, tilt = Math.sin(t * 2.2) * .08 + (run ? .08 : 0);
-  // 地上的影子
-  g.fillStyle = 'rgba(40,30,60,.22)'; g.beginPath(); g.ellipse(x, FR.gy + 1, 14 - bob * .6, 3, 0, 0, 7); g.fill();
-  // 鬼火（繞著能面轉）
-  for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * 2.1, fx = x + Math.cos(a) * 24, fy = cy + Math.sin(a) * 12, front = Math.sin(a) > 0; if (front) continue; frWisp(g, fx, fy, t, i); }
+  const run = FR.started && !FR.pause, bob = Math.sin(t * (run ? 4 : 2)) * 3, x = FR.cx + 8, cy = FR.gy - 38 + bob, angry = FR.lives <= 2 && FR.started, tilt = Math.sin(t * 2) * .06 + (run ? .1 : 0);
+  // 地上淡淡的影子＋結霜
+  g.fillStyle = 'rgba(60,80,120,.2)'; g.beginPath(); g.ellipse(x, FR.gy + 1, 15 - bob * .6, 3, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(220,240,255,.55)'; g.beginPath(); g.ellipse(x - 4, FR.gy + 1, 20, 2, 0, 0, 7); g.fill();
+  // 後面的雪花
+  for (let i = 0; i < 4; i++) { const a = t * 1.8 + i * 1.57, fx = x + Math.cos(a) * 26, fy = cy + Math.sin(a) * 14; if (Math.sin(a) <= 0) frFlake(g, fx, fy, 3 + (i % 2), t * 2 + i); }
+  // 被追近：寒風從身後捲過來
+  if (angry) { g.strokeStyle = 'rgba(200,230,255,.55)'; g.lineWidth = 1.6; for (let k = 0; k < 4; k++) { const ph = (t * 1.6 + k / 4) % 1, yy = cy - 18 + k * 12; g.globalAlpha = Math.sin(ph * Math.PI); g.beginPath(); g.moveTo(x - 40 + ph * 30, yy); g.quadraticCurveTo(x - 20 + ph * 40, yy - 6, x + ph * 50, yy + 2); g.stroke(); } g.globalAlpha = 1; }
   g.save(); g.translate(x, cy); g.rotate(tilt);
-  // 黑長髮往後飄
-  g.fillStyle = '#16121C'; g.beginPath(); g.moveTo(-6, -17); for (let k = 0; k <= 6; k++) { const u = k / 6, hx = -14 - u * 30, hy = -16 + u * 30 + Math.sin(t * 7 - u * 4) * 4 * u; g.lineTo(hx, hy - 6 + u * 2); } for (let k = 6; k >= 0; k--) { const u = k / 6, hx = -12 - u * 26, hy = 4 + u * 18 + Math.sin(t * 7 - u * 4 + .6) * 4 * u; g.lineTo(hx, hy); } g.lineTo(-4, 14); g.fill();
-  g.strokeStyle = 'rgba(120,110,150,.4)'; g.lineWidth = .8; for (let k = 0; k < 4; k++) { g.beginPath(); for (let j = 0; j <= 5; j++) { const u = j / 5, hx = -12 - u * 26, hy = -10 + k * 5 + u * 20 + Math.sin(t * 7 - u * 4 + k) * 3 * u; j ? g.lineTo(hx, hy) : g.moveTo(hx, hy); } g.stroke(); }
-  // 唐織衣袖（紅底金色花紋）
-  g.fillStyle = '#9A2230'; g.beginPath(); g.moveTo(-6, 12); g.quadraticCurveTo(-22, 20 + Math.sin(t * 6) * 3, -30, 30 + Math.sin(t * 6) * 4); g.lineTo(-16, 31 + Math.sin(t * 6 + .5) * 3); g.quadraticCurveTo(-8, 24, 2, 15); g.fill();
-  g.fillStyle = '#D8A83E'; for (let k = 0; k < 5; k++) { const u = (k + .5) / 5; g.beginPath(); g.arc(-6 - u * 20, 16 + u * 13 + Math.sin(t * 6) * 2 * u, 1.3, 0, 7); g.fill(); }
-  g.strokeStyle = '#E8C66A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-30, 30 + Math.sin(t * 6) * 4); g.lineTo(-16, 31 + Math.sin(t * 6 + .5) * 3); g.stroke();
-  if (angry) frHannya(g, t); else frKoomote(g, t);
+  // 長長的黑髮往後飄
+  g.fillStyle = '#14121C'; g.beginPath(); g.moveTo(-4, -20); for (let k = 0; k <= 7; k++) { const u = k / 7; g.lineTo(-10 - u * 34, -18 + u * 20 + Math.sin(t * 6 - u * 4) * (angry ? 6 : 4) * u); } for (let k = 7; k >= 0; k--) { const u = k / 7; g.lineTo(-9 - u * 30, 4 + u * 26 + Math.sin(t * 6 - u * 4 + .7) * (angry ? 6 : 4) * u); } g.lineTo(-2, 8); g.fill();
+  g.strokeStyle = 'rgba(140,150,190,.45)'; g.lineWidth = .8; for (let k = 0; k < 4; k++) { g.beginPath(); for (let j = 0; j <= 6; j++) { const u = j / 6, hx = -10 - u * 30, hy = -12 + k * 5 + u * 22 + Math.sin(t * 6 - u * 4 + k) * 3 * u; j ? g.lineTo(hx, hy) : g.moveTo(hx, hy); } g.stroke(); }
+  // 白色和服：寬寬的袖子往後飄、下襬變成霧散掉（沒有腳）
+  const kg = g.createLinearGradient(0, -6, 0, 40); kg.addColorStop(0, '#FFFFFF'); kg.addColorStop(.7, '#E6F0FA'); kg.addColorStop(1, 'rgba(230,240,250,0)');
+  g.fillStyle = kg; g.beginPath(); g.moveTo(-9, -4); g.quadraticCurveTo(-12, 16, -18 + Math.sin(t * 4) * 3, 38); g.lineTo(8 + Math.sin(t * 4 + 1) * 3, 38); g.quadraticCurveTo(10, 14, 9, -4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(110,150,200,.55)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#F4F8FC'; g.beginPath(); g.moveTo(-8, -2); g.quadraticCurveTo(-24, 6 + Math.sin(t * 5) * 3, -30, 18 + Math.sin(t * 5) * 4); g.lineTo(-16, 20 + Math.sin(t * 5 + .5) * 3); g.quadraticCurveTo(-8, 12, -2, 6); g.fill(); g.strokeStyle = 'rgba(110,150,200,.55)'; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = 'rgba(150,180,215,.7)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-30, 18 + Math.sin(t * 5) * 4); g.lineTo(-16, 20 + Math.sin(t * 5 + .5) * 3); g.stroke();
+  // 衣領交疊（右衽）、淡藍色腰帶
+  g.fillStyle = '#C8DCF0'; g.beginPath(); g.moveTo(-6, -4); g.lineTo(2, 8); g.lineTo(-1, 9); g.lineTo(-7, 0); g.fill(); g.beginPath(); g.moveTo(6, -4); g.lineTo(-1, 8); g.lineTo(1, 9); g.lineTo(7, 0); g.fill();
+  g.fillStyle = '#9CC0E4'; g.fillRect(-9, 9, 18, 4); g.fillStyle = '#C8DCF0'; g.fillRect(-9, 9, 18, 1);
+  // 和服上的雪花紋
+  [[-4, 18], [4, 24], [-8, 28], [2, 32], [-20, 12]].forEach(([fx, fy], i) => frFlake(g, fx, fy, 1.6, i, 'rgba(120,160,210,.6)'));
+  // 臉：雪白、細長的眼睛、淡藍色嘴唇，前面垂著兩撮頭髮
+  const sk = g.createRadialGradient(-2, -18, 2, 0, -16, 12); sk.addColorStop(0, '#FFFFFF'); sk.addColorStop(1, '#E2ECF6'); g.fillStyle = sk; g.beginPath(); g.ellipse(0, -16, 8, 10, 0, 0, 7); g.fill();
+  g.fillStyle = '#14121C'; g.beginPath(); g.moveTo(-8.6, -18); g.quadraticCurveTo(-8, -28, 0, -27.5); g.quadraticCurveTo(8, -28, 8.6, -18); g.quadraticCurveTo(5, -24, 0, -24.5); g.quadraticCurveTo(-5, -24, -8.6, -18); g.fill(); // 瀏海（中分）
+  g.fillRect(-8.6, -19, 2, 14); g.fillRect(6.6, -19, 2, 14); // 臉旁垂下的頭髮
+  if (angry) { [-3.4, 3.4].forEach(ex => { const R = g.createRadialGradient(ex, -16.5, .3, ex, -16.5, 5); R.addColorStop(0, 'rgba(140,220,255,.9)'); R.addColorStop(1, 'rgba(140,220,255,0)'); g.fillStyle = R; g.beginPath(); g.arc(ex, -16.5, 5, 0, 7); g.fill(); g.fillStyle = '#E8FAFF'; g.beginPath(); g.ellipse(ex, -16.5, 1.8, 1, 0, 0, 7); g.fill(); }); }
+  else { g.strokeStyle = '#2A2630'; g.lineWidth = 1; [-3.4, 3.4].forEach(ex => { g.beginPath(); g.moveTo(ex - 2, -16.4); g.quadraticCurveTo(ex, -15.4, ex + 2, -16.4); g.stroke(); }); } // 平常是閉著的細長眼睛
+  g.fillStyle = 'rgba(150,180,220,.35)'; g.beginPath(); g.arc(-4.6, -12.6, 1.6, 0, 7); g.arc(4.6, -12.6, 1.6, 0, 7); g.fill();
+  g.fillStyle = '#6A90C8'; g.beginPath(); g.moveTo(-1.8, -10); g.quadraticCurveTo(0, -9, 1.8, -10); g.quadraticCurveTo(0, -8.2, -1.8, -10); g.fill();
+  if (angry) { g.fillStyle = 'rgba(220,240,255,.7)'; for (let k = 0; k < 5; k++) { const ph = (t * 2 + k / 5) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(3 + ph * 14, -9 + Math.sin(ph * 6 + k) * 2, 1 + ph * 1.6, 0, 7); g.fill(); } g.globalAlpha = 1; } // 吹出冷冷的白氣
+  // 頭髮上的冰晶髮飾
+  frFlake(g, -6, -25, 2.6, t, '#BFE6FF');
   g.restore();
-  for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * 2.1, fx = x + Math.cos(a) * 24, fy = cy + Math.sin(a) * 12; if (Math.sin(a) > 0) frWisp(g, fx, fy, t, i); }
-  // 吃到御守：能面被擋住，周圍閃金光
-  if (FR.t - FR.eatT < 2) { const k = (FR.t - FR.eatT) / 2; g.strokeStyle = `rgba(255,215,110,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(x, cy, 22 + k * 14, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 3; g.fillStyle = `rgba(255,230,140,${1 - k})`; g.fillRect(x + Math.cos(a) * (26 + k * 12) - 1, cy + Math.sin(a) * (26 + k * 12) - 1, 2, 2); } }
+  for (let i = 0; i < 4; i++) { const a = t * 1.8 + i * 1.57, fx = x + Math.cos(a) * 26, fy = cy + Math.sin(a) * 14; if (Math.sin(a) > 0) frFlake(g, fx, fy, 3 + (i % 2), t * 2 + i); }
+  // 撿到御守：雪女被擋住，周圍閃金光
+  if (FR.t - FR.eatT < 2) { const k = (FR.t - FR.eatT) / 2; g.strokeStyle = `rgba(255,215,110,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(x, cy - 6, 24 + k * 14, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 3; g.fillStyle = `rgba(255,230,140,${1 - k})`; g.fillRect(x + Math.cos(a) * (28 + k * 12) - 1, cy - 6 + Math.sin(a) * (28 + k * 12) - 1, 2, 2); } }
   // 對白
-  if (FR.t - FR.moo < 1.4) { const a = Math.min(1, (1.4 - (FR.t - FR.moo)) * 2), bx = x + 6, by = cy - 46; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, 50, 18, 8); else g.rect(bx, by, 50, 18); g.fill(); g.beginPath(); g.moveTo(bx + 8, by + 17); g.lineTo(bx + 4, by + 24); g.lineTo(bx + 15, by + 17); g.fill();
-    g.fillStyle = angry ? '#8A1E2A' : '#4E3A6E'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(angry ? '別跑～！' : '等等我～', bx + 25, by + 9.5); g.globalAlpha = 1; }
+  if (FR.t - FR.moo < 1.4) { const a = Math.min(1, (1.4 - (FR.t - FR.moo)) * 2), bx = x + 6, by = cy - 50; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, 50, 18, 8); else g.rect(bx, by, 50, 18); g.fill(); g.beginPath(); g.moveTo(bx + 8, by + 17); g.lineTo(bx + 4, by + 24); g.lineTo(bx + 15, by + 17); g.fill();
+    g.fillStyle = angry ? '#2E5A9A' : '#5A6A8A'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(angry ? '別跑～！' : '等等我～', bx + 25, by + 9.5); g.globalAlpha = 1; }
 }
-function frWisp(g, x, y, t, i) { const f = .7 + .3 * Math.sin(t * 9 + i * 3);
-  const R = g.createRadialGradient(x, y, 1, x, y, 9); R.addColorStop(0, `rgba(160,220,255,${.55 * f})`); R.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = R; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#9AD8FF'; g.beginPath(); g.moveTo(x - 3, y + 1); g.quadraticCurveTo(x - 3, y - 4, x + 3 + Math.sin(t * 8 + i) * 1.5, y - 8); g.quadraticCurveTo(x + 4, y - 2, x + 3, y + 1); g.arc(x, y + 1, 3, 0, Math.PI); g.fill();
-  g.fillStyle = '#E8F8FF'; g.beginPath(); g.arc(x, y + 1, 1.5, 0, 7); g.fill(); }
-// 小面：白白的臉、中分的黑髮、高高的點眉、細長的眼睛、小小的紅唇和一點點微笑
-function frKoomote(g, t) {
-  const fy = 0;
-  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(1.4, fy + 1.4, 13, 17.5, 0, 0, 7); g.fill();
-  const sk = g.createRadialGradient(-3, -5, 3, 0, 0, 19); sk.addColorStop(0, '#FFFDF6'); sk.addColorStop(.7, '#F4EDDF'); sk.addColorStop(1, '#D8CDB8'); g.fillStyle = sk; g.beginPath(); g.ellipse(0, fy, 12.5, 17, 0, 0, 7); g.fill();
-  g.strokeStyle = '#B8AA90'; g.lineWidth = .7; g.stroke();
-  // 中分的髮際線（細細的髮絲）
-  g.fillStyle = '#16121C'; g.beginPath(); g.moveTo(0, -16.6); g.quadraticCurveTo(-7, -16, -12, -6); g.lineTo(-12.5, -10); g.quadraticCurveTo(-8, -17.5, 0, -17.2); g.quadraticCurveTo(8, -17.5, 12.5, -10); g.lineTo(12, -6); g.quadraticCurveTo(7, -16, 0, -16.6); g.fill();
-  g.strokeStyle = '#16121C'; g.lineWidth = .5; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(-1, -16.5); g.quadraticCurveTo(-k * 2, -15, -k * 2.6 - 1, -9 + k); g.stroke(); g.beginPath(); g.moveTo(1, -16.5); g.quadraticCurveTo(k * 2, -15, k * 2.6 + 1, -9 + k); g.stroke(); }
-  // 點眉（額頭上兩團淡淡的墨）
-  [-5.2, 5.2].forEach(ex => { const R = g.createRadialGradient(ex, -10.5, .3, ex, -10.5, 3); R.addColorStop(0, 'rgba(40,36,44,.85)'); R.addColorStop(1, 'rgba(40,36,44,0)'); g.fillStyle = R; g.beginPath(); g.ellipse(ex, -10.5, 3, 2, 0, 0, 7); g.fill(); });
-  // 細長的眼睛（中間有小小的眼珠孔），偶爾會轉一下
-  const look = Math.sin(t * 1.3) > .7 ? .8 : 0;
-  [-5, 5].forEach(ex => { g.fillStyle = '#2A2228'; g.beginPath(); g.moveTo(ex - 3.4, -3.2); g.quadraticCurveTo(ex, -4.6, ex + 3.4, -3.2); g.quadraticCurveTo(ex, -2.2, ex - 3.4, -3.2); g.fill(); g.fillStyle = '#C8A848'; g.fillRect(ex - .6 + look, -3.8, 1.2, 1.2); });
-  // 鼻子
-  g.strokeStyle = 'rgba(150,130,110,.6)'; g.lineWidth = .6; g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.8, 3.2, 0, 4.2); g.stroke();
-  // 腮紅
-  [-7, 7].forEach(ex => { const R = g.createRadialGradient(ex, 4, .5, ex, 4, 4); R.addColorStop(0, 'rgba(240,160,160,.35)'); R.addColorStop(1, 'rgba(240,160,160,0)'); g.fillStyle = R; g.beginPath(); g.arc(ex, 4, 4, 0, 7); g.fill(); });
-  // 紅唇、黑齒（御齒黑），嘴角微微往上
-  g.fillStyle = '#C82A36'; g.beginPath(); g.moveTo(-3.6, 8.4); g.quadraticCurveTo(-1.5, 7, 0, 7.8); g.quadraticCurveTo(1.5, 7, 3.6, 8.4); g.quadraticCurveTo(0, 11.4, -3.6, 8.4); g.fill();
-  g.fillStyle = '#1E1418'; g.fillRect(-2, 8.3, 4, 1);
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-4, -9, 3, 1.4, -.4, 0, 7); g.fill();
-}
-// 般若：兩隻金色的角、金色的眼睛、皺起來的眉頭、裂到耳邊的大嘴和獠牙
-function frHannya(g, t) {
-  const sh = Math.sin(t * 30) * .4;
-  g.translate(sh, 0);
-  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(1.4, 1.4, 13.5, 17.5, 0, 0, 7); g.fill();
-  // 角
-  [-1, 1].forEach(s => { g.fillStyle = '#C8A040'; g.beginPath(); g.moveTo(s * 6, -13); g.quadraticCurveTo(s * 11, -20, s * 9, -28); g.quadraticCurveTo(s * 12, -21, s * 10.5, -11); g.fill(); g.fillStyle = '#F2D47A'; g.beginPath(); g.moveTo(s * 7, -13.5); g.quadraticCurveTo(s * 10.5, -20, s * 9, -27); g.lineTo(s * 8.4, -20); g.fill();
-    g.strokeStyle = '#8A6A24'; g.lineWidth = .6; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(s * (7 + k * .6), -15 - k * 3.5); g.lineTo(s * (10 + k * .3), -16 - k * 3.5); g.stroke(); } });
-  const sk = g.createRadialGradient(-3, -5, 3, 0, 0, 19); sk.addColorStop(0, '#FFF6EA'); sk.addColorStop(.7, '#EADBC6'); sk.addColorStop(1, '#C8B49A'); g.fillStyle = sk; g.beginPath(); g.ellipse(0, 0, 13, 17, 0, 0, 7); g.fill(); g.strokeStyle = '#A8947A'; g.lineWidth = .7; g.stroke();
-  // 亂髮
-  g.strokeStyle = '#16121C'; g.lineWidth = .7; for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(k * 1.6, -16.5); g.quadraticCurveTo(k * 2.4 + Math.sin(t * 9 + k), -12, k * 2.8, -9 + Math.abs(k) * .4); g.stroke(); }
-  // 皺眉（額頭的皺紋＋往上挑的眉）
-  g.strokeStyle = 'rgba(120,90,70,.7)'; g.lineWidth = .7; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 1, -8); g.quadraticCurveTo(s * 3, -12, s * 2, -15); g.stroke(); });
-  g.fillStyle = '#2A2228'; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 1.4, -6.4); g.quadraticCurveTo(s * 5, -10, s * 10, -9); g.lineTo(s * 9.6, -7.6); g.quadraticCurveTo(s * 5, -8, s * 2, -5.2); g.fill(); });
-  // 金色的眼睛（會發光）
-  [-1, 1].forEach(s => { const ex = s * 5; g.fillStyle = '#2A2228'; g.beginPath(); g.moveTo(ex - s * 3.6, -3.4); g.quadraticCurveTo(ex, -6.6, ex + s * 3.6, -3.4); g.quadraticCurveTo(ex, -1.4, ex - s * 3.6, -3.4); g.fill();
-    const gl = .7 + .3 * Math.sin(t * 10); g.fillStyle = `rgba(255,${200 + gl * 40 | 0},80,1)`; g.beginPath(); g.ellipse(ex, -3.8, 2.4, 1.6, 0, 0, 7); g.fill(); g.fillStyle = '#1E1418'; g.beginPath(); g.arc(ex, -3.8, .9, 0, 7); g.fill();
-    const R = g.createRadialGradient(ex, -3.8, .5, ex, -3.8, 6); R.addColorStop(0, `rgba(255,220,100,${.35 * gl})`); R.addColorStop(1, 'rgba(255,220,100,0)'); g.fillStyle = R; g.beginPath(); g.arc(ex, -3.8, 6, 0, 7); g.fill(); });
-  // 鼻子
-  g.fillStyle = 'rgba(140,110,90,.6)'; g.beginPath(); g.ellipse(-1.6, 3, 1, .7, 0, 0, 7); g.ellipse(1.6, 3, 1, .7, 0, 0, 7); g.fill();
-  // 裂開的大嘴：紅色口腔、上下獠牙
-  g.fillStyle = '#7A1420'; g.beginPath(); g.moveTo(-11, 5); g.quadraticCurveTo(0, 7, 11, 5); g.quadraticCurveTo(7, 15, 0, 15.5); g.quadraticCurveTo(-7, 15, -11, 5); g.fill();
-  g.fillStyle = '#C82A36'; g.beginPath(); g.moveTo(-6, 12); g.quadraticCurveTo(0, 10, 6, 12); g.quadraticCurveTo(0, 15, -6, 12); g.fill();
-  g.fillStyle = '#F8F2E0'; g.fillRect(-7, 5.8, 14, 1.8); [-6, 6].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.4, 7); g.lineTo(fx, 11); g.lineTo(fx + 1.4, 7); g.fill(); }); [-3.6, 3.6].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.2, 14.6); g.lineTo(fx, 10.8); g.lineTo(fx + 1.2, 14.6); g.fill(); });
-  g.fillStyle = '#C8A040'; g.fillRect(-7, 5.8, 14, .5);
-  g.strokeStyle = '#2A2228'; g.lineWidth = .8; g.beginPath(); g.moveTo(-11, 5); g.quadraticCurveTo(-12.5, 3, -12, 1); g.moveTo(11, 5); g.quadraticCurveTo(12.5, 3, 12, 1); g.stroke();
-}
+// 六角形的雪花
+function frFlake(g, x, y, r, rot, c) { g.save(); g.translate(x, y); g.rotate(rot || 0); g.strokeStyle = c || 'rgba(235,248,255,.95)'; g.lineWidth = Math.max(.6, r * .28); g.lineCap = 'round';
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.moveTo(Math.cos(a) * r * .55, Math.sin(a) * r * .55); g.lineTo(Math.cos(a + .5) * r * .85, Math.sin(a + .5) * r * .85); g.moveTo(Math.cos(a) * r * .55, Math.sin(a) * r * .55); g.lineTo(Math.cos(a - .5) * r * .85, Math.sin(a - .5) * r * .85); g.stroke(); }
+  g.restore(); }
 
 function frEat(o) {
   buzz(10); sfx('eat');
   if (o.it === 'coin') { FR.score += 20; FR.fx.push({ x: o.x, y: FR.gy - o.h, vx: 0, vy: -60, t: 0, c: '#F2C14E', s: 3 }); return frHud(); }
-  if (o.it === 'grass') { if (FR.lives < 3) { FR.lives++; FR.eatT = FR.t; FR.moo = FR.t; frPop('撿到御守，能面被擋回去了！', '#3E8A3A'); } else { FR.score += 100; frPop('御守 +100', '#3E8A3A'); } return frHud(); }
+  if (o.it === 'grass') { if (FR.lives < 3) { FR.lives++; FR.eatT = FR.t; FR.moo = FR.t; frPop('撿到御守，雪女被擋回去了！', '#3E8A3A'); } else { FR.score += 100; frPop('御守 +100', '#3E8A3A'); } return frHud(); }
   if (o.it === 'lamp') { FR.shield = 4.5; frPop('白川鄉的提燈！4 秒不怕火', '#C9601A'); return frHud(); }
   FR.score += o.it[2]; frPop(`${o.it[0]} ${o.it[1]} +${o.it[2]}`, '#C9601A'); frHud();
   for (let i = 0; i < 6; i++) FR.fx.push({ x: o.x, y: FR.gy - o.h, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, t: 0, c: '#FFD23A', s: 3 });
