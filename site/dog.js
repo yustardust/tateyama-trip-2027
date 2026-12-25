@@ -237,7 +237,7 @@ let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || docum
 const SY_FXI = { mini: ['🐭', '變成迷你狗狗'], giant: ['🦣', '變成巨大狗狗'], lant: ['🏮', '提著紅燈籠散步'], petal: ['🌸', '被櫻花瓣圍著轉'], fly: ['✨', '被螢火蟲圍著飛'], heart: ['💗', '一直冒出愛心'], note: ['🎵', '一邊走一邊哼歌'], chick: ['🐤', '後面跟著一隻小雞'], spark: ['⭐', '走過的地方留下星星'] };
 let syP = null;
 function syLoad() { if (window.syOpenReal) return Promise.resolve(); if (syP) return syP;
-  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=1915800dd6'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
+  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=3a38e8b8da'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
 function syOpen(ep) { if (!window.syOpenReal) tToast('🏮 深夜食堂開門中……'); syLoad().then(() => syOpenReal(ep)).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
 // ===== 廣場效果：吃了深夜食堂的料理以後（大家都看得到） =====
 const syScaleK = (fx, now) => fx.mini > now ? .62 : fx.giant > now ? 1.6 : 1;
@@ -7646,7 +7646,11 @@ function rvChaya(f, ell, rnd, txt) { const [x, b] = RV_CHAYA, W = 25, tile = (x0
   f(x - 6.6, b - 14.4, 13.2, 2.6, '#2A1A10'); f(x - 6.2, b - 14, 12.4, 1.8, '#E8D6B0'); if (txt) txt(x, b - 13.05, '深夜食堂', 1.6, '#3A2012'); // 招牌
   const lan = (lx, ly) => { f(lx - .1, ly - 1, .2, 1, '#1E1410'); f(lx - 1.1, ly, 2.2, .45, '#1E1410'); ell(lx, ly + 2.1, 1.6, 1.9, '#D8382E'); ell(lx - .5, ly + 1.7, .5, 1, '#F2685A'); for (let k = 0; k < 3; k++) f(lx - 1.5, ly + 1.2 + k * .9, 3, .15, 'rgba(110,20,10,.55)'); f(lx - 1.1, ly + 3.9, 2.2, .45, '#1E1410'); f(lx - .1, ly + 4.3, .2, .6, '#E8C04E'); };
   lan(x - 6.6, b - 9.2); lan(x + 6.6, b - 9.2); // 紅燈籠
-  f(x + 8.6, b - 4.6, 3.4, 3.8, '#3A2A1C'); f(x + 8.9, b - 4.3, 2.8, 2.8, '#F4ECD8'); for (let k = 0; k < 3; k++) f(x + 9.3, b - 3.8 + k * .8, 2, .2, '#6A4A2A'); f(x + 9, b - .8, .3, .8, '#3A2A1C'); f(x + 11.4, b - .8, .3, .8, '#3A2A1C'); } // 立在門口的小黑板（今天的料理）
+  f(x + 8.6, b - 4.6, 3.4, 3.8, '#3A2A1C'); f(x + 8.9, b - 4.3, 2.8, 2.8, '#F4ECD8'); for (let k = 0; k < 3; k++) f(x + 9.3, b - 3.8 + k * .8, 2, .2, '#6A4A2A'); f(x + 9, b - .8, .3, .8, '#3A2A1C'); f(x + 11.4, b - .8, .3, .8, '#3A2A1C'); // 立在門口的小黑板（今天的料理）
+  [x - 5.2, x + 5.2].forEach(sx => { f(sx - .9, b - 1.1, 1.8, .4, '#2A2A2A'); f(sx - .7, b - 1.5, 1.4, .4, '#F4F4F0'); f(sx - .45, b - 1.9, .9, .4, '#FFFFFF'); f(sx - .2, b - 2.2, .4, .3, '#FFFFFF'); }); // 門口兩邊的盛鹽
+  f(x - 12.2, b - 2.6, 3, 2.2, '#8A4A2A'); f(x - 12.2, b - 2.6, 3, .4, '#A8623A'); ell(x - 10.7, b - 3.6, 2.2, 1.6, '#3E7A34'); ell(x - 11.4, b - 4.6, 1.2, 1.2, '#5E9A44'); ell(x - 10, b - 4.4, 1, 1.1, '#4E8A3A'); // 盆栽
+  f(x - W / 2 + 2.6, b - 17.8, 8.6, 1.4, '#C8A868'); f(x + 1.6, b - 17.8, 8.6, 1.4, '#C8A868'); for (let xx = x - W / 2 + 2.6; xx < x + W / 2 - 2; xx += .5) f(xx, b - 17.8, .2, 1.4, '#A8884A'); // 二樓的竹簾
+  f(x - W / 2 + .6, b - 9.6, W - 1.2, .25, '#6A4428'); f(x - 2, b - 24.4, 4, 1.2, '#24262C'); ell(x, b - 25, 1.2, .8, '#3A3C42'); } // 立在門口的小黑板（今天的料理）
 
 const RV_POND = [34, 258, 20, 8.5]; // 水路流進的小池 [中心 x, y, 半寬, 半高]
 const RV_BLK = [{ x0: 2, x1: 3, y0: 18, y1: 284 },
