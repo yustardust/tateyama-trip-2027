@@ -2429,11 +2429,17 @@ function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img 
   g.save(); g.fillStyle = 'rgba(30,50,20,.28)'; g.beginPath(); g.ellipse(X, Math.round(o.y * S), w * .34, Math.max(2, S * .9), 0, 0, 7); g.fill();
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
+  if (o.pose === 'pair_wand') catPaws(g, X - w / 2, Y - h, w, h, w / cv.width, t);
   o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
   if (o.pose === 'pair_wand') catWand(g, X - w / 2, Y - h, w / cv.width, t); // 逗貓棒：程式畫的，會甩來甩去
   const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 3.1); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
     g.fillStyle = '#4A3A2E'; g.textBaseline = 'middle'; g.fillText(sy.text, bx + S * 1.5, by + (fs + S * 2) / 2); g.restore(); } }
+// 逗貓棒：可可、美美伸出去的手是另外切開的圖，繞著肩膀轉，跟著羽毛左右揮、偶爾連續快速撥兩下
+function catPaws(g, ox, oy, w, h, k, t) { const sw = t * 2.1, burst = (p) => Math.max(0, Math.sin(t * 1.3 + p)) ** 10 * Math.sin(t * 22 + p);
+  [['pair_wand_pa', 28, 37, .32 * Math.sin(sw + .5) - .04 + burst(0) * .22], ['pair_wand_pb', 50, 33, .36 * Math.sin(sw + 2.3) + .04 + burst(2.2) * .25]].forEach(([key, px, py, a]) => {
+    const img = catImg(key); if (!img) return; const cv = SC.ph === 'night' ? nightCv(img) : img;
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(ox + px * k, oy + py * k); g.rotate(a); g.drawImage(cv, -px * k, -py * k, w, h); g.restore(); }); }
 // 逗貓棒：棒子從右上角伸進來，前端綁一條線吊著一束彩色羽毛，一直甩來甩去、偶爾抖一下，兩隻貓伸手去撲
 function catWand(g, ox, oy, k, t) { const P = (x, y) => [ox + x * k, oy + y * k], sw = Math.sin(t * 2.1), fl = Math.max(0, Math.sin(t * .9)) ** 8, jig = Math.sin(t * 17) * fl;
   const hx = 96, hy = -6, tx = 64 + sw * 7 + jig * 2, ty = 2 + Math.cos(t * 2.1) * 2.4, fx = 38 + sw * 9 + jig * 3, fy = 16 + Math.abs(Math.cos(t * 2.1)) * 3 - fl * 3;
