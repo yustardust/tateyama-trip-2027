@@ -6623,7 +6623,7 @@ const plzParty = () => Date.now() - PLZ.party < 10 * 60e3;
 // 事件：派對、跑輪連點、孔雀開屏（別人做的，大家都看得到）
 function evPull(list) { const first = PLZ.evSeen === undefined; let mx = PLZ.evSeen || 0;
   list.forEach(e => { if (e.k === 'party') PLZ.party = Math.max(PLZ.party, e.ts); if (e.id <= (PLZ.evSeen || 0)) return; mx = Math.max(mx, e.id); if (first || e.who === TEAM.st.me || Date.now() - e.ts > 20000) return;
-    if (e.k === 'party') { const m = memberOf(e.who); tToast(`${m ? m.nick : '有人'} 請大家吃派對甜球！🎉 大家都戴上和風頭巾`); }
+    if (e.k === 'party') { const m = memberOf(e.who); tToast(`${m ? m.nick : '有人'} 請大家吃祭典三色糰子！🎉 大家都戴上和風頭巾`); }
     else if (e.k === 'wheel') PLZ.wb = Math.min(1, PLZ.wb + e.n * .045);
     else if (e.k === 'pea') PLZ.peaFan[e.n] = performance.now(); });
   PLZ.evSeen = mx; }
