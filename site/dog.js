@@ -1,103 +1,219 @@
 
-/* ================= 飛羽派遣行會：十隻鳥在農場幫忙，日本白鶴照「一例一休」排班（不發薪水） ================= */
+/* ================= 飛羽派遣行會：找巢 → 集羽毛 → 孵蛋 → 育雛 → 入會面談，入會的鳥才會上班（不發薪水） ================= */
 const BIRD_INFO = {
-  raicho: { nm: '立山雷鳥', job: '採收', eff: '作物熟了會自動幫你收進倉庫', say: ['熟了就交給我，一顆都不會漏掉！', '春天換上新羽毛，採收也特別有精神～'] },
-  kawagarasu: { nm: '梓川河烏', job: '澆水', eff: '上班的日子，田裡長大中的作物都不用再澆水', say: ['梓川的水最清了，澆起來作物都笑了。', '水壺裝滿了，今天也一塊一塊澆過去。'] },
-  kitsutsuki: { nm: '大斑啄木鳥', job: '翻土', eff: '收成完的地自動翻好；這天種下的作物長快 10%', say: ['叩叩叩！土翻鬆了，種子才睡得舒服。', '安全帽戴好再上工，這是規定。'] },
-  fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜的，有一半會被牠趕跑', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
-  tobi: { nm: '黑鳶', job: '送貨', eff: '每天一次，把倉庫裡超過 20 個的作物載去賣（一次最多 30 個）', say: ['貨箱綁好了，起飛！', '市場的價錢我很熟，放心交給我。'] },
-  kamome: { nm: '黑尾鷗', job: '帳房', eff: '上班的日子，賣東西多拿 10% 金幣', say: ['算盤打一打，一分錢都不會算錯。', '帳要清楚，大家才安心。'] },
-  sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '做料理時，有 25% 的機會多做一份', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
-  tsubame: { nm: '家燕', job: '郵差', eff: '每天帶回一包種子，送進你的背包', say: ['郵差包裡有好東西喔！', '春天回來啦，順路幫你帶了禮物。'] },
-  niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
-  tsuru: { nm: '日本白鶴', job: '排班經理', eff: '照「一例一休」幫大家排班：每隻鳥一週一天例假、一天休息日', say: ['一例一休，大家都要好好休息。', '休息日想請誰加班，要先問過牠本人喔。'] },
+  raicho: { nm: '立山雷鳥', job: '採收', eff: '作物熟了會自動幫你收進倉庫', lv: '每升一級，每塊田多收 1 份', say: ['熟了就交給我，一顆都不會漏掉！', '春天換上新羽毛，採收也特別有精神～'] },
+  kawagarasu: { nm: '梓川河烏', job: '澆水', eff: '上班的日子，田裡長大中的作物都不用再澆水', lv: '', say: ['梓川的水最清了，澆起來作物都笑了。', '水壺裝滿了，今天也一塊一塊澆過去。'] },
+  kitsutsuki: { nm: '大斑啄木鳥', job: '翻土', eff: '收成完的地自動翻好；這天種下的作物長快 10%', lv: '升級後長快 15%、20%', say: ['叩叩叩！土翻鬆了，種子才睡得舒服。', '安全帽戴好再上工，這是規定。'] },
+  fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜的，有一半會被牠趕跑', lv: '升級後趕跑 6 成、7 成', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
+  tobi: { nm: '黑鳶', job: '送貨', eff: '每天一次，把倉庫裡超過 20 個的作物載去賣（一次最多 30 個）', lv: '升級後一次載 45 個、60 個', say: ['貨箱綁好了，起飛！', '市場的價錢我很熟，放心交給我。'] },
+  kamome: { nm: '黑尾鷗', job: '帳房', eff: '上班的日子，賣東西多拿 10% 金幣', lv: '升級後多拿 15%、20%', say: ['算盤打一打，一分錢都不會算錯。', '帳要清楚，大家才安心。'] },
+  sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '做料理時，有 25% 的機會多做一份', lv: '升級後 35%、45%', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
+  tsubame: { nm: '家燕', job: '郵差', eff: '每天帶回一包種子，送進你的背包', lv: '升級後每天 2 包、3 包', say: ['郵差包裡有好東西喔！', '春天回來啦，順路幫你帶了禮物。'] },
+  niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你', lv: '', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
+  tsuru: { nm: '日本白鶴', job: '排班經理', eff: '照「一例一休」幫大家排班；牠自己的蛋要九隻鳥都入會才會出現，孵出來以後每週日發全勤獎（兩包種子）', lv: '', say: ['一例一休，大家都要好好休息。', '休息日想請誰加班，要先問過牠本人喔。'] },
 };
-const BIRD_ORDER = ['tsuru', 'raicho', 'kawagarasu', 'kitsutsuki', 'fukuro', 'tobi', 'kamome', 'sekirei', 'tsubame', 'niwatori'];
+const BIRD_ORDER = ['tsuru', 'niwatori', 'tsubame', 'sekirei', 'kawagarasu', 'kamome', 'kitsutsuki', 'tobi', 'fukuro', 'raicho'];
 const BH_WD = ['日', '一', '二', '三', '四', '五', '六'];
+const BH_HAB = { snow: ['❄️', '雪地', '#E6EEF6'], rock: ['🪨', '岩縫', '#E4DFD6'], tree: ['🌳', '樹洞', '#DCEBD2'], grass: ['🌿', '草叢', '#E2F0D0'], eave: ['🏠', '屋簷', '#F2E4D2'], river: ['🌊', '河邊石頭', '#D8ECF0'] };
+const BH_RARE = { 1: ['普通', '★'], 2: ['少見', '★★'], 3: ['稀有', '★★★'], 4: ['最後的蛋', '👑'] };
+const EGG_COL = { niwatori: ['#F6E6CC', '#D2B48A'], tsubame: ['#FFFFFF', '#B0705E'], sekirei: ['#EDEFF1', '#8A8E94'], kawagarasu: ['#FFFFFF', ''], kamome: ['#C9B98C', '#5A4830'], kitsutsuki: ['#FFFFFF', ''], tobi: ['#F1E5D4', '#9A4A2A'], fukuro: ['#FAF8F2', ''], raicho: ['#D9B27A', '#4A3018'], tsuru: ['#ECE4CC', '#A89A72'] };
+const CHICK_COL = { niwatori: ['#F8D650', '#FFF2A8', '#E89A2A', '#E8402E'], tsubame: ['#3A4A7A', '#F8F2EA', '#3A2A22', '#C8503A'], sekirei: ['#D8DADC', '#FFFFFF', '#2A2A2A', '#2A2A2A'], kawagarasu: ['#7A6858', '#9A887A', '#2A2A2A', ''], kamome: ['#C8C0AE', '#ECE6D8', '#E8C040', ''], kitsutsuki: ['#3A3838', '#F4F0E8', '#3A3A3A', '#D8302E'], tobi: ['#B89E7E', '#DCCCAE', '#3A3A3A', ''], fukuro: ['#E6DED0', '#FAF6EE', '#E8B840', ''], raicho: ['#C8A678', '#F2EADA', '#2A2A2A', '#E8402E'], tsuru: ['#D8C8A8', '#F4ECDC', '#8A8A6A', '#D8302E'] };
+let BH = { tab: 'roll', busy: false };
+function bhEgg(k, crack, sz) { const [c, sp] = EGG_COL[k] || ['#F4EEE0', '']; let spots = ''; if (sp) { let q = k.length * 7 + 3; for (let i = 0; i < 9; i++) { q = (q * 37 + 11) % 97; const x = 14 + (q % 20), y = 12 + ((q * 7) % 28), r = 1 + (q % 3) * .7; spots += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .8}" fill="${sp}" opacity=".75"/>`; } }
+  const cr = ['', '<path d="M14 26l4-3 3 4 4-3 3 3" fill="none" stroke="#5A4A3A" stroke-width="1.2"/>', '<path d="M11 24l4-4 3 5 4-4 3 4 4-4 3 3" fill="none" stroke="#5A4A3A" stroke-width="1.3"/><path d="M20 21l1-5" stroke="#5A4A3A" stroke-width="1"/>', '<path d="M10 23l4-5 3 6 4-5 3 5 4-5 3 4 2-2" fill="none" stroke="#5A4A3A" stroke-width="1.4"/><path d="M18 17l2-6M27 20l2-5" stroke="#5A4A3A" stroke-width="1"/>'][crack || 0];
+  return `<svg class="bhegg" viewBox="0 0 48 52" width="${sz}" height="${Math.round(sz * 52 / 48)}" aria-hidden="true"><ellipse cx="24" cy="49" rx="13" ry="2.6" fill="rgba(60,40,20,.18)"/><path d="M24 3C13 3 6 20 6 32c0 10 8 16 18 16s18-6 18-16C42 20 35 3 24 3z" fill="${c}" stroke="#8A7A62" stroke-width="1.4"/>${spots}<path d="M15 12c3-4 6-5 8-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8" fill="none"/>${cr}</svg>`; }
+function bhChick(k, sz) { const [b, bl, bk, ac] = CHICK_COL[k] || CHICK_COL.niwatori, eye = '#1E1614', owl = k === 'fukuro';
+  const extra = k === 'niwatori' ? `<path d="M21 7c1-3 4-3 4 0 1-2 4-1 3 1z" fill="${ac}"/>` : k === 'kitsutsuki' || k === 'tsuru' ? `<ellipse cx="24" cy="8" rx="5" ry="2.4" fill="${ac}"/>` : k === 'raicho' ? `<path d="M15 13q3-2 5 0M28 13q3-2 5 0" stroke="${ac}" stroke-width="1.6" fill="none"/>` : k === 'tsubame' ? `<ellipse cx="24" cy="26" rx="4.4" ry="2.4" fill="${ac}"/>` : k === 'sekirei' ? `<path d="M15 10q9-5 18 0v3H15z" fill="${ac}"/>` : '';
+  return `<svg class="bhchick" viewBox="0 0 48 52" width="${sz}" height="${Math.round(sz * 52 / 48)}" aria-hidden="true"><ellipse cx="24" cy="49" rx="13" ry="2.6" fill="rgba(60,40,20,.18)"/>
+  <path d="M19 46v3M17 49h4M29 46v3M27 49h4" stroke="#E8A040" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="24" cy="34" rx="15" ry="13" fill="${b}"/><ellipse cx="24" cy="37" rx="9" ry="8.5" fill="${bl}"/>
+  <path d="M9 31q-4 5 1 9q2-4 3-8zM39 31q4 5-1 9q-2-4-3-8z" fill="${b}"/>
+  <circle cx="24" cy="17" r="${owl ? 12 : 11}" fill="${b}"/>${owl ? `<circle cx="19" cy="17" r="4.6" fill="${bl}"/><circle cx="29" cy="17" r="4.6" fill="${bl}"/>` : ''}
+  <path d="M21 6l1 4M24 5v4M27 6l-1 4" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/>${extra}
+  <circle cx="19.5" cy="17" r="2.2" fill="${eye}"/><circle cx="28.5" cy="17" r="2.2" fill="${eye}"/><circle cx="20.2" cy="16.2" r=".7" fill="#fff"/><circle cx="29.2" cy="16.2" r=".7" fill="#fff"/>
+  <path d="M22 20.5l2 3 2-3z" fill="${bk}"/><ellipse cx="16" cy="21" rx="2" ry="1.2" fill="#F4A0A8" opacity=".6"/><ellipse cx="32" cy="21" rx="2" ry="1.2" fill="#F4A0A8" opacity=".6"/></svg>`; }
+const bhImg = k => IMG['bd_' + k] || '';
+const bhSt = () => (TEAM.st && TEAM.st.inv && TEAM.st.inv.birds) || null;
+const bhHrs = ms => { const h = ms / 3600e3; return h >= 1 ? ` ${Math.ceil(h)} 小時` : ` ${Math.max(1, Math.ceil(ms / 60e3))} 分鐘`; };
+const bhCrack = p => p >= .9 ? 3 : p >= .66 ? 2 : p >= .33 ? 1 : 0;
+function bhStatus(k, B) { const o = B.own[k]; if (!o) return ['no', '還沒入會']; if (k === 'tsuru') return ['', '經理']; if (B.wd === o.off[0]) return ['rei', '例假']; if (B.wd === o.off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
 function bhCss() { if (document.getElementById('bhcss')) return; const st = document.createElement('style'); st.id = 'bhcss'; st.textContent = `
 .bhov { position: fixed; inset: 0; z-index: 9000; background: rgba(30,24,18,.55); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .2s; }
 .bhov.on { opacity: 1; }
-.bhbox { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: #FBF5E8; border-radius: 22px 22px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; box-shadow: 0 -6px 24px rgba(0,0,0,.25); }
+.bhbox { width: 100%; max-width: 560px; height: 92vh; display: flex; flex-direction: column; background: #FBF5E8; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.25); overflow: hidden; }
+.bhtop { padding: 12px 14px 0; }
 .bhhd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .bhhd h3 { margin: 0; flex: 1; font-size: calc(20px * var(--fs, 1)); color: #4A3220; font-weight: 900; letter-spacing: .06em; }
 .bhhd small { color: #8A6A4A; font-weight: 700; font-size: calc(13px * var(--fs, 1)); }
-.bhx { border: 0; background: #E8DCC6; color: #5A3A22; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; font-weight: 900; }
+.bhx { border: 0; background: #E8DCC6; color: #5A3A22; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; font-weight: 900; flex: 0 0 auto; }
+.bhtabs { display: flex; gap: 4px; padding: 3px 0 8px; }
+.bhtabs button { flex: 1 1 0; border: 0; border-radius: 999px; padding: 7px 2px; background: #EFE4CF; color: #6A4A2A; font: inherit; font-weight: 800; font-size: calc(13px * var(--fs, 1)); position: relative; white-space: nowrap; }
+.bhtabs button.on { background: #4A3220; color: #FBF0D8; }
+.bhtabs i { position: absolute; top: -4px; right: -1px; min-width: 16px; height: 16px; border-radius: 8px; background: #D8402E; color: #fff; font-style: normal; font-size: 10px; line-height: 16px; padding: 0 3px; box-sizing: border-box; }
+.bhbody { flex: 1; overflow-y: auto; padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
 .bhboss { display: flex; gap: 10px; align-items: center; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 16px; padding: 8px 10px; margin-bottom: 10px; }
-.bhboss img { width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
-.bhboss p { margin: 0; font-size: calc(14px * var(--fs, 1)); color: #4A3A2A; line-height: 1.55; }
+.bhboss img { width: 54px; height: 54px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+.bhboss p { margin: 0; font-size: calc(13.5px * var(--fs, 1)); color: #4A3A2A; line-height: 1.55; }
 .bhboss b { color: #7A2A2A; }
 .bhgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.bhc { position: relative; border: 1.5px solid #E6D6B8; background: #fff; border-radius: 14px; padding: 8px 8px 8px 72px; min-height: 70px; text-align: left; font: inherit; color: #3A2A1A; }
-.bhc img { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; }
-.bhc.off img { filter: grayscale(.7) opacity(.6); }
-.bhc b { display: block; font-size: calc(14.5px * var(--fs, 1)); font-weight: 900; }
-.bhc i { display: block; font-style: normal; font-size: calc(12.5px * var(--fs, 1)); color: #7A6A58; }
+.bhc { position: relative; border: 1.5px solid #E6D6B8; background: #fff; border-radius: 14px; padding: 8px 8px 8px 70px; min-height: 72px; text-align: left; font: inherit; color: #3A2A1A; }
+.bhc img { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; }
+.bhc.no img { filter: brightness(0) opacity(.22); } .bhc.off img { filter: grayscale(.6) opacity(.65); }
+.bhc b { display: block; font-size: calc(14px * var(--fs, 1)); font-weight: 900; }
+.bhc i { display: block; font-style: normal; font-size: calc(12px * var(--fs, 1)); color: #7A6A58; }
 .bhc em { display: inline-block; margin-top: 3px; font-style: normal; font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #DDF0D6; color: #2E6A2A; }
-.bhc em.rei { background: #EEE6F8; color: #5A3A8A; } .bhc em.xiu { background: #FCE8D2; color: #9A5A1A; } .bhc em.ot { background: #FFE0E0; color: #A82A2A; }
+.bhc em.rei { background: #EEE6F8; color: #5A3A8A; } .bhc em.xiu { background: #FCE8D2; color: #9A5A1A; } .bhc em.ot { background: #FFE0E0; color: #A82A2A; } .bhc em.no { background: #EEE8DE; color: #8A7A68; }
+.bhc .lv { position: absolute; right: 8px; top: 7px; font-size: 11px; font-weight: 900; color: #B8862A; }
 .bhsec { margin: 14px 2px 6px; font-weight: 900; color: #5A3A22; font-size: calc(15px * var(--fs, 1)); }
-.bhrep { list-style: none; margin: 0; padding: 0; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; }
-.bhrep li { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-top: 1px dashed #EADFCC; font-size: calc(13.5px * var(--fs, 1)); color: #3A2A1A; }
-.bhrep li:first-child { border-top: 0; }
-.bhrep img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
-.bhrep .no { color: #9A8A78; }
-.bhwk { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: calc(12.5px * var(--fs, 1)); }
+.bhlist { list-style: none; margin: 0; padding: 0; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; }
+.bhlist li { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-top: 1px dashed #EADFCC; font-size: calc(13.5px * var(--fs, 1)); color: #3A2A1A; }
+.bhlist li:first-child { border-top: 0; }
+.bhlist img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.bhlist .no { color: #9A8A78; }
+.bhlist .sp { flex: 1; min-width: 0; }
+.bhmini { border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-weight: 800; font-size: calc(12px * var(--fs, 1)); background: #4A3220; color: #FBF0D8; white-space: nowrap; }
+.bhmini.g { background: #EFE4CF; color: #6A4A2A; } .bhmini:disabled { opacity: .45; }
+.bhwk { width: 100%; border-collapse: collapse; background: #fff; font-size: calc(12.5px * var(--fs, 1)); }
 .bhwk th, .bhwk td { border: 1px solid #EFE4D0; padding: 4px 2px; text-align: center; }
 .bhwk th { background: #F4EAD6; color: #5A3A22; } .bhwk td:first-child { text-align: left; padding-left: 6px; white-space: nowrap; font-weight: 700; }
 .bhwk .t { background: #FFF6D8; } .bhwk .r { color: #7A4AB8; font-weight: 900; } .bhwk .x { color: #C0782A; font-weight: 900; } .bhwk .w { color: #4E9A44; }
-.bhnote { margin: 6px 2px 0; font-size: calc(12px * var(--fs, 1)); color: #8A7A68; }
+.bhnote { margin: 6px 2px 0; font-size: calc(12px * var(--fs, 1)); color: #8A7A68; line-height: 1.5; }
+.bhmt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.bhm { position: relative; aspect-ratio: 1; border: 1.5px solid #D8C8A8; border-radius: 14px; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #4A3A2A; padding: 2px; overflow: hidden; }
+.bhm span { font-size: 26px; line-height: 1; } .bhm small { font-size: calc(11px * var(--fs, 1)); font-weight: 800; }
+.bhm.done { border-style: dashed; } .bhm.done span { font-size: 22px; }
+.bhm .res { font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; color: #7A5A2A; text-align: center; line-height: 1.2; }
+.bhm:disabled { opacity: .5; }
+.bhbask { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.bhslot { background: radial-gradient(ellipse at 50% 70%, #F0D9A8, #E2C48A 60%, #C8A066); border-radius: 18px; padding: 10px 8px; text-align: center; min-height: 168px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #4A3220; box-shadow: inset 0 -6px 0 rgba(120,80,30,.25); }
+.bhslot b { font-size: calc(13.5px * var(--fs, 1)); } .bhslot small { font-size: calc(11.5px * var(--fs, 1)); color: #6A4A2A; }
+.bhslot.empty { justify-content: center; color: #8A6A3A; font-weight: 800; font-size: calc(12.5px * var(--fs, 1)); }
+.bhslot .warm .bhegg { animation: bhwob 2.4s ease-in-out infinite; } @keyframes bhwob { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+.bhbar { width: 86%; height: 7px; border-radius: 4px; background: rgba(255,255,255,.55); overflow: hidden; } .bhbar i { display: block; height: 100%; background: #E8862A; }
+.bhfe { display: flex; gap: 2px; flex: 0 0 auto; }
+.bhfe i { width: 8px; height: 14px; border-radius: 6px 6px 2px 2px; background: #E6DCCB; display: inline-block; } .bhfe i.on { background: #B8862A; }
+.bhpop { position: fixed; inset: 0; z-index: 9100; background: rgba(20,16,10,.6); display: flex; align-items: center; justify-content: center; }
+.bhpopc { width: min(86vw, 360px); background: #FBF5E8; border-radius: 22px; padding: 18px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.bhpopc h4 { margin: 4px 0 6px; font-size: calc(19px * var(--fs, 1)); color: #4A3220; }
+.bhpopc p { margin: 0 0 12px; font-size: calc(14px * var(--fs, 1)); color: #4A3A2A; line-height: 1.6; }
+.bhpopc .tbtn { width: 100%; }
+.bhstage { height: 136px; display: flex; align-items: flex-end; justify-content: center; }
+.bhstage .shake { animation: bhshake .5s ease-in-out 3; transform-origin: 50% 90%; } @keyframes bhshake { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-12deg) } 75% { transform: rotate(12deg) } }
+.bhstage .pop { animation: bhpopin .6s cubic-bezier(.3,1.6,.5,1) both; } @keyframes bhpopin { 0% { transform: scale(.2) translateY(30px); opacity: 0 } 100% { transform: scale(1) translateY(0); opacity: 1 } }
+.bhstage img { width: 120px; height: 120px; object-fit: contain; image-rendering: pixelated; }
 .bhdet { text-align: center; }
-.bhdet img { width: 132px; height: 132px; object-fit: contain; image-rendering: pixelated; }
+.bhdet img { width: 128px; height: 128px; object-fit: contain; image-rendering: pixelated; } .bhdet.no img { filter: brightness(0) opacity(.22); }
 .bhdet h4 { margin: 2px 0 0; font-size: calc(20px * var(--fs, 1)); color: #4A3220; }
 .bhdet .job { display: inline-block; margin: 4px 0 8px; padding: 2px 12px; border-radius: 999px; background: #4A3220; color: #FBF0D8; font-weight: 800; font-size: calc(13px * var(--fs, 1)); }
 .bhdet .say { background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 12px; margin: 0 0 8px; color: #4A3A2A; font-size: calc(14px * var(--fs, 1)); }
-.bhdet .eff { margin: 0 0 8px; font-size: calc(14px * var(--fs, 1)); color: #3A2A1A; }
+.bhdet .eff { margin: 0 0 6px; font-size: calc(14px * var(--fs, 1)); color: #3A2A1A; }
 .bhdet .sch { margin: 0 0 12px; font-size: calc(13px * var(--fs, 1)); color: #7A6A58; }
 .bhbtns { display: flex; flex-direction: column; gap: 8px; }
+.bhct { background: #FFFDF6; border: 2px solid #C8A86A; border-radius: 10px; padding: 10px 12px; margin: 6px 0 10px; text-align: left; font-size: calc(13px * var(--fs, 1)); color: #3A2A1A; line-height: 1.7; }
+.bhct h5 { margin: 0 0 4px; text-align: center; font-size: calc(15px * var(--fs, 1)); letter-spacing: .2em; }
+.bhct .sig { display: flex; justify-content: space-around; margin-top: 6px; font-size: 22px; }
+.bhchk { display: flex; gap: 10px; align-items: center; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
+.bhchk .info { flex: 1; font-size: calc(13px * var(--fs, 1)); color: #4A3A2A; line-height: 1.5; } .bhchk .info b { font-size: calc(14.5px * var(--fs, 1)); color: #3A2A1A; }
 `; document.head.appendChild(st); }
-const bhImg = k => IMG['bd_' + k] || '';
-function bhState() { const B = TEAM.st && TEAM.st.inv && TEAM.st.inv.birds; return B || null; }
-function bhStatus(k, B) { const off = B.off[k] || [9, 9]; if (B.wd === off[0]) return ['rei', '例假']; if (B.wd === off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
-function bhRepRows(B) { const R = B.rep || {}, rows = [];
-  const row = (k, txt) => rows.push(`<li><img src="${bhImg(k)}" alt="">${txt}</li>`);
+const bhTabs = B => { const left = Math.max(0, B.sd.free - B.sd.n), baby = Object.keys(B.ch).filter(k => B.ch[k].fed >= 3 || B.ch[k].fd !== B.day).length, nest = B.inc.filter(e => !e.wn).length + (B.inc.length < B.slots ? B.bag.length : 0);
+  return [['roll', '名冊', 0], ['hill', '後山', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
+function bhHead(B) { const d = B.day.slice(5).replace('-', '/');
+  return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${BH_WD[B.wd]}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div><div class="bhtabs">${bhTabs(B).map(([k, t, n]) => `<button class="${BH.tab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; }
+const bhBoss = txt => `<div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${txt}</p></div>`;
+const bhKnown = (k, B) => !!(B.own[k] || k === 'tsuru');
+function bhRoll(B) { const n = Object.keys(B.own).filter(k => k !== 'tsuru').length, offNow = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru' && !B.on.includes(k));
+  const boss = !n ? '歡迎來到飛羽派遣行會！鳥兒要自己找：到<b>後山</b>找巢、集羽毛換蛋，蛋放進<b>孵蛋籃</b>孵出來，再到<b>育雛</b>餵三天，長大了我來幫牠面談入會。'
+    : `已經有 <b>${n}</b> 隻鳥入會，今天 <b>${B.on.length}</b> 隻上班${offNow.length ? `，${offNow.map(k => BIRD_INFO[k].nm + (B.wd === B.own[k].off[0] ? '（例假）' : '（休息日）')).join('、')}放假` : ''}。`;
+  return bhBoss(boss) + `<div class="bhgrid">${BIRD_ORDER.map(k => { const D = B.def[k], o = B.own[k], [c, t] = k === 'tsuru' && !o ? ['', '經理（常駐）'] : bhStatus(k, B);
+    const sub = bhKnown(k, B) ? BIRD_INFO[k].job : `${BH_RARE[D.r][1]} 羽毛 ${B.f[k] || 0}/${D.need}`;
+    return `<button class="bhc${c === 'no' ? ' no' : c === 'rei' || c === 'xiu' ? ' off' : ''}" data-b="${k}"><img src="${bhImg(k)}" alt="">${o && k !== 'tsuru' ? `<span class="lv">Lv${o.lv}</span>` : ''}<b>${bhKnown(k, B) ? BIRD_INFO[k].nm : '？？？'}</b><i>${sub}</i><em class="${c}">${t}</em></button>`; }).join('')}</div>
+  <div class="bhsec">📋 今天的工作報告</div><ul class="bhlist">${bhRepRows(B)}</ul>`; }
+function bhRepRows(B) { const R = B.rep || {}, rows = [], row = (k, txt) => rows.push(`<li><img src="${bhImg(k)}" alt="">${txt}</li>`);
   if (R.h) row('raicho', `立山雷鳥收了 <b>${R.h}</b> 份作物進倉庫`);
   if (R.t) row('kitsutsuki', `大斑啄木鳥翻好了 <b>${R.t}</b> 塊地`);
   if (R.w) row('kawagarasu', `梓川河烏幫 <b>${R.w}</b> 塊田澆好水`);
-  if (R.s) row('tobi', `黑鳶載了 <b>${R.s}</b> 個作物去賣，換回 <b>${R.g}</b> 金幣`);
-  else if (R.tb) row('tobi', '黑鳶看過倉庫了，今天沒有多的作物要賣');
-  if (R.m) row('tsubame', `家燕送來一包「${cInfo(R.m).name}」種子`);
-  if (R.owl) row('fukuro', `長尾林鴞昨晚趕跑了 <b>${R.owl}</b> 個小偷`);
+  if (R.s) row('tobi', `黑鳶載了 <b>${R.s}</b> 個作物去賣，換回 <b>${R.g}</b> 金幣`); else if (R.tb) row('tobi', '黑鳶看過倉庫了，今天沒有多的作物要賣');
+  if (R.m && R.m.length) row('tsubame', `家燕送來${R.m.map(s => `「${cInfo(s).name}」`).join('、')}種子`);
+  if (R.owl) row('fukuro', `長尾林鴞趕跑了 <b>${R.owl}</b> 個小偷`);
   if (R.c) row('sekirei', `白鶺鴒多做了 <b>${R.c}</b> 份料理`);
-  return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄，等大家忙一下再回來看看～</li>'; }
-function bhMain(B) { const today = BH_WD[B.wd], offNow = BIRD_ORDER.filter(k => !B.on.includes(k)), d = B.day.slice(5).replace('-', '/');
-  const boss = offNow.length ? `今天 <b>${B.on.length}</b> 隻上班；${offNow.map(k => BIRD_INFO[k].nm + (B.wd === B.off[k][0] ? '（例假）' : '（休息日）')).join('、')}放假。` : '今天十隻全員到齊！';
-  return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${today}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div>
-  <div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${boss}<br>點每隻鳥可以看牠的工作，休息日也可以請牠加班。</p></div>
-  <div class="bhgrid">${BIRD_ORDER.map(k => { const [c, t] = bhStatus(k, B); return `<button class="bhc${c === 'rei' || c === 'xiu' ? ' off' : ''}" data-b="${k}"><img src="${bhImg(k)}" alt=""><b>${BIRD_INFO[k].nm}</b><i>${BIRD_INFO[k].job}</i><em class="${c}">${t}</em></button>`; }).join('')}</div>
-  <div class="bhsec">📋 今天的工作報告</div><ul class="bhrep">${bhRepRows(B)}</ul>
-  <div class="bhsec">🗓️ 這週的班表</div>
-  <table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${BIRD_ORDER.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.off[k]; const v = i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'; return `<td class="${i === B.wd ? 't' : ''}">${v}</td>`; }).join('')}</tr>`).join('')}</table>
-  <p class="bhnote">● 上班　例＝例假（不能加班）　休＝休息日（問過本人可以加班）・鳥只在行會裡，不會在農場走來走去</p>`; }
-function bhDetail(k, B) { const I = BIRD_INFO[k], [c, t] = bhStatus(k, B), o = B.off[k], say = I.say[(new Date().getHours()) % I.say.length];
-  const ot = c === 'xiu' ? `<button class="tbtn" data-b="ot" data-k="${k}">🙏 請牠今天加班</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
-  return `<div class="bhhd"><h3>${I.nm}</h3><button class="bhx" data-b="back" aria-label="返回">←</button></div>
-  <div class="bhdet"><img src="${bhImg(k)}" alt=""><div class="job">${I.job}・${t}</div>
-  <p class="say">「${say}」</p><p class="eff">${I.eff}</p><p class="sch">例假：星期${BH_WD[o[0]]}　休息日：星期${BH_WD[o[1]]}</p>
-  <div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`; }
-function bhOpen() { const B = bhState(); if (!B) { tToast('先認領身分才能進行會喔'); return; } bhCss(); document.querySelectorAll('.bhov').forEach(o => o.remove());
-  const o = document.createElement('div'); o.className = 'bhov'; o.innerHTML = `<div class="bhbox">${bhMain(B)}</div>`; document.body.appendChild(o); document.body.classList.add('ttlock'); requestAnimationFrame(() => o.classList.add('on'));
-  const box = o.querySelector('.bhbox'), close = () => { o.classList.remove('on'); document.body.classList.remove('ttlock'); setTimeout(() => o.remove(), 200); };
-  o.addEventListener('click', async e => { if (e.target === o) return close(); const b = e.target.closest('[data-b]'); if (!b) return; const v = b.dataset.b, S = bhState(); sfx('tap');
-    if (v === 'x') return close();
-    if (v === 'back') { box.innerHTML = bhMain(S); box.scrollTop = 0; return; }
-    if (v === 'ot') { b.disabled = true; try { await api('birds', { act: 'ot', k: b.dataset.k }); await teamLoad(); tToast(`${BIRD_INFO[b.dataset.k].nm}答應今天加班了！`); box.innerHTML = bhDetail(b.dataset.k, bhState()); } catch (err) { b.disabled = false; tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } return; }
-    if (BIRD_INFO[v]) { box.innerHTML = bhDetail(v, S); box.scrollTop = 0; } }); }
-// 神宮神雞：上班的日子，田裡熟了、動物餓了會提醒（同樣的狀況半小時內只叫一次）
-function bhRooster() { try { const B = bhState(), me = mine(); if (!B || !me || !B.on.includes('niwatori')) return; const now = srvNow();
+  return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄～</li>'; }
+function bhHill(B) { const S = B.sd, left = Math.max(0, S.free - S.n), more = Math.max(0, S.max - Math.max(S.n, S.free)), night = B.hr >= 18 || B.hr < 6;
+  const tip = left ? `今天還能免費找 <b>${left}</b> 次` : more ? `免費的找完了，再找一次 🪙${S.cost}（今天還能找 ${more} 次）` : '今天找累了，明天再來吧';
+  return bhBoss(`點一個地方翻翻看，可能找到羽毛或鳥蛋。${tip}。`) + `<div class="bhmt">${B.lay.map((h, i) => { const H = BH_HAB[h], g = S.got[i];
+    if (g) { const k = g.slice(1), nm = bhKnown(k, B) ? BIRD_INFO[k].nm : '神秘的鳥', r = g === '-' ? '空空的' : g[0] === 'E' ? '找到蛋！' : `${nm}的羽毛`; return `<div class="bhm done" style="background:${H[2]}"><span>${g === '-' ? '🍂' : g[0] === 'E' ? bhEgg(k, 0, 26) : '🪶'}</span><div class="res">${r}</div></div>`; }
+    return `<button class="bhm" style="background:${H[2]}" data-find="${i}"${!left && !more ? ' disabled' : ''}><span>${H[0]}</span><small>${H[1]}</small></button>`; }).join('')}</div>
+  <p class="bhnote">每種鳥的巢在不同的地方，可以到名冊點「？？？」看提示${night ? '。現在是晚上，樹洞和岩縫找得到長尾林鴞的巢！' : '。長尾林鴞晚上 6 點以後才找得到'}${B.trip ? '。旅行期間雷鳥特別多！' : ''}。地點每天會換位置。</p>
+  <div class="bhsec">🪶 收集中的羽毛</div><ul class="bhlist">${BIRD_ORDER.filter(k => k !== 'tsuru').map(k => { const D = B.def[k], n = B.f[k] || 0; return `<li><img src="${bhImg(k)}" alt="" style="${B.own[k] ? '' : 'filter:brightness(0) opacity(.25)'}"><span class="sp">${B.own[k] ? BIRD_INFO[k].nm : '？？？'}<br><small style="color:#9A8A78">${BH_RARE[D.r][0]}・巢在${D.hab.map(h => BH_HAB[h][1]).join('、')}</small></span><span class="bhfe">${Array.from({ length: D.need }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('')}</ul>
+  <p class="bhnote">羽毛集滿就會自動變成一顆蛋。已經入會的鳥，再孵一顆牠的蛋可以升級（最高 Lv3）。</p>`; }
+function bhNest(B) { const slots = Array.from({ length: B.slots }, (_, j) => { const e = B.inc[j]; if (!e) return `<div class="bhslot empty">空的孵蛋籃<br><small>從下面把蛋放進來</small></div>`;
+    const nm = bhKnown(e.k, B) ? BIRD_INFO[e.k].nm + '的蛋' : '神秘的蛋';
+    return `<div class="bhslot"><div class="${e.warm ? 'warm' : ''}">${bhEgg(e.k, bhCrack(e.p), 70)}</div><b>${nm}${B.own[e.k] ? '（升級用）' : ''}</b><div class="bhbar"><i style="width:${Math.round(e.p * 100)}%"></i></div><small>${e.warm ? '保溫中 🔥' : '冷掉了，孵得比較慢'}・還要${bhHrs(e.warm ? e.left : e.left * 2)}</small><button class="bhmini" data-warm="${j}"${e.wn ? ' disabled' : ''}>${e.wn ? `${Math.ceil(e.wn / 60e3)} 分鐘後可以再翻` : '翻蛋保溫'}</button></div>`; }).join('');
+  const bag = B.bag.length ? B.bag.map((k, i) => { const D = B.def[k]; return `<li>${bhEgg(k, 0, 30)}<span class="sp">${bhKnown(k, B) ? BIRD_INFO[k].nm + '的蛋' : '神秘的蛋'} <small style="color:#B8862A">${BH_RARE[D.r][1]}</small><br><small style="color:#9A8A78">孵化大約 ${D.dur} 小時${B.own[k] ? '・孵出來牠會升級' : ''}</small></span><button class="bhmini" data-inc="${i}"${B.inc.length >= B.slots ? ' disabled' : ''}>放進孵蛋籃</button><button class="bhmini g" data-sell="${i}">賣 🪙${B.sell[D.r]}</button></li>`; }).join('') : '<li class="no">還沒有蛋，到後山找巢、集羽毛吧！</li>';
+  return bhBoss('蛋放進孵蛋籃以後，每隔幾小時來「翻蛋保溫」一次，保溫中孵得最快；忘了也不會壞，只是慢一點。') + `<div class="bhbask">${slots}</div><div class="bhsec">🥚 撿到的蛋</div><ul class="bhlist">${bag}</ul>`; }
+function bhBaby(B) { const ks = Object.keys(B.ch);
+  const rows = ks.length ? ks.map(k => { const C = B.ch[k], foods = B.def[k].food.map(f => cInfo(f).name).join(' 或 '), grown = C.fed >= 3, today = C.fd === B.day;
+    return `<div class="bhchk">${bhChick(k, 64)}<div class="info"><b>${BIRD_INFO[k].nm}的雛鳥</b><br>${grown ? '長大了！可以請白鶴經理面談入會' : `愛吃：${foods}<br>已經餵了 ${C.fed}/3 天${today ? '（今天吃飽了）' : ''}`}</div>${grown ? `<button class="bhmini" data-sign="${k}">面談入會</button>` : `<button class="bhmini" data-feed="${k}"${today ? ' disabled' : ''}>餵食</button>`}</div>`; }).join('') : '<p class="bhnote" style="text-align:center;padding:20px 0">還沒有雛鳥，蛋孵出來以後會來這裡～</p>';
+  return bhBoss('雛鳥每天要餵一次牠愛吃的東西（從倉庫拿），餵滿三天就會長大。') + rows; }
+function bhWeek(B) { const ks = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru');
+  if (!ks.length) return bhBoss('還沒有鳥入會，班表是空的。');
+  return bhBoss('一例一休：每隻鳥一週有一天例假、一天休息日，是牠面談時自己選的。') + `<table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${ks.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.own[k].off; return `<td class="${i === B.wd ? 't' : ''}">${i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'}</td>`; }).join('')}</tr>`).join('')}</table>
+  <p class="bhnote">● 上班　例＝例假（不能加班）　休＝休息日（問過本人可以加班）</p>`; }
+function bhDetail(k, B) { const I = BIRD_INFO[k], D = B.def[k], o = B.own[k];
+  if (!bhKnown(k, B)) return `<div class="bhdet no"><img src="${bhImg(k)}" alt=""><h4>？？？</h4><div class="job">${BH_RARE[D.r][0]} ${BH_RARE[D.r][1]}</div><p class="eff">巢在：${D.hab.map(h => BH_HAB[h][1]).join('、')}${D.night ? '（晚上才找得到）' : ''}</p><p class="sch">羽毛 ${B.f[k] || 0}/${D.need}・孵化大約 ${D.dur} 小時</p><div class="bhbtns"><button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`;
+  const [c, t] = k === 'tsuru' && !o ? ['', '經理'] : bhStatus(k, B), say = I.say[new Date().getHours() % I.say.length];
+  const ot = c === 'xiu' ? `<button class="tbtn" data-ot="${k}">🙏 請牠今天加班</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
+  return `<div class="bhdet"><img src="${bhImg(k)}" alt=""><h4>${I.nm}${o && k !== 'tsuru' ? ` Lv${o.lv}` : ''}</h4><div class="job">${I.job}・${t}</div><p class="say">「${say}」</p><p class="eff">${I.eff}</p>${I.lv ? `<p class="sch">${I.lv}</p>` : ''}${o && k !== 'tsuru' ? `<p class="sch">例假：星期${BH_WD[o.off[0]]}　休息日：星期${BH_WD[o.off[1]]}</p>` : ''}<div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`; }
+function bhPaint() { const o = document.querySelector('.bhov'), B = bhSt(); if (!o || !B) return; const body = o.querySelector('.bhbody'), top = body.scrollTop;
+  o.querySelector('.bhtop').innerHTML = bhHead(B);
+  body.innerHTML = BH.det ? bhDetail(BH.det, B) : ({ roll: bhRoll, hill: bhHill, nest: bhNest, baby: bhBaby, week: bhWeek }[BH.tab] || bhRoll)(B);
+  body.scrollTop = BH.keep ? top : 0; BH.keep = false; }
+async function bhDo(body, okMsg) { if (BH.busy) return null; BH.busy = true; try { const r = await api('bh', body); await teamLoad(); BH.keep = true; bhPaint(); if (okMsg) tToast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; } catch (err) { tToast(err.message === 'nofood' && body.act === 'feed' ? '倉庫裡沒有牠愛吃的東西，先去種田或釣魚吧' : ERRMSG[err.message] || '沒有成功，等一下再試'); return null; } finally { BH.busy = false; } }
+function bhPop(html, btn, after) { const p = document.createElement('div'); p.className = 'bhpop'; p.innerHTML = `<div class="bhpopc">${html}<button class="tbtn" data-pk>${btn || '好！'}</button></div>`; document.body.appendChild(p);
+  p.addEventListener('click', e => { if (e.target.closest('[data-pk]')) { p.remove(); if (after) after(); } }); return p; }
+// 破殼、升級、新手蛋、白鶴蛋：打開行會時一則一則播出來
+function bhNews(list, done) { if (!list.length) return done && done(); const n = list[0], I = BIRD_INFO[n.k] || {}, rest = () => bhNews(list.slice(1), done);
+  if (n.t === 'hatch') { const p = bhPop(`<div class="bhstage"><div class="shake">${bhEgg(n.k, 3, 90)}</div></div><h4>蛋要孵出來了！</h4><p>喀啦喀啦……</p>`, '好可愛！', rest), b = p.querySelector('[data-pk]'); b.style.visibility = 'hidden';
+    setTimeout(() => { p.querySelector('.bhstage').innerHTML = `<div class="pop">${bhChick(n.k, 110)}</div>`; p.querySelector('h4').textContent = `${I.nm}的雛鳥誕生了！`; p.querySelector('p').textContent = '牠第一眼看到的就是你的狗狗，一直跟在後面啾啾叫。到「育雛」每天餵牠，三天就會長大。'; b.style.visibility = ''; sfx('coin'); }, 1600); return; }
+  if (n.t === 'lv') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(n.k)}" alt=""></div><h4>${I.nm}升到 Lv${n.lv}！</h4><p>新孵出來的小鳥加入了牠的小隊，工作更厲害了。</p>`, '太好了', rest);
+  if (n.t === 'max') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(n.k)}" alt=""></div><h4>${I.nm}已經是最高級</h4><p>小鳥飛去別的農場幫忙了，留下一些金幣當謝禮。</p>`, '好', rest);
+  if (n.t === 'gift') return bhPop(`<div class="bhstage"><div class="pop">${bhEgg('niwatori', 0, 90)}</div></div><h4>新手禮物：一顆神宮神雞的蛋</h4><p>先到「孵蛋籃」把牠放進去，大約 6 小時就會孵出來喔！</p>`, '收下', rest);
+  if (n.t === 'tsuru') return bhPop(`<div class="bhstage"><div class="pop">${bhEgg('tsuru', 0, 100)}</div></div><h4>白鶴經理送你一顆蛋</h4><p>九隻鳥都入會了！經理把自己的蛋交給你，孵出來以後牠也會正式入會，每週日發全勤獎。</p>`, '收下', rest);
+  if (n.t === 'tsurugift') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg('tsuru')}" alt=""></div><h4>全勤獎！</h4><p>白鶴經理發了兩包「${cInfo(n.s).name}」種子給你。</p>`, '謝謝經理', rest);
+  rest(); }
+// 入會面談：白鶴說明一例一休，鳥自己選例假和休息日，簽約
+function bhSign(k) { const I = BIRD_INFO[k];
+  bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(k)}" alt=""></div><h4>${I.nm}長大了！</h4><p>白鶴經理：「我們行會照<b>一例一休</b>：一週一天例假、一天休息日。例假不能加班，休息日要問過你才行。你想選哪兩天放假？」</p>`, '請牠選', async () => {
+    const r = await bhDo({ act: 'sign', k }); if (!r) return; sfx('coin');
+    bhPop(`<div class="bhct"><h5>入會契約</h5>姓名：${I.nm}<br>工作：${I.job}<br>例假：每週星期${BH_WD[r.off[0]]}<br>休息日：每週星期${BH_WD[r.off[1]]}<br>報酬：不用薪水（謝謝你把我養大）<div class="sig"><span>🐾</span><span>🪶</span></div></div><p>${I.nm}：「${I.say[0]}」</p>`, '歡迎入會！', () => { BH.tab = 'roll'; BH.det = null; bhPaint(); }); }); }
+function bhOpen() { const B = bhSt(); if (!B) { tToast('先認領身分才能進行會喔'); return; } bhCss(); document.querySelectorAll('.bhov').forEach(o => o.remove()); BH.det = null;
+  const o = document.createElement('div'); o.className = 'bhov'; o.innerHTML = '<div class="bhbox"><div class="bhtop"></div><div class="bhbody"></div></div>'; document.body.appendChild(o); document.body.classList.add('ttlock'); requestAnimationFrame(() => o.classList.add('on')); bhPaint();
+  const close = () => { o.classList.remove('on'); document.body.classList.remove('ttlock'); setTimeout(() => o.remove(), 200); };
+  if (B.news && B.news.length) bhNews(B.news, () => { api('bh', { act: 'ack' }).then(() => teamLoad()).then(() => bhPaint()).catch(() => { }); });
+  o.addEventListener('click', async e => { if (e.target === o) return close(); const t = e.target.closest('[data-b],[data-tab],[data-find],[data-inc],[data-sell],[data-warm],[data-feed],[data-sign],[data-ot]'); if (!t || t.disabled) return; sfx('tap'); const d = t.dataset;
+    if (d.b === 'x') return close();
+    if (d.b === 'back') { BH.det = null; return bhPaint(); }
+    if (d.tab) { BH.tab = d.tab; BH.det = null; return bhPaint(); }
+    if (d.b && BIRD_INFO[d.b]) { BH.det = d.b; return bhPaint(); }
+    if (d.find !== undefined) { const r = await bhDo({ act: 'find', i: +d.find }); if (!r) return; const known = r.k && bhKnown(r.k, bhSt()), nm = known ? BIRD_INFO[r.k].nm : '神秘的鳥';
+      if (r.res === 'none') tToast(`${BH_HAB[r.hab][1]}裡空空的……${r.pay ? `（花了 ${r.pay} 金幣）` : ''}`);
+      else if (r.res === 'egg') bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>找到一顆蛋！</h4><p>在${BH_HAB[r.hab][1]}裡發現了${known ? nm + '的蛋' : '一顆神秘的蛋'}，到「孵蛋籃」孵孵看吧！</p>`, '收下');
+      else if (r.auto) bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>羽毛集滿了！</h4><p>${nm}的羽毛湊齊了，牠在巢裡留了一顆蛋給你。</p>`, '收下');
+      else tToast(`🪶 在${BH_HAB[r.hab][1]}找到${nm}的羽毛（${r.f}/${r.need}）`); return; }
+    if (d.inc !== undefined) return bhDo({ act: 'inc', i: +d.inc }, '蛋放進孵蛋籃了，記得常來翻蛋保溫');
+    if (d.sell !== undefined) return bhDo({ act: 'sell', i: +d.sell }, r => `賣掉了，得到 ${r.gain} 金幣`);
+    if (d.warm !== undefined) return bhDo({ act: 'warm', j: +d.warm }, '翻好蛋了，暖呼呼的 🔥');
+    if (d.feed) return bhDo({ act: 'feed', k: d.feed }, r => `餵了${cInfo(r.used).name}，雛鳥吃得好開心（${r.fed}/3）`);
+    if (d.sign) return bhSign(d.sign);
+    if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
+// 神宮神雞：入會、上班的日子，田裡熟了、動物餓了會提醒（同樣的狀況半小時內只叫一次）
+function bhRooster() { try { const B = bhSt(), me = mine(); if (!B || !me || !B.on.includes('niwatori')) return; const now = srvNow();
   const ripe = (me.plots || []).filter(p => p && p.c && p.e && now >= p.e).length, R = me.ranch || {}, hungry = Object.keys(R).filter(k => R[k] && R[k].n > 0 && !R[k].f).length;
   if (!ripe && !hungry) return; const key = `${ripe}:${hungry}`, last = JSON.parse(localStorage.getItem('bhRooster') || '{}');
   if (last.k === key && now - last.t < 30 * 60e3) return; localStorage.setItem('bhRooster', JSON.stringify({ k: key, t: now }));
   tToast(`🐓 神宮神雞：咕咕！${ripe ? `田裡有 ${ripe} 塊熟了` : ''}${ripe && hungry ? '、' : ''}${hungry ? `${hungry} 種動物肚子餓了` : ''}`); } catch (e) { } }
 setInterval(bhRooster, 60e3); setTimeout(bhRooster, 8000);
+// 行會裡有蛋孵出來、雛鳥可以面談：在狗窩跳一次提醒
+let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || document.querySelector('.bhov')) return; const k = (B.news || []).filter(n => n.t !== 'gift').map(n => n.at).join(); if (k && k !== bhNewsSeen) { bhNewsSeen = k; tToast('🐣 飛羽派遣行會有新消息！到河邊點行會看看'); } } catch (e) { } }, 20e3);
 
 /* ================= 狗狗團員基地（聊天室・印度農場・排行榜） ================= */
 const TEAM_SLOTS = [['by', '博宇'], ['hy', '慧玉'], ['gp', '光平'], ['lx', '樂嫙'], ['th', '亭瀚'], ['yy', '毓茵']];
@@ -1420,7 +1536,7 @@ document.addEventListener('click', async e => {
       clearTimeout(MNPET.tm); MNPET.tm = setTimeout(() => { const o2 = document.querySelector('#team .mnfarm'); if (o2 && MNPET.until <= Date.now()) o2.outerHTML = marnieFarmHTML(Date.now()); }, 3700); } } }
   else if (t === 'reset') { const m = memberOf(b.dataset.s); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定解除？'; return; } await go(() => api('reset', { slot: b.dataset.s }), `已解除 ${m ? m.name : ''} 的認領`); }
 });
-const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
+const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', searched: '這裡今天翻過了，換個地方吧', tired: '今天找累了，明天再來吧', basket: '孵蛋籃滿了，等蛋孵出來再放', raising: '這種鳥的雛鳥還在養，等牠長大入會再孵', incsame: '同一種鳥的蛋已經在孵了', warmed: '剛翻過蛋，等一下再來', fedtoday: '雛鳥今天吃飽了，明天再餵', notgrown: '雛鳥還沒長大', grown: '牠已經長大了，可以面談入會', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
 
 /* ================= 狗狗廣場（像素場景，大家的狗狗在北陸散步） ================= */
 const YORKIE = {
