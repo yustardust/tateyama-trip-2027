@@ -18,7 +18,7 @@ const CROPS = {
   corn:    { name: '玉米', e: '🌽', h: 4, n: 8, p: 7, r: 0, buy: 1 },
   pumpkin: { name: '南瓜', e: '🎃', h: 6, n: 5, p: 14, r: 0, buy: 1 },
   melon:   { name: '西瓜', e: '🍉', h: 6, n: 4, p: 18, r: 0, buy: 1 },
-  cotton:  { name: '棉花', e: '☁️', h: 5, n: 6, p: 10, r: 0, buy: 1 },
+  cotton:  { name: '和棉', e: '☁️', h: 5, n: 6, p: 10, r: 0, buy: 1 },
   wheat:   { name: '小麥', e: '🍞', h: 4, n: 10, p: 5, r: 0, buy: 1 },
   cumin:   { name: '大豆', e: '🫘', h: 3, n: 8, p: 6, r: 0, buy: 1 },
   cardam2: { name: '毛豆', e: '🫛', h: 4, n: 8, p: 7, r: 0, buy: 1 },
@@ -51,7 +51,7 @@ const CROPS = {
   hibiscus: { name: '山茶花', e: '🌺', h: 3, n: 6, p: 8, r: 1, col: ['#FFC8D8', '#B0144A'] },
   clove:    { name: '飛驒山椒', e: '🌿', h: 5, n: 5, p: 15, r: 2, col: ['#F6E0D0', '#8A4A2E'] },
   bluelotus:{ name: '睡蓮', e: '💠', h: 5, n: 5, p: 15, r: 2, col: ['#D6E8FF', '#2E5EB8'] },
-  vanilla:  { name: '香草莢', e: '🎋', h: 5, n: 5, p: 15, r: 2, col: ['#FFF3D0', '#6A4A2A'] },
+  vanilla:  { name: '北見薄荷', e: '🌿', h: 5, n: 5, p: 15, r: 2, col: ['#FFF3D0', '#6A4A2A'] },
   snowlotus:{ name: '高山駒草', e: '🌸', h: 8, n: 4, p: 30, r: 3, col: ['#FFFFFF', '#7AA8D8'] },
   goldtip:  { name: '金澤金箔茶', e: '✨', h: 8, n: 4, p: 30, r: 3, col: ['#FFF6C0', '#C9921E'] },
   // 花園玫瑰：在操場花圃大便後長出來（g: 只能在花園採，不會掉落、不能種）
@@ -68,12 +68,12 @@ const CROPS = {
   duckegg:  { name: '鴨蛋', e: '🪺', h: 0, n: 0, p: 10, r: 0, an: 1 },
   goatmilk: { name: '羊奶', e: '🍼', h: 0, n: 0, p: 12, r: 0, an: 1 },
   milk:     { name: '牛奶', e: '🥛', h: 0, n: 0, p: 16, r: 0, an: 1 },
-  camelmilk:{ name: '駱駝奶', e: '🫙', h: 0, n: 0, p: 28, r: 0, an: 1 },
+  camelmilk:{ name: '高原鮮奶', e: '🫙', h: 0, n: 0, p: 28, r: 0, an: 1 },
   beef:     { name: '牛肉', e: '🥩', h: 0, n: 0, p: 24, r: 0, an: 1 },
   wool:     { name: '羊毛', e: '🧶', h: 0, n: 0, p: 16, r: 0, an: 1 },
   yuzu:     { name: '溫泉橘子', e: '🍊', h: 0, n: 0, p: 20, r: 0, an: 1 },
-  feather:  { name: '孔雀羽毛', e: '🪶', h: 0, n: 0, p: 30, r: 0, an: 1 },
-  mane:     { name: '獅子的金色鬃毛', e: '🦁', h: 0, n: 0, p: 45, r: 0, an: 1 },
+  feather:  { name: '綠雉的長尾羽', e: '🪶', h: 0, n: 0, p: 30, r: 0, an: 1 },
+  mane:     { name: '獅子舞的金色鬃毛', e: '🦁', h: 0, n: 0, p: 45, r: 0, an: 1 },
   rohu:     { name: '香魚', e: '🐟', h: 0, n: 0, p: 18, r: 0, fish: 1 },
   prawn:    { name: '河蝦', e: '🦐', h: 0, n: 0, p: 14, r: 0, fish: 1 },
   mahseer:  { name: '櫻鱒', e: '🐠', h: 0, n: 0, p: 60, r: 0, fish: 1 },
@@ -88,11 +88,11 @@ const CROPS = {
   cocoshell:{ name: '空的彈珠汽水瓶', e: '🍾', h: 0, n: 0, p: 3, r: 0, fish: 1, junk: 1 },
   tincan:   { name: '生鏽罐頭', e: '🥫', h: 0, n: 0, p: 2, r: 0, fish: 1, junk: 1 },
   oldcoin:  { name: '寬永通寶古錢', e: '🪙', h: 0, n: 0, p: 40, r: 0, fish: 1, junk: 1 },
-  honey:    { name: '懶熊的野蜂蜜', e: '🍯', h: 0, n: 0, p: 35, r: 0, an: 1 },
+  honey:    { name: '月之輪熊的野蜂蜜', e: '🍯', h: 0, n: 0, p: 35, r: 0, an: 1 },
   mushroom: { name: '刺蝟找到的森林蘑菇', e: '🍄', h: 0, n: 0, p: 32, r: 0, an: 1 },
   berry:    { name: '小貓熊帶回的野莓', e: '🫐', h: 0, n: 0, p: 30, r: 0, an: 1 },
   fig:      { name: '犀鳥帶回的野生無花果', e: '🟣', h: 0, n: 0, p: 34, r: 0, an: 1 },
-  catseed:  { name: '豹貓撿到的種子', e: '🌰', h: 0, n: 0, p: 0, r: 0, an: 1, hide: 1 },
+  catseed:  { name: '撿到的種子', e: '🌰', h: 0, n: 0, p: 0, r: 0, an: 1, hide: 1 },
 };
 // 牧場動物：cap 最多養幾隻、grow 小動物幾小時長大、every 餵食後幾小時可以收、prod 產品
 const ANIMALS = {
@@ -101,15 +101,12 @@ const ANIMALS = {
   capy:  { name: '水豚', e: '🦫', cap: 20, grow: 3, every: 5, prod: 'yuzu' , eat: ['melon', 'cucumber'], wild: 1 },
   sheep: { name: '綿羊', e: '🐑', cap: 20, grow: 3, every: 4, prod: 'wool', eat: ['carrot', 'tomato'] },
   goat:  { name: '山羊', e: '🐐', cap: 20, grow: 3, every: 4, prod: 'goatmilk' , eat: ['tea', 'carrot'] },
-  cow:   { name: '水牛', e: '🐃', cap: 20, grow: 4, every: 6, prod: 'beef', eat: ['rice', 'corn'] },
-  camel: { name: '駱駝', e: '🐪', cap: 20, grow: 6, every: 8, prod: 'camelmilk' , eat: ['eggplant', 'carrot'] },
-  peacock:{ name: '孔雀', e: '🦚', cap: 20, grow: 0, every: 6, prod: 'feather', eat: ['corn', 'rice'], wild: 1 },
-  lion:  { name: '獅子', e: '🦁', cap: 20, grow: 0, every: 8, prod: 'mane', eat: ['beef', 'egg'], wild: 1 },
-  cat:   { name: '鏽斑豹貓', e: '🐈', cap: 20, grow: 0, every: 6, prod: 'catseed', eat: ['duckegg', 'egg'], wild: 1 },
-  redpanda:{ name: '喜馬拉雅小貓熊', e: '🐾', cap: 20, grow: 0, every: 6, prod: 'berry', eat: ['melon', 'tomato'], wild: 1 }, // 大吉嶺、錫金山上的小貓熊：愛吃水果，會帶回山上的野莓
+  peacock:{ name: '綠雉', e: '🐓', cap: 20, grow: 0, every: 6, prod: 'feather', eat: ['corn', 'rice'], wild: 1 },
+  lion:  { name: '獅子', e: '🦁', cap: 20, grow: 0, every: 8, prod: 'mane', eat: ['egg', 'duckegg'], wild: 1 },
+  redpanda:{ name: '小貓熊', e: '🐾', cap: 20, grow: 0, every: 6, prod: 'berry', eat: ['melon', 'tomato'], wild: 1 }, // 大吉嶺、錫金山上的小貓熊：愛吃水果，會帶回山上的野莓
   hornbill:{ name: '大犀鳥', e: '🐦', cap: 20, grow: 0, every: 7, prod: 'fig', eat: ['mango', 'melon'], wild: 1 }, // 西高止山、東北雨林的大犀鳥：愛吃果子，會帶回野生無花果
   hedgehog:{ name: '刺蝟', e: '🦔', cap: 20, grow: 0, every: 6, prod: 'mushroom', eat: ['potato', 'pumpkin'], wild: 1 }, // 印度長耳刺蝟：晚上到處嗅來嗅去，會在樹林裡找到蘑菇帶回來
-  bear:  { name: '懶熊', e: '🐻', cap: 20, grow: 0, every: 7, prod: 'honey', eat: ['mango', 'pumpkin'], wild: 1 }, // 印度的懶熊：愛吃水果，會帶回野蜂蜜
+  bear:  { name: '月之輪熊', e: '🐻', cap: 20, grow: 0, every: 7, prod: 'honey', eat: ['mango', 'pumpkin'], wild: 1 }, // 印度的懶熊：愛吃水果，會帶回野蜂蜜
 };
 const RANCH0 = () => ({});
 /* ================= 礦坑恐龍工坊：挖化石、雇恐龍（照勞基法、最低工資法） ================= */
@@ -221,16 +218,16 @@ const RECIPES = {
   cardcoffee:R('紅豆拿鐵', '☕', 'drink', { coffee: 1, cardam2: 1 }),
   // 吃了會在廣場有特別效果的
   butternaan:R('奶油煎餅', '🍘', 'food', { wheat: 2, goatmilk: 1 }),
-  fishcurry:R('鹽烤香魚', '🐟', 'food', { rohu: 2, tomato: 1, chili: 1 }),
-  prawncoco:R('河蝦天婦羅', '🍤', 'food', { prawn: 2, coconut: 1 }),
+  fishcurry:R('鹽烤香魚', '🐟', 'food', { rohu: 2, turmeric: 1 }),
+  prawncoco:R('河蝦天婦羅', '🍤', 'food', { prawn: 2, wheat: 1 }),
   fishfry:  R('香魚炊飯', '🍱', 'food', { rohu: 1, rice: 2, turmeric: 1 }),
-  goldfish: R('櫻鱒壽司', '🍣', 'food', { mahseer: 1, onion: 1, cumin: 1 }),
-  catlacurry:R('鹽烤岩魚', '🐟', 'food', { catla: 1, onion: 1, tomato: 1, chili: 1 }),
-  karipolli:R('朴葉燒山女魚', '🍃', 'food', { karimeen: 1, banana: 1, coconut: 1 }),
-  catfishcurry:R('鯉魚味噌湯', '🥘', 'food', { catfish: 1, coconut: 1, chili: 1 }),
-  ilishbhapa:R('虹鱒鹽麴燒', '🐟', 'food', { hilsa: 1, turmeric: 1, chili: 1 }, 1),
+  goldfish: R('櫻鱒壽司', '🍣', 'food', { mahseer: 1, rice: 1, cardamom: 1 }),
+  catlacurry:R('鹽烤岩魚', '🐟', 'food', { catla: 2, turmeric: 1 }),
+  karipolli:R('朴葉燒山女魚', '🍃', 'food', { karimeen: 1, cumin: 1, onion: 1 }),
+  catfishcurry:R('鯉魚味噌湯', '🥘', 'food', { catfish: 1, cumin: 1, onion: 1 }),
+  ilishbhapa:R('虹鱒鹽麴燒', '🐟', 'food', { hilsa: 1, rice: 1, turmeric: 1 }, 1),
   honeynaan:R('蜂蜜煎餅', '🍘', 'food', { wheat: 2, honey: 1 }),
-  mushmasala:R('蘑菇味噌燒', '🍄', 'food', { mushroom: 1, onion: 1, tomato: 1 }),
+  mushmasala:R('蘑菇味噌燒', '🍄', 'food', { mushroom: 1, cumin: 1, onion: 1 }),
   mushrice: R('蘑菇炊飯', '🍚', 'food', { mushroom: 1, rice: 2, cumin: 1 }),
   berrylassi:R('野莓優格', '🥤', 'drink', { berry: 1, goatmilk: 1 }),
   berrynaan:R('野莓大福', '🍡', 'food', { berry: 1, wheat: 2 }),
@@ -242,11 +239,11 @@ const RECIPES = {
   kulcha:    R('洋蔥仙貝', '🍘', 'food', { wheat: 2, onion: 1, cumin: 1 }),
   peshwari:  R('栗子銀杏煎餅', '🍘', 'food', { wheat: 2, coconut: 1, cashew: 1 }),
   hellcurry: R('地獄辣七味拉麵', '🔥', 'food', { chili: 4, onion: 1, cumin: 1 }),
-  masalachai:R('抹茶拿鐵', '🍵', 'drink', { assam: 2, cardam2: 1 }),
-  partyball: R('祭典三色糰子', '🎉', 'food', { goatmilk: 1, sugarcane: 1, cardam2: 1 }),
+  masalachai:R('抹茶拿鐵', '🍵', 'drink', { tea: 2, goatmilk: 1 }),
+  partyball: R('祭典三色糰子', '🎉', 'food', { rice: 1, cardam2: 1, coffee: 1 }),
   puri:      R('炸膨膨麻糬', '🥯', 'food', { wheat: 2, potato: 1 }),
-  nimbusoda: R('彈珠汽水', '🥂', 'drink', { cumin: 1, sugarcane: 1, tomato: 1 }),
-  filtercof: R('咖啡牛奶', '🥛', 'drink', { coffee: 2, goatmilk: 1 }),
+  nimbusoda: R('彈珠汽水', '🥂', 'drink', { sugarcane: 1, cucumber: 1 }),
+  filtercof: R('紅豆牛奶', '🥛', 'drink', { coffee: 2, goatmilk: 1 }),
   // 精靈翅膀（更多）
   angelsam:  R('天使可樂餅', '🥟', 'food', { potato: 2, cumin: 1, wheat: 1 }),
   fairylassi:R('精靈毛豆優格', '🪽', 'drink', { goatmilk: 1, mango: 1, cardam2: 1 }),
@@ -259,7 +256,7 @@ const RECIPES = {
   jackcurry: R('辣味大西瓜冰', '🍧', 'food', { jackfruit: 1, onion: 1, chili: 1 }),
   clovetea:  R('山椒棒茶', '🍵', 'drink', { clove: 1, assam: 1 }),
   bluetea:   R('藍睡蓮花茶', '🫖', 'drink', { bluelotus: 1, darjtea: 1 }),
-  vanillaice:R('香草駱駝奶冰', '🍦', 'food', { vanilla: 1, camelmilk: 1 }),
+  vanillaice:R('薄荷羊奶冰', '🍦', 'food', { vanilla: 1, goatmilk: 1 }),
   snowtea:   R('駒草皇家奶茶', '🤍', 'drink', { snowlotus: 1, goatmilk: 1, cardam2: 1 }, 1),
   goldchai:  R('金箔皇家棒茶', '🏆', 'drink', { goldtip: 1, goatmilk: 1, sugarcane: 1 }, 1),
   chai:     R('日本綠茶', '🍵', 'drink', { tea: 3 }),
@@ -273,7 +270,7 @@ const RECIPES = {
   curry:    R('日式咖哩飯', '🍛', 'food', { rice: 2, onion: 1, chili: 1 }),
   pancake:  R('柿子鬆餅', '🥞', 'food', { banana: 1, rice: 1 }),
   biryani:  R('牛蒡炊飯', '🍚', 'food', { rice: 3, onion: 1, cinnamon: 1 }),
-  cashewc:  R('銀杏茶碗蒸', '🍲', 'food', { cashew: 2, onion: 1, chili: 1 }),
+  cashewc:  R('銀杏茶碗蒸', '🍲', 'food', { cashew: 2, egg: 1 }),
   gulab:    R('玫瑰大福', '🍡', 'food', { rose: 1, sugarcane: 2 }),
   datesweet:R('黑豆甘納豆', '🍬', 'food', { dates: 2, cashew: 1 }),
   fruit:    R('北陸水果盤', '🍉', 'food', { grape: 1, pineapple: 1, mango: 1 }),
@@ -288,23 +285,23 @@ const RECIPES = {
   melonjuice: R('西瓜汁', '🧉', 'drink', { melon: 1, sugarcane: 1 }),
   // 高級料理：吃了狗狗在操場會發出金色光芒 30 分鐘
   tulsitea: R('紫蘇蓮花玉露', '🧋', 'drink', { tulsi: 1, lotus: 1, darjeeling: 1 }, 1),
-  goldmilk: R('薑汁牛奶', '🍯', 'drink', { turmeric: 1, coconut: 1, cardamom: 1 }, 1),
+  goldmilk: R('薑汁牛奶', '🍯', 'drink', { turmeric: 1, goatmilk: 1, sugarcane: 1 }, 1),
   kheer:    R('核桃麻糬', '🍡', 'food', { saffron: 1, pista: 1, rice: 1 }, 1),
   maharaja: R('加賀百萬石御膳', '🍱', 'food', { blackrice: 1, cashew: 1, turmeric: 1, alphonso: 1 }, 1),
   lotuscake:R('蓮花玫瑰和菓子', '🌸', 'food', { lotus: 1, rose: 1, pista: 1 }, 1),
-  aloo:     R('馬鈴薯燉肉', '🥘', 'food', { potato: 2, onion: 1, chili: 1 }),
+  aloo:     R('馬鈴薯燉肉', '🥘', 'food', { potato: 2, onion: 1, carrot: 1 }),
   cornsoup: R('玉米濃湯', '🥣', 'food', { corn: 2, carrot: 1 }),
   salad:    R('和風沙拉', '🥗', 'food', { tomato: 1, cucumber: 1, onion: 1 }),
   pumpkinc: R('南瓜咖哩', '🍛', 'food', { pumpkin: 1, eggplant: 1, chili: 1 }),
   // 牧場料理
   milkchai: R('羊奶綠茶拿鐵', '🍵', 'drink', { goatmilk: 1, tea: 2 }),
   goatlassi:R('羊奶梨子優格', '🥤', 'drink', { goatmilk: 2, mango: 1 }),
-  eggcurry: R('玉子燒', '🍳', 'food', { egg: 3, onion: 1, chili: 1 }),
-  paneer:   R('番茄起司焗烤', '🧀', 'food', { goatmilk: 2, tomato: 1, chili: 1 }),
-  beefcurry:R('飛驒牛咖哩', '🍛', 'food', { beef: 1, onion: 1, chili: 1 }),
-  steak:    R('飛驒牛排', '🥩', 'food', { beef: 2, potato: 1 }),
-  duckcurry:R('鴨蛋茶碗蒸', '🥘', 'food', { duckegg: 2, coconut: 1 }),
-  camelice: R('駱駝奶柿子冰淇淋', '🍦', 'food', { camelmilk: 1, banana: 1 }),
+  eggcurry: R('玉子燒', '🍳', 'food', { egg: 3, cumin: 1 }),
+  paneer:   R('番茄起司焗烤', '🧀', 'food', { goatmilk: 2, tomato: 1, potato: 1 }),
+  beefcurry:R('溫泉蛋咖哩', '🍛', 'food', { egg: 1, onion: 1, chili: 1 }),
+  steak:    R('親子丼', '🍚', 'food', { egg: 2, rice: 1 }),
+  duckcurry:R('鴨蛋茶碗蒸', '🥘', 'food', { duckegg: 2, cumin: 1 }),
+  camelice: R('羊奶柿子冰淇淋', '🍦', 'food', { goatmilk: 1, banana: 1 }),
   yuzutea:  R('水豚橘子蜂蜜茶', '🍯', 'drink', { yuzu: 2, tea: 1 }),
   yuzulassi:R('橘子羊奶優格', '🧋', 'drink', { yuzu: 1, goatmilk: 1, sugarcane: 1 }),
   fairytea: R('精靈花草茶', '🧚', 'drink', { tea: 2, yuzu: 1, melon: 1 }),
@@ -325,8 +322,8 @@ const RECIPES = {
   dalbaati: R('烤飯糰', '🍙', 'food', { wheat: 2, cumin: 1 }),
   ghevar:   R('最中餅', '🥮', 'food', { wheat: 2, goatmilk: 1, cardam2: 1 }),
   kachori:  R('洋蔥煎餃', '🥟', 'food', { wheat: 1, onion: 2 }),
-  gatte:    R('麵疙瘩味噌湯', '🍲', 'food', { wheat: 1, tomato: 1, chili: 1 }),
-  rajchai:  R('駱駝奶焙茶', '🫖', 'drink', { tea: 2, camelmilk: 1 }),
+  gatte:    R('麵疙瘩味噌湯', '🍲', 'food', { wheat: 1, cumin: 1, carrot: 1 }),
+  rajchai:  R('羊奶焙茶', '🫖', 'drink', { tea: 2, goatmilk: 1 }),
   // 流動攤販才買得到的（不能合成）
   stsoda:  { name: '路邊彈珠汽水', e: '🫧', kind: 'drink', need: {}, lux: 0, v: 40, shop: 1 },
   stcane:  { name: '長長竹筒冰茶', e: '🥤', kind: 'drink', need: {}, lux: 0, v: 40, shop: 1 },
@@ -396,11 +393,9 @@ const SHOP = {
   a_duck:  { kind: 'animal', k: 'duck', cost: 90, name: '小鴨', e: '🦆', desc: '2 小時長大・每 3 小時下 1 顆鴨蛋' },
   a_goat:  { kind: 'animal', k: 'goat', cost: 180, name: '小山羊', e: '🐐', desc: '3 小時長大・每 4 小時擠 1 瓶羊奶' },
   a_sheep: { kind: 'animal', k: 'sheep', cost: 200, name: '小綿羊', e: '🐑', desc: '3 小時長大・每 4 小時剪 1 團羊毛' },
-  a_cow:   { kind: 'animal', k: 'cow', cost: 360, name: '小水牛', e: '🐃', desc: '4 小時長大・每 6 小時產 1 份牛肉' },
-  a_camel: { kind: 'animal', k: 'camel', cost: 540, name: '小駱駝', e: '🐪', desc: '6 小時長大・每 8 小時擠 1 罐駱駝奶' },
   compost: { kind: 'fert', k: 'compost', cost: 15, name: '有機堆肥', e: '🟤', desc: '剩下的成長時間減少 25%', pct: 0.25 },
-  spice:   { kind: 'fert', k: 'spice', cost: 40, name: '香料肥料', e: '🌶️', desc: '剩下的成長時間減少 50%', pct: 0.5 },
-  peafert: { kind: 'fert', k: 'peafert', cost: 120, name: '孔雀神肥', e: '🦚', desc: '立刻成熟，並補滿澆水', pct: 1 },
+  spice:   { kind: 'fert', k: 'spice', cost: 40, name: '米糠肥料', e: '🌾', desc: '剩下的成長時間減少 50%', pct: 0.5 },
+  peafert: { kind: 'fert', k: 'peafert', cost: 120, name: '綠雉神肥', e: '🪶', desc: '立刻成熟，並補滿澆水', pct: 1 },
 };
 Object.values(SHOP).forEach(s => { if (s.kind === 'mgift') s.cost += 150; }); // 瑪妮的裝備每樣再加 150
 // 裝扮：田地風景、田地擺設、牧場外圍植物、圍籬、屋舍（0 是免費，其他要用金幣買，價格會跟商店一起打折）
@@ -554,7 +549,7 @@ const guardSees = (slot, t, zone, inv) => { if (guardSee1(guardZone(slot, t), gu
 const statAdd = (inv, k, n = 1) => { inv.stat = inv.stat || {}; inv.stat[k] = (inv.stat[k] || 0) + n; };
 const strHash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // 野生動物（水豚、孔雀、獅子、鏽斑豹貓）：不定時跑來農場逛，餵牠喜歡吃的幾次，就有機會留下來
-const WILDK = ['capy', 'peacock', 'lion', 'cat', 'bear', 'hedgehog', 'redpanda', 'hornbill'], WILD_W = 50 * 60e3, WILD_STAY = 45 * 60e3, WILD_PCT = 0.6;
+const WILDK = ['capy', 'peacock', 'lion', 'bear', 'hedgehog', 'redpanda', 'hornbill'], WILD_W = 50 * 60e3, WILD_STAY = 45 * 60e3, WILD_PCT = 0.6;
 function wildTick(inv, now, slot) { let ch = false; if (inv.wild && now > inv.wild.until) { inv.wild = null; ch = true; }
   const w = Math.floor(now / WILD_W); if (inv.wildW === w) return ch; inv.wildW = w; ch = true; if (inv.wild) return ch;
   const h = strHash(slot + ':' + w); if (h % 100 >= 55) return ch;
