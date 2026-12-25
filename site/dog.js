@@ -32,6 +32,54 @@ function bhChick(k, sz) { const [b, bl, bk, ac] = CHICK_COL[k] || CHICK_COL.niwa
   <path d="M21 6l1 4M24 5v4M27 6l-1 4" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/>${extra}
   <circle cx="19.5" cy="17" r="2.2" fill="${eye}"/><circle cx="28.5" cy="17" r="2.2" fill="${eye}"/><circle cx="20.2" cy="16.2" r=".7" fill="#fff"/><circle cx="29.2" cy="16.2" r=".7" fill="#fff"/>
   <path d="M22 20.5l2 3 2-3z" fill="${bk}"/><ellipse cx="16" cy="21" rx="2" ry="1.2" fill="#F4A0A8" opacity=".6"/><ellipse cx="32" cy="21" rx="2" ry="1.2" fill="#F4A0A8" opacity=".6"/></svg>`; }
+// ---- 羽毛：每隻鳥三種（飛羽、尾羽、絨羽），長得像真的羽毛：羽軸、兩邊不對稱的羽片、羽枝的細紋、斑紋、羽尖、底部的絨毛 ----
+const BH_FT = { w: '飛羽', t: '尾羽', d: '絨羽' };
+const BH_FEA = {
+  niwatori: { w: { c: '#8A4A22', e: '#C8823A', sh: '#B86A2E', len: 20, wid: 4.42 }, t: { c: '#1E2A24', e: '#2E6A4A', sh: '#3E8A5A', len: 25, wid: 3.57, cur: .32 }, d: { c: '#F2E2C0', c2: '#D8C098' } },
+  tsubame: { w: { c: '#1E2440', e: '#3A4A8A', sh: '#4A5AA8', len: 19, wid: 3.06 }, t: { c: '#1E2440', e: '#3A4A8A', len: 26, wid: 2.21, spot: '#FFFFFF' }, d: { c: '#D8D4CC', c2: '#A8A49C' } },
+  sekirei: { w: { c: '#222222', e: '#F4F4F2', len: 17, wid: 3.74, outer: '#F4F4F2' }, t: { c: '#1E1E1E', e: '#F4F4F2', len: 19, wid: 2.89, outer: '#F8F8F6' }, d: { c: '#ECECE8', c2: '#B8B8B4' } },
+  kawagarasu: { w: { c: '#5A3E2E', e: '#7A5A44', len: 16, wid: 3.91 }, t: { c: '#4A3426', e: '#6A4A38', len: 15, wid: 3.57, tip: 'round' }, d: { c: '#8A7A70', c2: '#5A4A40' } },
+  kamome: { w: { c: '#C8CCD4', e: '#E4E8EE', len: 21, wid: 4.08, tipc: '#1E1E1E', tipspot: '#FFFFFF' }, t: { c: '#F6F6F4', e: '#FFFFFF', len: 17, wid: 3.91, tip: 'round' }, d: { c: '#FBFBF8', c2: '#C8CCD4' } },
+  kitsutsuki: { w: { c: '#1A1A1A', e: '#2A2A2A', len: 18, wid: 4.08, bars: '#F2F2F0', bstyle: 'spots' }, t: { c: '#1A1A1A', e: '#3A3A3A', len: 18, wid: 3.23, bars: '#F2F2F0', bstyle: 'outer', stiff: 1 }, d: { c: '#D8302A', c2: '#8A1A14' } },
+  tobi: { w: { c: '#6A4A30', e: '#8A6A48', len: 23, wid: 4.59, bars: '#3A2A1A', tipc: '#2A1E14' }, t: { c: '#7A5A3A', e: '#9A7A58', len: 21, wid: 4.25, bars: '#4A3424', tip: 'notch' }, d: { c: '#B8A48A', c2: '#7A6A52' } },
+  fukuro: { w: { c: '#B8A890', e: '#D8CCB4', len: 21, wid: 5.1, bars: '#6A5A48', mot: '#8A7A64', soft: 1, tip: 'round' }, t: { c: '#A89880', e: '#C8BCA4', len: 19, wid: 4.59, bars: '#5A4A3A', soft: 1, tip: 'round' }, d: { c: '#E8DCC8', c2: '#B8A890' } },
+  raicho: { w: { c: '#FAFAF6', e: '#FFFFFF', len: 18, wid: 4.25, rach: '#3A3A3A' }, t: { c: '#1E1E1E', e: '#3A3A3A', len: 16, wid: 3.74, tipc: '#FAFAF6', tip: 'round' }, d: { c: '#FFFFFF', c2: '#D8DCE0' } } };
+// 在畫布上畫一根羽毛：原點在羽毛中間，往上（-y）是羽尖
+function bhFeatherDraw(g, k, t, sc = 1) { const F = (BH_FEA[k] || BH_FEA.niwatori)[t]; if (!F) return; g.save(); g.scale(sc, sc);
+  let s = 7; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  if (t === 'd') { // 絨羽：短短的羽軸，從羽軸往上一層層長出軟軟彎彎的羽絨，整團蓬蓬的
+    g.strokeStyle = F.c2; g.lineWidth = .7; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(.3, 3, 0, -2); g.stroke();
+    for (let i = 0; i < 160; i++) { const y0 = 3.5 - R() * 6, a = -Math.PI / 2 + (R() - .5) * 3.2, L = 2.4 + R() * 4.4, ex = Math.cos(a) * L, ey = y0 + Math.sin(a) * L * .85, px = -Math.sin(a), py = Math.cos(a), cu = (R() - .5) * 4.2; g.strokeStyle = R() < .3 ? F.c2 : F.c; g.globalAlpha = .25 + R() * .4; g.lineWidth = .18 + R() * .3; g.beginPath(); g.moveTo(0, y0); g.bezierCurveTo(ex * .35 + px * cu, y0 + (ey - y0) * .35 + py * cu, ex * .75 - px * cu * .6, y0 + (ey - y0) * .75 - py * cu * .6 + .8, ex, ey + .6); g.stroke(); }
+    g.globalAlpha = .85; const gr = g.createRadialGradient(0, -1, 0, 0, -1, 4); gr.addColorStop(0, F.c); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, -1, 4, 0, 7); g.fill(); g.globalAlpha = 1; g.restore(); return; }
+  const L = F.len, W = F.wid, cur = F.cur || .1, top = -L / 2, bot = L / 2, quill = L * .18, vb = bot - quill; // vb：羽片的底
+  const cx = y => cur * L * Math.sin((bot - y) / L * Math.PI * .9) * .5; // 羽軸稍微彎
+  const prof = u => { const p = Math.pow(Math.sin(Math.min(1, u) * Math.PI * .5 + .02), .55); return F.tip === 'round' ? Math.pow(Math.sin(Math.min(1, u * 1.02) * Math.PI), .42) : u < .82 ? p : p * Math.pow((1 - u) / .18, .7); }; // u：0 底 → 1 尖
+  const wl = F.outer || t === 't' ? .48 : .34, wr = t === 't' ? .52 : .66, N = 40, Lp = [], Rp = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, y = vb + (top - vb) * u, w = W * prof(u) * (F.tip === 'notch' && u > .9 ? .8 : 1); Lp.push([cx(y) - w * wl, y]); Rp.push([cx(y) + w * wr, y]); }
+  const vane = () => { g.beginPath(); g.moveTo(cx(vb), vb); Lp.forEach(p => g.lineTo(p[0], p[1])); if (F.tip === 'notch') { g.lineTo(cx(top), top + 1.6); } for (let i = Rp.length - 1; i >= 0; i--) g.lineTo(Rp[i][0], Rp[i][1]); g.closePath(); };
+  // 底部的小絨毛
+  g.strokeStyle = F.e; g.globalAlpha = .35; g.lineWidth = .3; for (let i = 0; i < 10; i++) { const y = vb + R() * 2.4, d = i % 2 ? 1 : -1; g.beginPath(); g.moveTo(cx(y), y); g.quadraticCurveTo(cx(y) + d * (1.5 + R() * 2), y + 1, cx(y) + d * (2.5 + R() * 2), y - .5 - R() * 2); g.stroke(); } g.globalAlpha = 1;
+  vane(); const gr = g.createLinearGradient(-W, 0, W, 0); gr.addColorStop(0, F.e); gr.addColorStop(.45, F.c); gr.addColorStop(1, F.sh || F.c); g.fillStyle = gr; g.fill();
+  g.save(); vane(); g.clip();
+  if (F.outer) { g.fillStyle = F.outer; g.beginPath(); g.moveTo(cx(vb), vb); Lp.forEach(p => g.lineTo(p[0], p[1])); for (let i = N; i >= 0; i--) { const y = vb + (top - vb) * i / N; g.lineTo(cx(y) - .2, y); } g.fill(); }
+  if (F.bars) { g.fillStyle = F.bars; for (let y = vb - 2; y > top + 1; y -= F.bstyle === 'spots' ? 2.6 : 3) { if (F.bstyle === 'spots') { g.beginPath(); g.ellipse(cx(y) - W * .22, y, .6, .5, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx(y) + W * .36, y - 1, .8, .55, 0, 0, 7); g.fill(); } else if (F.bstyle === 'outer') { g.fillRect(cx(y) - W, y, W, .9); } else { g.globalAlpha = F.soft ? .55 : .85; g.beginPath(); g.moveTo(cx(y) - W, y + 1); g.quadraticCurveTo(cx(y), y - .4, cx(y) + W, y + 1); g.lineTo(cx(y) + W, y + 1.9); g.quadraticCurveTo(cx(y), y + .5, cx(y) - W, y + 1.9); g.fill(); g.globalAlpha = 1; } } }
+  if (F.mot) { g.fillStyle = F.mot; g.globalAlpha = .6; for (let i = 0; i < 26; i++) { const y = vb + (top - vb) * R(); g.beginPath(); g.ellipse(cx(y) + (R() - .5) * W, y, .5 + R() * .6, .3 + R() * .4, R(), 0, 7); g.fill(); } g.globalAlpha = 1; }
+  if (F.tipc) { const y0 = top + L * .22; g.fillStyle = F.tipc; g.fillRect(-W * 3, top - 2, W * 6, y0 - top + 2); if (F.tipspot) { g.fillStyle = F.tipspot; g.beginPath(); g.ellipse(cx(top + 2.4) + W * .12, top + 2.6, .7, .9, 0, 0, 7); g.fill(); } }
+  if (F.spot) { const y = top + L * .3; g.fillStyle = F.spot; g.beginPath(); g.ellipse(cx(y) + W * .14, y, W * .28, 1.4, 0, 0, 7); g.fill(); }
+  // 羽枝的細紋（斜斜的）
+  g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = .18; for (let y = vb; y > top; y -= .7) { g.beginPath(); g.moveTo(cx(y), y); g.lineTo(cx(y) - W, y + W * .55); g.moveTo(cx(y), y); g.lineTo(cx(y) + W, y + W * .55); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.14)'; for (let y = vb - .35; y > top; y -= 1.4) { g.beginPath(); g.moveTo(cx(y), y); g.lineTo(cx(y) + W, y + W * .55); g.stroke(); }
+  g.restore();
+  // 羽片上的裂口（真的羽毛常常有）
+  if (!F.stiff) { g.save(); g.globalCompositeOperation = 'destination-out'; [[.42, -1], [.66, 1]].forEach(([u, d]) => { const y = vb + (top - vb) * u, e = d < 0 ? Lp[Math.round(u * N)][0] : Rp[Math.round(u * N)][0]; g.beginPath(); g.moveTo(e - d * .2, y + 1.6); g.lineTo(cx(y) + d * W * .2, y + .2); g.lineTo(e, y + .6); g.fill(); }); g.restore(); }
+  // 外緣（柔軟的羽毛邊緣毛毛的）
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = .25; vane(); g.stroke(); if (F.soft) { g.strokeStyle = F.e; g.globalAlpha = .6; g.lineWidth = .3; Rp.concat(Lp).forEach((p, i) => { if (i % 2) return; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] + (p[0] > 0 ? .6 : -.6), p[1] + .6); g.stroke(); }); g.globalAlpha = 1; }
+  // 羽軸＋羽根管
+  g.strokeStyle = F.rach || (F.c === '#FAFAF6' || F.c === '#F6F6F4' ? '#B8B0A0' : cLt ? cLt(F.c, .45) : '#E8E0C8'); g.lineWidth = .7; g.beginPath(); g.moveTo(cx(bot), bot); for (let y = bot; y >= top + .6; y -= .5) g.lineTo(cx(y), y); g.stroke();
+  g.strokeStyle = '#F2E8D0'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(cx(bot), bot); g.lineTo(cx(vb), vb); g.stroke(); g.restore(); }
+const BH_FIMG = {}; function bhFeatherImg(k, t, px = 64) { const key = k + t + px; if (BH_FIMG[key]) return BH_FIMG[key]; const c = document.createElement('canvas'); c.width = c.height = px * 2; const g = c.getContext('2d'); g.translate(px, px); g.rotate(t === 'd' ? 0 : .55); bhFeatherDraw(g, k, t, px * 2 / (t === 'd' ? 20 : 27)); return (BH_FIMG[key] = c.toDataURL()); }
+const bhFIco = (k, t, px = 40, dim) => `<img class="bhfi${dim ? ' dim' : ''}" src="${bhFeatherImg(k, t)}" alt="${BH_FT[t]}" style="width:${px}px;height:${px}px">`;
+
 const bhImg = k => IMG['bd_' + k] || '';
 const bhSt = () => (TEAM.st && TEAM.st.inv && TEAM.st.inv.birds) || null;
 const bhHrs = ms => { const h = ms / 3600e3; return h >= 1 ? ` ${Math.ceil(h)} 小時` : ` ${Math.max(1, Math.ceil(ms / 60e3))} 分鐘`; };
@@ -91,6 +139,9 @@ function bhCss() { if (document.getElementById('bhcss')) return; const st = docu
 .bhslot .warm .bhegg { animation: bhwob 2.4s ease-in-out infinite; } @keyframes bhwob { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 .bhbar { width: 86%; height: 7px; border-radius: 4px; background: rgba(255,255,255,.55); overflow: hidden; } .bhbar i { display: block; height: 100%; background: #E8862A; }
 .bhfe { display: flex; gap: 2px; flex: 0 0 auto; }
+.bhfi { image-rendering: auto; } .bhfi.dim { filter: brightness(0) opacity(.16); }
+.bhfr { display: flex; gap: 4px; flex: 0 0 auto; } .bhfr span { display: flex; flex-direction: column; align-items: center; font-size: calc(11px * var(--fs, 1)); color: #7A6A58; line-height: 1.1; } .bhfr span.full { color: #2E6A2A; font-weight: 900; }
+.bhpopc .bhfbig { width: 150px; height: 150px; animation: bhfl 2.4s ease-in-out infinite; } @keyframes bhfl { 50% { transform: translateY(-6px) rotate(-6deg); } }
 .bhfe i { width: 8px; height: 14px; border-radius: 6px 6px 2px 2px; background: #E6DCCB; display: inline-block; } .bhfe i.on { background: #B8862A; }
 .bhpop { position: fixed; inset: 0; z-index: 9100; background: rgba(20,16,10,.6); display: flex; align-items: center; justify-content: center; }
 .bhpopc { width: min(86vw, 360px); background: #FBF5E8; border-radius: 22px; padding: 18px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
@@ -115,17 +166,17 @@ function bhCss() { if (document.getElementById('bhcss')) return; const st = docu
 .bhchk { display: flex; gap: 10px; align-items: center; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; }
 .bhchk .info { flex: 1; font-size: calc(13px * var(--fs, 1)); color: #4A3A2A; line-height: 1.5; } .bhchk .info b { font-size: calc(14.5px * var(--fs, 1)); color: #3A2A1A; }
 `; document.head.appendChild(st); }
-const bhTabs = B => { const left = Math.max(0, B.sd.free - B.sd.n), baby = Object.keys(B.ch).filter(k => B.ch[k].fed >= 3 || B.ch[k].fd !== B.day).length, nest = B.inc.filter(e => !e.wn).length + (B.inc.length < B.slots ? B.bag.length : 0);
-  return [['roll', '名冊', 0], ['hill', '找巢', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
+const bhTabs = B => { const left = B.lay.filter((p, i) => !B.sd.got[i]).length, baby = Object.keys(B.ch).filter(k => B.ch[k].fed >= 3 || B.ch[k].fd !== B.day).length, nest = B.inc.filter(e => !e.wn).length + (B.inc.length < B.slots ? B.bag.length : 0);
+  return [['roll', '名冊', 0], ['hill', '羽毛', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
 function bhHead(B) { const d = B.day.slice(5).replace('-', '/');
   return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${BH_WD[B.wd]}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div><div class="bhtabs">${bhTabs(B).map(([k, t, n]) => `<button class="${BH.tab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; }
 const bhBoss = txt => `<div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${txt}</p></div>`;
 const bhKnown = (k, B) => !!(B.own[k] || k === 'tsuru');
 function bhRoll(B) { const n = Object.keys(B.own).filter(k => k !== 'tsuru').length, offNow = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru' && !B.on.includes(k));
-  const boss = !n ? '歡迎來到飛羽派遣行會！鳥兒要自己找：到<b>後山</b>找巢、集羽毛換蛋，蛋放進<b>孵蛋籃</b>孵出來，再到<b>育雛</b>餵三天，長大了我來幫牠面談入會。'
+  const boss = !n ? '歡迎來到飛羽派遣行會！鳥兒要自己找：在農場撿<b>羽毛</b>，集滿了換一顆蛋，蛋放進<b>孵蛋籃</b>孵出來，再到<b>育雛</b>餵三天，長大了我來幫牠面談入會。'
     : `已經有 <b>${n}</b> 隻鳥入會，今天 <b>${B.on.length}</b> 隻上班${offNow.length ? `，${offNow.map(k => BIRD_INFO[k].nm + (B.wd === B.own[k].off[0] ? '（例假）' : '（休息日）')).join('、')}放假` : ''}。`;
   return bhBoss(boss) + `<div class="bhgrid">${BIRD_ORDER.map(k => { const D = B.def[k], o = B.own[k], [c, t] = k === 'tsuru' && !o ? ['', '經理（常駐）'] : bhStatus(k, B);
-    const sub = bhKnown(k, B) ? BIRD_INFO[k].job : `${BH_RARE[D.r][1]} 羽毛 ${B.f[k] || 0}/${D.need}`;
+    const sub = bhKnown(k, B) ? BIRD_INFO[k].job : `${BH_RARE[D.r][1]} 羽毛 ${bhFTot(B, k)}`;
     return `<button class="bhc${c === 'no' ? ' no' : c === 'rei' || c === 'xiu' ? ' off' : ''}" data-b="${k}"><img src="${bhImg(k)}" alt="">${o && k !== 'tsuru' ? `<span class="lv">Lv${o.lv}</span>` : ''}<b>${bhKnown(k, B) ? BIRD_INFO[k].nm : '？？？'}</b><i>${sub}</i><em class="${c}">${t}</em></button>`; }).join('')}</div>
   <div class="bhsec">📋 今天的工作報告</div><ul class="bhlist">${bhRepRows(B)}</ul>`; }
 function bhRepRows(B) { const R = B.rep || {}, rows = [], row = (k, txt) => rows.push(`<li><img src="${bhImg(k)}" alt="">${txt}</li>`);
@@ -137,14 +188,13 @@ function bhRepRows(B) { const R = B.rep || {}, rows = [], row = (k, txt) => rows
   if (R.owl) row('fukuro', `長尾林鴞趕跑了 <b>${R.owl}</b> 個小偷`);
   if (R.c) row('sekirei', `白鶺鴒多做了 <b>${R.c}</b> 份料理`);
   return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄～</li>'; }
-function bhHill(B) { const S = B.sd, left = Math.max(0, S.free - S.n), more = Math.max(0, S.max - Math.max(S.n, S.free)), night = B.hr >= 18 || B.hr < 6, done = Object.keys(S.got).length;
-  const cnt = [0, 0, 0]; bhSpots().forEach((p, i) => { if (!S.got[i]) cnt[p[0] < 200 ? 0 : p[0] < 400 ? 1 : 2]++; });
-  const tip = left ? `今天還能免費翻 <b>${left}</b> 次` : more ? `免費的翻完了，再翻一次 🪙${S.cost}（今天還能翻 ${more} 次）` : '今天找累了，明天再來吧';
-  return bhBoss(`鳥巢藏在你的農場裡！田地、牧場、河邊有閃閃發亮的小巢 ✨，點一下就能翻找，可能找到羽毛或鳥蛋。${tip}。`) + `<ul class="bhlist"><li>🌾<span class="sp">田地</span><b>${cnt[0]}</b>　個還沒翻</li><li>🐄<span class="sp">牧場</span><b>${cnt[1]}</b>　個還沒翻</li><li>⛰️<span class="sp">河邊</span><b>${cnt[2]}</b>　個還沒翻</li></ul>
-  <div class="bhbtns" style="margin-top:8px"><button class="tbtn" data-b="x">去農場找巢</button></div>
-  <p class="bhnote">今天已經翻了 ${done} 個。每種鳥的巢在不同的地方（雪地、岩縫、樹洞、草叢、屋簷、河邊石頭），巢的位置每天會換${night ? '。現在是晚上，樹洞和岩縫找得到長尾林鴞的巢！' : '；長尾林鴞晚上 6 點以後才找得到'}${B.trip ? '。旅行期間雷鳥特別多！' : ''}。</p>
-  <div class="bhsec">🪶 收集中的羽毛</div><ul class="bhlist">${BIRD_ORDER.filter(k => k !== 'tsuru').map(k => { const D = B.def[k], n = B.f[k] || 0; return `<li><img src="${bhImg(k)}" alt="" style="${B.own[k] ? '' : 'filter:brightness(0) opacity(.25)'}"><span class="sp">${B.own[k] ? BIRD_INFO[k].nm : '？？？'}<br><small style="color:#9A8A78">${BH_RARE[D.r][0]}・巢在${D.hab.map(h => BH_HAB[h][1]).join('、')}</small></span><span class="bhfe">${Array.from({ length: D.need }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('')}</ul>
-  <p class="bhnote">羽毛集滿就會自動變成一顆蛋。已經入會的鳥，再孵一顆牠的蛋可以升級（最高 Lv3）。</p>`; }
+const bhFTot = (B, k) => { const F = B.f[k] || {}, N = B.need[B.def[k].r]; return `${Math.min(F.w || 0, N.w) + Math.min(F.t || 0, N.t) + Math.min(F.d || 0, N.d)}/${N.w + N.t + N.d}`; };
+const bhFRow = (B, k) => { const F = B.f[k] || {}, N = B.need[B.def[k].r]; return `<span class="bhfr">${['w', 't', 'd'].map(t => `<span class="${(F[t] || 0) >= N[t] ? 'full' : ''}">${bhFIco(k, t, 34, !(F[t] > 0))}${BH_FT[t]} ${F[t] || 0}/${N[t]}</span>`).join('')}</span>`; };
+function bhHill(B) { const left = B.lay.filter((p, i) => !B.sd.got[i]).length, cnt = [0, 0, 0]; bhSpots().forEach((p, i) => { if (!B.sd.got[i]) cnt[p[0] < 200 ? 0 : p[0] < 400 ? 1 : 2]++; });
+  return bhBoss(`鳥兒會把羽毛掉在你的農場裡，每天 4 根，看到就點一下撿起來。每隻鳥有<b>飛羽、尾羽、絨羽</b>三種，三種都集滿，牠就會留一顆蛋給你。${left ? `今天還有 <b>${left}</b> 根沒撿` : '今天的羽毛都撿完了，明天再來看看'}。`) + `<ul class="bhlist"><li>🌾<span class="sp">田地</span><b>${cnt[0]}</b>　根</li><li>🐄<span class="sp">牧場</span><b>${cnt[1]}</b>　根</li><li>⛰️<span class="sp">河邊</span><b>${cnt[2]}</b>　根</li></ul>
+  ${left ? '<div class="bhbtns" style="margin-top:8px"><button class="tbtn" data-b="x">去農場撿羽毛</button></div>' : ''}
+  <div class="bhsec">🪶 羽毛收藏冊</div><ul class="bhlist">${BIRD_ORDER.filter(k => k !== 'tsuru').map(k => { const D = B.def[k]; return `<li><img src="${bhImg(k)}" alt="" style="${B.own[k] ? '' : 'filter:brightness(0) opacity(.25)'}"><span class="sp">${B.own[k] ? BIRD_INFO[k].nm : '？？？'}<br><small style="color:#9A8A78">${BH_RARE[D.r][0]}・常掉在${D.hab.map(h => BH_HAB[h][1]).join('、')}</small></span>${bhFRow(B, k)}</li>`; }).join('')}</ul>
+  <p class="bhnote">越稀有的鳥，要集的羽毛越多。已經入會的鳥，再孵一顆牠的蛋可以升級（最高 Lv3）。偶爾也會直接撿到一顆鳥蛋。</p>`; }
 function bhNest(B) { const slots = Array.from({ length: B.slots }, (_, j) => { const e = B.inc[j]; if (!e) return `<div class="bhslot empty">空的孵蛋籃<br><small>從下面把蛋放進來</small></div>`;
     const nm = bhKnown(e.k, B) ? BIRD_INFO[e.k].nm + '的蛋' : '神秘的蛋';
     return `<div class="bhslot"><div class="${e.warm ? 'warm' : ''}">${bhEgg(e.k, bhCrack(e.p), 70)}</div><b>${nm}${B.own[e.k] ? '（升級用）' : ''}</b><div class="bhbar"><i style="width:${Math.round(e.p * 100)}%"></i></div><small>${e.warm ? '保溫中 🔥' : '冷掉了，孵得比較慢'}・還要${bhHrs(e.warm ? e.left : e.left * 2)}</small><button class="bhmini" data-warm="${j}"${e.wn ? ' disabled' : ''}>${e.wn ? `${Math.ceil(e.wn / 60e3)} 分鐘後可以再翻` : '翻蛋保溫'}</button></div>`; }).join('');
@@ -159,7 +209,7 @@ function bhWeek(B) { const ks = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru'
   return bhBoss('一例一休：每隻鳥一週有一天例假、一天休息日，是牠面談時自己選的。') + `<table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${ks.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.own[k].off; return `<td class="${i === B.wd ? 't' : ''}">${i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'}</td>`; }).join('')}</tr>`).join('')}</table>
   <p class="bhnote">● 上班　例＝例假（不能加班）　休＝休息日（問過本人可以加班）</p>`; }
 function bhDetail(k, B) { const I = BIRD_INFO[k], D = B.def[k], o = B.own[k];
-  if (!bhKnown(k, B)) return `<div class="bhdet no"><img src="${bhImg(k)}" alt=""><h4>？？？</h4><div class="job">${BH_RARE[D.r][0]} ${BH_RARE[D.r][1]}</div><p class="eff">巢在：${D.hab.map(h => BH_HAB[h][1]).join('、')}${D.night ? '（晚上才找得到）' : ''}</p><p class="sch">羽毛 ${B.f[k] || 0}/${D.need}・孵化大約 ${D.dur} 小時</p><div class="bhbtns"><button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`;
+  if (!bhKnown(k, B)) return `<div class="bhdet no"><img src="${bhImg(k)}" alt=""><h4>？？？</h4><div class="job">${BH_RARE[D.r][0]} ${BH_RARE[D.r][1]}</div><p class="eff">羽毛常掉在：${D.hab.map(h => BH_HAB[h][1]).join('、')}</p><p class="sch">${bhFRow(B, k)}</p><p class="sch">孵化大約 ${D.dur} 小時</p><div class="bhbtns"><button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`;
   const [c, t] = k === 'tsuru' && !o ? ['', '經理'] : bhStatus(k, B), say = I.say[new Date().getHours() % I.say.length];
   const ot = c === 'xiu' ? `<button class="tbtn" data-ot="${k}">🙏 請牠今天加班</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
   return `<div class="bhdet"><img src="${bhImg(k)}" alt=""><h4>${I.nm}${o && k !== 'tsuru' ? ` Lv${o.lv}` : ''}</h4><div class="job">${I.job}・${t}</div><p class="say">「${say}」</p><p class="eff">${I.eff}</p>${I.lv ? `<p class="sch">${I.lv}</p>` : ''}${o && k !== 'tsuru' ? `<p class="sch">例假：星期${BH_WD[o.off[0]]}　休息日：星期${BH_WD[o.off[1]]}</p>` : ''}<div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`; }
@@ -200,29 +250,25 @@ function bhOpen() { const B = bhSt(); if (!B) { tToast('先認領身分才能進
     if (d.feed) return bhDo({ act: 'feed', k: d.feed }, r => `餵了${cInfo(r.used).name}，雛鳥吃得好開心（${r.fed}/3）`);
     if (d.sign) return bhSign(d.sign);
     if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
-// ---- 農場上的鳥巢：今天的 12 個地方散在田地、牧場、河邊（大畫布座標：田地 0–200、牧場 200–400、河邊 400–600） ----
+// ---- 農場上的羽毛：今天 4 根，散在田地、牧場、河邊的空地上（大畫布座標：田地 0–200、牧場 200–400、河邊 400–600） ----
 const BH_POOL = { // 都放在地上的空地：田地、牧場最下面那排草地，河邊的屋前空地、河岸石頭邊，不放在屋頂、建築上
   snow: [[424, 24], [362, 300], [60, 302]], rock: [[570, 184], [424, 192], [214, 300], [128, 300]], tree: [[580, 214], [556, 262], [352, 302], [192, 298]],
   grass: [[120, 50], [86, 300], [150, 302], [262, 302], [300, 302], [182, 50]], eave: [[428, 102], [557, 70], [469, 240], [490, 176]], river: [] };
 function bhSpots() { const B = bhSt(); if (!B) return []; if (!BH_POOL.river.length) { [150, 250, 272].forEach(y => BH_POOL.river.push([400 + RV_C(y) - RV_W(y) - 6, y])); BH_POOL.river.push([400 + RV_C(126) + RV_W(126) + 6, 126]); }
-  let h = 0; for (const c of B.day) h = (h * 31 + c.charCodeAt(0)) % 9973; const seen = {}; return B.lay.map(hb => { const P = BH_POOL[hb], n = seen[hb] = (seen[hb] || 0) + 1; return P[(h + n - 1) % P.length].concat(hb); }); }
-function bhSpotsDraw(g, ts) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return; const S = SC.S, K = 1.45;
-  bhSpots().forEach(([x, y, hb], i) => { if (B.sd.got[i]) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(x * S, y * S); g.scale(K * S, K * S);
-    const E = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); }, R = (x0, y0, w, h, c) => { g.fillStyle = c; g.fillRect(x0, y0, w, h); }, bob = Math.sin(ts / 500 + i) * .4;
-    if (hb === 'snow') { E(0, 1.2, 6, 2.4, '#F4F8FC'); E(-1, .6, 4, 1.4, '#FFFFFF'); } else if (hb === 'rock') { E(1, 1.6, 4.6, 1.4, 'rgba(40,40,30,.25)'); E(2.4, -.4, 3.4, 2.8, '#9A968C'); E(1.6, -1.2, 1.8, 1.2, '#BAB6AA'); }
-    else if (hb === 'eave') { R(-4.6, .6, 9.2, .8, 'rgba(120,90,40,.25)'); for (let k = 0; k < 6; k++) R(-4 + k * 1.5, -.2 - (k % 2) * .4, .5, 1.6, '#C8A868'); } else if (hb === 'grass') for (let k = -3; k <= 3; k++) R(k * 1.4, -2.6 + Math.abs(k) * .3, .6, 3, k % 2 ? '#5E9A3E' : '#7AB84E'); else if (hb === 'river') E(2.4, .6, 3, 1.6, '#A8A498');
-    else if (hb === 'tree') { E(-.2, 1.8, 5, 1.4, 'rgba(40,30,10,.25)'); R(-4, -4.2, 8, 5.4, '#7A5230'); R(-4, -4.2, 1.4, 5.4, '#9A6E44'); E(0, -4.2, 4, 1.5, '#C89A62'); E(0, -4.2, 2.6, .9, '#A87A4A'); }
-    E(0, 1, 3.4, 1, 'rgba(40,30,10,.25)'); E(0, 0, 3.2, 1.8, '#8A5A2A'); E(0, -.4, 2.4, 1.1, '#5A3416'); for (let k = 0; k < 5; k++) R(-3 + k * 1.4, -.6 + (k % 2) * .5, 1, .35, '#C8945A'); // 小巢
-    const tw = (Math.sin(ts / 260 + i * 1.7) + 1) / 2, sx = 2.6, sy = -4.4 + bob, r = 1 + tw * .8; g.globalAlpha = .5 + .5 * tw; g.fillStyle = '#FFF3A0';
+  let h = 0; for (const c of B.day) h = (h * 31 + c.charCodeAt(0)) % 9973; const seen = {}; return B.lay.map(sp => { const hb = sp.h, P = BH_POOL[hb], n = seen[hb] = (seen[hb] || 0) + 1; return P[(h + n - 1) % P.length].concat(hb, sp.k, sp.t); }); }
+function bhSpotsDraw(g, ts) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return; const S = SC.S;
+  bhSpots().forEach(([x, y, hb, k, t], i) => { if (B.sd.got[i]) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(x * S, y * S); g.scale(S, S);
+    g.fillStyle = 'rgba(40,40,20,.22)'; g.beginPath(); g.ellipse(.6, 1, 5.6, 1.4, 0, 0, 7); g.fill();
+    if (t === 'e') { g.fillStyle = '#8A5A2A'; g.beginPath(); g.ellipse(0, 0, 4.4, 2.2, 0, 0, 7); g.fill(); g.fillStyle = '#5A3416'; g.beginPath(); g.ellipse(0, -.5, 3.2, 1.3, 0, 0, 7); g.fill(); for (let q = 0; q < 6; q++) { g.fillStyle = '#C8945A'; g.fillRect(-3.6 + q * 1.3, -.4 + (q % 2) * .6, 1, .4); } g.fillStyle = '#F6EEDC'; g.beginPath(); g.ellipse(0, -1.8, 1.6, 2, 0, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(-.5, -2.4, .5, .6, 0, 0, 7); g.fill(); }
+    else { g.save(); g.translate(0, -1.2 + Math.sin(ts / 700 + i) * .3); g.rotate(t === 'd' ? 0 : -1.1 + Math.sin(ts / 900 + i) * .06); bhFeatherDraw(g, k, t, t === 'd' ? .55 : .45); g.restore(); }
+    const tw = (Math.sin(ts / 260 + i * 1.7) + 1) / 2, sx = 4.6, sy = -5.4, r = 1 + tw * .8; g.globalAlpha = .45 + .55 * tw; g.fillStyle = '#FFF3A0';
     g.beginPath(); g.moveTo(sx, sy - r * 1.6); g.lineTo(sx + r * .4, sy - r * .4); g.lineTo(sx + r * 1.6, sy); g.lineTo(sx + r * .4, sy + r * .4); g.lineTo(sx, sy + r * 1.6); g.lineTo(sx - r * .4, sy + r * .4); g.lineTo(sx - r * 1.6, sy); g.lineTo(sx - r * .4, sy - r * .4); g.fill(); g.restore(); }); }
-function bhSpotHit(x, y) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return -1; let best = -1, bd = 9; bhSpots().forEach(([sx, sy], i) => { if (B.sd.got[i]) return; const d = Math.hypot(x - sx, y - (sy - 1)); if (d < bd) { bd = d; best = i; } }); return best; }
-async function bhFind(i) { if (BH.busy) return; const B = bhSt(), S = B.sd; if (S.n >= S.max) return tToast('今天找累了，明天再來吧'); sfx('tap'); BH.busy = true; let r; try { r = await api('bh', { act: 'find', i }); await teamLoad(); } catch (err) { BH.busy = false; return tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } BH.busy = false;
-  const known = r.k && bhKnown(r.k, bhSt()), nm = known ? BIRD_INFO[r.k].nm : '神秘的鳥', at = `在${BH_HAB[r.hab][1]}的小巢裡`, left = Math.max(0, S.free - S.n - 1);
-  const tail = r.pay ? `（花了 ${r.pay} 金幣）` : left ? `（今天還能免費翻 ${left} 次）` : '（免費的翻完了）';
-  if (r.res === 'none') tToast(`${at}什麼都沒有……${tail}`);
-  else if (r.res === 'egg') { bhCss(); bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>找到一顆蛋！</h4><p>${at}發現了${known ? nm + '的蛋' : '一顆神秘的蛋'}，到飛羽派遣行會的「孵蛋籃」孵孵看吧！</p>`, '收下'); }
-  else if (r.auto) { bhCss(); bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>羽毛集滿了！</h4><p>${nm}的羽毛湊齊了，牠在巢裡留了一顆蛋給你。到行會的「孵蛋籃」孵孵看吧！</p>`, '收下'); }
-  else tToast(`🪶 ${at}找到${nm}的羽毛（${r.f}/${r.need}）${tail}`); }
+function bhSpotHit(x, y) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return -1; let best = -1, bd = 8; bhSpots().forEach(([sx, sy], i) => { if (B.sd.got[i]) return; const d = Math.hypot(x - sx, y - (sy - 1)); if (d < bd) { bd = d; best = i; } }); return best; }
+async function bhFind(i) { if (BH.busy) return; const B0 = bhSt(); if (!B0 || B0.sd.got[i]) return; sfx('tap'); BH.busy = true; let r; try { r = await api('bh', { act: 'find', i }); await teamLoad(); } catch (err) { BH.busy = false; return tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } BH.busy = false;
+  const B = bhSt(), known = bhKnown(r.k, B), nm = known ? BIRD_INFO[r.k].nm : '神秘的鳥', left = B.lay.filter((p, j) => !B.sd.got[j]).length, tail = left ? `今天還有 ${left} 根羽毛掉在農場裡。` : '今天的羽毛都撿完了。';
+  bhCss(); if (r.res === 'egg') return bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>撿到一顆蛋！</h4><p>在${BH_HAB[r.hab][1]}旁邊發現了${known ? nm + '的蛋' : '一顆神秘的蛋'}，到飛羽派遣行會的「孵蛋籃」孵孵看吧！${tail}</p>`, '收下');
+  if (r.auto) return bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>羽毛集滿了！</h4><p>${nm}的飛羽、尾羽、絨羽都湊齊了，牠留了一顆蛋給你。到行會的「孵蛋籃」孵孵看吧！</p>`, '收下');
+  const F = r.f, N = r.need; bhPop(`<img class="bhfbig" src="${bhFeatherImg(r.k, r.t, 75)}" alt=""><h4>撿到${nm}的${BH_FT[r.t]}</h4><p>${['w', 't', 'd'].map(t => `${BH_FT[t]} ${F[t]}/${N[t]}`).join('・')}<br>${tail}</p>`, '收下'); }
 // 神宮神雞：入會、上班的日子，田裡熟了、動物餓了會提醒（同樣的狀況半小時內只叫一次）
 function bhRooster() { try { const B = bhSt(), me = mine(); if (!B || !me || !B.on.includes('niwatori')) return; const now = srvNow();
   const ripe = (me.plots || []).filter(p => p && p.c && p.e && now >= p.e).length, R = me.ranch || {}, hungry = Object.keys(R).filter(k => R[k] && R[k].n > 0 && !R[k].f).length;
@@ -2384,9 +2430,19 @@ function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img 
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
   o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
+  if (o.pose === 'pair_wand') catWand(g, X - w / 2, Y - h, w / cv.width, t); // 逗貓棒：程式畫的，會甩來甩去
   const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 3.1); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
     g.fillStyle = '#4A3A2E'; g.textBaseline = 'middle'; g.fillText(sy.text, bx + S * 1.5, by + (fs + S * 2) / 2); g.restore(); } }
+// 逗貓棒：棒子從右上角伸進來，前端綁一條線吊著一束彩色羽毛，一直甩來甩去、偶爾抖一下，兩隻貓伸手去撲
+function catWand(g, ox, oy, k, t) { const P = (x, y) => [ox + x * k, oy + y * k], sw = Math.sin(t * 2.1), fl = Math.max(0, Math.sin(t * .9)) ** 8, jig = Math.sin(t * 17) * fl;
+  const hx = 96, hy = -6, tx = 64 + sw * 7 + jig * 2, ty = 2 + Math.cos(t * 2.1) * 2.4, fx = 38 + sw * 9 + jig * 3, fy = 16 + Math.abs(Math.cos(t * 2.1)) * 3 - fl * 3;
+  g.save(); g.lineCap = 'round';
+  let [a, b] = P(hx, hy), [c, d] = P(tx, ty); g.strokeStyle = '#6A4428'; g.lineWidth = Math.max(1.5, k * 1.7); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.strokeStyle = '#B88A5A'; g.lineWidth = Math.max(.8, k * .7); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke();
+  const [e, f] = P(fx, fy), mx = (c + e) / 2 + sw * 3 * k, my = Math.max(d, f) + 3 * k; g.strokeStyle = 'rgba(250,250,240,.85)'; g.lineWidth = Math.max(.6, k * .35); g.beginPath(); g.moveTo(c, d); g.quadraticCurveTo(mx, my, e, f); g.stroke();
+  g.translate(e, f); g.rotate(sw * .5 + jig * .4); const cols = [['#F2A23A', '#FFD27A'], ['#4A8AD8', '#8AC0F2'], ['#E85A8A', '#F8A0C0'], ['#5EAA4E', '#9AD878'], ['#F2D040', '#FFF0A0']];
+  cols.forEach(([c1, c2], i) => { const an = -1.1 + i * .55 + Math.sin(t * 6 + i) * .12, L = (9.5 + (i % 2) * 2.5) * k; g.save(); g.rotate(an); g.fillStyle = c1; g.beginPath(); g.ellipse(L * .55, 0, L * .55, L * .16, 0, 0, 7); g.fill(); g.fillStyle = c2; g.beginPath(); g.ellipse(L * .5, -L * .05, L * .4, L * .07, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = Math.max(.4, k * .15); g.beginPath(); g.moveTo(0, 0); g.lineTo(L, 0); g.stroke(); g.restore(); });
+  g.fillStyle = '#C8302A'; g.beginPath(); g.arc(0, 0, 1.2 * k, 0, 7); g.fill(); g.restore(); }
 const CATSAY = {};
 function catHit(wx, wy) { for (let j = CATN.length - 1; j >= 0; j--) { const o = CATN[j], b = o.box; if (b && wx >= b[0] - 1 && wx <= b[2] + 1 && wy >= b[1] && wy <= b[3] + 2) return o; } return null; }
 function catTap(o) { const L = o.pair ? CAT_LINES.pair : CAT_LINES[o.catk], sleepy = o.pose === 'sleep' || o.pose === 'pair_nap';
@@ -2827,7 +2883,8 @@ function cowsDraw(g, dt) { const now = Date.now(), win = Math.floor(now / 600e3)
     if (!active && c.x < -25) return;
     if (!c.init) { c.init = 1; if (active && t > 10) { c.x = c.tx - 6; c.y = c.ty; } } // 打開頁面時神牛已經在散步：直接放在場上
     const dx = c.tx - c.x, dy = c.ty - c.y, dist = Math.hypot(dx, dy), v = active ? 5 : 9; c.moving = dist > .5;
-    if (c.moving) { const st = Math.min(dist, v * Math.max(0, Math.min(.2, dt || 0))); const [nx, ny] = ftnStep(c.x, c.y, c.tx, c.ty, st, 1.25, c), mx = nx - c.x; c.x = nx; c.y = ny; c.ph += st * .35; if (Math.abs(dx) > .5 && Math.abs(mx) > .01) c.dir = mx > 0 ? 1 : -1; }
+    if (c.moving && active) { if (!c.prog || dist < c.prog.d - 1.5 || c.prog.tx !== c.tx) c.prog = { t: now, d: dist, tx: c.tx }; else if (now - c.prog.t > 3000) { let sp, n = 0; do { sp = COW_SPOTS[Math.floor(Math.random() * COW_SPOTS.length)]; n++; } while (n < 8 && (ftnIn(sp[0], sp[1], 1.25) || Math.hypot(sp[0] - c.x, sp[1] - c.y) < 20)); c.tx = sp[0]; c.ty = sp[1]; c.orb = null; c.prog = { t: now, d: Math.hypot(c.tx - c.x, c.ty - c.y), tx: c.tx }; } }
+    if (c.moving) { const st = Math.min(dist, v * Math.max(0, Math.min(.2, dt || 0))); const [nx, ny] = ftnStep(c.x, c.y, c.tx, c.ty, st, 1.05, c), mx = nx - c.x; c.x = nx; c.y = ny; c.ph += st * .35; if (Math.abs(dx) > .5 && Math.abs(mx) > .01) c.dir = mx > 0 ? 1 : -1; }
     const fr = c.moving ? (Math.abs(Math.floor(c.ph)) % 2) : (Math.floor(now / 2500 + i) % 3 === 0 ? 0 : 2), im = SC.ph === 'night' ? nightCv(spr[fr]) : spr[fr], w = 23, h = 18;
     g.save(); g.translate(Math.round(c.x * S), 0); g.scale(c.dir, 1); g.drawImage(im, Math.round(-w / 2 * S), Math.round((c.y - h + 1) * S), w * S, h * S); g.restore(); }); }
 function marnieTick(d) {
@@ -6186,6 +6243,7 @@ function ftnStep(x, y, tx, ty, st, k = 1, m) {
   let o, dir;
   if (m && m.orb) { o = m.orb.o; dir = m.orb.dir; }
   else { const nx = x + dx / d * Math.min(st, d), ny = y + dy / d * Math.min(st, d); o = obsts().find(o => obIn(o, nx, ny, k)); if (!o) return [nx, ny];
+    { let gx = (x - o.x) / (o.rx * o.rx), gy = (y - o.y) / (o.ry * o.ry); const gl = Math.hypot(gx, gy) || 1; gx /= gl; gy /= gl; if ((dx * gx + dy * gy) / d > -.4) { const ux = (nx - o.x) / (o.rx * k), uy = (ny - o.y) / (o.ry * k), ul = Math.hypot(ux, uy) || 1, sx = o.x + ux / ul * o.rx * k * 1.06, sy = o.y + uy / ul * o.ry * k * 1.06; if (inField(sx, sy) && !obsts().some(q => q !== o && obIn(q, sx, sy, k))) { if (m) m.orb = null; return [sx, sy]; } } }
     // 決定繞的方向：往目標比較近的那一邊；山車左邊不能過
     const a = Math.atan2((y - o.y) / o.ry, (x - o.x) / o.rx), at = Math.atan2((ty - o.y) / o.ry, (tx - o.x) / o.rx);
     let da = at - a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;

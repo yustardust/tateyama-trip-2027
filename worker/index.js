@@ -124,6 +124,8 @@ const BIRD_DEF = {
   tsuru: { r: 4, need: 99, hab: [], dur: 36, food: ['rice', 'prawn'] },
 };
 const BH_HABS = ['snow', 'rock', 'rock', 'tree', 'tree', 'grass', 'grass', 'grass', 'eave', 'eave', 'river', 'river'];
+// 羽毛：每隻鳥有三種（w 飛羽、t 尾羽、d 絨羽），三種都集滿才會變成一顆蛋；每天農場上只會掉 4 根，撿到就是你的（不用花錢）
+const BH_SPOTS = 4, BH_NEED = { 1: { w: 3, t: 2, d: 2 }, 2: { w: 4, t: 3, d: 3 }, 3: { w: 5, t: 4, d: 4 } }, BH_EGGP = { 1: .05, 2: .03, 3: .02 };
 const BH_FREE = 3, BH_COST = 30, BH_EXTRA = 10, BH_SLOTS = 2, BH_WARM = 4 * 3600e3, BH_WARM_GAP = 3600e3, BH_FEED = 3;
 const BH_EGG = { 1: .12, 2: .08, 3: .04 }, BH_SELL = { 1: 40, 2: 80, 3: 200, 4: 300 }, BH_RW = { 1: 3, 2: 2, 3: 1 };
 const twWd = now => new Date(now + 8 * 3600e3).getUTCDay();
@@ -131,8 +133,10 @@ const twHr = now => new Date(now + 8 * 3600e3).getUTCHours();
 const twNight = now => { const h = twHr(now); return h >= 22 || h < 6; };
 const bhTrip = now => { const d = twDay(now); return d >= '2027-04-21' && d <= '2027-04-25'; };
 const bhSeed = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
-const bhLayout = (day, slot) => { const r = bhSeed(day + slot), a = BH_HABS.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const bhNorm = o => { o = o && typeof o === 'object' ? o : {}; return { f: o.f || {}, bag: Array.isArray(o.bag) ? o.bag : [], inc: Array.isArray(o.inc) ? o.inc : [], ch: o.ch || {}, own: o.own || {}, sd: o.sd || { d: '', n: 0, got: {} }, news: Array.isArray(o.news) ? o.news : [], gift: o.gift || 0, te: o.te || 0, qd: o.qd || '' }; };
+const bhLayout = (day, slot) => { const r = bhSeed(day + slot + 'f'), ks = Object.keys(BIRD_DEF).filter(k => k !== 'tsuru'), trip = day >= '2027-04-21' && day <= '2027-04-25', wt = k => BH_RW[BIRD_DEF[k].r] * (k === 'raicho' && trip ? 2 : 1), tot = ks.reduce((t, k) => t + wt(k), 0), out = [];
+  for (let i = 0; i < BH_SPOTS; i++) { let x = r() * tot; const k = ks.find(q => (x -= wt(q)) < 0) || ks[0], D = BIRD_DEF[k], h = D.hab[Math.floor(r() * D.hab.length)], y = r(); out.push({ h, k, t: y < BH_EGGP[D.r] ? 'e' : y < .45 ? 'w' : y < .73 ? 't' : 'd' }); } return out; };
+const bhF = v => typeof v === 'number' ? { w: v, t: 0, d: 0 } : { w: (v && v.w) || 0, t: (v && v.t) || 0, d: (v && v.d) || 0 };
+const bhNorm = o => { o = o && typeof o === 'object' ? o : {}; const f = {}; Object.keys(o.f || {}).forEach(k => { f[k] = bhF(o.f[k]); }); return { f, bag: Array.isArray(o.bag) ? o.bag : [], inc: Array.isArray(o.inc) ? o.inc : [], ch: o.ch || {}, own: o.own || {}, sd: o.sd || { d: '', n: 0, got: {} }, news: Array.isArray(o.news) ? o.news : [], gift: o.gift || 0, te: o.te || 0, qd: o.qd || '' }; };
 const bhLv = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; return B ? B.lv || 1 : 0; };
 // 這隻鳥現在有沒有在上班：入會了、不是例假、休息日要有請牠加班
 const birdOn = (inv, k, now) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || k === 'tsuru') return false; const w = twWd(now); if (w === B.off[0]) return false; if (w === B.off[1]) return !!(inv.bot && inv.bot.d === twDay(now) && (inv.bot.k || []).includes(k)); return true; };
@@ -156,7 +160,7 @@ function bhTick(inv, now) { const H = inv.bh = bhNorm(inv.bh); let ch = false;
 const birdView = (inv, now, slot) => { const H = bhNorm(inv.bh), d = twDay(now), sd = H.sd.d === d ? H.sd : { d, n: 0, got: {} };
   return { wd: twWd(now), day: d, hr: twHr(now), on: Object.keys(BIRD_DEF).filter(k => birdOn(inv, k, now)), ot: inv.bot && inv.bot.d === d ? inv.bot.k || [] : [], rep: inv.brep && inv.brep.d === d ? inv.brep : null,
     f: H.f, bag: H.bag, inc: H.inc.map(e => ({ k: e.k, p: Math.min(1, e.p / (BIRD_DEF[e.k].dur * 3600e3)), warm: now < (e.lw || 0) + BH_WARM, wn: Math.max(0, (e.lw || 0) + BH_WARM_GAP - now), left: Math.max(0, BIRD_DEF[e.k].dur * 3600e3 - e.p) })),
-    ch: H.ch, own: H.own, news: H.news, sd: { n: sd.n, got: sd.got, free: BH_FREE, cost: BH_COST, max: BH_FREE + BH_EXTRA }, lay: bhLayout(d, slot || ''), def: BIRD_DEF, slots: BH_SLOTS, sell: BH_SELL, trip: bhTrip(now) }; };
+    ch: H.ch, own: H.own, news: H.news, sd: { got: sd.got }, lay: bhLayout(d, slot || ''), need: BH_NEED, def: BIRD_DEF, slots: BH_SLOTS, sell: BH_SELL, trip: bhTrip(now) }; };
 function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => birdOn(inv, k, now), lv = k => bhLv(inv, k); let ch = bhTick(inv, now), coins = 0; const was = JSON.stringify(R0);
   if (inv.bhCoin) { coins += inv.bhCoin; inv.bhCoin = 0; ch = true; }
   if (on('raicho')) plots.forEach((p, i) => { if (p && p.c && now >= plotEnd(p) && !plotDead(p, now)) { const n = (p.left || 0) + (p.bonus || 0) + (lv('raicho') - 1); add(inv.items, p.c, n); R0.h += n; plots[i] = { till: 0 }; ch = true; } });
@@ -966,16 +970,12 @@ async function onRequest(ctx) {
       if (w === B.off[0]) return bad('reiday', 409); if (w !== B.off[1]) return bad('working', 409); if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
     if (path === 'bh' && req.method === 'POST') { // 飛羽派遣行會：找巢、孵蛋、翻蛋、賣蛋、餵雛鳥、入會
       const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = body.act, d = twDay(now);
-      if (act === 'find') { const i = Math.floor(+body.i); if (!(i >= 0 && i < 12)) return bad('spot'); if (H.sd.d !== d) H.sd = { d, n: 0, got: {} };
-        if (H.sd.got[i]) return bad('searched', 409); if (H.sd.n >= BH_FREE + BH_EXTRA) return bad('tired', 409);
-        const pay = H.sd.n >= BH_FREE ? BH_COST : 0; if (pay && (u.coins || 0) < pay) return bad('nocoin', 409);
-        const hab = bhLayout(d, u.slot)[i], night = twHr(now) >= 18 || twHr(now) < 6, cand = Object.keys(BIRD_DEF).filter(k => BIRD_DEF[k].hab.includes(hab) && (!BIRD_DEF[k].night || night));
-        let res = 'none', k = '', auto = false; const roll = Math.random();
-        if (cand.length && roll >= .3) { const tot = cand.reduce((t, x) => t + BH_RW[BIRD_DEF[x].r] * (x === 'raicho' && bhTrip(now) ? 2 : 1), 0); let r = Math.random() * tot; k = cand.find(x => (r -= BH_RW[BIRD_DEF[x].r] * (x === 'raicho' && bhTrip(now) ? 2 : 1)) < 0) || cand[0];
-          const ec = BH_EGG[BIRD_DEF[k].r] * (k === 'raicho' && bhTrip(now) ? 2 : 1); if (Math.random() < ec) { res = 'egg'; H.bag.push(k); } else { res = 'feather'; H.f[k] = (H.f[k] || 0) + 1; if (H.f[k] >= BIRD_DEF[k].need) { H.f[k] -= BIRD_DEF[k].need; H.bag.push(k); auto = true; } } }
-        H.sd.n++; H.sd.got[i] = res === 'none' ? '-' : (res === 'egg' ? 'E' : 'F') + k;
-        await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), pay, u.slot).run();
-        return json({ ok: true, res, k, hab, auto, f: k ? H.f[k] || 0 : 0, need: k ? BIRD_DEF[k].need : 0, pay }); }
+      if (act === 'find') { const i = Math.floor(+body.i); if (!(i >= 0 && i < BH_SPOTS)) return bad('spot'); if (H.sd.d !== d || Object.keys(H.sd.got || {}).some(x => +x >= BH_SPOTS)) H.sd = { d, n: 0, got: {} };
+        if (H.sd.got[i]) return bad('searched', 409); const sp = bhLayout(d, u.slot)[i], k = sp.k, N = BH_NEED[BIRD_DEF[k].r]; let res = 'feather', auto = false;
+        if (sp.t === 'e') { res = 'egg'; H.bag.push(k); }
+        else { const F = H.f[k] = bhF(H.f[k]); F[sp.t]++; if (F.w >= N.w && F.t >= N.t && F.d >= N.d) { F.w -= N.w; F.t -= N.t; F.d -= N.d; H.bag.push(k); auto = true; } }
+        H.sd.n++; H.sd.got[i] = 1; await saveInv(inv);
+        return json({ ok: true, res, k, t: sp.t, hab: sp.h, auto, f: H.f[k] || bhF(0), need: N }); }
       if (act === 'inc') { const i = Math.floor(+body.i), k = H.bag[i]; if (!k) return bad('none', 409); if (H.inc.length >= BH_SLOTS) return bad('basket', 409);
         if (H.ch[k]) return bad('raising', 409); if (H.inc.some(e => e.k === k) && !H.own[k]) return bad('incsame', 409);
         H.bag.splice(i, 1); H.inc.push({ k, t: now, c: now, p: 0, lw: now }); await saveInv(inv); return json({ ok: true }); }
