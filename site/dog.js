@@ -4682,7 +4682,6 @@ function frCow(g, t) {
   g.strokeStyle = '#E8C66A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-30, 30 + Math.sin(t * 6) * 4); g.lineTo(-16, 31 + Math.sin(t * 6 + .5) * 3); g.stroke();
   if (angry) frHannya(g, t); else frKoomote(g, t);
   g.restore();
-  frVein(g, x + 24, cy - 26, t, angry); // 頭上冒出生氣的青筋
   // 吃到御守：能面被擋住，周圍閃金光
   if (FR.t - FR.eatT < 2) { const k = (FR.t - FR.eatT) / 2; g.strokeStyle = `rgba(255,215,110,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(x, cy, 36 + k * 16, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 3; g.fillStyle = `rgba(255,230,140,${1 - k})`; g.fillRect(x + Math.cos(a) * (40 + k * 14) - 1, cy + Math.sin(a) * (40 + k * 14) - 1, 2, 2); } }
   // 對白
@@ -4696,10 +4695,6 @@ function frRage(g, x, y, t, angry) { // 用畫的火焰：從能面後面往上�
     for (let i = 0; i < n; i++) { const a = Math.PI + (i + .5) / n * Math.PI, fl = .75 + .25 * Math.sin(t * 11 + i * 1.9 + ph), r0 = 24 * R, h = (16 + (i % 3) * 6) * k * R * fl, bx = x + Math.cos(a) * r0 * .9, by = y - 2 + Math.sin(a) * r0 * 1.05, ox = Math.cos(a), oy = Math.sin(a), w = 6.5 * k * R, sw = Math.sin(t * 7 + i) * 3;
       g.beginPath(); g.moveTo(bx - oy * w, by + ox * w); g.quadraticCurveTo(bx + ox * h * .5 - oy * w * .4 + sw, by + oy * h * .5 + ox * w * .4 - h * .25, bx + ox * h + sw, by + oy * h - h * .35); g.quadraticCurveTo(bx + ox * h * .5 + oy * w * .4 + sw, by + oy * h * .5 - ox * w * .4 - h * .25, bx + oy * w, by - ox * w); g.closePath(); g.fill(); } });
   for (let i = 0; i < 6; i++) { const ph = (t * 1.4 + i / 6) % 1; g.globalAlpha = 1 - ph; g.fillStyle = i % 2 ? '#FFD86A' : '#FF8A2E'; g.fillRect(x - 30 + i * 12 + Math.sin(ph * 8 + i) * 4, y - 40 - ph * 30, 2, 2); } g.globalAlpha = 1; } // 往上飄的火星
-function frVein(g, x, y, t, angry) { // 生氣的青筋記號（四個角往內彎的紅色十字），會一跳一跳
-  const s = (angry ? 1.3 : 1) * (1 + .15 * Math.max(0, Math.sin(t * 9))); g.save(); g.translate(x, y); g.scale(s, s); g.rotate(.2);
-  g.strokeStyle = '#FFFFFF'; g.lineWidth = 4.4; g.lineCap = 'round'; const arc = () => { for (let k = 0; k < 4; k++) { g.save(); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(2, -7); g.quadraticCurveTo(2, -2, 7, -2); g.stroke(); g.restore(); } };
-  arc(); g.strokeStyle = '#E0201E'; g.lineWidth = 2.4; arc(); g.restore(); }
 // 小面：白白的臉、中分的黑髮、高高的點眉、細長的眼睛、小小的紅唇和一點點微笑
 function frKoomote(g, t) {
   const fy = 0;
@@ -4726,32 +4721,63 @@ function frKoomote(g, t) {
   g.fillStyle = '#1E1418'; g.fillRect(-2, 8.3, 4, 1);
   g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-4, -9, 3, 1.4, -.4, 0, 7); g.fill();
 }
-// 般若：兩隻金色的角、金色的眼睛、皺起來的眉頭、裂到耳邊的大嘴和獠牙
+// 生氣的時候：紅色的「赤般若」——長長的金角、凹陷發黑的眼窩、金色眼珠、糾結的眉間、裂到耳邊的大嘴和四根獠牙
 function frHannya(g, t) {
-  const sh = Math.sin(t * 30) * .4;
+  const sh = Math.sin(t * 31) * .45, gl = .65 + .35 * Math.sin(t * 9);
   g.translate(sh, 0);
-  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(1.4, 1.4, 13.5, 17.5, 0, 0, 7); g.fill();
-  // 角
-  [-1, 1].forEach(s => { g.fillStyle = '#C8A040'; g.beginPath(); g.moveTo(s * 6, -13); g.quadraticCurveTo(s * 11, -20, s * 9, -28); g.quadraticCurveTo(s * 12, -21, s * 10.5, -11); g.fill(); g.fillStyle = '#F2D47A'; g.beginPath(); g.moveTo(s * 7, -13.5); g.quadraticCurveTo(s * 10.5, -20, s * 9, -27); g.lineTo(s * 8.4, -20); g.fill();
-    g.strokeStyle = '#8A6A24'; g.lineWidth = .6; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(s * (7 + k * .6), -15 - k * 3.5); g.lineTo(s * (10 + k * .3), -16 - k * 3.5); g.stroke(); } });
-  const sk = g.createRadialGradient(-3, -5, 3, 0, 0, 19); sk.addColorStop(0, '#FFF6EA'); sk.addColorStop(.7, '#EADBC6'); sk.addColorStop(1, '#C8B49A'); g.fillStyle = sk; g.beginPath(); g.ellipse(0, 0, 13, 17, 0, 0, 7); g.fill(); g.strokeStyle = '#A8947A'; g.lineWidth = .7; g.stroke();
-  // 亂髮
-  g.strokeStyle = '#16121C'; g.lineWidth = .7; for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(k * 1.6, -16.5); g.quadraticCurveTo(k * 2.4 + Math.sin(t * 9 + k), -12, k * 2.8, -9 + Math.abs(k) * .4); g.stroke(); }
-  // 皺眉（額頭的皺紋＋往上挑的眉）
-  g.strokeStyle = 'rgba(120,90,70,.7)'; g.lineWidth = .7; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 1, -8); g.quadraticCurveTo(s * 3, -12, s * 2, -15); g.stroke(); });
-  g.fillStyle = '#2A2228'; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 1.4, -6.4); g.quadraticCurveTo(s * 5, -10, s * 10, -9); g.lineTo(s * 9.6, -7.6); g.quadraticCurveTo(s * 5, -8, s * 2, -5.2); g.fill(); });
-  // 金色的眼睛（會發光）
-  [-1, 1].forEach(s => { const ex = s * 5; g.fillStyle = '#2A2228'; g.beginPath(); g.moveTo(ex - s * 3.6, -3.4); g.quadraticCurveTo(ex, -6.6, ex + s * 3.6, -3.4); g.quadraticCurveTo(ex, -1.4, ex - s * 3.6, -3.4); g.fill();
-    const gl = .7 + .3 * Math.sin(t * 10); g.fillStyle = `rgba(255,${200 + gl * 40 | 0},80,1)`; g.beginPath(); g.ellipse(ex, -3.8, 2.4, 1.6, 0, 0, 7); g.fill(); g.fillStyle = '#1E1418'; g.beginPath(); g.arc(ex, -3.8, .9, 0, 7); g.fill();
-    const R = g.createRadialGradient(ex, -3.8, .5, ex, -3.8, 6); R.addColorStop(0, `rgba(255,220,100,${.35 * gl})`); R.addColorStop(1, 'rgba(255,220,100,0)'); g.fillStyle = R; g.beginPath(); g.arc(ex, -3.8, 6, 0, 7); g.fill(); });
-  // 鼻子
-  g.fillStyle = 'rgba(140,110,90,.6)'; g.beginPath(); g.ellipse(-1.6, 3, 1, .7, 0, 0, 7); g.ellipse(1.6, 3, 1, .7, 0, 0, 7); g.fill();
-  // 裂開的大嘴：紅色口腔、上下獠牙
-  g.fillStyle = '#7A1420'; g.beginPath(); g.moveTo(-11, 5); g.quadraticCurveTo(0, 7, 11, 5); g.quadraticCurveTo(7, 15, 0, 15.5); g.quadraticCurveTo(-7, 15, -11, 5); g.fill();
-  g.fillStyle = '#C82A36'; g.beginPath(); g.moveTo(-6, 12); g.quadraticCurveTo(0, 10, 6, 12); g.quadraticCurveTo(0, 15, -6, 12); g.fill();
-  g.fillStyle = '#F8F2E0'; g.fillRect(-7, 5.8, 14, 1.8); [-6, 6].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.4, 7); g.lineTo(fx, 11); g.lineTo(fx + 1.4, 7); g.fill(); }); [-3.6, 3.6].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.2, 14.6); g.lineTo(fx, 10.8); g.lineTo(fx + 1.2, 14.6); g.fill(); });
-  g.fillStyle = '#C8A040'; g.fillRect(-7, 5.8, 14, .5);
-  g.strokeStyle = '#2A2228'; g.lineWidth = .8; g.beginPath(); g.moveTo(-11, 5); g.quadraticCurveTo(-12.5, 3, -12, 1); g.moveTo(11, 5); g.quadraticCurveTo(12.5, 3, 12, 1); g.stroke();
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(1.6, 1.6, 14.5, 18.5, 0, 0, 7); g.fill();
+  // 角：從額頭兩側往上彎，金色、一圈一圈的環紋，尖端發黑
+  [-1, 1].forEach(s => {
+    const H = g.createLinearGradient(s * 6, -12, s * 13, -33); H.addColorStop(0, '#8A6420'); H.addColorStop(.45, '#E8C25A'); H.addColorStop(.85, '#B8902E'); H.addColorStop(1, '#3A2A10');
+    g.fillStyle = H; g.beginPath(); g.moveTo(s * 4.6, -13.4); g.bezierCurveTo(s * 9, -18, s * 14.5, -24, s * 12.4, -34); g.bezierCurveTo(s * 15.6, -26, s * 13.6, -17, s * 11.4, -10.6); g.closePath(); g.fill();
+    g.strokeStyle = '#5A4014'; g.lineWidth = .5; g.stroke();
+    g.strokeStyle = 'rgba(70,46,12,.75)'; g.lineWidth = .55; for (let k = 0; k < 5; k++) { const u = k / 5; g.beginPath(); g.moveTo(s * (6 + u * 6), -14 - u * 15); g.quadraticCurveTo(s * (8.6 + u * 5), -14.6 - u * 15, s * (11 + u * 3.4), -12.6 - u * 16); g.stroke(); }
+    g.fillStyle = 'rgba(255,246,200,.6)'; g.beginPath(); g.moveTo(s * 6.6, -14.2); g.quadraticCurveTo(s * 11, -21, s * 12.2, -31); g.lineTo(s * 11.6, -24); g.quadraticCurveTo(s * 10, -19, s * 7.4, -13.6); g.fill(); });
+  // 臉：額頭偏白、往下越來越紅，邊緣暗紅
+  const sk = g.createRadialGradient(-2, -9, 2, 0, 1, 20); sk.addColorStop(0, '#F6E2CC'); sk.addColorStop(.38, '#E2A88C'); sk.addColorStop(.75, '#B8483A'); sk.addColorStop(1, '#6A1418');
+  g.fillStyle = sk; g.beginPath(); g.moveTo(0, -17.4); g.bezierCurveTo(9, -17.4, 13.8, -10, 13.6, -1); g.bezierCurveTo(13.4, 7, 11, 14, 5, 17.6); g.quadraticCurveTo(0, 19.4, -5, 17.6); g.bezierCurveTo(-11, 14, -13.4, 7, -13.6, -1); g.bezierCurveTo(-13.8, -10, -9, -17.4, 0, -17.4); g.fill();
+  g.strokeStyle = '#4A0E12'; g.lineWidth = .8; g.stroke();
+  // 顴骨下面的凹陷陰影
+  [-1, 1].forEach(s => { const C = g.createRadialGradient(s * 8.4, 4, .5, s * 8.4, 4, 5.4); C.addColorStop(0, 'rgba(70,8,14,.55)'); C.addColorStop(1, 'rgba(70,8,14,0)'); g.fillStyle = C; g.beginPath(); g.arc(s * 8.4, 4, 5.4, 0, 7); g.fill(); });
+  // 亂髮：從頭頂中分垂下來，有幾撮散在臉上
+  g.fillStyle = '#120E16'; g.beginPath(); g.moveTo(0, -17.6); g.quadraticCurveTo(-8, -17.6, -12.6, -10); g.quadraticCurveTo(-9, -14, -4, -13.2); g.quadraticCurveTo(-1.4, -15, 0, -14.4); g.quadraticCurveTo(1.4, -15, 4, -13.2); g.quadraticCurveTo(9, -14, 12.6, -10); g.quadraticCurveTo(8, -17.6, 0, -17.6); g.fill();
+  g.strokeStyle = '#120E16'; g.lineWidth = .55; for (let k = 0; k < 7; k++) { const s = k % 2 ? 1 : -1, ox = s * (2 + k * 1.3); g.beginPath(); g.moveTo(ox, -14.4); g.bezierCurveTo(ox + s * 1.2 + Math.sin(t * 8 + k) * .8, -10, ox - s * .6, -6, ox + s * (1.4 + Math.sin(t * 6 + k) * .9), -1 + (k % 3) * 2); g.stroke(); }
+  // 眉間糾結的肉瘤和皺紋
+  [-1, 1].forEach(s => { const B = g.createRadialGradient(s * 3, -10.4, .3, s * 3, -10, 3.4); B.addColorStop(0, 'rgba(255,236,214,.75)'); B.addColorStop(1, 'rgba(255,236,214,0)'); g.fillStyle = B; g.beginPath(); g.arc(s * 3, -10, 3.4, 0, 7); g.fill(); });
+  g.strokeStyle = 'rgba(90,20,22,.85)'; g.lineWidth = .7; g.beginPath(); g.moveTo(0, -12.6); g.lineTo(0, -6.6); g.moveTo(-1.4, -12); g.quadraticCurveTo(-.4, -9, -1, -6.8); g.moveTo(1.4, -12); g.quadraticCurveTo(.4, -9, 1, -6.8); g.stroke();
+  g.lineWidth = .5; [-1, 1].forEach(s => { for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(s * 2.4, -12.8 + k * 1.3); g.quadraticCurveTo(s * 5, -14.2 + k * 1.4, s * 8.6, -12.4 + k * 1.6); g.stroke(); } });
+  // 粗眉：從眉心往外上挑，像毛筆一撇
+  g.fillStyle = '#1A1016'; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 1.2, -6.2); g.quadraticCurveTo(s * 4.4, -9.6, s * 11.6, -10.6); g.quadraticCurveTo(s * 8.4, -8.4, s * 6.6, -7.8); g.quadraticCurveTo(s * 4, -7, s * 1.8, -5); g.fill();
+    g.strokeStyle = '#1A1016'; g.lineWidth = .4; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(s * (8 + k * .9), -9.8 - k * .1); g.lineTo(s * (10 + k * .9), -11.6 - k * .5); g.stroke(); } });
+  // 眼睛：深深的黑眼窩，裡面一顆金色眼珠、小小的瞳孔，外圈有血絲
+  [-1, 1].forEach(s => { const ex = s * 5.4, ey = -3.6;
+    const O = g.createRadialGradient(ex, ey, 1, ex, ey, 5.6); O.addColorStop(0, 'rgba(20,0,6,.9)'); O.addColorStop(1, 'rgba(40,0,8,0)'); g.fillStyle = O; g.beginPath(); g.ellipse(ex, ey, 5.6, 4.4, s * .25, 0, 7); g.fill();
+    g.fillStyle = '#12060A'; g.beginPath(); g.moveTo(ex - s * 4.2, ey + .6); g.quadraticCurveTo(ex - s * .4, ey - 3.8, ex + s * 4.4, ey - 1.6); g.quadraticCurveTo(ex + s * 1, ey + 2.6, ex - s * 4.2, ey + .6); g.fill();
+    const E = g.createRadialGradient(ex - .5, ey - 1, .2, ex, ey - .6, 2.6); E.addColorStop(0, '#FFF6C0'); E.addColorStop(.5, `rgb(${236 + gl * 19 | 0},${180 + gl * 30 | 0},60)`); E.addColorStop(1, '#8A5A10'); g.fillStyle = E; g.beginPath(); g.arc(ex, ey - .6, 2.3, 0, 7); g.fill();
+    g.fillStyle = '#0A0204'; g.beginPath(); g.ellipse(ex, ey - .6, .55, 1.3, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(ex - .8, ey - 1.5, .4, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(200,20,30,.75)'; g.lineWidth = .3; for (let k = 0; k < 4; k++) { const a = (k / 4) * 3.1 - 1.5; g.beginPath(); g.moveTo(ex + Math.cos(a) * 2.4, ey - .6 + Math.sin(a) * 2.4); g.lineTo(ex + Math.cos(a) * 3.4, ey - .6 + Math.sin(a) * 3.1); g.stroke(); }
+    const L = g.createRadialGradient(ex, ey - .6, .5, ex, ey - .6, 7); L.addColorStop(0, `rgba(255,210,80,${.4 * gl})`); L.addColorStop(1, 'rgba(255,210,80,0)'); g.fillStyle = L; g.beginPath(); g.arc(ex, ey - .6, 7, 0, 7); g.fill(); });
+  // 鼻子：鼻梁皺起、鼻孔張大
+  g.strokeStyle = 'rgba(80,16,20,.8)'; g.lineWidth = .5; g.beginPath(); g.moveTo(-1, -1.4); g.quadraticCurveTo(0, -.4, 1, -1.4); g.moveTo(-1.2, .2); g.quadraticCurveTo(0, 1, 1.2, .2); g.stroke();
+  g.fillStyle = 'rgba(150,60,50,.7)'; g.beginPath(); g.moveTo(-3.4, 3.6); g.quadraticCurveTo(0, -1, 3.4, 3.6); g.quadraticCurveTo(0, 4.6, -3.4, 3.6); g.fill();
+  g.fillStyle = '#2A060A'; g.beginPath(); g.ellipse(-1.7, 3.4, 1.1, .7, -.3, 0, 7); g.ellipse(1.7, 3.4, 1.1, .7, .3, 0, 7); g.fill();
+  // 法令紋：從鼻翼拉到嘴角
+  g.strokeStyle = 'rgba(70,8,14,.8)'; g.lineWidth = .6; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 3.6, 2.6); g.quadraticCurveTo(s * 9.6, 3, s * 12.2, 6.4); g.stroke(); });
+  // 嘴：裂到耳邊的新月形大嘴，裡面黑紅，一排金牙＋上下四根長獠牙
+  g.fillStyle = '#1A0206'; g.beginPath(); g.moveTo(-12.4, 5.4); g.quadraticCurveTo(-6, 7.6, 0, 7.2); g.quadraticCurveTo(6, 7.6, 12.4, 5.4); g.quadraticCurveTo(9, 15.6, 0, 16.4); g.quadraticCurveTo(-9, 15.6, -12.4, 5.4); g.fill();
+  const M = g.createRadialGradient(0, 13, .5, 0, 12, 7); M.addColorStop(0, '#9A1420'); M.addColorStop(1, 'rgba(90,6,14,0)'); g.fillStyle = M; g.beginPath(); g.ellipse(0, 12.4, 7, 3.6, 0, 0, 7); g.fill();
+  g.fillStyle = '#E2BE5A'; g.beginPath(); g.moveTo(-9, 6.6); g.quadraticCurveTo(0, 8.6, 9, 6.6); g.lineTo(8.6, 8); g.quadraticCurveTo(0, 9.8, -8.6, 8); g.fill();
+  g.strokeStyle = '#7A5418'; g.lineWidth = .3; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(k * 2.2, 7.4); g.lineTo(k * 2.2, 9.2); g.stroke(); }
+  g.fillStyle = '#F6EFD8'; [-6.6, 6.6].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.3, 8); g.quadraticCurveTo(fx - .2, 11, fx + (fx < 0 ? .5 : -.5), 13.2); g.quadraticCurveTo(fx + .6, 10.6, fx + 1.3, 8); g.fill(); });
+  [-3.4, 3.4].forEach(fx => { g.beginPath(); g.moveTo(fx - 1.2, 15.4); g.quadraticCurveTo(fx, 13, fx + (fx < 0 ? .6 : -.6), 10.6); g.quadraticCurveTo(fx + .4, 13, fx + 1.2, 15.2); g.fill(); });
+  g.strokeStyle = '#4A0E12'; g.lineWidth = .9; g.beginPath(); g.moveTo(-12.4, 5.4); g.quadraticCurveTo(-6, 7.6, 0, 7.2); g.quadraticCurveTo(6, 7.6, 12.4, 5.4); g.quadraticCurveTo(9, 15.6, 0, 16.4); g.quadraticCurveTo(-9, 15.6, -12.4, 5.4); g.stroke();
+  // 嘴角往上翹進臉頰
+  g.lineWidth = .7; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * 12.4, 5.4); g.quadraticCurveTo(s * 13.4, 3.4, s * 12.6, 1); g.stroke(); });
+  // 下巴的皺紋
+  g.strokeStyle = 'rgba(70,8,14,.6)'; g.lineWidth = .5; g.beginPath(); g.moveTo(-3, 17.2); g.quadraticCurveTo(0, 18, 3, 17.2); g.stroke();
+  // 面具上的裂痕
+  g.strokeStyle = 'rgba(40,4,8,.85)'; g.lineWidth = .45; g.beginPath(); g.moveTo(9.6, -14); g.lineTo(8.4, -11.4); g.lineTo(9.4, -9.6); g.lineTo(8, -7.4); g.moveTo(-10.8, 9); g.lineTo(-9, 11); g.lineTo(-9.8, 13); g.stroke();
 }
 
 function frEat(o) {
