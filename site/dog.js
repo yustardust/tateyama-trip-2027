@@ -4663,8 +4663,8 @@ function frCow(g, t) {
   // 地上的影子
   g.fillStyle = 'rgba(40,20,50,.3)'; g.beginPath(); g.ellipse(x, FR.gy + 1, 24 - bob * .6, 4, 0, 0, 7); g.fill();
   { const A = g.createRadialGradient(x, cy, 6, x, cy, 62); A.addColorStop(0, angry ? 'rgba(120,0,20,.38)' : 'rgba(50,10,60,.32)'); A.addColorStop(1, 'rgba(30,0,40,0)'); g.fillStyle = A; g.beginPath(); g.arc(x, cy, 62, 0, 7); g.fill(); } // 身邊一團陰森的黑霧
-  // 鬼火（繞著能面轉）
-  for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * 2.1, fx = x + Math.cos(a) * 40, fy = cy + Math.sin(a) * 20, front = Math.sin(a) > 0; if (front) continue; frWisp(g, fx, fy, t, i); }
+  // 怒火：能面後面燒起一圈火焰
+  frRage(g, x, cy, t, angry);
   g.save(); g.translate(x, cy); g.rotate(tilt); g.scale(SC2, SC2);
   // 黑長髮往後飄
   g.fillStyle = '#16121C'; g.beginPath(); g.moveTo(-6, -17); for (let k = 0; k <= 6; k++) { const u = k / 6, hx = -14 - u * 30, hy = -16 + u * 30 + Math.sin(t * 7 - u * 4) * 4 * u; g.lineTo(hx, hy - 6 + u * 2); } for (let k = 6; k >= 0; k--) { const u = k / 6, hx = -12 - u * 26, hy = 4 + u * 18 + Math.sin(t * 7 - u * 4 + .6) * 4 * u; g.lineTo(hx, hy); } g.lineTo(-4, 14); g.fill();
@@ -4675,17 +4675,24 @@ function frCow(g, t) {
   g.strokeStyle = '#E8C66A'; g.lineWidth = 1; g.beginPath(); g.moveTo(-30, 30 + Math.sin(t * 6) * 4); g.lineTo(-16, 31 + Math.sin(t * 6 + .5) * 3); g.stroke();
   if (angry) frHannya(g, t); else frKoomote(g, t);
   g.restore();
-  for (let i = 0; i < 3; i++) { const a = t * 2.4 + i * 2.1, fx = x + Math.cos(a) * 40, fy = cy + Math.sin(a) * 20; if (Math.sin(a) > 0) frWisp(g, fx, fy, t, i); }
+  frVein(g, x + 24, cy - 26, t, angry); // 頭上冒出生氣的青筋
   // 吃到御守：能面被擋住，周圍閃金光
   if (FR.t - FR.eatT < 2) { const k = (FR.t - FR.eatT) / 2; g.strokeStyle = `rgba(255,215,110,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(x, cy, 36 + k * 16, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 3; g.fillStyle = `rgba(255,230,140,${1 - k})`; g.fillRect(x + Math.cos(a) * (40 + k * 14) - 1, cy + Math.sin(a) * (40 + k * 14) - 1, 2, 2); } }
   // 對白
   if (FR.t - FR.moo < 1.4) { const a = Math.min(1, (1.4 - (FR.t - FR.moo)) * 2), bx = x + 10, by = cy - 70; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, 50, 18, 8); else g.rect(bx, by, 50, 18); g.fill(); g.beginPath(); g.moveTo(bx + 8, by + 17); g.lineTo(bx + 4, by + 24); g.lineTo(bx + 15, by + 17); g.fill();
     g.fillStyle = angry ? '#8A1E2A' : '#4E3A6E'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(angry ? '別跑～！' : '等等我～', bx + 25, by + 9.5); g.globalAlpha = 1; }
 }
-function frWisp(g, x, y, t, i) { const f = .7 + .3 * Math.sin(t * 9 + i * 3);
-  const R = g.createRadialGradient(x, y, 1, x, y, 9); R.addColorStop(0, `rgba(160,220,255,${.55 * f})`); R.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = R; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#9AD8FF'; g.beginPath(); g.moveTo(x - 3, y + 1); g.quadraticCurveTo(x - 3, y - 4, x + 3 + Math.sin(t * 8 + i) * 1.5, y - 8); g.quadraticCurveTo(x + 4, y - 2, x + 3, y + 1); g.arc(x, y + 1, 3, 0, Math.PI); g.fill();
-  g.fillStyle = '#E8F8FF'; g.beginPath(); g.arc(x, y + 1, 1.5, 0, 7); g.fill(); }
+function frRage(g, x, y, t, angry) { // 用畫的火焰：從能面後面往上竄，暗紅、橘、黃三層，一直搖晃
+  const R = angry ? 1.25 : 1, n = 11;
+  const G = g.createRadialGradient(x, y - 4, 8, x, y - 4, 52 * R); G.addColorStop(0, 'rgba(255,120,30,.45)'); G.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, y - 4, 52 * R, 0, 7); g.fill();
+  [['#9A1E10', 1.18, 0], ['#E8481E', 1, 1.3], ['#FFB02E', .78, 2.6]].forEach(([c, k, ph]) => { g.fillStyle = c;
+    for (let i = 0; i < n; i++) { const a = Math.PI + (i + .5) / n * Math.PI, fl = .75 + .25 * Math.sin(t * 11 + i * 1.9 + ph), r0 = 24 * R, h = (16 + (i % 3) * 6) * k * R * fl, bx = x + Math.cos(a) * r0 * .9, by = y - 2 + Math.sin(a) * r0 * 1.05, ox = Math.cos(a), oy = Math.sin(a), w = 6.5 * k * R, sw = Math.sin(t * 7 + i) * 3;
+      g.beginPath(); g.moveTo(bx - oy * w, by + ox * w); g.quadraticCurveTo(bx + ox * h * .5 - oy * w * .4 + sw, by + oy * h * .5 + ox * w * .4 - h * .25, bx + ox * h + sw, by + oy * h - h * .35); g.quadraticCurveTo(bx + ox * h * .5 + oy * w * .4 + sw, by + oy * h * .5 - ox * w * .4 - h * .25, bx + oy * w, by - ox * w); g.closePath(); g.fill(); } });
+  for (let i = 0; i < 6; i++) { const ph = (t * 1.4 + i / 6) % 1; g.globalAlpha = 1 - ph; g.fillStyle = i % 2 ? '#FFD86A' : '#FF8A2E'; g.fillRect(x - 30 + i * 12 + Math.sin(ph * 8 + i) * 4, y - 40 - ph * 30, 2, 2); } g.globalAlpha = 1; } // 往上飄的火星
+function frVein(g, x, y, t, angry) { // 生氣的青筋記號（四個角往內彎的紅色十字），會一跳一跳
+  const s = (angry ? 1.3 : 1) * (1 + .15 * Math.max(0, Math.sin(t * 9))); g.save(); g.translate(x, y); g.scale(s, s); g.rotate(.2);
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 4.4; g.lineCap = 'round'; const arc = () => { for (let k = 0; k < 4; k++) { g.save(); g.rotate(k * Math.PI / 2); g.beginPath(); g.moveTo(2, -7); g.quadraticCurveTo(2, -2, 7, -2); g.stroke(); g.restore(); } };
+  arc(); g.strokeStyle = '#E0201E'; g.lineWidth = 2.4; arc(); g.restore(); }
 // 小面：白白的臉、中分的黑髮、高高的點眉、細長的眼睛、小小的紅唇和一點點微笑
 function frKoomote(g, t) {
   const fy = 0;
