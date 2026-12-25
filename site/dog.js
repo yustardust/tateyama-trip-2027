@@ -4685,8 +4685,8 @@ function frCow(g, t) {
   // 吃到御守：能面被擋住，周圍閃金光
   if (FR.t - FR.eatT < 2) { const k = (FR.t - FR.eatT) / 2; g.strokeStyle = `rgba(255,215,110,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(x, cy, 36 + k * 16, 0, 7); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + t * 3; g.fillStyle = `rgba(255,230,140,${1 - k})`; g.fillRect(x + Math.cos(a) * (40 + k * 14) - 1, cy + Math.sin(a) * (40 + k * 14) - 1, 2, 2); } }
   // 對白
-  if (FR.t - FR.moo < 1.4) { const a = Math.min(1, (1.4 - (FR.t - FR.moo)) * 2), bx = x + 10, by = cy - 70; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, 50, 18, 8); else g.rect(bx, by, 50, 18); g.fill(); g.beginPath(); g.moveTo(bx + 8, by + 17); g.lineTo(bx + 4, by + 24); g.lineTo(bx + 15, by + 17); g.fill();
-    g.fillStyle = angry ? '#8A1E2A' : '#4E3A6E'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(angry ? '別跑～！' : '等等我～', bx + 25, by + 9.5); g.globalAlpha = 1; }
+  if (FR.t - FR.moo < 1.4 && !angry) { const a = Math.min(1, (1.4 - (FR.t - FR.moo)) * 2), bx = x + 10, by = cy - 70; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); if (g.roundRect) g.roundRect(bx, by, 50, 18, 8); else g.rect(bx, by, 50, 18); g.fill(); g.beginPath(); g.moveTo(bx + 8, by + 17); g.lineTo(bx + 4, by + 24); g.lineTo(bx + 15, by + 17); g.fill();
+    g.fillStyle = '#4E3A6E'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('等等我～', bx + 25, by + 9.5); g.globalAlpha = 1; }
 }
 function frRage(g, x, y, t, angry) { // 用畫的火焰：從能面後面往上竄，暗紅、橘、黃三層，一直搖晃
   const R = angry ? 1.25 : 1, n = 11;
