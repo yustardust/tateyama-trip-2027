@@ -1871,7 +1871,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     rocks.forEach(([x, y, r]) => { E2(x + .6, y + r * .55, r * 1.5, r * .55, 'rgba(40,50,30,.35)'); E2(x, y + r * .45, r * 1.25, r * .4, '#5E8C4C');
       for (let k = 0; k < r * 1.6; k += .5) { const w = r * 1.15 * Math.sqrt(1 - (k / (r * 1.7)) ** 2); F2(x - w, y + r * .4 - k, w * 2, .5, k < r * .4 ? '#6E6A62' : '#8A867C'); F2(x - w, y + r * .4 - k, w * .6, .5, '#A8A498'); F2(x + w * .5, y + r * .4 - k, w * .5, .5, '#6E6A62'); }
       F2(x - r * .5, y - r * 1.1, r * .5, .5, '#C8C4B8'); }); };
-  kare(38, 135, 14, 6.5, [[32, 135, 2.2], [43, 137, 1.5], [39, 133.4, 1]]); kare(164, 147, 21, 11, [[156, 147.5, 2.5], [170.5, 149.5, 3.3]]); // 右邊這片放大
+  kare(54, 83, 16, 7.5, [[47, 83, 2.4], [60, 85, 1.7], [55, 81.2, 1.1]]); kare(164, 147, 21, 11, [[156, 147.5, 2.5], [170.5, 149.5, 3.3]]); // 右邊這片放大
   // ---- 兼六園風的苔庭（原本花園的位置）：左邊是彎彎的曲水，右邊是苔築山＋修剪杜鵑＋雪見燈籠 ----
   const azalea = (x, y, r, c1, c2) => { E2(x + .5, y + r * .45, r * 1.05, r * .45, 'rgba(30,50,20,.3)'); E2(x, y, r, r * .72, '#3E7A42'); E2(x - r * .2, y - r * .2, r * .75, r * .5, '#52904E');
     for (let i = 0; i < r * 8; i++) { const a = i * 2.39, d = Math.sqrt(i / (r * 8)) * .9; F2(x + Math.cos(a) * r * d, y + Math.sin(a) * r * .66 * d, .5, .5, i % 3 ? c1 : c2); } F2(x - r * .5, y - r * .45, .5, .5, '#FFFFFF'); };
@@ -1937,7 +1937,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     { const x = 158, y = 117; E2(x, y + 1, 5, 1.2, 'rgba(30,50,20,.3)'); [[-3, 1], [0, 1.5], [3, 1]].forEach(([dx, h]) => F2(x + dx - .3, y - 2, .8, 3 - h * .2, '#7E7A70')); // 雪見燈籠：三隻腳、很寬的笠
       F2(x - 2, y - 4.5, 4, 2.5, '#A8A396'); F2(x - 1, y - 4, 2, 1.4, '#3A3630'); LANT.push([x, y - 3.3]); for (let k = 0; k < 3; k += .5) { const w = 5.5 - k * 1.6; F2(x - w, y - 5 - k, w * 2, .5, k < 1 ? '#8A867C' : '#9E9A8E'); } E2(x, y - 8.3, 1, .9, '#9E9A8E'); F2(x - 4, y - 5, 1.5, .5, '#7A9A5A'); } }
   // ---- 山車的停放處（碎石地）----
-  E2(32, 203, 30, 15, '#ABA597'); E2(32, 202.5, 29, 14, '#C8C2B4'); for (let i = 0; i < 60; i++) F2(7 + rnd() * 50, 193 + rnd() * 18, .5, .5, i % 2 ? '#A29C8E' : '#DCD8CC');
+  E2(32, 189, 30, 15, '#ABA597'); E2(32, 188.5, 29, 14, '#C8C2B4'); for (let i = 0; i < 60; i++) F2(7 + rnd() * 50, 179 + rnd() * 18, .5, .5, i % 2 ? '#A29C8E' : '#DCD8CC');
   // ---- 水車小屋：石頭砌的水路從右邊流過水車底下，再轉彎流進池塘；水車裝在茅草小屋旁邊 ----
   { const cx = WH.x + .5, cy = WH.y + .5, R = WH.r, WY0 = 206, WY1 = 214, CX0 = 145, CX1 = 155;
     const stones = (x0, y0, x1, y1, vert) => { for (let p = vert ? y0 : x0; p < (vert ? y1 : x1); p += 2.4) { const x = vert ? x0 : p, y = vert ? p : y0; E2(x + 1.1, y + .6, 1.3, .9, '#86827A'); E2(x + .9, y + .4, 1, .6, '#B0ACA0'); } };
@@ -2071,7 +2071,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     { const m = document.createElement('canvas'); m.width = SC.W * SC.S; m.height = SC.H * SC.S; const mg = m.getContext('2d'); mg.fillStyle = '#fff';
       for (let x = 0; x < SC.W; x += .5) { const tp = top(x) + .8; mg.fillRect(Math.round(x * 2) * SC.S / 2, Math.round(tp * 2) * SC.S / 2, SC.S / 2, (SC.H - tp) * SC.S); }
       mg.globalCompositeOperation = 'destination-out'; const cut = (x, y, w, h) => mg.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S);
-      cut(8, top(25) - 8, 35, 16); cut(52, 270, 28, 10); cut(110, SC.RIV, 30, 14); cut(88, SC.RIV, 26, 10); SC.lakeM = m; } }
+      cut(0, top(25) - 8, 75, SC.H); /* 放大後的內橋亭：整片亭子和柱子下面的水都不畫魚 */ cut(52, 270, 28, 10); cut(110, SC.RIV, 30, 14); cut(88, SC.RIV, 26, 10); SC.lakeM = m; } }
   if (phase !== 'day') {
     g.globalCompositeOperation = 'source-atop';
     if (phase === 'golden') { g.fillStyle = 'rgba(255,160,60,.14)'; g.fillRect(0, 0, lc.width, lc.height); }
@@ -6104,7 +6104,7 @@ function eleArt(trunk = 0, step = 0) { const key = trunk + '_' + step; if (ELE_A
 /* ================= 坐山車、開嘟嘟車 ================= */
 // ride：0 走路、1 山車背上、2 綠色嘟嘟車、3 黑黃嘟嘟車（記在位置裡，大家都看得到）
 // ELEM：山車的位置（腳底中間），沒人騎就自己慢慢走回泥土地
-const ELEM = { hx: 31, hy: 213, x: 31, y: 213, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
+const ELEM = { hx: 31, hy: 199, x: 31, y: 199, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
 const ELE = { seatDy: -35.5, seatDx: -2 };
 const eleRider = () => Object.values(SC.dogs).find(d => !d.npc && d.ride === 1) || null;
 const eleHit = (wx, wy) => { const L = ELEM.dir < 0 ? ELEM.x - 39 : ELEM.x - 26, R = ELEM.dir < 0 ? ELEM.x + 26 : ELEM.x + 39; return wx >= L + 2 && wx <= R - 2 && wy >= ELEM.y - 68 && wy <= ELEM.y + 1; };
@@ -6219,7 +6219,7 @@ function fwDraw(g, ts) {
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
 const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋住的地方一起圍起來）
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
-const ELEO = { x: 35, y: 183.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
+const ELEO = { x: 35, y: 169.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
 const PLZ_OB = [{ x: 20, y: 251, rx: 45, ry: 16 }, // 放大後的內橋亭（屋頂蓋到岸上）
   { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 168, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
