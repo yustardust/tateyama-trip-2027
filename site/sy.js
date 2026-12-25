@@ -272,7 +272,7 @@ function syOpenReal(epReplay) { const st = TEAM.st; if (!st || !st.me || !st.inv
   let intro = false; try { intro = today && !localStorage.getItem('tydog-syintro'); } catch (er) { }
   const L = syLines(ep, intro), o = document.createElement('div'); o.className = 'syov'; let i = -1, other = null, typing = 0, tm = 0;
   const night = today ? syNight(V.d) : null, title = `${today ? `第 ${night} 夜　` : ''}「${SY_DISHES[dish].nm.replace(/（.*）/, '')}」`;
-  o.innerHTML = `<div class="sybox"><div class="syhd"><span style="font-size:22px">🏮</span><b>深夜食堂<small>${title}・今天的客人：${SY_PPL[main].nm}（${SY_PPL[main].role}）</small></b><button class="syx" data-y="x">✕</button></div>
+  o.innerHTML = `<div class="sybox"><div class="syhd"><span style="font-size:22px">🏮</span><b>深夜食堂</b><button class="syx" data-y="x">✕</button></div>
     <div class="sysc">${syRoom(dish)}<div class="syp m">${syFace('m', 200, { u: 'r' })}</div>${syCounter()}<div class="syp l">${syFace(main, 220, { u: 'r' })}</div><div class="syp r" style="display:none"></div></div>
     <div class="sydl"><div class="syfc"></div><div class="sytx"><div class="nm"></div><div class="ln"></div></div><span class="go">點一下繼續 ▼</span></div><div class="sybar"><button data-y="skip">跳過故事</button><button data-y="book">📖 故事簿</button></div><div class="syend" style="display:none"></div></div>`;
   document.body.appendChild(o);
