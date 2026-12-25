@@ -294,7 +294,7 @@ function syEnd(o, dish, today) { const V = TEAM.st.inv.sy, D = SY_DISHES[V.dish]
     <div class="syrow"><span class="pr">🪙 ${V.price} 金幣<small style="color:#A8907A;font-weight:500">（你有 ${me ? me.coins || 0 : 0}）</small></span>${V.b ? '<button class="sybtn" disabled>今天已經買過了</button>' : '<button class="sybtn r" data-y="buy">來一份</button>'}</div></div></div>
     ${bag ? `<div class="sysec">🥡 打包的料理（還沒吃）</div><div class="sybag">${bag}</div>` : ''}
     <div class="syrow" style="margin-top:12px;justify-content:space-between"><button class="sybtn" data-y="again">${today ? '再聽一次' : '再看一次'}</button><button class="sybtn" data-y="book">📖 故事簿</button></div>
-    <p style="font-size:11.5px;color:#A8907A;margin:10px 2px 0;line-height:1.5">每天的客人和料理都不一樣，一共 25 位客人，每個人都有後續的故事。一天只能買一份。</p>`;
+    `;
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function syBuy(o) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'buy' }); sfx('coin'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有買成功，等一下再試'); } SY.busy = false;
   const k = r.k, D = SY_DISHES[k], F = SY_FXI[SY_FXOF[k]], p = document.createElement('div'); p.className = 'syov'; p.style.zIndex = 9001;

@@ -237,7 +237,7 @@ let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || docum
 const SY_FXI = { mini: ['🐭', '變成迷你狗狗'], giant: ['🦣', '變成巨大狗狗'], lant: ['🏮', '提著紅燈籠散步'], petal: ['🌸', '被櫻花瓣圍著轉'], fly: ['✨', '被螢火蟲圍著飛'], heart: ['💗', '一直冒出愛心'], note: ['🎵', '一邊走一邊哼歌'], chick: ['🐤', '後面跟著一隻小雞'], spark: ['⭐', '走過的地方留下星星'] };
 let syP = null;
 function syLoad() { if (window.syOpenReal) return Promise.resolve(); if (syP) return syP;
-  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=cb57fb8f65'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
+  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=b8fd3c334a'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
 function syOpen(ep) { if (!window.syOpenReal) tToast('🏮 深夜食堂開門中……'); syLoad().then(() => syOpenReal(ep)).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
 // ===== 廣場效果：吃了深夜食堂的料理以後（大家都看得到） =====
 const syScaleK = (fx, now) => fx.mini > now ? .62 : fx.giant > now ? 1.6 : 1;
