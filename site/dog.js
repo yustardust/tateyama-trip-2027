@@ -1559,7 +1559,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     rocks.forEach(([x, y, r]) => { E2(x + .6, y + r * .55, r * 1.5, r * .55, 'rgba(40,50,30,.35)'); E2(x, y + r * .45, r * 1.25, r * .4, '#5E8C4C');
       for (let k = 0; k < r * 1.6; k += .5) { const w = r * 1.15 * Math.sqrt(1 - (k / (r * 1.7)) ** 2); F2(x - w, y + r * .4 - k, w * 2, .5, k < r * .4 ? '#6E6A62' : '#8A867C'); F2(x - w, y + r * .4 - k, w * .6, .5, '#A8A498'); F2(x + w * .5, y + r * .4 - k, w * .5, .5, '#6E6A62'); }
       F2(x - r * .5, y - r * 1.1, r * .5, .5, '#C8C4B8'); }); };
-  kare(31, 147, 17, 8.5, [[24, 147, 2.4], [36, 149, 1.6], [32, 145, 1.1]]); kare(164, 147, 21, 11, [[156, 147.5, 2.5], [170.5, 149.5, 3.3]]); // 右邊這片放大
+  kare(38, 135, 14, 6.5, [[32, 135, 2.2], [43, 137, 1.5], [39, 133.4, 1]]); kare(164, 147, 21, 11, [[156, 147.5, 2.5], [170.5, 149.5, 3.3]]); // 右邊這片放大
   // ---- 兼六園風的苔庭（原本花園的位置）：左邊是彎彎的曲水，右邊是苔築山＋修剪杜鵑＋雪見燈籠 ----
   const azalea = (x, y, r, c1, c2) => { E2(x + .5, y + r * .45, r * 1.05, r * .45, 'rgba(30,50,20,.3)'); E2(x, y, r, r * .72, '#3E7A42'); E2(x - r * .2, y - r * .2, r * .75, r * .5, '#52904E');
     for (let i = 0; i < r * 8; i++) { const a = i * 2.39, d = Math.sqrt(i / (r * 8)) * .9; F2(x + Math.cos(a) * r * d, y + Math.sin(a) * r * .66 * d, .5, .5, i % 3 ? c1 : c2); } F2(x - r * .5, y - r * .45, .5, .5, '#FFFFFF'); };
@@ -1625,7 +1625,7 @@ function sceneBG(phase = 'day', trunk = 0) {
     { const x = 158, y = 117; E2(x, y + 1, 5, 1.2, 'rgba(30,50,20,.3)'); [[-3, 1], [0, 1.5], [3, 1]].forEach(([dx, h]) => F2(x + dx - .3, y - 2, .8, 3 - h * .2, '#7E7A70')); // 雪見燈籠：三隻腳、很寬的笠
       F2(x - 2, y - 4.5, 4, 2.5, '#A8A396'); F2(x - 1, y - 4, 2, 1.4, '#3A3630'); LANT.push([x, y - 3.3]); for (let k = 0; k < 3; k += .5) { const w = 5.5 - k * 1.6; F2(x - w, y - 5 - k, w * 2, .5, k < 1 ? '#8A867C' : '#9E9A8E'); } E2(x, y - 8.3, 1, .9, '#9E9A8E'); F2(x - 4, y - 5, 1.5, .5, '#7A9A5A'); } }
   // ---- 山車的停放處（碎石地）----
-  E2(32, 216, 31, 17, '#ABA597'); E2(32, 215.5, 30, 16, '#C8C2B4'); for (let i = 0; i < 60; i++) F2(6 + rnd() * 52, 205 + rnd() * 20, .5, .5, i % 2 ? '#A29C8E' : '#DCD8CC');
+  E2(32, 203, 30, 15, '#ABA597'); E2(32, 202.5, 29, 14, '#C8C2B4'); for (let i = 0; i < 60; i++) F2(7 + rnd() * 50, 193 + rnd() * 18, .5, .5, i % 2 ? '#A29C8E' : '#DCD8CC');
   // ---- 水車小屋：石頭砌的水路從右邊流過水車底下，再轉彎流進池塘；水車裝在茅草小屋旁邊 ----
   { const cx = WH.x + .5, cy = WH.y + .5, R = WH.r, WY0 = 206, WY1 = 214, CX0 = 145, CX1 = 155;
     const stones = (x0, y0, x1, y1, vert) => { for (let p = vert ? y0 : x0; p < (vert ? y1 : x1); p += 2.4) { const x = vert ? x0 : p, y = vert ? p : y0; E2(x + 1.1, y + .6, 1.3, .9, '#86827A'); E2(x + .9, y + .4, 1, .6, '#B0ACA0'); } };
@@ -1935,8 +1935,8 @@ function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEA
     const hs = mHash(L.t % 100000 + m.slot.charCodeAt(0) + li * 7), x = -8 + (SC.W + 16) * u + ((hs >>> 5) % 11 - 5) * 3.2 + Math.sin(ts / 2300 + hs) * 1.2, y = SC.RIV + 15 + (hs % 13) + Math.sin(ts / 1900 + hs) * .5;
     lampPaint(g, x, y, ts, hs, glow); out.push({ x, y, m, L }); })); }
 /* 廣場上會擋住人的立體物件（櫓台、石燈籠、鳥居、櫻花樹、旗子、公車站牌）：跟狗狗一起照前後順序畫，走到後面會被擋住 */
-const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'toroT', x: 130, y: 197 }, { k: 'toroS', x: 59, y: 245 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
-  { k: 'nobo', x: 7, y: 172 }, { k: 'nobo', x: 63, y: 172 }].map(o => Object.assign(o, { tp: 1 }));
+const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'toroT', x: 130, y: 197 }, { k: 'toroS', x: 66, y: 246 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
+  { k: 'nobo', x: 59, y: 178 }, { k: 'nobo', x: 69, y: 178 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
   const SZ = { yag: [80, 120, 40, 112], toro: [16, 28, 8, 27], toroT: [24, 40, 12, 39], toroS: [26, 20, 13, 19], torii: [90, 93, 45, 90], saku: [52, 54, 26, 52], nobo: [14, 66, 2, 65], bus: [12, 32, 6, 31] }[k], [W, H, ax, ay] = SZ;
@@ -5742,7 +5742,7 @@ function eleArt(trunk = 0, step = 0) { const key = trunk + '_' + step; if (ELE_A
 /* ================= 坐山車、開嘟嘟車 ================= */
 // ride：0 走路、1 山車背上、2 綠色嘟嘟車、3 黑黃嘟嘟車（記在位置裡，大家都看得到）
 // ELEM：山車的位置（腳底中間），沒人騎就自己慢慢走回泥土地
-const ELEM = { hx: 30, hy: 226.5, x: 30, y: 226.5, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
+const ELEM = { hx: 31, hy: 213, x: 31, y: 213, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
 const ELE = { seatDy: -35.5, seatDx: -2 };
 const eleRider = () => Object.values(SC.dogs).find(d => !d.npc && d.ride === 1) || null;
 const eleHit = (wx, wy) => { const L = ELEM.dir < 0 ? ELEM.x - 39 : ELEM.x - 26, R = ELEM.dir < 0 ? ELEM.x + 26 : ELEM.x + 39; return wx >= L + 2 && wx <= R - 2 && wy >= ELEM.y - 68 && wy <= ELEM.y + 1; };
@@ -5857,14 +5857,14 @@ function fwDraw(g, ts) {
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
 const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋住的地方一起圍起來）
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
-const ELEO = { x: 34, y: 193, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
+const ELEO = { x: 35, y: 183.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 25, y: 247, rx: 28, ry: 10 }, // 放大後的內橋亭（屋頂蓋到岸上）
-  { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 59, y: 244, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
+const PLZ_OB = [{ x: 25, y: 245, rx: 31, ry: 13 }, // 放大後的內橋亭（屋頂蓋到岸上）
+  { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 66, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
   { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
-  { x: 64, y: 171, rx: 2, ry: 1.8 }, // 右邊旗子只擋旗桿底座（原本的範圍跟山車連在一起，騎牛、走路會卡在中間出不去）；左邊旗子在山車範圍裡，不用另外擋
+  { x: 60, y: 177, rx: 2, ry: 1.8 }, { x: 70, y: 177, rx: 2, ry: 1.8 }, // 右邊旗子只擋旗桿底座（原本的範圍跟山車連在一起，騎牛、走路會卡在中間出不去）；左邊旗子在山車範圍裡，不用另外擋
   { x: 178, y: 190, rx: 29, ry: 22 }, // 水車＋水車小屋
   { x: 80, y: 237, rx: 18, ry: 15 }, // 唐崎松（樹冠會往上長，連上面一起）
   { x: 123, y: 240, rx: 11, ry: 11 }]; // 徽軫燈籠
@@ -5998,7 +5998,7 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 /* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
 // 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
-const TEA = { shore: [57, 251], x0: 10, x1: 40, max: 20 * 60e3, K: 1.4 }; // 茶屋放大 1.4 倍
+const TEA = { shore: [60, 250], x0: 10, x1: 40, max: 20 * 60e3, K: 1.75 }; // 茶屋放大 1.4 倍
 const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => 25 + (x - 25) * TEA.K, teaMy = y => teaAy() + (y - teaAy()) * TEA.K;
 const teaDoor = () => { const fy = teaFy(); return { x: teaMx(TEA.x0 + 14.8), y: teaMy(fy - 7.1), w: 4.4 * TEA.K, h: 5.9 * TEA.K, floor: teaMy(fy - 2.3) }; };
 const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < fy + 7; };
