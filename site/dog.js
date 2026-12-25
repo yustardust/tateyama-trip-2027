@@ -2018,7 +2018,7 @@ function sceneBG(phase = 'day', trunk = 0) {
       // 寶珠
       F2(x - 1.4, ry - 3.9, 2.8, .6, '#8A867C'); E2(x, ry - 5, 1.5, 1.3, '#A29E92'); E2(x - .5, ry - 5.4, .6, .5, '#C8C4B8'); F2(x - .3, ry - 6.6, .6, .6, '#9A968C'); }
     // 內橋亭：水上的茶亭（細緻版）：入母屋瓦屋頂＋正面的破風和懸魚、白色小壁、紙門、中間拉開看得到榻榻米和掛軸、木欄杆、石柱插在水裡
-    const PK = 1.75, pax = 20, pay = top(25) + 13.6, w0 = WIN.length, p0 = PAV.length; g.save(); g.translate(pax * SC.S, pay * SC.S); g.scale(PK, PK); g.translate(-pax * SC.S, -pay * SC.S); // 內橋亭放大 1.75 倍（以水面上的柱腳為基準）
+    const PK = 2.15, pax = 17, DY = 8, pay = top(25) + 13.6, w0 = WIN.length, p0 = PAV.length; g.save(); g.translate(pax * SC.S, (pay + DY) * SC.S); g.scale(PK, PK); g.translate(-pax * SC.S, -pay * SC.S); // 內橋亭放大 2.15 倍、整個往下移到水裡 8 格（以水面上的柱腳為基準）
     { const x0 = 10, x1 = 40, fy = top(25) + 7, cx = (x0 + x1) / 2, S4 = SC.S, F4 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S4), Math.round(y * S4), Math.max(1, Math.round(w * S4)), Math.max(1, Math.round(h * S4))); };
       // 倒影
       for (let y = fy + 6; y < Math.min(SC.H, fy + 17); y += .5) { const k = (y - fy - 6) / 11, wob = Math.sin(y * 3) * .5; F2(x0 + 2 + wob, y, x1 - x0 - 4, .5, `rgba(238,232,218,${.22 * (1 - k)})`); if (((y * 2) | 0) % 3 === 0) F2(cx - 14 + wob, y, 28, .5, `rgba(60,54,48,${.16 * (1 - k)})`); }
@@ -2052,7 +2052,7 @@ function sceneBG(phase = 'day', trunk = 0) {
       E2(cx, fy - 18.6, .9, .7, '#F0EADA'); F4(cx - .15, fy - 18.2, .3, 1.2, '#E4DCC8'); // 懸魚
       F4(cx - 7.4, fy - 20.6, 14.8, .9, '#2E2A26'); F4(cx - 7.4, fy - 20.6, 14.8, .25, '#5A544E'); F4(cx - 8.2, fy - 21.2, 1.2, 1.5, '#2A2622'); F4(cx + 7, fy - 21.2, 1.2, 1.5, '#2A2622'); // 屋脊＋鬼瓦
       F4(x0 - 4, fy - 9.7, x1 - x0 + 8, .2, 'rgba(255,255,255,.12)'); }
-    g.restore(); for (let i = w0; i < WIN.length; i++) { const w = WIN[i]; WIN[i] = [pax + (w[0] - pax) * PK, pay + (w[1] - pay) * PK, w[2] * PK, w[3] * PK, ...w.slice(4)]; } for (let i = p0; i < PAV.length; i++) { const [a0, a1, af] = PAV[i]; PAV[i] = [pax + (a0 - pax) * PK, pax + (a1 - pax) * PK, pay + (af - pay) * PK]; }
+    g.restore(); for (let i = w0; i < WIN.length; i++) { const w = WIN[i]; WIN[i] = [pax + (w[0] - pax) * PK, pay + DY + (w[1] - pay) * PK, w[2] * PK, w[3] * PK, ...w.slice(4)]; } for (let i = p0; i < PAV.length; i++) { const [a0, a1, af] = PAV[i]; PAV[i] = [pax + (a0 - pax) * PK, pax + (a1 - pax) * PK, pay + DY + (af - pay) * PK]; }
     // 蓬萊島：龜形的小島，石頭、青苔、修剪的小松
     { const cx = 66, cy = 276; E2(cx + .5, cy + 1.2, 12.5, 3.8, 'rgba(20,50,40,.4)'); E2(cx, cy, 11.4, 3.5, '#6E6A62'); E2(cx, cy - .4, 11, 3.1, '#8A867C'); E2(cx, cy - .8, 10, 2.6, '#5E8C4C'); E2(cx - 2, cy - 1.2, 6.4, 1.6, '#72A85A');
       for (let i = 0; i < 20; i++) F2(cx - 9 + hh(i, 31) * 18, cy - 2 + hh(i, 33) * 2.6, .5, .5, i % 2 ? '#94C27A' : '#4A7A42'); rock(cx - 6.5, cy - .4, 1.7); rock(cx + 6.5, cy + .2, 1.3); rock(cx + 3, cy - 1.4, .9);
@@ -2247,7 +2247,7 @@ function plzLamps(g, ts) { const now = srvNow(), out = SC.lampHit = []; if (!TEA
     const hs = mHash(L.t % 100000 + m.slot.charCodeAt(0) + li * 7), x = -8 + (SC.W + 16) * u + ((hs >>> 5) % 11 - 5) * 3.2 + Math.sin(ts / 2300 + hs) * 1.2, y = SC.RIV + 15 + (hs % 13) + Math.sin(ts / 1900 + hs) * .5;
     lampPaint(g, x, y, ts, hs, glow); out.push({ x, y, m, L }); })); }
 /* 廣場上會擋住人的立體物件（櫓台、石燈籠、鳥居、櫻花樹、旗子、公車站牌）：跟狗狗一起照前後順序畫，走到後面會被擋住 */
-const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'toroT', x: 130, y: 197 }, { k: 'toroS', x: 66, y: 246 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
+const PLZT = [{ k: 'yag', x: 100, y: 161 }, { k: 'toro', x: 88, y: 89 }, { k: 'toro', x: 112, y: 89 }, { k: 'toroT', x: 130, y: 197 }, { k: 'toroS', x: 168, y: 246 }, { k: 'torii', x: 100, y: 224 }, { k: 'saku', x: 190, y: 150 }, { k: 'saku', x: 10, y: 120 }, { k: 'saku', x: 180, y: 244 },
   { k: 'nobo', x: 59, y: 178 }, { k: 'nobo', x: 69, y: 178 }].map(o => Object.assign(o, { tp: 1 }));
 const PLZT_ART = {};
 function plztArt(k) { if (PLZT_ART[k]) return PLZT_ART[k];
@@ -6221,8 +6221,8 @@ const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
 const ELEO = { x: 35, y: 183.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 22, y: 244, rx: 34, ry: 14 }, // 放大後的內橋亭（屋頂蓋到岸上）
-  { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 66, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
+const PLZ_OB = [{ x: 22, y: 249, rx: 46, ry: 15 }, // 放大後的內橋亭（屋頂蓋到岸上）
+  { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 168, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
   { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
   { x: 190, y: 137, rx: 19, ry: 15 }, { x: 10, y: 107, rx: 19, ry: 15 }, { x: 180, y: 231, rx: 19, ry: 15 }, // 櫻花樹
@@ -6361,10 +6361,10 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 /* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
 // 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
-const TEA = { shore: [62, 250], x0: 10, x1: 40, max: 20 * 60e3, K: 1.75, ax: 20 }; // 茶屋放大 1.75 倍（以 x=20 為中心） // 茶屋放大 1.4 倍
-const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => TEA.ax + (x - TEA.ax) * TEA.K, teaMy = y => teaAy() + (y - teaAy()) * TEA.K;
+const TEA = { shore: [76, 250], x0: 10, x1: 40, max: 20 * 60e3, K: 2.15, ax: 17, dy: 8 }; // 茶屋放大 2.15 倍（以 x=17 為中心、往下移 8） // 茶屋放大 1.4 倍
+const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => TEA.ax + (x - TEA.ax) * TEA.K, teaMy = y => teaAy() + (TEA.dy || 0) + (y - teaAy()) * TEA.K;
 const teaDoor = () => { const fy = teaFy(); return { x: teaMx(TEA.x0 + 14.8), y: teaMy(fy - 7.1), w: 4.4 * TEA.K, h: 5.9 * TEA.K, floor: teaMy(fy - 2.3) }; };
-const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < fy + 7; };
+const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < teaMy(fy + 7); };
 const teaRider = () => Object.values(SC.dogs || {}).find(o => o && o.m && !o.npc && o.ride === 5) || null;
 function teaGo(d) { const o = teaRider(); if (o && o !== d) return tToast(`${o.m.nick || '家人'} 正在內橋亭裡喝茶，等一下再來～`);
   if (d.wheel && d.wheel > Date.now()) return tToast('先從水車下來，再去玩吧～'); if (d.ride) return tToast('先下來，再去內橋亭喝茶吧～');
