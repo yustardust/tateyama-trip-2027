@@ -193,7 +193,7 @@ function syFood(k, w = 240) { const id = 'syf' + k + (Math.random() * 1e6 | 0); 
 const SY_ORDER = ['ken', 'misaki', 'kuma', 'chiyo', 'kobayashi', 'ren', 'morita', 'ayako', 'ryu', 'haruna', 'kenta', 'mayumi', 'shota', 'yoshida', 'an', 'gen', 'sayuri', 'makoto', 'xiaonuan', 'yamada', 'aoi', 'kazuya', 'abe', 'momo', 'rina'];
 const SY_KEYS = Object.keys(SY_DISHES), SY_FXOF = { tako: 'note', tamago: 'mini', tonjiru: 'fly', chazuke: 'petal', jaga: 'chick', karaage: 'giant', napo: 'heart', nikujaga: 'heart', oden: 'lant', ramen: 'lant', hotaru: 'fly', masu: 'petal', omu: 'heart', curry: 'giant', shoga: 'giant', yaki: 'mini', yakisoba: 'note', korokke: 'note', cabbage: 'petal', tkg: 'chick', buri: 'spark', udon: 'fly', saba: 'lant', pudding: 'mini', ebi: 'spark' };
 const SY_JPN = { tako: 'タコさんウインナー', tamago: '玉子焼き', tonjiru: '豚汁', chazuke: '梅茶漬け', jaga: 'じゃがバター', karaage: '唐揚げ', napo: 'ナポリタン', nikujaga: '肉じゃが', oden: 'おでん', ramen: '富山ブラック', hotaru: 'ホタルイカ酢味噌', masu: 'ます壽司', omu: 'オムライス', curry: 'カレーライス', shoga: '生姜焼き', yaki: '焼きおにぎり', yakisoba: 'ソース焼きそば', korokke: 'コロッケ', cabbage: 'ロールキャベツ', tkg: '卵かけご飯', buri: 'ぶり大根', udon: '氷見うどん', saba: '塩さば', pudding: 'プリン', ebi: '白えび天丼' };
-const SY_INTRO = [['m', '歡迎光臨。'], ['m', '這間店，每天只做一道菜。菜單上沒寫的，就別點了。'], ['m', '來的客人，每天都不太一樣。坐下來，慢慢聽吧。']];
+const SY_INTRO = [['m', '歡迎光臨。'], ['m', '來的客人，每天都不太一樣。坐下來，慢慢聽吧。']];
 const SY = { busy: false };
 const syDish = ep => SY_KEYS[ep % 25], syNight = d => Math.round((Date.parse(d) - Date.parse('2026-12-25')) / 864e5) + 1;
 function syCss() { if (document.getElementById('sycss')) return; const st = document.createElement('style'); st.id = 'sycss'; st.textContent = `
@@ -290,7 +290,7 @@ function syOpenReal(epReplay) { const st = TEAM.st; if (!st || !st.me || !st.inv
   next(); }
 function syEnd(o, dish, today) { const V = TEAM.st.inv.sy, D = SY_DISHES[V.dish], F = SY_FXI[SY_FXOF[V.dish]], me = memberOf(TEAM.st.me), el = o.querySelector('.syend'); el.style.display = '';
   const bag = V.bag.map((k, i) => `<div>${syFood(k, 64)}<span>${SY_DISHES[k].nm}<br><small style="color:#C8A888">${SY_FXI[SY_FXOF[k]][0]} ${SY_FXI[SY_FXOF[k]][1]}</small></span><button class="sybtn y" data-y="eat" data-i="${i}">開動</button></div>`).join('');
-  el.innerHTML = `<div class="sysec">🍶 今天老闆只做這一道</div><div class="sycard">${syFood(V.dish, 400)}<div class="in"><h4>${D.nm}</h4><p>${D.d}</p><span class="syfx">${F[0]} 吃了以後 1 小時：在廣場${F[1]}</span>
+  el.innerHTML = `<div class="sysec">🍶 今天的料理</div><div class="sycard">${syFood(V.dish, 400)}<div class="in"><h4>${D.nm}</h4><p>${D.d}</p><span class="syfx">${F[0]} 吃了以後 1 小時：在廣場${F[1]}</span>
     <div class="syrow"><span class="pr">🪙 ${V.price} 金幣<small style="color:#A8907A;font-weight:500">（你有 ${me ? me.coins || 0 : 0}）</small></span>${V.b ? '<button class="sybtn" disabled>今天已經買過了</button>' : '<button class="sybtn r" data-y="buy">來一份</button>'}</div></div></div>
     ${bag ? `<div class="sysec">🥡 打包的料理（還沒吃）</div><div class="sybag">${bag}</div>` : ''}
     <div class="syrow" style="margin-top:12px;justify-content:space-between"><button class="sybtn" data-y="again">${today ? '再聽一次' : '再看一次'}</button><button class="sybtn" data-y="book">📖 故事簿</button></div>
