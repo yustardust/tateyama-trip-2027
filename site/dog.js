@@ -116,7 +116,7 @@ function bhCss() { if (document.getElementById('bhcss')) return; const st = docu
 .bhchk .info { flex: 1; font-size: calc(13px * var(--fs, 1)); color: #4A3A2A; line-height: 1.5; } .bhchk .info b { font-size: calc(14.5px * var(--fs, 1)); color: #3A2A1A; }
 `; document.head.appendChild(st); }
 const bhTabs = B => { const left = Math.max(0, B.sd.free - B.sd.n), baby = Object.keys(B.ch).filter(k => B.ch[k].fed >= 3 || B.ch[k].fd !== B.day).length, nest = B.inc.filter(e => !e.wn).length + (B.inc.length < B.slots ? B.bag.length : 0);
-  return [['roll', '名冊', 0], ['hill', '後山', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
+  return [['roll', '名冊', 0], ['hill', '找巢', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
 function bhHead(B) { const d = B.day.slice(5).replace('-', '/');
   return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${BH_WD[B.wd]}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div><div class="bhtabs">${bhTabs(B).map(([k, t, n]) => `<button class="${BH.tab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; }
 const bhBoss = txt => `<div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${txt}</p></div>`;
@@ -137,12 +137,12 @@ function bhRepRows(B) { const R = B.rep || {}, rows = [], row = (k, txt) => rows
   if (R.owl) row('fukuro', `長尾林鴞趕跑了 <b>${R.owl}</b> 個小偷`);
   if (R.c) row('sekirei', `白鶺鴒多做了 <b>${R.c}</b> 份料理`);
   return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄～</li>'; }
-function bhHill(B) { const S = B.sd, left = Math.max(0, S.free - S.n), more = Math.max(0, S.max - Math.max(S.n, S.free)), night = B.hr >= 18 || B.hr < 6;
-  const tip = left ? `今天還能免費找 <b>${left}</b> 次` : more ? `免費的找完了，再找一次 🪙${S.cost}（今天還能找 ${more} 次）` : '今天找累了，明天再來吧';
-  return bhBoss(`點一個地方翻翻看，可能找到羽毛或鳥蛋。${tip}。`) + `<div class="bhmt">${B.lay.map((h, i) => { const H = BH_HAB[h], g = S.got[i];
-    if (g) { const k = g.slice(1), nm = bhKnown(k, B) ? BIRD_INFO[k].nm : '神秘的鳥', r = g === '-' ? '空空的' : g[0] === 'E' ? '找到蛋！' : `${nm}的羽毛`; return `<div class="bhm done" style="background:${H[2]}"><span>${g === '-' ? '🍂' : g[0] === 'E' ? bhEgg(k, 0, 26) : '🪶'}</span><div class="res">${r}</div></div>`; }
-    return `<button class="bhm" style="background:${H[2]}" data-find="${i}"${!left && !more ? ' disabled' : ''}><span>${H[0]}</span><small>${H[1]}</small></button>`; }).join('')}</div>
-  <p class="bhnote">每種鳥的巢在不同的地方，可以到名冊點「？？？」看提示${night ? '。現在是晚上，樹洞和岩縫找得到長尾林鴞的巢！' : '。長尾林鴞晚上 6 點以後才找得到'}${B.trip ? '。旅行期間雷鳥特別多！' : ''}。地點每天會換位置。</p>
+function bhHill(B) { const S = B.sd, left = Math.max(0, S.free - S.n), more = Math.max(0, S.max - Math.max(S.n, S.free)), night = B.hr >= 18 || B.hr < 6, done = Object.keys(S.got).length;
+  const cnt = [0, 0, 0]; bhSpots().forEach((p, i) => { if (!S.got[i]) cnt[p[0] < 200 ? 0 : p[0] < 400 ? 1 : 2]++; });
+  const tip = left ? `今天還能免費翻 <b>${left}</b> 次` : more ? `免費的翻完了，再翻一次 🪙${S.cost}（今天還能翻 ${more} 次）` : '今天找累了，明天再來吧';
+  return bhBoss(`鳥巢藏在你的農場裡！田地、牧場、河邊有閃閃發亮的小巢 ✨，點一下就能翻找，可能找到羽毛或鳥蛋。${tip}。`) + `<ul class="bhlist"><li>🌾<span class="sp">田地</span><b>${cnt[0]}</b>　個還沒翻</li><li>🐄<span class="sp">牧場</span><b>${cnt[1]}</b>　個還沒翻</li><li>⛰️<span class="sp">河邊</span><b>${cnt[2]}</b>　個還沒翻</li></ul>
+  <div class="bhbtns" style="margin-top:8px"><button class="tbtn" data-b="x">去農場找巢</button></div>
+  <p class="bhnote">今天已經翻了 ${done} 個。每種鳥的巢在不同的地方（雪地、岩縫、樹洞、草叢、屋簷、河邊石頭），巢的位置每天會換${night ? '。現在是晚上，樹洞和岩縫找得到長尾林鴞的巢！' : '；長尾林鴞晚上 6 點以後才找得到'}${B.trip ? '。旅行期間雷鳥特別多！' : ''}。</p>
   <div class="bhsec">🪶 收集中的羽毛</div><ul class="bhlist">${BIRD_ORDER.filter(k => k !== 'tsuru').map(k => { const D = B.def[k], n = B.f[k] || 0; return `<li><img src="${bhImg(k)}" alt="" style="${B.own[k] ? '' : 'filter:brightness(0) opacity(.25)'}"><span class="sp">${B.own[k] ? BIRD_INFO[k].nm : '？？？'}<br><small style="color:#9A8A78">${BH_RARE[D.r][0]}・巢在${D.hab.map(h => BH_HAB[h][1]).join('、')}</small></span><span class="bhfe">${Array.from({ length: D.need }, (_, j) => `<i class="${j < n ? 'on' : ''}"></i>`).join('')}</span></li>`; }).join('')}</ul>
   <p class="bhnote">羽毛集滿就會自動變成一顆蛋。已經入會的鳥，再孵一顆牠的蛋可以升級（最高 Lv3）。</p>`; }
 function bhNest(B) { const slots = Array.from({ length: B.slots }, (_, j) => { const e = B.inc[j]; if (!e) return `<div class="bhslot empty">空的孵蛋籃<br><small>從下面把蛋放進來</small></div>`;
@@ -194,17 +194,34 @@ function bhOpen() { const B = bhSt(); if (!B) { tToast('先認領身分才能進
     if (d.b === 'back') { BH.det = null; return bhPaint(); }
     if (d.tab) { BH.tab = d.tab; BH.det = null; return bhPaint(); }
     if (d.b && BIRD_INFO[d.b]) { BH.det = d.b; return bhPaint(); }
-    if (d.find !== undefined) { const r = await bhDo({ act: 'find', i: +d.find }); if (!r) return; const known = r.k && bhKnown(r.k, bhSt()), nm = known ? BIRD_INFO[r.k].nm : '神秘的鳥';
-      if (r.res === 'none') tToast(`${BH_HAB[r.hab][1]}裡空空的……${r.pay ? `（花了 ${r.pay} 金幣）` : ''}`);
-      else if (r.res === 'egg') bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>找到一顆蛋！</h4><p>在${BH_HAB[r.hab][1]}裡發現了${known ? nm + '的蛋' : '一顆神秘的蛋'}，到「孵蛋籃」孵孵看吧！</p>`, '收下');
-      else if (r.auto) bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>羽毛集滿了！</h4><p>${nm}的羽毛湊齊了，牠在巢裡留了一顆蛋給你。</p>`, '收下');
-      else tToast(`🪶 在${BH_HAB[r.hab][1]}找到${nm}的羽毛（${r.f}/${r.need}）`); return; }
     if (d.inc !== undefined) return bhDo({ act: 'inc', i: +d.inc }, '蛋放進孵蛋籃了，記得常來翻蛋保溫');
     if (d.sell !== undefined) return bhDo({ act: 'sell', i: +d.sell }, r => `賣掉了，得到 ${r.gain} 金幣`);
     if (d.warm !== undefined) return bhDo({ act: 'warm', j: +d.warm }, '翻好蛋了，暖呼呼的 🔥');
     if (d.feed) return bhDo({ act: 'feed', k: d.feed }, r => `餵了${cInfo(r.used).name}，雛鳥吃得好開心（${r.fed}/3）`);
     if (d.sign) return bhSign(d.sign);
     if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
+// ---- 農場上的鳥巢：今天的 12 個地方散在田地、牧場、河邊（大畫布座標：田地 0–200、牧場 200–400、河邊 400–600） ----
+const BH_POOL = { snow: [[470, 12], [545, 10], [588, 24]], rock: [[488, 24], [548, 28], [526, 36], [520, 300], [176, 298], [214, 160]], tree: [[7, 34], [393, 64], [592, 178], [205, 300], [196, 180]],
+  grass: [[190, 74], [100, 298], [300, 306], [11, 190], [384, 206], [150, 300]], eave: [[424, 64], [478, 108], [424, 154], [566, 92], [40, 50]], river: [] };
+function bhSpots() { const B = bhSt(); if (!B) return []; if (!BH_POOL.river.length) [150, 196, 242, 282].forEach(y => BH_POOL.river.push([400 + RV_C(y) - RV_W(y) - 6, y]));
+  let h = 0; for (const c of B.day) h = (h * 31 + c.charCodeAt(0)) % 9973; const seen = {}; return B.lay.map(hb => { const P = BH_POOL[hb], n = seen[hb] = (seen[hb] || 0) + 1; return P[(h + n - 1) % P.length].concat(hb); }); }
+function bhSpotsDraw(g, ts) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return; const S = SC.S, K = 1.45;
+  bhSpots().forEach(([x, y, hb], i) => { if (B.sd.got[i]) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(x * S, y * S); g.scale(K * S, K * S);
+    const E = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); }, R = (x0, y0, w, h, c) => { g.fillStyle = c; g.fillRect(x0, y0, w, h); }, bob = Math.sin(ts / 500 + i) * .4;
+    if (hb === 'snow') { E(0, 1.2, 6, 2.4, '#F4F8FC'); E(-1, .6, 4, 1.4, '#FFFFFF'); } else if (hb === 'rock') { E(1, 1.6, 4.6, 1.4, 'rgba(40,40,30,.25)'); E(2.4, -.4, 3.4, 2.8, '#9A968C'); E(1.6, -1.2, 1.8, 1.2, '#BAB6AA'); }
+    else if (hb === 'grass') for (let k = -3; k <= 3; k++) R(k * 1.4, -2.6 + Math.abs(k) * .3, .6, 3, k % 2 ? '#5E9A3E' : '#7AB84E'); else if (hb === 'river') E(2.4, .6, 3, 1.6, '#A8A498');
+    else if (hb === 'tree') { E(0, -3, 2.2, 2.8, '#4A2E18'); E(0, -3, 1.4, 2, '#24160C'); }
+    E(0, 1, 3.4, 1, 'rgba(40,30,10,.25)'); E(0, 0, 3.2, 1.8, '#8A5A2A'); E(0, -.4, 2.4, 1.1, '#5A3416'); for (let k = 0; k < 5; k++) R(-3 + k * 1.4, -.6 + (k % 2) * .5, 1, .35, '#C8945A'); // 小巢
+    const tw = (Math.sin(ts / 260 + i * 1.7) + 1) / 2, sx = 2.6, sy = -4.4 + bob, r = 1 + tw * .8; g.globalAlpha = .5 + .5 * tw; g.fillStyle = '#FFF3A0';
+    g.beginPath(); g.moveTo(sx, sy - r * 1.6); g.lineTo(sx + r * .4, sy - r * .4); g.lineTo(sx + r * 1.6, sy); g.lineTo(sx + r * .4, sy + r * .4); g.lineTo(sx, sy + r * 1.6); g.lineTo(sx - r * .4, sy + r * .4); g.lineTo(sx - r * 1.6, sy); g.lineTo(sx - r * .4, sy - r * .4); g.fill(); g.restore(); }); }
+function bhSpotHit(x, y) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return -1; let best = -1, bd = 9; bhSpots().forEach(([sx, sy], i) => { if (B.sd.got[i]) return; const d = Math.hypot(x - sx, y - (sy - 1)); if (d < bd) { bd = d; best = i; } }); return best; }
+async function bhFind(i) { if (BH.busy) return; const B = bhSt(), S = B.sd; if (S.n >= S.max) return tToast('今天找累了，明天再來吧'); sfx('tap'); BH.busy = true; let r; try { r = await api('bh', { act: 'find', i }); await teamLoad(); } catch (err) { BH.busy = false; return tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } BH.busy = false;
+  const known = r.k && bhKnown(r.k, bhSt()), nm = known ? BIRD_INFO[r.k].nm : '神秘的鳥', at = `在${BH_HAB[r.hab][1]}的小巢裡`, left = Math.max(0, S.free - S.n - 1);
+  const tail = r.pay ? `（花了 ${r.pay} 金幣）` : left ? `（今天還能免費翻 ${left} 次）` : '（免費的翻完了）';
+  if (r.res === 'none') tToast(`${at}什麼都沒有……${tail}`);
+  else if (r.res === 'egg') { bhCss(); bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>找到一顆蛋！</h4><p>${at}發現了${known ? nm + '的蛋' : '一顆神秘的蛋'}，到飛羽派遣行會的「孵蛋籃」孵孵看吧！</p>`, '收下'); }
+  else if (r.auto) { bhCss(); bhPop(`<div class="bhstage"><div class="pop">${bhEgg(r.k, 0, 90)}</div></div><h4>羽毛集滿了！</h4><p>${nm}的羽毛湊齊了，牠在巢裡留了一顆蛋給你。到行會的「孵蛋籃」孵孵看吧！</p>`, '收下'); }
+  else tToast(`🪶 ${at}找到${nm}的羽毛（${r.f}/${r.need}）${tail}`); }
 // 神宮神雞：入會、上班的日子，田裡熟了、動物餓了會提醒（同樣的狀況半小時內只叫一次）
 function bhRooster() { try { const B = bhSt(), me = mine(); if (!B || !me || !B.on.includes('niwatori')) return; const now = srvNow();
   const ripe = (me.plots || []).filter(p => p && p.c && p.e && now >= p.e).length, R = me.ranch || {}, hungry = Object.keys(R).filter(k => R[k] && R[k].n > 0 && !R[k].f).length;
@@ -1278,12 +1295,13 @@ function fsDraw(ts) { const cv = FMS.cv; if (!cv || !cv.isConnected) { FMS.raf =
     if (rState(R.chick, 'chick', now)?.st === 'ready') { g.fillStyle = '#FFF8EA'; (([ex, ey]) => [[ex, ey + .5], [ex + 3, ey], [ex + 6, ey + .5]])(rlayOf().eggs).forEach(([x, y]) => { g.beginPath(); g.ellipse(x * S, y * S, 1.3 * S, 1.7 * S, 0, 0, 7); g.fill(); }); } }
   else if (FMS.mode === 'ranch') { fsBubble(g, 50, 66, '🥛', ts); fsBubble(g, 150, 66, '🍼', ts + 300); fsBubble(g, 40, 148, '🥚', ts + 600); }
   else { fsBubble(g, 48, 64, '🥛', ts); fsBubble(g, 40, 148, '🥚', ts + 500); }
-  if (FMS.big) { farmDogDraw(g, ts); mailDraw(g, ts); g.save(); g.translate((BIG_WX - BIG_RX) * S, 0); riverDraw(g, ts, now, who); g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); farmTint(g, PH, 1); farmLights(g, ts, PH); g.restore(); }
+  if (FMS.big) { farmDogDraw(g, ts); mailDraw(g, ts); g.save(); g.translate((BIG_WX - BIG_RX) * S, 0); riverDraw(g, ts, now, who); g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); farmTint(g, PH, 1); farmLights(g, ts, PH); g.restore(); bhSpotsDraw(g, ts); }
   // 雞窩裡的蛋
   if (FMS.mode !== 'pasture') g.fillStyle = '#FFF8EA'; if (FMS.mode !== 'pasture') [[37, 154], [40, 153.5], [43, 154]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x * S, y * S, 1.3 * S, 1.7 * S, 0, 0, 7); g.fill(); }); }
 function fsMount() { const box = document.querySelector('.fscw'); if (!box) return; if (!FMS.cv) { FMS.cv = document.createElement('canvas'); FMS.cv.width = FMS.W * SC.S; FMS.cv.height = FMS.H * SC.S; FMS.cv.className = 'fscv';
     mvBind(FMS.cv);
     FMS.cv.addEventListener('click', e => { const r = FMS.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * FMS.H; let x = (e.clientX - r.left) / r.width * FMS.W;
+      if (FMS.big && !TEAM.decoOpen && !TEAM.moveMode) { const bi = bhSpotHit(x, y); if (bi >= 0) return bhFind(bi); }
       if (TEAM.moveMode && FMS.big && FMS.who && FMS.who.slot === TEAM.st.me) { if (Date.now() - (FMS.dragEnd || 0) > 400) tToast('按住動物拖到想去的地方，再放開；拖到田裡會施肥'); return; }
       const anHit = FMS.big && FMS.mode === 'pasture' && !TEAM.decoOpen && (() => { const rx = x - BIG_RX; return (FMS.bubs || []).some(b => Math.abs(rx - b.x) < 9 && y > b.y - 19 && y < b.y + 2) || fsAnimals().some(a => Math.hypot(a.x - rx, (a.y - 5) - y) < 11); })(); // 動物走到田地、河邊：點動物或牠的泡泡一樣有反應，不會叫狗狗走過去
       if (FMS.big && x >= BIG_WX && !TEAM.decoOpen && !anHit) return riverClick(x - BIG_WX, y);
@@ -8194,7 +8212,7 @@ function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => 
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「主人限定です！」\n（日文：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); }
     const ck = Object.keys(STALL_POS).find(k => { const [sx, sy] = STALL_POS[k], [hw, h] = STALL_HIT[k]; return Math.abs(x - sx) < hw && y > sy - h && y < sy + 3; }); if (ck) { sfx('tap'); return tToast(`${STALL_INFO[ck][0]} ${STALL_INFO[ck][1]}：準備中\n商人早上 7 點到晚上 7 點不定期會來開店`); } }
-  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return tToast(`🐦 ${FMS.who.nick || FMS.who.name}家的飛羽派遣行會\n鳥兒們今天也在幫忙顧農場`); return hallPop(); } // 右上角的飛羽派遣行會
+  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return tToast(`🐦 ${FMS.who.nick || FMS.who.name}家的飛羽派遣行會\n鳥兒們今天也在幫忙顧農場`); return bhOpen(); } // 右上角的飛羽派遣行會
   if (!(RV.boat && RV.boat.mode === 'ride')) { const ti = treeHit(x, y); if (ti >= 0 && (treesOf(FMS.who)[ti] || own)) return treeTap(ti); }
   if (RV.boat && RV.boat.mode === 'ride') { sfx('tap'); if (boatInWater(x, y)) boatGo(x, y); else boatLand(x, y); RV.boat.tapT = now; return; } // 坐在船上：點河面划過去，點岸上靠岸下船
   if (RV.boat && RV.boat.mode === 'back' && Math.hypot(x - RV.boat.x, y - RV.boat.y) < 16) { sfx('tap'); return tToast('小船正在漂回岸邊，等它停好再坐喔'); }
