@@ -201,16 +201,17 @@ function bhOpen() { const B = bhSt(); if (!B) { tToast('先認領身分才能進
     if (d.sign) return bhSign(d.sign);
     if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
 // ---- 農場上的鳥巢：今天的 12 個地方散在田地、牧場、河邊（大畫布座標：田地 0–200、牧場 200–400、河邊 400–600） ----
-const BH_POOL = { snow: [[470, 12], [545, 10], [588, 24]], rock: [[488, 24], [548, 28], [526, 36], [520, 300], [176, 298], [214, 160]], tree: [[7, 34], [393, 64], [592, 178], [205, 300], [196, 180]],
-  grass: [[190, 74], [100, 298], [300, 306], [11, 190], [384, 206], [150, 300]], eave: [[424, 64], [478, 108], [424, 154], [566, 92], [40, 50]], river: [] };
-function bhSpots() { const B = bhSt(); if (!B) return []; if (!BH_POOL.river.length) [150, 196, 242, 282].forEach(y => BH_POOL.river.push([400 + RV_C(y) - RV_W(y) - 6, y]));
+const BH_POOL = { // 都放在地上的空地：田地、牧場最下面那排草地，河邊的屋前空地、河岸石頭邊，不放在屋頂、建築上
+  snow: [[424, 24], [362, 300], [60, 302]], rock: [[570, 184], [424, 192], [214, 300], [128, 300]], tree: [[580, 214], [556, 262], [352, 302], [192, 298]],
+  grass: [[120, 50], [86, 300], [150, 302], [262, 302], [300, 302], [182, 50]], eave: [[428, 102], [557, 70], [469, 240], [490, 176]], river: [] };
+function bhSpots() { const B = bhSt(); if (!B) return []; if (!BH_POOL.river.length) { [150, 250, 272].forEach(y => BH_POOL.river.push([400 + RV_C(y) - RV_W(y) - 6, y])); BH_POOL.river.push([400 + RV_C(126) + RV_W(126) + 6, 126]); }
   let h = 0; for (const c of B.day) h = (h * 31 + c.charCodeAt(0)) % 9973; const seen = {}; return B.lay.map(hb => { const P = BH_POOL[hb], n = seen[hb] = (seen[hb] || 0) + 1; return P[(h + n - 1) % P.length].concat(hb); }); }
 function bhSpotsDraw(g, ts) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return; const S = SC.S, K = 1.45;
   bhSpots().forEach(([x, y, hb], i) => { if (B.sd.got[i]) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.translate(x * S, y * S); g.scale(K * S, K * S);
     const E = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); }, R = (x0, y0, w, h, c) => { g.fillStyle = c; g.fillRect(x0, y0, w, h); }, bob = Math.sin(ts / 500 + i) * .4;
     if (hb === 'snow') { E(0, 1.2, 6, 2.4, '#F4F8FC'); E(-1, .6, 4, 1.4, '#FFFFFF'); } else if (hb === 'rock') { E(1, 1.6, 4.6, 1.4, 'rgba(40,40,30,.25)'); E(2.4, -.4, 3.4, 2.8, '#9A968C'); E(1.6, -1.2, 1.8, 1.2, '#BAB6AA'); }
-    else if (hb === 'grass') for (let k = -3; k <= 3; k++) R(k * 1.4, -2.6 + Math.abs(k) * .3, .6, 3, k % 2 ? '#5E9A3E' : '#7AB84E'); else if (hb === 'river') E(2.4, .6, 3, 1.6, '#A8A498');
-    else if (hb === 'tree') { E(0, -3, 2.2, 2.8, '#4A2E18'); E(0, -3, 1.4, 2, '#24160C'); }
+    else if (hb === 'eave') { R(-4.6, .6, 9.2, .8, 'rgba(120,90,40,.25)'); for (let k = 0; k < 6; k++) R(-4 + k * 1.5, -.2 - (k % 2) * .4, .5, 1.6, '#C8A868'); } else if (hb === 'grass') for (let k = -3; k <= 3; k++) R(k * 1.4, -2.6 + Math.abs(k) * .3, .6, 3, k % 2 ? '#5E9A3E' : '#7AB84E'); else if (hb === 'river') E(2.4, .6, 3, 1.6, '#A8A498');
+    else if (hb === 'tree') { E(-.2, 1.8, 5, 1.4, 'rgba(40,30,10,.25)'); R(-4, -4.2, 8, 5.4, '#7A5230'); R(-4, -4.2, 1.4, 5.4, '#9A6E44'); E(0, -4.2, 4, 1.5, '#C89A62'); E(0, -4.2, 2.6, .9, '#A87A4A'); }
     E(0, 1, 3.4, 1, 'rgba(40,30,10,.25)'); E(0, 0, 3.2, 1.8, '#8A5A2A'); E(0, -.4, 2.4, 1.1, '#5A3416'); for (let k = 0; k < 5; k++) R(-3 + k * 1.4, -.6 + (k % 2) * .5, 1, .35, '#C8945A'); // 小巢
     const tw = (Math.sin(ts / 260 + i * 1.7) + 1) / 2, sx = 2.6, sy = -4.4 + bob, r = 1 + tw * .8; g.globalAlpha = .5 + .5 * tw; g.fillStyle = '#FFF3A0';
     g.beginPath(); g.moveTo(sx, sy - r * 1.6); g.lineTo(sx + r * .4, sy - r * .4); g.lineTo(sx + r * 1.6, sy); g.lineTo(sx + r * .4, sy + r * .4); g.lineTo(sx, sy + r * 1.6); g.lineTo(sx - r * .4, sy + r * .4); g.lineTo(sx - r * 1.6, sy); g.lineTo(sx - r * .4, sy - r * .4); g.fill(); g.restore(); }); }
