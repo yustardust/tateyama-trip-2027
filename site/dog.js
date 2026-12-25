@@ -2018,7 +2018,7 @@ function sceneBG(phase = 'day', trunk = 0) {
       // 寶珠
       F2(x - 1.4, ry - 3.9, 2.8, .6, '#8A867C'); E2(x, ry - 5, 1.5, 1.3, '#A29E92'); E2(x - .5, ry - 5.4, .6, .5, '#C8C4B8'); F2(x - .3, ry - 6.6, .6, .6, '#9A968C'); }
     // 內橋亭：水上的茶亭（細緻版）：入母屋瓦屋頂＋正面的破風和懸魚、白色小壁、紙門、中間拉開看得到榻榻米和掛軸、木欄杆、石柱插在水裡
-    const PK = 2.6, pax = 29, DY = 21, pay = top(25) + 13.6, w0 = WIN.length, p0 = PAV.length; g.save(); g.translate(pax * SC.S, (pay + DY) * SC.S); g.scale(PK, PK); g.translate(-pax * SC.S, -pay * SC.S); // 內橋亭放大 2.6 倍、往左超出畫面一些、整個往下移到水裡 21 格（不擋到山車和松樹）（以水面上的柱腳為基準）
+    const PK = 1.3, pax = 25, DY = 0, pay = top(25) + 13.6, w0 = WIN.length, p0 = PAV.length; g.save(); g.translate(pax * SC.S, (pay + DY) * SC.S); g.scale(PK, PK); g.translate(-pax * SC.S, -pay * SC.S); // 內橋亭放大 1.3 倍（以水面上的柱腳為基準）
     { const x0 = 10, x1 = 40, fy = top(25) + 7, cx = (x0 + x1) / 2, S4 = SC.S, F4 = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * S4), Math.round(y * S4), Math.max(1, Math.round(w * S4)), Math.max(1, Math.round(h * S4))); };
       // 倒影
       for (let y = fy + 6; y < Math.min(SC.H, fy + 17); y += .5) { const k = (y - fy - 6) / 11, wob = Math.sin(y * 3) * .5; F2(x0 + 2 + wob, y, x1 - x0 - 4, .5, `rgba(238,232,218,${.22 * (1 - k)})`); if (((y * 2) | 0) % 3 === 0) F2(cx - 14 + wob, y, 28, .5, `rgba(60,54,48,${.16 * (1 - k)})`); }
@@ -6221,7 +6221,7 @@ const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
 const ELEO = { x: 35, y: 183.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 18, y: 253, rx: 46, ry: 17 }, // 放大後的內橋亭（屋頂蓋到岸上）
+const PLZ_OB = [{ x: 25, y: 247, rx: 26, ry: 10 }, // 放大後的內橋亭（屋頂蓋到岸上）
   { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 168, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
   { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
@@ -6361,7 +6361,7 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 /* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
 // 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
-const TEA = { shore: [64, 249], x0: 10, x1: 40, max: 20 * 60e3, K: 2.6, ax: 29, dy: 21 }; // 茶屋放大 2.6 倍（以 x=29 為中心、往下移 21） // 茶屋放大 1.4 倍
+const TEA = { shore: [55, 250], x0: 10, x1: 40, max: 20 * 60e3, K: 1.3, ax: 25, dy: 0 }; // 茶屋放大 1.3 倍 // 茶屋放大 1.4 倍
 const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => TEA.ax + (x - TEA.ax) * TEA.K, teaMy = y => teaAy() + (TEA.dy || 0) + (y - teaAy()) * TEA.K;
 const teaDoor = () => { const fy = teaFy(); return { x: teaMx(TEA.x0 + 14.8), y: teaMy(fy - 7.1), w: 4.4 * TEA.K, h: 5.9 * TEA.K, floor: teaMy(fy - 2.3) }; };
 const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < teaMy(fy + 7); };
