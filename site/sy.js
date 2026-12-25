@@ -116,7 +116,7 @@ const SY_DISHES = {
   tako: { nm: '紅香腸小章魚', d: '紅色小香腸切出八隻腳，煎到腳捲起來。便當裡最開心的那一格。' },
   tamago: { nm: '玉子燒（一半甜一半鹹）', d: '一個鍋子煎出兩種味道：左邊加糖，右邊加高湯。' },
   tonjiru: { nm: '豬肉味噌湯', d: '豬五花、白蘿蔔、紅蘿蔔、牛蒡，用味噌燉得暖暖的。' },
-  chazuke: { nm: '梅子茶泡飯', d: '白飯、自家醃的梅干，淋上熱熱的煎茶。' },
+  chazuke: { nm: '梅子茶泡飯', d: '白飯、自家醃的梅乾，淋上熱熱的煎茶。' },
   jaga: { nm: '奶油醬油馬鈴薯', d: '蒸得鬆軟的馬鈴薯，放上奶油，淋一點醬油。' },
   karaage: { nm: '炸雞塊', d: '醬油、薑、蒜醃過的雞腿肉，外酥內多汁，擠點檸檬。' },
   napo: { nm: '拿坡里義大利麵', d: '番茄醬炒的義大利麵，有香腸、洋蔥、青椒，撒上起司粉。' },
@@ -192,7 +192,7 @@ function syFood(k, w = 240) { const id = 'syf' + k + (Math.random() * 1e6 | 0); 
 // ===== 深夜食堂（河邊那間町家）：每天一位客人的故事、老闆每天只賣一道料理 =====
 const SY_ORDER = ['ken', 'misaki', 'kuma', 'chiyo', 'kobayashi', 'ren', 'morita', 'ayako', 'ryu', 'haruna', 'kenta', 'mayumi', 'shota', 'yoshida', 'an', 'gen', 'sayuri', 'makoto', 'xiaonuan', 'yamada', 'aoi', 'kazuya', 'abe', 'momo', 'rina'];
 const SY_KEYS = Object.keys(SY_DISHES), SY_FXOF = { tako: 'note', tamago: 'mini', tonjiru: 'fly', chazuke: 'petal', jaga: 'chick', karaage: 'giant', napo: 'heart', nikujaga: 'heart', oden: 'lant', ramen: 'lant', hotaru: 'fly', masu: 'petal', omu: 'heart', curry: 'giant', shoga: 'giant', yaki: 'mini', yakisoba: 'note', korokke: 'note', cabbage: 'petal', tkg: 'chick', buri: 'spark', udon: 'fly', saba: 'lant', pudding: 'mini', ebi: 'spark' };
-const SY_JPN = { tako: 'タコさんウインナー', tamago: '玉子焼き', tonjiru: '豚汁', chazuke: '梅茶漬け', jaga: 'じゃがバター', karaage: '唐揚げ', napo: 'ナポリタン', nikujaga: '肉じゃが', oden: 'おでん', ramen: '富山ブラック', hotaru: 'ホタルイカ酢味噌', masu: 'ます寿司', omu: 'オムライス', curry: 'カレーライス', shoga: '生姜焼き', yaki: '焼きおにぎり', yakisoba: 'ソース焼きそば', korokke: 'コロッケ', cabbage: 'ロールキャベツ', tkg: '卵かけご飯', buri: 'ぶり大根', udon: '氷見うどん', saba: '塩さば', pudding: 'プリン', ebi: '白えび天丼' };
+const SY_JPN = { tako: 'タコさんウインナー', tamago: '玉子焼き', tonjiru: '豚汁', chazuke: '梅茶漬け', jaga: 'じゃがバター', karaage: '唐揚げ', napo: 'ナポリタン', nikujaga: '肉じゃが', oden: 'おでん', ramen: '富山ブラック', hotaru: 'ホタルイカ酢味噌', masu: 'ます壽司', omu: 'オムライス', curry: 'カレーライス', shoga: '生姜焼き', yaki: '焼きおにぎり', yakisoba: 'ソース焼きそば', korokke: 'コロッケ', cabbage: 'ロールキャベツ', tkg: '卵かけご飯', buri: 'ぶり大根', udon: '氷見うどん', saba: '塩さば', pudding: 'プリン', ebi: '白えび天丼' };
 const SY_INTRO = [['m', '歡迎光臨。'], ['m', '這間店，每天只做一道菜。菜單上沒寫的，就別點了。'], ['m', '來的客人，每天都不太一樣。坐下來，慢慢聽吧。']];
 const SY = { busy: false };
 const syDish = ep => SY_KEYS[ep % 25], syNight = d => Math.round((Date.parse(d) - Date.parse('2026-12-25')) / 864e5) + 1;
