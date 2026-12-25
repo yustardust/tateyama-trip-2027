@@ -1191,7 +1191,7 @@ function rankHTML(me) {
   const ms = TEAM.st.members.filter(m => m.claimed && m.nick).sort((a, b) => b.coins - a.coins);
   const medal = ['🥇', '🥈', '🥉'];
   return `<div class="tranks">${farmRankHTML(me)}<div class="trank"><div class="trt">小遊戲冠軍</div>
-  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '北陸找碴', r => `${r.best} 顆星`], ['masala', '🍡', '和菓子消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['street', '🛺', '溜高山老街', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
+  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '北陸找碴', r => `${r.best} 顆星`], ['masala', '🍡', '和菓子消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
@@ -2675,7 +2675,6 @@ function gameHTML(me) {
     <div class="tgmy">我的最高分<b>${my ? my.best.toLocaleString() : '—'}</b>${my ? `<small>${my.lines} 行・玩了 ${my.plays} 次</small>` : ''}</div>
     ${gBtns(TT, 'ttplay', '玩')}
   ${gRank('俄羅斯方塊排行榜', list, me, r => `${r.lines} 行`, r => `${r.best.toLocaleString()}`, '分', '還沒有人玩過，搶第一名吧！')}</div>
-  ${stCardHTML(me)}
   ${swCardHTML(me)}
   <p class="tfine">更多小遊戲之後陸續加入，每個遊戲都有自己的排行榜。</p></div>`;
 }
