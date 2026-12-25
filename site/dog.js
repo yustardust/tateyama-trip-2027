@@ -4508,8 +4508,15 @@ function frBG(g, i, W, H, gy, t) {
   const hs = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const ground = (c1, c2, c3) => { g.fillStyle = c1; g.fillRect(0, gy, W, H - gy); g.fillStyle = c2; const o3 = FR.dist % 40; for (let x = -o3; x < W; x += 40) g.fillRect(x, gy + 10, 20, 3); g.fillStyle = c3; g.fillRect(0, gy, W, 3); };
   // 北阿爾卑斯的山脊線（雪頂）
-  const ridge = (sp, base, amp, seed, col, snow) => { const o = FR.dist * sp; g.fillStyle = col; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 6) { const u = (x + o) / 60; g.lineTo(x, base - amp * (.55 * Math.abs(Math.sin(u * .9 + seed)) + .3 * Math.abs(Math.sin(u * 2.3 + seed * 2)) + .15 * Math.sin(u * 5.1))); } g.lineTo(W, gy); g.fill();
-    if (snow) { g.fillStyle = snow; g.beginPath(); for (let x = 0; x <= W; x += 6) { const u = (x + o) / 60, h = amp * (.55 * Math.abs(Math.sin(u * .9 + seed)) + .3 * Math.abs(Math.sin(u * 2.3 + seed * 2)) + .15 * Math.sin(u * 5.1)), y = base - h; if (h > amp * .55) { g.moveTo(x - 4, y + (h - amp * .55) * .9 + 2); g.lineTo(x, y); g.lineTo(x + 4, y + (h - amp * .55) * .9 + 2); } } g.fill(); } };
+  const ridge = (sp, base, amp, seed, col, snow) => { const o = FR.dist * sp, Y = x => { const u = (x + o) / 60; return base - amp * (.55 * Math.abs(Math.sin(u * .9 + seed)) + .3 * Math.abs(Math.sin(u * 2.3 + seed * 2)) + .15 * Math.sin(u * 5.1)); };
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 3) g.lineTo(x, Y(x)); g.lineTo(W, gy); g.fill();
+    if (snow) { // 山頂的積雪：沿著山稜線往下蓋，下緣是不規則的雪線（溝裡的雪往下流長一點），右側背光面淡藍
+      const SL = x => base - amp * .5 + 3.5 * Math.sin((x + o) / 9 + seed) + 2.5 * Math.sin((x + o) / 3.7) + 5 * Math.max(0, Math.sin((x + o) / 13 + seed * 3));
+      g.save(); g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 2) g.lineTo(x, Y(x)); g.lineTo(W, gy); g.closePath(); g.clip();
+      g.fillStyle = snow; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= W; x += 2) g.lineTo(x, SL(x)); g.lineTo(W, 0); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(140,160,205,.32)'; let seg = []; const flush = () => { if (seg.length > 1) { g.beginPath(); g.moveTo(seg[0], Y(seg[0])); seg.forEach(x => g.lineTo(x, Y(x))); for (let k = seg.length - 1; k >= 0; k--) g.lineTo(seg[k], SL(seg[k]) + 2); g.closePath(); g.fill(); } seg = []; };
+      for (let x = 0; x <= W; x += 2) { if (Y(x + 8) < Y(x - 8) - 1) seg.push(x); else flush(); } flush(); // 往右上坡那一面是背光面，淡藍色
+      g.restore(); } };
   if (i === 0) { // 高山老街的黃昏：夕陽、雪山、深色木造町家、杉玉、紅燈籠
     grad(['#4E5E9E', '#C98A9A', '#F4B07A', '#FBD9A0'], gy); C(W * .72, gy - 120, 36, 'rgba(255,190,120,.35)'); C(W * .72, gy - 120, 22, '#FFB070');
     ridge(.08, gy - 120, 70, 1.3, '#7A7AA8', 'rgba(255,240,240,.85)'); ridge(.14, gy - 95, 40, 4.1, '#6A6890');
