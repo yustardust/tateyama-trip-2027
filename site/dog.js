@@ -6221,7 +6221,7 @@ const FTN = { x: 100.5, y: 133, rx: 34, ry: 31 }; // 櫓台（連後面會被擋
 // 障礙物（噴水池、山車）：走路會沿著邊緣繞過去
 const ELEO = { x: 35, y: 169.5, rx: 34, ry: 40, noLeft: 1 }; // 山車：左邊貼著操場邊，只能從右邊繞
 // 其他會擋住、或不能踩上去的東西（範圍包含它後面會被擋住的地方）
-const PLZ_OB = [{ x: 20, y: 251, rx: 45, ry: 16 }, // 放大後的內橋亭（屋頂蓋到岸上）
+const PLZ_OB = [{ x: 4, y: 240, rx: 16, ry: 22 }, { x: 20, y: 240, rx: 16, ry: 22 }, { x: 36, y: 240, rx: 16, ry: 22 }, { x: 52, y: 240, rx: 16, ry: 22 }, { x: 64, y: 240, rx: 12, ry: 22 }, // 放大後的內橋亭（屋頂蓋到岸上）
   { x: 130, y: 196, rx: 5.5, ry: 3 }, { x: 168, y: 245, rx: 7, ry: 2.6 }, // 一高一矮兩座石燈籠
   { x: 100, y: 203, rx: 26, ry: 21 }, // 鳥居（放大、往下移之後）
   { x: 100, y: 83, rx: 22, ry: 9 }, // 兩座石燈籠
@@ -6361,7 +6361,7 @@ function hornFx(slot) { (SC.horns = SC.horns || []).push({ slot, t0: performance
 function myMove(x, y) { SC.mine = Date.now(); const first = !moveQ; moveQ = [x, y]; if (first && Date.now() - moveT > 600) sendMove(); else if (first) setTimeout(sendMove, 600); }
 /* ================= 內橋亭：點茶屋就走進去喝茶，頭從拉開的紙門探出來；點別的地方就出來 ================= */
 // 位置資料第 5 格 ride = 5 代表在茶屋裡（大家都看得到）
-const TEA = { shore: [64, 249], x0: 10, x1: 40, max: 20 * 60e3, K: 2.35, ax: 20.5, dy: 14 }; // 茶屋放大 2.35 倍 // 茶屋放大 1.4 倍
+const TEA = { shore: [44, 216], x0: 10, x1: 40, max: 20 * 60e3, K: 2.35, ax: 20.5, dy: 14 }; // 茶屋放大 2.35 倍 // 茶屋放大 1.4 倍
 const teaFy = () => PLZ_RV_TOP(25) + 7, teaAy = () => teaFy() + 6.6, teaMx = x => TEA.ax + (x - TEA.ax) * TEA.K, teaMy = y => teaAy() + (TEA.dy || 0) + (y - teaAy()) * TEA.K;
 const teaDoor = () => { const fy = teaFy(); return { x: teaMx(TEA.x0 + 14.8), y: teaMy(fy - 7.1), w: 4.4 * TEA.K, h: 5.9 * TEA.K, floor: teaMy(fy - 2.3) }; };
 const teaHit = (wx, wy) => { const fy = teaFy(); return wx > teaMx(TEA.x0 - 5) && wx < teaMx(TEA.x1 + 5) && wy > teaMy(fy - 22) && wy < teaMy(fy + 7); };
