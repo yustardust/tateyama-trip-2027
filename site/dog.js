@@ -283,8 +283,13 @@ let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || docum
 const SY_FXI = { mini: ['🐭', '變成迷你狗狗'], giant: ['🦣', '變成巨大狗狗'], lant: ['🏮', '提著紅燈籠散步'], petal: ['🌸', '被櫻花瓣圍著轉'], fly: ['✨', '被螢火蟲圍著飛'], heart: ['💗', '一直冒出愛心'], note: ['🎵', '一邊走一邊哼歌'], chick: ['🐤', '後面跟著一隻小雞'], spark: ['⭐', '走過的地方留下星星'] };
 let syP = null;
 function syLoad() { if (window.syOpenReal) return Promise.resolve(); if (syP) return syP;
-  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=e9546fd8d8'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
-function syOpen(ep) { if (!window.syOpenReal) tToast('🏮 深夜食堂開門中……'); syLoad().then(() => syOpenReal(ep)).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
+  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=481f5b385e'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
+// 深夜食堂的背景音樂：打開食堂（故事、買料理、故事簿）時播〈明け方の道〉，關掉回到廣場音樂；跟著廣場音樂開關，第一次打開才下載
+const syAudible = () => !!document.querySelector('.syov') && !document.hidden;
+function syTrack() { if (!SND_TRACKS.shokudo) SND_TRACKS.shokudo = { ...SND_TRACKS.night, file: 'bgm/shokudo.mp3', quiet: 1 }; }
+let syMT = 0;
+function syMusic() { syTrack(); sceneMusic(); clearInterval(syMT); syMT = setInterval(() => { if (document.querySelector('.syov')) return; clearInterval(syMT); syMT = 0; if (SND.track && SND.track.name === 'shokudo') { bgmPauseAll(); SND.track = null; sceneMusic(); } }, 500); }
+function syOpen(ep) { if (!window.syOpenReal) tToast('🏮 深夜食堂開門中……'); syLoad().then(() => { syOpenReal(ep); syMusic(); }).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
 // ===== 廣場效果：吃了深夜食堂的料理以後（大家都看得到） =====
 const syScaleK = (fx, now) => fx.mini > now ? .62 : fx.giant > now ? 1.6 : 1;
 function syPost(g, d, sp, ts, fx, now, DK, pz) { const S = SC.S, dir = d.dir < 0 ? -1 : 1, W = sp.w * DK * (pz.long || 1), H = sp.h * DK, top = d.y + 1 - pz.lift - H, night = SC.ph === 'night' || SC.ph === 'dusk';
@@ -1631,7 +1636,7 @@ document.addEventListener('click', async e => {
       clearTimeout(MNPET.tm); MNPET.tm = setTimeout(() => { const o2 = document.querySelector('#team .mnfarm'); if (o2 && MNPET.until <= Date.now()) o2.outerHTML = marnieFarmHTML(Date.now()); }, 3700); } } }
   else if (t === 'reset') { const m = memberOf(b.dataset.s); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定解除？'; return; } await go(() => api('reset', { slot: b.dataset.s }), `已解除 ${m ? m.name : ''} 的認領`); }
 });
-const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', soldout: '今天的料理你已經買過了，明天再來吧', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', searched: '這裡今天翻過了，換個地方吧', tired: '今天找累了，明天再來吧', basket: '孵蛋籃滿了，等蛋孵出來再放', raising: '這種鳥的雛鳥還在養，等牠長大入會再孵', incsame: '同一種鳥的蛋已經在孵了', warmed: '剛翻過蛋，等一下再來', fedtoday: '雛鳥今天吃飽了，明天再餵', notgrown: '雛鳥還沒長大', grown: '牠已經長大了，可以面談入會', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
+const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', soldout: '今天的料理已經拿三份了，明天再來吧', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', searched: '這裡今天翻過了，換個地方吧', tired: '今天找累了，明天再來吧', basket: '孵蛋籃滿了，等蛋孵出來再放', raising: '這種鳥的雛鳥還在養，等牠長大入會再孵', incsame: '同一種鳥的蛋已經在孵了', warmed: '剛翻過蛋，等一下再來', fedtoday: '雛鳥今天吃飽了，明天再餵', notgrown: '雛鳥還沒長大', grown: '牠已經長大了，可以面談入會', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
 
 /* ================= 狗狗廣場（像素場景，大家的狗狗在北陸散步） ================= */
 const YORKIE = {
@@ -6530,7 +6535,7 @@ function popStep(t, s, sp, T) { popPrep(T); const i = s % T.M.length, st = s % 8
   else if (d === 's') popNoise(t, .12, .16, 'bandpass', 1800); else if (d === 'h') popNoise(t, .04, .06, 'highpass', 7000); }
 function sndTick() {
   const T = SND.track; if (!T || !SND.ctx) return; const c = SND.ctx, act = musicOn() && T.active();
-  if (T.au) { const a = T.au; if (act && a.paused) { a.play().catch(() => { }); } else if (!act && !a.paused) a.pause(); return; } if (!act) { SND.next = c.currentTime + .05; return; }
+  if (T.au) { const a = T.au; if (act && a.paused) { a.play().catch(() => { }); } else if (!act && !a.paused) a.pause(); return; } if (T.quiet) { SND.next = c.currentTime + .05; return; } if (!act) { SND.next = c.currentTime + .05; return; }
   const sp = 60 / (T.bpm * (T.speed ? T.speed() : 1)) / 2;
   while (SND.next < c.currentTime + .25) { const t = Math.max(SND.next, c.currentTime + .01), s = SND.step;
     if (T.pop) { popStep(t, s, sp, T); SND.step++; SND.next = t + sp; continue; }
@@ -6568,7 +6573,7 @@ function sndStop() { SND.game = null; if (SND.keep && SND.track && BASE_T.includ
 /* 狗窩音樂：在狗窩（團員基地）任何分頁都播，白天／傍晚／晚上各一首；開小遊戲換成遊戲音樂，離開狗窩就暫停 */
 const inTeam = () => location.hash === '#team';
 function sceneAudible() { return inTeam() && !document.hidden && (!inGame() || SND.keep || !SND.game); } // 沒有自己音樂的小遊戲（數獨、踩地雷、找碴…）也繼續放廣場音樂
-function sceneMusic() { if (!inTeam() || (inGame() && !SND.keep && SND.game)) return; const ph = scenePhase(), name = ph === 'day' ? 'park' : ph === 'night' ? 'night' : 'sunset';
+function sceneMusic() { if (!inTeam() || (inGame() && !SND.keep && SND.game)) return; if (syAudible()) { syTrack(); if (!(SND.track && SND.track.name === 'shokudo')) sndPlay('shokudo', syAudible); return; } const ph = scenePhase(), name = ph === 'day' ? 'park' : ph === 'night' ? 'night' : 'sunset';
   if (SND.track && SND.track.name === name) return; sndPlay(name, sceneAudible); }
 window.addEventListener('hashchange', () => setTimeout(sceneMusic, 100));
 setInterval(() => { if (SND.on || SND.keep) sceneMusic(); }, 60000); // 時段換了就換曲子

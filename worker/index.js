@@ -173,12 +173,12 @@ function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => bir
   if (JSON.stringify(R0) !== was) ch = true;
   return { ch, coins }; }
 // 深夜食堂：每天一位客人的故事，老闆每天只賣一道料理；吃了以後廣場上有效果
-const SY_BASE = '2026-12-25', SY_PRICE = 40, SY_MS = 60 * 60e3, SY_EPS = 50;
+const SY_BASE = '2026-12-25', SY_PRICE = 40, SY_MAX = 3, SY_MS = 60 * 60e3, SY_EPS = 50;
 const SY_DISH = ['tako', 'tamago', 'tonjiru', 'chazuke', 'jaga', 'karaage', 'napo', 'nikujaga', 'oden', 'ramen', 'hotaru', 'masu', 'omu', 'curry', 'shoga', 'yaki', 'yakisoba', 'korokke', 'cabbage', 'tkg', 'buri', 'udon', 'saba', 'pudding', 'ebi'];
 const SY_FX = { tako: 'note', tamago: 'mini', tonjiru: 'fly', chazuke: 'petal', jaga: 'chick', karaage: 'giant', napo: 'heart', nikujaga: 'heart', oden: 'lant', ramen: 'lant', hotaru: 'fly', masu: 'petal', omu: 'heart', curry: 'giant', shoga: 'giant', yaki: 'mini', yakisoba: 'note', korokke: 'note', cabbage: 'petal', tkg: 'chick', buri: 'spark', udon: 'fly', saba: 'lant', pudding: 'mini', ebi: 'spark' };
 const syEp = d => { const n = Math.round((Date.parse(d) - Date.parse(SY_BASE)) / 864e5); return ((n % SY_EPS) + SY_EPS) % SY_EPS; };
 const syNorm = o => { o = o && typeof o === 'object' ? o : {}; return { d: o.d || '', b: o.b || 0, bag: Array.isArray(o.bag) ? o.bag.filter(k => SY_FX[k]).slice(0, 30) : [], seen: Array.isArray(o.seen) ? o.seen.filter(x => x >= 0 && x < SY_EPS) : [] }; };
-const syView = (inv, now) => { const S = syNorm(inv.sy), d = twDay(now), ep = syEp(d); return { d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE }; };
+const syView = (inv, now) => { const S = syNorm(inv.sy), d = twDay(now), ep = syEp(d); return { d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
 
 /* ================= 礦坑恐龍工坊：挖化石、雇恐龍（照勞基法、最低工資法） ================= */
 // 1 金幣 = 新台幣 100 元（遊戲換算）。g：3 重工、2 中工、1 輕工；need：拼好骨架要幾片化石；want：期望月薪；floor：最低能接受；
@@ -993,8 +993,8 @@ async function onRequest(ctx) {
       const inv = parseInv(u.inv), S = inv.sy = syNorm(inv.sy), d = twDay(now), ep = syEp(d), act = body.act;
       if (S.d !== d) { S.d = d; S.b = 0; }
       if (act === 'seen') { if (!S.seen.includes(ep)) S.seen.push(ep); await saveInv(inv); return json({ ok: true, seen: S.seen }); }
-      if (act === 'buy') { if (S.b) return bad('soldout', 409); if ((u.coins || 0) < SY_PRICE) return bad('nocoin', 409); const k = SY_DISH[ep % 25]; S.b = 1; S.bag.push(k); if (!S.seen.includes(ep)) S.seen.push(ep);
-        await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), SY_PRICE, u.slot).run(); return json({ ok: true, k, i: S.bag.length - 1 }); }
+      if (act === 'buy') { const n = S.b || 0; if (n >= SY_MAX) return bad('soldout', 409); const cost = n ? SY_PRICE : 0; if ((u.coins || 0) < cost) return bad('nocoin', 409); const k = SY_DISH[ep % 25]; S.b = n + 1; S.bag.push(k); if (!S.seen.includes(ep)) S.seen.push(ep); // 每天第一份免費，之後可以用金幣再打包兩份
+        await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), cost, u.slot).run(); return json({ ok: true, k, i: S.bag.length - 1, free: !n, n: S.b }); }
       if (act === 'eat') { const i = Math.floor(+body.i), k = S.bag[i]; if (!k) return bad('none', 409); S.bag.splice(i, 1); const f = SY_FX[k], b = inv.buff;
         if (f === 'mini') delete b.giant; if (f === 'giant') delete b.mini; b[f] = Math.max(b[f] || 0, now) + SY_MS; await saveInv(inv); return json({ ok: true, k, fx: f, until: b[f] }); }
       return bad('act'); }
