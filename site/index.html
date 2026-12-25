@@ -3709,7 +3709,7 @@ a.map.gm:active { transform: scale(.95); }
 svg.routemap .lb { font-size: 17px; stroke-width: 4.2px; } svg.routemap .lb2 { font-size: 15px; stroke-width: 4px; } svg.routemap .htl { font-size: 15.5px; stroke-width: 4px; }
 svg.routemap .ct { font-size: 20px; } svg.routemap .ce { font-size: 10.5px; } svg.routemap .mt { font-size: 13.5px; } svg.routemap .mt2 { font-size: 12px; } svg.routemap .pf { font-size: 17px; } svg.routemap .sea { font-size: 15px; } svg.routemap .rv { font-size: 12px; } svg.routemap .cr { font-size: 11.5px; }
 svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big .lb2 { font-size: 17px; } svg.routemap.big .htl { font-size: 17px; } svg.routemap.big .ct { font-size: 23px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
-</style><link rel="stylesheet" href="font.css?v=6f1e09378a"></head><body>
+</style><link rel="stylesheet" href="font.css?v=3e0adcd852"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3824,7 +3824,7 @@ svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab" id="grab"><span></span><button type="button" class="shx" data-close aria-label="關閉">✕<small>關閉</small></button></div><div class="sc" id="sheet-c"></div></div>
 <script src="core.js?v=69a5df2437"></script>
 <script>
-const DOG_SRC = ["dogimg.js?v=a56b0d89d4", "dogfont.js?v=8f21b7889c", "dog.js?v=b9b57fe8e8"];
+const DOG_SRC = ["dogimg.js?v=66fa0f99f7", "dogfont.js?v=8f21b7889c", "dog.js?v=87633285c8"];
 /* ---------- trip data ---------- */
 const KC = { check: '#4B4594', sun: '#D98E12', fly: '#5B4FA0', bus: '#2E6F8E', car: '#2E6F8E', rope: '#3C6E9E', spot: '#B8325E', photo: '#D98E12', meal: '#C9761D', shop: '#3E7A55', bed: '#7A5A3C', info: '#5E6670', flag: '#1F6F6B', pass: '#2B4C7E', onsen: '#B4533A', home: '#6F6762', dot: '#8B7B6C', snow: '#3C7FB0' };
 
@@ -4475,18 +4475,18 @@ function applyFS() { document.documentElement.style.setProperty('--fs', FS); doc
 const fsCtl = () => `<div class="fsc${FSOPEN ? ' open' : ''}"><span class="fsp"><button type="button" data-fs="-1" aria-label="字變小"${FS === FSL[0] ? ' disabled' : ''}>−</button><b>${Math.round(FS * 100)}%</b><button type="button" data-fs="1" aria-label="字變大"${FS === FSL[FSL.length - 1] ? ' disabled' : ''}>＋</button></span><button type="button" class="fst" data-fs="t" aria-label="調整字體大小" aria-expanded="${FSOPEN}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 L8.5 5 L14 19 M5.2 14 H11.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19 L18 11.5 L21 19 M16.1 16.6 H19.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 
 /* ---------- 匯率計算機 ---------- */
-// 網路匯率：網站版先問自己的伺服器（存 6 小時），不行再直接問 open.er-api.com；出發前一天（台灣 2/1）起第一次打開會自動更新一次
+// 網路匯率：網站版先問自己的伺服器（存 6 小時），不行再直接問 open.er-api.com；出發前一天（台灣 4/20）起第一次打開會自動更新一次
 const rateDay = t => { const d = new Date(t + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
 async function rateNet() {
-  try { const r = await fetch('/api/rate', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j.inr > 0 && j.usd > 0) return j; } } catch (e) { }
+  try { const r = await fetch('/api/rate', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j.jpy > 0 && j.usd > 0) return j; } } catch (e) { }
   const x = await (await fetch('https://open.er-api.com/v6/latest/TWD', { cache: 'no-store' })).json();
-  if (!x || !x.rates || !x.rates.INR) throw new Error('rate'); return { inr: +(1 / x.rates.INR).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3) }; }
+  if (!x || !x.rates || !x.rates.JPY) throw new Error('rate'); return { jpy: +(1 / x.rates.JPY).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3) }; }
 async function rateUpdate(auto) { const b = document.querySelector('[data-rnet]'); if (b) { b.disabled = true; b.textContent = '更新中…'; }
-  try { const j = await rateNet(); RATE.inr = j.inr; RATE.usd = j.usd; RATE.ts = Date.now(); delete RATE.own; if (auto) RATE.auto = auto; store.set(RATEKEY, RATE); calcPaint(); if (!auto) toast(`已更新：₹1 ≈ NT$${j.inr}、US$1 ≈ NT$${j.usd}`); }
+  try { const j = await rateNet(); RATE.jpy = j.jpy; RATE.usd = j.usd; RATE.ts = Date.now(); delete RATE.own; if (auto) RATE.auto = auto; store.set(RATEKEY, RATE); calcPaint(); if (!auto) toast(`已更新：¥1 ≈ NT$${j.jpy}、US$1 ≈ NT$${j.usd}`); }
   catch (e) { if (!auto) toast('沒連上網路，匯率維持原本的'); }
   const b2 = document.querySelector('[data-rnet]'); if (b2) { b2.disabled = false; b2.textContent = '依網路更新'; } }
 document.addEventListener('click', e => { if (e.target.closest('[data-rnet]')) rateUpdate(); });
-setTimeout(() => { const d = new Date(nowMs() + 8 * 3600e3).toISOString().slice(0, 10); if (d >= '2027-02-01' && d <= '2027-02-08' && RATE.auto !== '2027-02-01') rateUpdate('2027-02-01'); }, 2500);
+setTimeout(() => { const d = new Date(nowMs() + 8 * 3600e3).toISOString().slice(0, 10); if (d >= '2027-04-20' && d <= '2027-04-25' && RATE.auto !== '2027-04-20') rateUpdate('2027-04-20'); }, 2500);
 const CALCFAB = `<button type="button" class="calcfab" data-calc aria-label="匯率計算機"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3.5" width="20" height="25" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.5" y="7" width="13" height="6" rx="1.5" fill="currentColor" opacity=".9"/><g fill="currentColor"><circle cx="11" cy="17.5" r="1.4"/><circle cx="16" cy="17.5" r="1.4"/><circle cx="21" cy="17.5" r="1.4"/><circle cx="11" cy="22.5" r="1.4"/><circle cx="16" cy="22.5" r="1.4"/><circle cx="21" cy="22.5" r="1.4"/></g></svg><span>¥</span></button>`;
 const CALCKEY = 'tateyama2027-calccur';
 const CALC = { cur: 'jpy', v: '' };

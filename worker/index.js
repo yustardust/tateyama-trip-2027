@@ -581,7 +581,7 @@ async function onRequest(ctx) {
 
     if (path === 'rate') { // 匯率計算機：網路上的最新匯率（台幣對盧比、美金），6 小時內用存起來的
       const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('rate').first(); let c = null; try { c = r ? JSON.parse(r.v) : null; } catch (e) { }
-      if (!c || now - c.ts > 6 * 3600e3) { try { const x = await (await fetch('https://open.er-api.com/v6/latest/TWD')).json(); if (x && x.rates && x.rates.INR && x.rates.USD) { c = { inr: +(1 / x.rates.INR).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3), ts: now, src: (x.time_last_update_unix || 0) * 1000 }; await db.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind('rate', JSON.stringify(c)).run(); } } catch (e) { } }
+      if (!c || !c.jpy || now - c.ts > 6 * 3600e3) { try { const x = await (await fetch('https://open.er-api.com/v6/latest/TWD')).json(); if (x && x.rates && x.rates.JPY && x.rates.USD) { c = { jpy: +(1 / x.rates.JPY).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3), ts: now, src: (x.time_last_update_unix || 0) * 1000 }; await db.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind('rate', JSON.stringify(c)).run(); } } catch (e) { } }
       if (!c) return json({ error: 'rate' }, 502); return json(c); }
     if (path === 'notice') { // 旅途隨身的公告欄：誰都看得到；認領身分的家人可以發布、改、清掉（選填集合地點）
       if (req.method === 'GET') { const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('notice').first(); let n = null; try { n = r ? JSON.parse(r.v) : null; } catch (e) { } return json({ notice: n }); }

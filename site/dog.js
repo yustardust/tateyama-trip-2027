@@ -289,14 +289,14 @@ const FARM_DECO = `<div class="fmsky" aria-hidden="true"><i class="fmcl c1"></i>
   <path d="M10 17h30" stroke="#A47E2A" stroke-width="3" stroke-linecap="round"/><path d="M16 17q9-14 18 0z" fill="#EAC45E" stroke="#A47E2A" stroke-width="2"/><path d="M16 15h18" stroke="#C8413A" stroke-width="2.5"/></svg>
   <i class="fmfence"></i></div>`;
 /* ================= 裝扮：田地風景、擺設、牧場植物、圍籬、屋舍 ================= */
-const DECO_UI = { fbg: { t: '農場風景（田地和牧場一起換）', v: 'all', o: { day: '青青草地', meadow: '繽紛花海', sakura: '櫻花春日', dusk: '秋天落葉', beach: '海邊沙灘', night: '冬天雪地', desert: '印度沙漠' } },
-  fobj: { t: '田地擺設', v: 'farm', o: { classic: '稻草人草屋', windmill: '風車花田', india: '印度涼亭', mushroom: '蘑菇小屋' } },
+const DECO_UI = { fbg: { t: '農場風景（田地和牧場一起換）', v: 'all', o: { day: '青青草地', meadow: '繽紛花海', sakura: '櫻花春日', dusk: '秋天落葉', beach: '海邊沙灘', night: '冬天雪地', desert: '內灘砂丘' } },
+  fobj: { t: '田地擺設', v: 'farm', o: { classic: '稻草人草屋', windmill: '風車花田', india: '日式東屋', mushroom: '蘑菇小屋' } },
   rtree: { t: '外圍樹林', v: 'ranch', o: { forest: '闊葉樹林', pine: '松樹林', cypress: '柏樹林', sakura: '櫻花林', rose: '玫瑰樹林', maple: '楓樹林', ginkgo: '銀杏林' } },
   rfence: { t: '圍籬', v: 'ranch', o: { wood: '原木', white: '白色木欄', bamboo: '竹籬', pink: '粉彩木欄', stone: '石牆', picket: '奶油色尖木欄' } },
-  rlay: { t: '牧場排版', v: 'ranch', o: { classic: '經典牧場', grid: '田字四宮格', meadow: '大草原', isle: '湖心小島', shade: '遮陽棚牧場', lake: '大湖畔', lotus: '蓮花大湖', band: '湖畔木棧道', path: '中央小徑', orchard: '果園角落', open: '自由放牧', creek: '小溪放牧', oasis: '沙漠綠洲', grove: '林間空地', windy: '風車花田' } },
+  rlay: { t: '牧場排版', v: 'ranch', o: { classic: '經典牧場', grid: '田字四宮格', meadow: '大草原', isle: '湖心小島', shade: '遮陽棚牧場', lake: '大湖畔', lotus: '睡蓮大湖', band: '湖畔木棧道', path: '中央小徑', orchard: '果園角落', open: '自由放牧', creek: '小溪放牧', oasis: '庭園池畔', grove: '林間空地', windy: '風車花田' } },
   rpath: { t: '中間的小路', v: 'all', o: { stone: '石板路', dirt: '泥土小路' } },
   rstone: { t: '河邊市集的石子路顏色', v: 'all', o: { gray: '暗灰', cream: '米白', sand: '沙黃', slate: '藍灰', moss: '青苔綠', brick: '磚紅', blush: '粉彩', snow: '雪白' } },
-  rhouse: { t: '屋舍', v: 'ranch', o: { red: '紅色穀倉', blue: '藍色穀倉', mint: '薄荷粉紅', choco: '巧克力小屋', palace: '印度宮殿' } },
+  rhouse: { t: '屋舍', v: 'ranch', o: { red: '紅色穀倉', blue: '藍色穀倉', mint: '薄荷粉紅', choco: '巧克力小屋', palace: '茅草民家' } },
   fdog: { t: '幫你顧田地和牧場，偷東西的時候被牠看到會留下名字', v: 'dog', o: { black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } },
   fdog2: { t: '第二隻看家犬：跟第一隻輪流顧田地和牧場，兩邊都有狗狗顧', v: 'dog', o: { none: '不要', black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } } };
 function decoSel(who) { const o = {}; Object.entries(DECO_UI).forEach(([c, d]) => { o[c] = Object.keys(d.o)[0]; }); Object.assign(o, (who && who.deco) || {});
@@ -307,11 +307,13 @@ const FM_OBJ = {
     <g class="wmb"><path d="M40 38 40 4l7 3-1 31zM40 38 74 38l-3 7-31-1zM40 38 40 72l-7-3 1-31zM40 38 6 38l3-7 31 1z" fill="#FFF8EA" stroke="#8A6A4A" stroke-width="1.6"/><circle cx="40" cy="38" r="3.4" fill="#8A5A2E"/></g></svg>
     <svg class="fmhay sf" viewBox="0 0 64 50">${[[10, 18], [30, 10], [50, 20]].map(([x, y]) => `<path d="M${x} ${y + 6}V50" stroke="#4E8A34" stroke-width="2.5"/><path d="M${x} ${y + 22}q-7-3-8-9q7 1 8 7M${x} ${y + 28}q7-3 8-9q-7 1-8 7" fill="#6AAA44"/><circle cx="${x}" cy="${y}" r="8" fill="#FFC21E" stroke="#C8860E" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.8" fill="#7A4A1E"/>`).join('')}</svg>
     <svg class="fmscare mb" viewBox="0 0 40 70"><path d="M19 30v40" stroke="#8A5A2E" stroke-width="4"/><path d="M6 14q0-10 13-10h4q12 0 12 10v16H6z" fill="#3E7AC0" stroke="#24508A" stroke-width="2"/><path d="M33 10v-8h6v5h-6" fill="#E8413A" stroke="#8A1E1E" stroke-width="1.4"/><path d="M10 18h20" stroke="#A8C8F0" stroke-width="2"/></svg>`,
-  india: `<svg class="fmhut in" viewBox="0 0 120 100"><path d="M14 96h92v-6H14z" fill="#E8D8C0" stroke="#9A7A5A" stroke-width="2"/><path d="M22 90V52h76v38" fill="none"/>${[26, 46, 66, 86].map(x => `<path d="M${x} 90V54h8v36z" fill="#FFF6E6" stroke="#B8946A" stroke-width="1.8"/>`).join('')}
-    ${[30, 50, 70].map(x => `<path d="M${x + 4} 66q8-14 16 0" fill="none" stroke="#C8413A" stroke-width="2.2"/>`).join('')}<path d="M16 54h88l-6-8H22z" fill="#F2C24E" stroke="#A87A1A" stroke-width="2"/><path d="M28 46q32-46 64 0z" fill="#FFF6E6" stroke="#B8946A" stroke-width="2"/><path d="M58 18h4v-8h-4z" fill="#E8B84A"/><circle cx="60" cy="9" r="3" fill="#F2C24E" stroke="#A87A1A"/>
-    <path d="M14 46q10-18 20 0zM86 46q10-18 20 0z" fill="#FFF6E6" stroke="#B8946A" stroke-width="1.8"/>${[[30, 70], [50, 70], [70, 70]].map(([x, y]) => `<circle cx="${x + 12}" cy="${y - 8}" r="2" fill="#FF9A1E"/>`).join('')}</svg>
-    <svg class="fmhay mg" viewBox="0 0 64 44">${[14, 46].map(x => `<path d="M${x - 9} 30h18l-3 13H${x - 6}z" fill="#C8642A" stroke="#7A3A14" stroke-width="2"/>${[[-6, 22], [0, 16], [6, 22], [-3, 26], [3, 26], [0, 22]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${dy}" r="5" fill="${dy === 16 ? '#FFC21E' : '#FF9A1E'}" stroke="#D86A0E" stroke-width="1.2"/>`).join('')}`).join('')}</svg>
-    <svg class="fmscare lp" viewBox="0 0 30 70"><path d="M15 26v40M8 68h14" stroke="#C8962A" stroke-width="4" stroke-linecap="round"/><path d="M5 22q10 10 20 0z" fill="#E8B84A" stroke="#A87A1A" stroke-width="1.8"/><path d="M15 20q-4-6 0-14q4 8 0 14z" fill="#FFB020"/><path d="M15 18q-2-3 0-8q2 5 0 8z" fill="#FFF0A0"/></svg>`,
+  india: `<svg class="fmhut in" viewBox="0 0 120 100"><path d="M10 96h100v-7H10z" fill="#A8A498" stroke="#6E6A62" stroke-width="2"/>${[40, 74].map(x => `<path d="M${x} 89V56h5v33z" fill="#7A5A3A" stroke="#4A3220" stroke-width="1.2"/>`).join('')}
+    <path d="M28 74h64v5H28z" fill="#A87A48" stroke="#5A3A22" stroke-width="1.5"/><path d="M33 79v10M87 79v10" stroke="#5A3A22" stroke-width="3"/>${[22, 92].map(x => `<path d="M${x} 89V54h7v35z" fill="#5A3A22" stroke="#3A2414" stroke-width="1.5"/>`).join('')}
+    <path d="M2 56h116l-22-22H24z" fill="#8A7048" stroke="#4E3A22" stroke-width="2"/><path d="M2 56h116v4H2z" fill="#5E4A2E"/>${Array.from({ length: 15 }, (_, i) => `<path d="M${14 + i * 6.5} 55l${(i - 7) * .9}-${12 + (i % 2) * 3}" stroke="#B89A64" stroke-width="1.2"/>`).join('')}
+    <path d="M24 34h72l-12-16H36z" fill="#A88A58" stroke="#4E3A22" stroke-width="2"/>${Array.from({ length: 8 }, (_, i) => `<path d="M${33 + i * 7.5} 33l${(i - 3.5) * .8}-10" stroke="#C8AA74" stroke-width="1.2"/>`).join('')}<path d="M33 18h54v-6H33z" fill="#3E2E1E"/><path d="M33 12l-5-5M87 12l5-5" stroke="#3E2E1E" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg class="fmhay mg" viewBox="0 0 64 44">${[14, 46].map(x => `<path d="M${x - 10} 32h20l-3 11H${x - 7}z" fill="#4A5A6E" stroke="#2A3646" stroke-width="2"/><path d="M${x} 32q-5-7 1-13q5-5-2-11" stroke="#6A4A2E" stroke-width="3" fill="none"/><ellipse cx="${x - 6}" cy="20" rx="7" ry="3.4" fill="#3E7A3A"/><ellipse cx="${x + 6}" cy="13" rx="7" ry="3.2" fill="#3E7A3A"/><ellipse cx="${x - 1}" cy="6" rx="6" ry="3" fill="#4E8A44"/><ellipse cx="${x + 5}" cy="12" rx="4" ry="1.4" fill="#6AA45A"/>`).join('')}</svg>
+    <svg class="fmscare lp" viewBox="0 0 30 70"><path d="M6 68h18v-4H6z" fill="#9A968C" stroke="#6E6A62" stroke-width="1.2"/><path d="M12 64V45h6v19z" fill="#B8B4A8" stroke="#6E6A62" stroke-width="1.2"/><path d="M5 45h20v-3H5z" fill="#A8A498" stroke="#6E6A62" stroke-width="1.2"/><path d="M8 42V31h14v11z" fill="#C8C4BA" stroke="#6E6A62" stroke-width="1.5"/><path d="M12 34h6v6h-6z" fill="#FFD27A"/><path d="M1 31h28l-7-8H8z" fill="#9A968C" stroke="#6E6A62" stroke-width="1.5"/><circle cx="15" cy="20" r="3" fill="#9A968C" stroke="#6E6A62" stroke-width="1.2"/></svg>`,
+
   mushroom: `<svg class="fmhut mu" viewBox="0 0 110 100"><path d="M30 96V56h50v40z" fill="#FFF4E0" stroke="#A88A6A" stroke-width="2.5"/><path d="M48 96V74q7-8 14 0v22z" fill="#8A5A2E" stroke="#5E3A1C" stroke-width="2"/><circle cx="58" cy="86" r="1.6" fill="#F2C24E"/><circle cx="68" cy="68" r="5" fill="#BFE3F2" stroke="#A88A6A" stroke-width="2"/>
     <path d="M6 60q4-52 49-52t49 52q-49 10-98 0z" fill="#E8413A" stroke="#8A1E1E" stroke-width="2.5"/>${[[26, 34, 6], [52, 22, 7], [80, 34, 6], [40, 50, 4], [70, 50, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFF8F0"/>`).join('')}</svg>
     <svg class="fmhay ms" viewBox="0 0 60 40"><path d="M14 38V26h6v12z" fill="#FFF4E0" stroke="#A88A6A" stroke-width="1.5"/><path d="M6 28q11-18 22 0z" fill="#F2A23A" stroke="#A8641A" stroke-width="1.8"/><path d="M40 38V22h8v16z" fill="#FFF4E0" stroke="#A88A6A" stroke-width="1.5"/><path d="M30 24q14-24 28 0z" fill="#E8413A" stroke="#8A1E1E" stroke-width="1.8"/><circle cx="44" cy="15" r="2.4" fill="#fff"/><circle cx="37" cy="20" r="1.8" fill="#fff"/></svg>
@@ -319,7 +321,7 @@ const FM_OBJ = {
 const FM_BGX = { dusk: '<i class="fmsun"></i>', night: '<i class="fmmoon"></i>' + Array.from({ length: 14 }, (_, i) => `<i class="fmstar" style="left:${(i * 37 + 7) % 96}%;top:${(i * 23 + 5) % 60}%;animation-delay:${(i % 5) * .5}s"></i>`).join(''),
   sakura: Array.from({ length: 10 }, (_, i) => `<i class="fmpet" style="left:${(i * 41 + 5) % 100}%;animation-delay:${(i * .7) % 5}s;animation-duration:${5 + (i % 3)}s"></i>`).join(''),
   beach: '<i class="fmsea"></i><svg class="fmpalm" viewBox="0 0 40 60"><path d="M20 60q-2-26 4-42" stroke="#8A5A2E" stroke-width="3.5" fill="none"/><path d="M24 18q-14-6-22 4q12-4 22-2zM24 18q14-8 22 0q-12-2-22 2zM24 18q-6-14-18-14q12 4 18 14zM24 18q4-14 16-14q-12 4-16 14z" fill="#3E8A3A"/></svg>',
-  desert: '<svg class="fmpal" viewBox="0 0 120 50"><g fill="#FFF4E4" stroke="#C89A6A" stroke-width="1.5"><path d="M10 50V34h100v16z"/><path d="M40 34q20-40 40 0z"/><path d="M14 34V14h6v20zM100 34V14h6v20z"/><path d="M12 14q5-8 10 0zM98 14q5-8 10 0z"/></g><path d="M59 10V2" stroke="#C89A6A" stroke-width="2"/><path d="M52 50V40q8-8 16 0v10z" fill="#E8D2B4"/></svg>' };
+  desert: '<svg class="fmpal" viewBox="0 0 120 50"><path d="M0 50q28-24 58-8q32-20 62 2v6z" fill="#F2DCA8" stroke="#C89A6A" stroke-width="1.5"/><path d="M16 45q18-9 36-2M70 40q16-7 30-1" stroke="#D8B47A" stroke-width="1.5" fill="none"/><path d="M96 46q-3-14 3-30" stroke="#6A4A2E" stroke-width="3" fill="none"/><g fill="#3E6A3A"><ellipse cx="92" cy="22" rx="9" ry="3.6"/><ellipse cx="104" cy="16" rx="8" ry="3.2"/><ellipse cx="98" cy="9" rx="7" ry="3"/><ellipse cx="88" cy="31" rx="6" ry="2.6"/></g><g fill="#5A8A4A"><ellipse cx="91" cy="21" rx="6" ry="1.6"/><ellipse cx="103" cy="15" rx="5" ry="1.4"/><ellipse cx="97" cy="8" rx="4" ry="1.2"/></g></svg>' };
 function farmDeco(sel) { const bg = sel.fbg || 'day', ob = sel.fobj || 'classic', cls = FARM_DECO.match(/^<div class="fmsky"[^>]*>/)[0];
   let h = FARM_DECO.replace(cls, `<div class="fmsky bg-${bg}" aria-hidden="true">${FM_BGX[bg] || ''}`);
   if (ob !== 'classic' && FM_OBJ[ob]) h = h.replace(/<svg class="fmhut"[\s\S]*<\/svg>/, FM_OBJ[ob]);
@@ -382,7 +384,7 @@ const FMS = { W: 200, H: 172, cv: null, bg: null, raf: 0, an: null, sel: null, t
 const FS_PLOT = i => ({ x: 110 + (i % 2) * 45, y: 60 + Math.floor(i / 2) * 36, w: 40, h: 29 });
 const FS_PENS = { farm: { big: { x0: 5, y0: 60, x1: 90, y1: 116 }, chick: { x0: 5, y0: 124, x1: 72, y1: 166 } },
   ranch: { cow: { x0: 5, y0: 62, x1: 95, y1: 112 }, goat: { x0: 106, y0: 62, x1: 195, y1: 112 }, chick: { x0: 5, y0: 124, x1: 95, y1: 166 }, camel: { x0: 106, y0: 124, x1: 195, y1: 166 } } };
-const FS_PEN_INFO = { big: { t: '🐄 牛羊圍欄', a: [['cow', 'ready', 2], ['goat', 'grow']] }, chick: { t: '🐔 雞舍', a: [['chick', 'ready', 3]] }, cow: { t: '🐄 神牛牧場', a: [['cow', 'ready', 2], ['cow', 'hungry']] },
+const FS_PEN_INFO = { big: { t: '🐄 牛羊圍欄', a: [['cow', 'ready', 2], ['goat', 'grow']] }, chick: { t: '🐔 雞舍', a: [['chick', 'ready', 3]] }, cow: { t: '🐄 牛牧場', a: [['cow', 'ready', 2], ['cow', 'hungry']] },
   goat: { t: '🐐 山羊圍欄', a: [['goat', 'ready', 2], ['goat', 'grow']] }, camel: { t: '🐫 駱駝沙地（稀有）', a: [['camel', 'grow']] }, pond: { t: '🦆 小池塘', a: [] } };
 const fsPens = () => FS_PENS[FMS.mode || 'farm'];
 // 可愛版動物（Q 版大頭、腮紅、亮亮的眼睛）：每種兩格走路
@@ -654,7 +656,7 @@ Object.assign(RLAY, {
       flock: { x0: 14, y0: 178, x1: 80, y1: 236, nofence: 1 }, goat: { x0: 14, y0: 244, x1: 84, y1: 282, nofence: 1 }, camel: { x0: 96, y0: 208, x1: 190, y1: 282, nofence: 1 } },
     rails: [], front: [], bub: { chick: [38, 110], duck: [124, 166], capy: [100, 160], sheep: [46, 188], pig: [48, 252], goat: [48, 252], cow: [130, 104], camel: [146, 222] }, eggs: [44, 158], mail: [181, 302], dog: [80, 150], free: { x0: 18, y0: 288, x1: 166, y1: 305, nofence: 1 },
     bg: { barn: [10, 20], coop: [0, 6], dirt: [[36, 136, 22, 28]], sand: [[146, 246, 46, 36], [176, 190, 18, 18], [110, 270, 18, 10]], water: [[123, 174, 24, 16], [100, 186, 9, 6]], isle: [128, 172],
-      fill: {}, deco: [['palm', 96, 160], ['palm', 152, 164], ['palm', 150, 196], ['palm', 186, 214], ['palm', 108, 232], ['rock', 170, 270, 5], ['rock', 178, 276, 3], ['rock', 128, 252, 3], ['bush', 186, 140], ['bush', 72, 172], ['bale', 160, 118], ['bale', 172, 114], ['trough', 60, 272]] } },
+      fill: {}, deco: [['tree', 96, 160], ['tree', 152, 164], ['tree', 150, 196], ['tree', 186, 214], ['tree', 108, 232], ['rock', 170, 270, 5], ['rock', 178, 276, 3], ['rock', 128, 252, 3], ['bush', 186, 140], ['bush', 72, 172], ['bale', 160, 118], ['bale', 172, 114], ['trough', 60, 272]] } },
   grove: { pens: { chick: { x0: 14, y0: 100, x1: 60, y1: 168, nofence: 1 }, cow: { x0: 70, y0: 100, x1: 128, y1: 152, nofence: 1 }, pond: { x0: 140, y0: 100, x1: 190, y1: 142, nofence: 1 }, capy: { x0: 134, y0: 96, x1: 192, y1: 150, nofence: 1 },
       flock: { x0: 72, y0: 168, x1: 136, y1: 222, nofence: 1 }, goat: { x0: 14, y0: 190, x1: 62, y1: 282, nofence: 1 }, camel: { x0: 82, y0: 238, x1: 190, y1: 282, nofence: 1 } },
     rails: [], front: [], bub: { chick: [38, 110], duck: [168, 112], capy: [146, 136], sheep: [100, 178], pig: [36, 204], goat: [36, 204], cow: [98, 108], camel: [140, 246] }, eggs: [42, 158], mail: [181, 302], dog: [150, 190], free: { x0: 18, y0: 288, x1: 166, y1: 305, nofence: 1 },
@@ -704,12 +706,11 @@ const HOUSE_P = (() => { const red = { sr: '#9A6234', srl: '#7E4C26', sw: '#A842
   return { red, blue: { ...red, w: '#4A7EC0', wl: '#3A68A6', sw: '#4472B0', swl: '#365C94', dr: '#3A6EAA', cw: '#A8C8E8', cwl: '#86A8CC' },
     mint: { ...red, ...pinkRoof, w: '#8ED8C0', wl: '#6CC0A4', sw: '#7ECCB2', swl: '#5EB096', dr: '#6CC0A4', tr: '#FFFFFF', cA: '#F4AFC4', cB: '#E089A6', cAl: '#DC8EA8', cBl: '#C8708E', cw: '#FFF0E6', cwl: '#F0D0C0', ce: '#F4AFC4' },
     choco: { ...red, rA: '#F0B0C8', rAl: '#D890AC', rD: '#D890AC', rDl: '#C07894', rB: '#FFD0E0', rBl: '#F0B0C8', rC: '#F8C0D4', rCl: '#E0A0BA', rk: '#C07894', rg: '#FFFFFF', sr: '#F8C0D4', srl: '#E0A0BA', w: '#7A4A2E', wl: '#5E3620', sw: '#6A3E24', swl: '#4E2E18', dr: '#8E5A38', tr: '#FFF4E0', wt: '#FFF4E0', cA: '#FFD0E0', cB: '#F0B0C8', cAl: '#F0B0C8', cBl: '#D890AC', cw: '#B07A4A', cwl: '#8E5A34', ce: '#FFFFFF', sprinkle: 1 },
-    palace: { ...red, rA: '#C8962A', rAl: '#A87A1A', rD: '#A87A1A', rDl: '#8A6212', rB: '#F2C24E', rBl: '#D8A436', rC: '#E2B03E', rCl: '#C8962A', rk: '#8A6212', rg: '#FFE08A', sr: '#E2B03E', srl: '#C8962A', w: '#F6EAD2', wl: '#E6D4B0', sw: '#F0E0C4', swl: '#DCC8A2', dr: '#C8413A', tr: '#C8413A', wt: '#FFFFFF', cA: '#F2C24E', cB: '#D8A436', cAl: '#D8A436', cBl: '#B88A22', cw: '#F6EAD2', cwl: '#E0CCA8', ce: '#C8413A', dome: 1 } }; })();
+    palace: { ...red, rA: '#9A7A44', rAl: '#7A5E32', rD: '#7A5E32', rDl: '#5E4626', rB: '#C8A468', rBl: '#A8844E', rC: '#B8955A', rCl: '#9A7A44', rk: '#4A3620', rg: '#E2CC94', sr: '#B8955A', srl: '#9A7A44', w: '#F2ECDE', wl: '#DCD2BE', sw: '#E8E0CE', swl: '#D0C6B0', dr: '#4A3220', tr: '#4A3220', wt: '#FFFFFF', cA: '#C8A468', cB: '#A8844E', cAl: '#A8844E', cBl: '#8A6A3A', cw: '#F2ECDE', cwl: '#DCD2BE', ce: '#4A3220', thatch: 1 } }; })();
 // 屋舍的額外裝飾：巧克力屋頂撒彩色糖、印度宮殿屋頂上多一個金色圓頂
 function houseExtra(H, f, P2, ell) {
   if (H.sprinkle) { const C = ['#FF6A8A', '#6AC8FF', '#FFE04A', '#8AE07A', '#B88AFF']; let q = 3; for (let i = 0; i < 40; i++) { q = (q * 37 + 11) % 97; const x = 82 + (q * 7) % 36, y = 10 + (q * 13) % 26; if (y > 34 - Math.abs(x - 100) * .4) continue; f(x, y, 1, .5, C[i % 5]); } for (let x = 64; x < 80; x += 3) f(x, 36 + (80 - x) * .38, 1, 1.5, '#FFFFFF'); }
-  if (H.dome) { ell(100.5, 6, 6.5, 6, '#8A6212'); ell(100.5, 6, 5.8, 5.3, '#F2C24E'); ell(99, 4.5, 2, 2.5, '#FFE8A0'); P2([[94, 7], [107, 7], [106, 10], [95, 10]], '#C8962A'); f(100, -4, 1, 5, '#C8962A'); ell(100.5, -4.5, 1.3, 1.3, '#FFE08A');
-    for (let x = 80; x < 121; x += 4) f(x, 41, 2, 1.4, '#E8B84A'); f(92, 26.5, 16, 1, '#E8B84A'); }
+  if (H.thatch) { let q = 5; for (let i = 0; i < 70; i++) { q = (q * 37 + 11) % 97; const x = 82 + (q * 7) % 36, y = 10 + (q * 13) % 26; if (y > 34 - Math.abs(x - 100) * .4) continue; f(x, y, .5, 2, i % 3 ? '#7A5E32' : '#E2CC94'); } }
 }
 // 牧場外圍植物：換成不同的樹林
 function treeKit(type, f, ell, g, ox = 0) { // ox：畫在大畫布右半邊（牧場）時的位移，讓樹上的玫瑰花跟著樹一起移過去
@@ -1191,7 +1192,7 @@ function rankHTML(me) {
   const ms = TEAM.st.members.filter(m => m.claimed && m.nick).sort((a, b) => b.coins - a.coins);
   const medal = ['🥇', '🥈', '🥉'];
   return `<div class="tranks">${farmRankHTML(me)}<div class="trank"><div class="trt">小遊戲冠軍</div>
-  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '北陸找碴', r => `${r.best} 顆星`], ['masala', '🍡', '和菓子消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '恆河大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
+  <div class="gchamp">${[['firering', '🔥', '跳火圈', r => `${r.best.toLocaleString()} 分`], ['merge', '🌸', '北陸合合樂', r => `${r.best.toLocaleString()} 分`], ['sokoban', '📦', '推箱子', r => `過了 ${r.lines} 關`], ['spot', '🔍', '北陸找碴', r => `${r.best} 顆星`], ['masala', '🍡', '和菓子消消樂', r => `${r.best} 顆星`], ['tower', '🏰', '蓋高樓', r => `${r.best.toLocaleString()} 分`], ['stairs', '🪜', '下樓梯', r => `地下 ${r.lines} 層`], ['brick', '🧱', '打磚塊', r => `${r.best.toLocaleString()} 分`], ['bubble', '🫧', '狗狗Bubble', r => `${r.best.toLocaleString()} 分`], ['tetris', '🟦', '俄羅斯方塊', r => `${r.best.toLocaleString()} 分`], ['swim', '🐟', '黑部湖大胃王', r => `${r.best.toLocaleString()} 分`]].map(([g, e, n, sc]) => {
     const l = ((TEAM.st.games || {})[g] || []).filter(r => memberOf(r.slot)), top = l[0], m = top && memberOf(top.slot), mine = l.findIndex(r => r.slot === me.slot);
     return `<button class="gch${top && top.slot === me.slot ? ' me' : ''}" data-t="tab" data-tk="game"><span class="gche">${e}</span><span class="gchn"><b>${n}</b><small>${top ? `${l.length} 人玩過${mine > 0 ? `・你第 ${mine + 1} 名` : ''}` : '還沒有人玩過'}</small></span>${top ? `<span class="gchw">${DOG(m.dog || 'shiba', 26)}<span><b>${esc(m.nick || m.name)}</b><small>${sc(top)}</small></span></span>` : '<span class="gchw none">搶第一名！</span>'}</button>`; }).join('')}</div>
   <p class="tfine">點任何一個遊戲可以到「小遊戲」看完整排行榜。</p>
@@ -2330,7 +2331,7 @@ function kitchenHTML(me) {
   const items = Object.keys(C).filter(k => inv.items[k] > 0);
   const store = items.length ? `<div class="kgrid">${items.map(k => `<div class="kitem${C[k].r ? ' r' + C[k].r : ''}">${itemIco(k, 34)}<b>${C[k].name}</b><small>× ${inv.items[k]}</small><button class="kbtn ghost" data-t="sell" data-k="${k}">賣 +${inv.items[k] * C[k].p}</button></div>`).join('')}</div>` : '<p class="tfine">農場收成或偷來的作物會放在這裡。</p>';
   const DF = TEAM.st.dishfx || DISH_FX_C, fsel = TEAM.kfx || 'all', fxOf = (k, f = fsel) => { if (f === 'all') return true; if (f === 'ok') return Object.entries(RC[k].need).every(([c, n]) => (inv.items[c] || 0) >= n); if (f === 'glow') return !!RC[k].lux; if (f === 'rb') return Object.keys(RC[k].need).some(c => C[c] && C[c].r); return (DF[f] || []).includes(k); };
-  const FXT = [['all', '', '全部'], ['ok', '✅', '現在能做'], ['bubble', '🫧', '大泡泡'], ['long', '🌭', '變長'], ['turban', '👳', '頭巾'], ['fire', '🔥', '噴火'], ['hot', '🌶️', '辣到暴走'], ['fast', '💨', '變快'], ['wing', '🧚', '翅膀'], ['round', '🍡', '變胖'], ['carpet', '🧞', '魔毯'], ['paw', '🐾', '腳印'], ['party', '🎆', '派對'], ['life', '🧃', '加命'], ['glow', '🌟', '發金光'], ['rb', '🌈', '彩虹大便']].filter(([k]) => ['all', 'ok', 'glow', 'rb'].includes(k) || (DF[k] || []).length);
+  const FXT = [['all', '', '全部'], ['ok', '✅', '現在能做'], ['bubble', '🫧', '大泡泡'], ['long', '🌭', '變長'], ['turban', '🎌', '頭巾'], ['fire', '🔥', '噴火'], ['hot', '🌶️', '辣到暴走'], ['fast', '💨', '變快'], ['wing', '🧚', '翅膀'], ['round', '🍡', '變胖'], ['carpet', '🪄', '座布團'], ['paw', '🐾', '腳印'], ['party', '🎆', '派對'], ['life', '🧃', '加命'], ['glow', '🌟', '發金光'], ['rb', '🌈', '彩虹大便']].filter(([k]) => ['all', 'ok', 'glow', 'rb'].includes(k) || (DF[k] || []).length);
   const ftags = `<div class="kfxbar" role="tablist" aria-label="照效果找料理">${FXT.map(([k, e, t]) => `<button class="kfxt${fsel === k ? ' on' : ''}" data-t="kfx" data-k="${k}">${t}${k !== 'all' && k !== 'ok' ? `<small>${Object.keys(RC).filter(x => fxOf(x, k)).length}</small>` : ''}</button>`).join('')}</div>`;
   const rc = kind => Object.entries(RC).filter(([k, r]) => r.kind === kind && !r.shop && fxOf(k)).map(([k, r]) => { const ok = Object.entries(r.need).every(([c, n]) => (inv.items[c] || 0) >= n);
     return `<div class="krec${ok ? ' ok' : ''}"><span class="kre">${r.e}</span><div class="krb"><b>${r.name}</b><div class="kneed">${Object.entries(r.need).map(([c, n]) => `<button type="button" class="${(inv.items[c] || 0) >= n ? 'have' : ''}" data-t="ihint" data-c="${c}">${C[c].e}${C[c].name} ${Math.min(inv.items[c] || 0, n)}/${n}</button>`).join('')}</div>${fxChips(k)}</div><button class="kbtn" data-t="craft" data-k="${k}" ${ok ? '' : 'disabled'}>合成</button></div>`; }).join('');
@@ -2432,7 +2433,7 @@ const MNG = {
   toy: { f: 1, t: 'prop', b: 'happy', l: ['骨頭跟球都是我的', '陪我玩～'] }, house: { f: -1, t: 'prop', b: 'sit', l: ['歡迎來我家', '我的小窩最舒服'] },
   scarf: { f: 1, t: 'wear', b: 'walk', l: ['領巾好看嗎？'] }, bowtie: { f: 1, t: 'wear', b: 'sit', l: ['今天當紳士'] }, pajama: { f: -1, t: 'wear', b: 'night', l: ['想睡覺了…'] }, bee: { f: -1, t: 'wear', b: 'walk', l: ['嗡嗡嗡～'] }, muffler: { f: -1, t: 'wear', b: 'walk', l: ['圍巾好暖和'] },
   party: { f: -1, t: 'wear', b: 'walk', l: ['今天是派對！'] },
-  pirate: { f: 1, t: 'wear', b: 'walk', l: ['出航囉！'] }, berry: { f: -1, t: 'wear', b: 'sit', l: ['軟綿綿的'] }, painter: { f: -1, t: 'wear', b: 'walk', l: ['幫你畫一張'] }, knight: { f: -1, t: 'wear', b: 'walk', l: ['我來保護大家'] }, sailor: { f: 1, t: 'wear', b: 'sit', l: ['準備出海'] }, santa: { f: -1, t: 'wear', b: 'walk', l: ['禮物來囉～'] }, detective: { f: 1, t: 'wear', b: 'walk', l: ['誰偷了菜？我來查'] }, yellowrain: { f: -1, t: 'wear', b: 'walk', l: ['下雨也要出門'] }, dino: { f: -1, t: 'wear', b: 'walk', l: ['吼～'] }, sweater: { f: -1, t: 'wear', b: 'walk', l: ['暖呼呼的'] }, wizard: { f: 1, t: 'wear', b: 'sit', l: ['變變變！'] }, chef: { f: 1, t: 'wear', b: 'walk', l: ['今天煮咖哩'] }, beach: { f: -1, t: 'wear', b: 'walk', l: ['去海邊玩'] }, tinyexp: { f: -1, t: 'wear', b: 'walk', l: ['前面有寶藏'] }, astro: { f: -1, t: 'wear', b: 'walk', l: ['飛向月球'] }, yukata: { f: 1, t: 'wear', b: 'sit', l: ['去看煙火'] },
+  pirate: { f: 1, t: 'wear', b: 'walk', l: ['出航囉！'] }, berry: { f: -1, t: 'wear', b: 'sit', l: ['軟綿綿的'] }, painter: { f: -1, t: 'wear', b: 'walk', l: ['幫你畫一張'] }, knight: { f: -1, t: 'wear', b: 'walk', l: ['我來保護大家'] }, sailor: { f: 1, t: 'wear', b: 'sit', l: ['準備出海'] }, santa: { f: -1, t: 'wear', b: 'walk', l: ['禮物來囉～'] }, detective: { f: 1, t: 'wear', b: 'walk', l: ['誰偷了菜？我來查'] }, yellowrain: { f: -1, t: 'wear', b: 'walk', l: ['下雨也要出門'] }, dino: { f: -1, t: 'wear', b: 'walk', l: ['吼～'] }, sweater: { f: -1, t: 'wear', b: 'walk', l: ['暖呼呼的'] }, wizard: { f: 1, t: 'wear', b: 'sit', l: ['變變變！'] }, chef: { f: 1, t: 'wear', b: 'walk', l: ['今天煮味噌湯'] }, beach: { f: -1, t: 'wear', b: 'walk', l: ['去海邊玩'] }, tinyexp: { f: -1, t: 'wear', b: 'walk', l: ['前面有寶藏'] }, astro: { f: -1, t: 'wear', b: 'walk', l: ['飛向月球'] }, yukata: { f: 1, t: 'wear', b: 'sit', l: ['去看煙火'] },
   ccoveralls: { f: 1, t: 'wear', b: 'walk', l: ['軟綿綿的吊帶褲'] }, cctutu: { f: -1, t: 'wear', b: 'happy', l: ['我是棉花糖小仙女'] }, cctwo: { f: 1, t: 'wear', b: 'walk', l: ['粉紅加藍色，好甜～'] }, cchoodie: { f: -1, t: 'wear', b: 'sit', l: ['小熊外套好暖'] },
   ccberry: { f: -1, t: 'wear', b: 'sit', l: ['我是一顆草莓！'] }, cccape: { f: 1, t: 'wear', b: 'walk', l: ['棉花糖魔法～變！'] }, ccrainbow: { f: 1, t: 'wear', b: 'happy', l: ['彩虹棉花糖來囉'] }, cccandy: { f: 1, t: 'wear', b: 'walk', l: ['聞起來甜甜的'] },
   fsun: { f: -1, t: 'farm', b: 'farm', l: ['戴好帽子來澆水'] }, fapron: { f: 1, t: 'farm', b: 'farm', l: ['工具都帶齊了'] }, fwork: { f: -1, t: 'farm', b: 'farm', l: ['今天也認真上工'] }, fharvest: { f: -1, t: 'farm', b: 'farm', l: ['豐收囉！'] }, backpack: { f: -1, t: 'wear', b: 'walk', l: ['準備去旅行'] },
@@ -3756,7 +3757,7 @@ const CSTK = [ // [id, 說明(給無障礙用), emoji, 動畫]；舊的 id 保�
   ['e4', '帥', '😎', 'pop'], ['buy', '好想要', '🤩', 'pop'], ['e5', '慶祝', '🥳', 'bob'], ['e8', '不敢看', '🙈', 'sway'],
   ['gd', '讚', '👍', 'pop'], ['ok', 'OK', '👌', 'pop'], ['ty', '謝謝', '🙏', 'bow'], ['e12', '拍手', '👏', 'rub'],
   ['meet', '耶', '🙌', 'run'], ['e11', '加油', '💪', 'pop'], ['e9', '愛心', '❤️', 'bob'], ['e10', '恭喜', '🎉', 'pop'],
-  ['chai', '奶茶', '☕', 'bob'], ['pic', '拍照', '📸', 'sway'], ['here', '我到了', '📍', 'pop'], ['go', '出發', '🏃', 'run'],
+  ['chai', '喝茶', '🍵', 'bob'], ['pic', '拍照', '📸', 'sway'], ['here', '我到了', '📍', 'pop'], ['go', '出發', '🏃', 'run'],
 ];
 const MN_CSTK = [['m1', '最喜歡你們', 'happy'], ['m2', '好吃好吃', 'eat'], ['m3', '睡飽飽', 'sleep'], ['m4', '衝呀～', 'walk'], ['m5', '乖乖坐好', 'sit'], ['m6', '幫你顧田', 'farm']];
 const KK_CSTK = [['k1', '最喜歡你們', 'bob'], ['k2', '好吃好吃', 'bob'], ['k3', '睡飽飽', 'sway'], ['k4', '衝呀～', 'run'], ['k5', '乖乖坐好', 'bob'], ['k6', '幫你顧家', 'bob']];
@@ -4289,7 +4290,7 @@ function wheelDogDraw(g, d) {
 
 /* ================= 小遊戲卡關時，瑪妮出來加油 ================= */
 const MN_CHEER = ['加油！你可以的！', '汪！瑪妮幫你加油～', '深呼吸，再來一次', '我相信你！', '慢慢來，不要急', '撐住！快好了！', '你超厲害的啦'];
-const MN_CHEER_K = { masala: ['先找目標的和菓子～', '連 4 個會變金箔直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大鱷魚！', '先吃小魚長大再說', '找蓮花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃飯糰變胖比較好接～'], street: ['等車子過去再走～', '大鯉魚要潛下去了，快跳！', '小心飛驒牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '能面追上來了，快跑！'] };
+const MN_CHEER_K = { masala: ['先找目標的和菓子～', '連 4 個會變金箔直線喔', '步數快用完了，加油！'], spot: ['看看小地方，像窗戶跟顏色～', '可以按提示喔', '上下兩張慢慢比～'], swim: ['小心大魚！', '先吃小魚長大再說', '找櫻花當保護～'], soko: ['卡住了嗎？可以按上一步喔', '先想好箱子要去哪～', '箱子推到牆角就拉不回來喔'], tetris: ['先把洞補起來～', '長條快來了！'], tower: ['看準了再放～', '慢一點，對準中間'], bubble: ['瞄準同顏色的～', '可以打牆壁反彈喔'], merge: ['小心不要滿出來！', '一樣的放一起～'], stairs: ['找砂岩台階回血！', '小心上面的刺！'], brick: ['盯著球！', '吃飯糰變胖比較好接～'], street: ['等車子過去再走～', '大鯉魚要潛下去了，快跳！', '小心飛驒牛！'], fire: ['火圈靠近再跳～', '小火圈要跳低一點喔', '能面追上來了，快跑！'] };
 let mnCheerT = 0;
 function mnCheer(kind, force, text) { return;
   const now = Date.now(); if ((!text && now - mnCheerT < 18000) || (!force && Math.random() > .6) || !IMG.cat_happy) return; mnCheerT = now; document.querySelectorAll('.mncheer').forEach(x => x.remove());
@@ -5089,7 +5090,7 @@ function lawnDraw(g, ts) {
     g.fillStyle = '#2A2A2A'; const an = ts / 380 + p.ts % 7; g.fillRect(Math.round((p.x + Math.cos(an) * 4) * S), Math.round((p.y - 8 + Math.sin(an * 1.3) * 1.5) * S), S, S);
     g.globalAlpha = 1; });
 }
-const FX_TXT = { wing: '長出精靈翅膀 30 分鐘 🧚', rb: '下一坨大便會變彩虹 🌈', gold: '1 小時內大便會變金黃色 ✨', fast: '走路變快 10 分鐘 💨', fire: '嘴巴噴火 10 分鐘 🔥', carpet: '坐上烤餅魔毯飛 10 分鐘 🧞', hot: '辣到臉紅冒煙、噴火暴走 5 分鐘 🌶️', long: '變成長條狗 10 分鐘 🌭', turban: '戴上拉賈斯坦印度頭巾 20 分鐘 👳', party: '廣場放大煙火，大家都戴上印度頭巾 🎆', bubble: '被包進大泡泡 5 分鐘 🫧', paw: '走過的地方會留下小腳印 15 分鐘 🐾', round: '變成超胖狗狗 30 分鐘 🐷', life: '下一場小遊戲多一條命 🧃', glow: '全身發出金色光芒 30 分鐘 🌟' };
+const FX_TXT = { wing: '長出精靈翅膀 30 分鐘 🧚', rb: '下一坨大便會變彩虹 🌈', gold: '1 小時內大便會變金黃色 ✨', fast: '走路變快 10 分鐘 💨', fire: '嘴巴噴火 10 分鐘 🔥', carpet: '坐上飛天座布團飛 10 分鐘 🪄', hot: '辣到臉紅冒煙、噴火暴走 5 分鐘 🌶️', long: '變成長條狗 10 分鐘 🌭', turban: '戴上和風頭巾 20 分鐘 🎌', party: '廣場放大煙火，大家都戴上和風頭巾 🎆', bubble: '被包進大泡泡 5 分鐘 🫧', paw: '走過的地方會留下小腳印 15 分鐘 🐾', round: '變成超胖狗狗 30 分鐘 🐷', life: '下一場小遊戲多一條命 🧃', glow: '全身發出金色光芒 30 分鐘 🌟' };
 const fxMsg = fx => fx && fx.length ? '・' + fx.map(k => FX_TXT[k]).filter(Boolean).join('・') : '';
 // 吃了會變超胖：頭保持原樣，身體（不是頭的那幾欄）左右撐寬、肚子往下垂，腿變短短的
 function fatSprite(sp) { if (sp._fatD) return sp._fatD; const S = sp.cv.width / sp.w, w = sp.w, h = sp.h;
@@ -5133,10 +5134,10 @@ function wingDraw(g, d, sp, hov, ts, front, K = 1) { const S = SC.S, dir = d.dir
   for (let i = 0; i < 3; i++) { const t = (ts / 900 + i / 3) % 1, px = bx - dir * (4 + t * 8) * S + Math.sin(ts / 300 + i * 2) * 2 * S, py = by + (t * 6 - 5) * S; g.globalAlpha = 1 - t; g.fillStyle = ['#FFFFFF', '#FFE6FA', '#D8F6FF'][i]; g.fillRect(Math.round(px), Math.round(py), S, S); g.globalAlpha = 1; } }
 // 甘蔗汁：下一場小遊戲多一條命
 function buffLife() { const b = TEAM.st && TEAM.st.inv && TEAM.st.inv.buff; if (!b || !(b.life > 0)) return 0; b.life--; api('buffuse', { k: 'life' }).catch(() => { });
-  setTimeout(() => { try { toast('甘蔗汁的力量！這場多一條命 🧃'); } catch (e) { } }, 300); return 1; }
+  setTimeout(() => { try { toast('竹筒冰茶的力量！這場多一條命 🎋'); } catch (e) { } }, 300); return 1; }
 // 料理的效果（跟後台 DISH_FX 一致）：特別作物做的 → 彩虹大便，其他 → 黃金大便；另外有些料理有額外效果
 const DISH_FX_C = { wing: ['fairytea', 'fairycake'], fast: ['chai', 'marichai', 'jasdarj', 'kesar', 'rosefizz'], fire: ['curry', 'cashewc', 'aloo', 'pumpkinc', 'biryani'], round: ['pancake', 'gulab', 'datesweet', 'goldice', 'peacockc', 'moontea'], life: ['cane'] };
-const FX_CHIP = { fast: ['💨', '走路變快 10 分'], fire: ['🔥', '嘴巴噴火 10 分'], wing: ['🧚', '精靈翅膀 30 分'], round: ['🍡', '變超胖 30 分'], life: ['🧃', '小遊戲多一條命'], carpet: ['🧞', '烤餅魔毯飛 10 分'], hot: ['🌶️', '辣到噴火暴走 5 分'], long: ['🌭', '變長條狗 10 分'], turban: ['👳', '戴印度頭巾 20 分'], party: ['🎆', '廣場煙火＋大家戴頭巾'], bubble: ['🫧', '包進大泡泡 5 分'], paw: ['🐾', '走過留下腳印 15 分'] };
+const FX_CHIP = { fast: ['💨', '走路變快 10 分'], fire: ['🔥', '嘴巴噴火 10 分'], wing: ['🧚', '精靈翅膀 30 分'], round: ['🍡', '變超胖 30 分'], life: ['🧃', '小遊戲多一條命'], carpet: ['🪄', '飛天座布團 10 分'], hot: ['🌶️', '辣到噴火暴走 5 分'], long: ['🌭', '變長條狗 10 分'], turban: ['🎌', '戴和風頭巾 20 分'], party: ['🎆', '廣場煙火＋大家戴頭巾'], bubble: ['🫧', '包進大泡泡 5 分'], paw: ['🐾', '走過留下腳印 15 分'] };
 function dishFx(k) { const RC = (TEAM.st && TEAM.st.recipes) || {}, C = (TEAM.st && TEAM.st.crops) || {}, r = RC[k]; if (!r) return [];
   const sp = Object.keys(r.need || {}).some(c => C[c] && C[c].r), out = [sp ? ['🌈', '下一坨變彩虹大便'] : ['✨', '1 小時內大便變金黃'] ], DF = (TEAM.st && TEAM.st.dishfx) || DISH_FX_C;
   if (r.lux) out.unshift(['🌟', '全身發金光 30 分']);
@@ -5428,7 +5429,7 @@ function bagDexAll(inv) {
 function bagStatus(inv) {
   const b = inv.buff || {}, now = Date.now(), m = t => Math.max(1, Math.ceil((t - now) / 60000)), a = [];
   if (b.rb > now) a.push('🌈 下一坨會是彩虹大便'); if (b.gold > now) a.push(`✨ 黃金大便 還有 ${m(b.gold)} 分`);
-  if (b.fast > now) a.push(`💨 走路變快 ${m(b.fast)} 分`); if (b.fire > now) a.push(`🔥 嘴巴噴火 ${m(b.fire)} 分`); if (b.carpet > now) a.push(`🧞 烤餅魔毯 ${m(b.carpet)} 分`); if (b.hot > now) a.push(`🌶️ 辣到暴走 ${m(b.hot)} 分`); if (b.long > now) a.push(`🌭 長條狗 ${m(b.long)} 分`); if (b.bubble > now) a.push(`🫧 大泡泡 ${m(b.bubble)} 分`); if (b.paw > now) a.push(`🐾 小腳印 ${m(b.paw)} 分`); if (b.round > now) a.push(`🍡 超胖狗狗 ${m(b.round)} 分`); if (b.wing > now) a.push(`🧚 精靈翅膀 ${m(b.wing)} 分`); if (b.glow > now) a.push(`🌟 金光閃閃 ${m(b.glow)} 分`); if (b.life > 0) a.push(`🧃 小遊戲多 ${b.life} 條命`);
+  if (b.fast > now) a.push(`💨 走路變快 ${m(b.fast)} 分`); if (b.fire > now) a.push(`🔥 嘴巴噴火 ${m(b.fire)} 分`); if (b.carpet > now) a.push(`🪄 飛天座布團 ${m(b.carpet)} 分`); if (b.hot > now) a.push(`🌶️ 辣到暴走 ${m(b.hot)} 分`); if (b.long > now) a.push(`🌭 長條狗 ${m(b.long)} 分`); if (b.bubble > now) a.push(`🫧 大泡泡 ${m(b.bubble)} 分`); if (b.paw > now) a.push(`🐾 小腳印 ${m(b.paw)} 分`); if (b.round > now) a.push(`🍡 超胖狗狗 ${m(b.round)} 分`); if (b.wing > now) a.push(`🧚 精靈翅膀 ${m(b.wing)} 分`); if (b.glow > now) a.push(`🌟 金光閃閃 ${m(b.glow)} 分`); if (b.life > 0) a.push(`🧃 小遊戲多 ${b.life} 條命`);
   return a.length ? `<section class="bgsec"><div class="bgt">現在的狀態</div><div class="bgfx">${a.map(x => `<span>${x}</span>`).join('')}</div></section>` : '';
 }
 function bagDex(inv) {
@@ -6357,7 +6358,7 @@ const plzParty = () => Date.now() - PLZ.party < 10 * 60e3;
 // 事件：派對、跑輪連點、孔雀開屏（別人做的，大家都看得到）
 function evPull(list) { const first = PLZ.evSeen === undefined; let mx = PLZ.evSeen || 0;
   list.forEach(e => { if (e.k === 'party') PLZ.party = Math.max(PLZ.party, e.ts); if (e.id <= (PLZ.evSeen || 0)) return; mx = Math.max(mx, e.id); if (first || e.who === TEAM.st.me || Date.now() - e.ts > 20000) return;
-    if (e.k === 'party') { const m = memberOf(e.who); tToast(`${m ? m.nick : '有人'} 請大家吃派對甜球！🎉 大家都戴上印度頭巾`); }
+    if (e.k === 'party') { const m = memberOf(e.who); tToast(`${m ? m.nick : '有人'} 請大家吃派對甜球！🎉 大家都戴上和風頭巾`); }
     else if (e.k === 'wheel') PLZ.wb = Math.min(1, PLZ.wb + e.n * .045);
     else if (e.k === 'pea') PLZ.peaFan[e.n] = performance.now(); });
   PLZ.evSeen = mx; }
@@ -6372,7 +6373,7 @@ function longDraw(g, cv, w, h, k, y0 = -h) { const W = cv.width, H = cv.height, 
   g.drawImage(cv, 0, 0, W * a, H, x0, y0, w * a, h);
   g.drawImage(cv, W * a, 0, W * (b - a), H, x0 + w * a, y0, tot - w * (1 - b) - w * a, h);
   g.drawImage(cv, W * b, 0, W * (1 - b), H, x0 + tot - w * (1 - b), y0, w * (1 - b), h); }
-const NAAN_P = [{ n: '#F2D08A', d: '#C98E3A', a: '#FFF4C8', t: '#E8B84A' }, { n: '#EED39A', d: '#B98A42', a: '#5FAE4A', t: '#3E8A3A' }, { n: '#F6D27A', d: '#C9862A', a: '#FF9E2A', t: '#E87A1A' }, { n: '#ECC890', d: '#A8783A', a: '#D8402E', t: '#2E6EB8' }, { n: '#F4D6A8', d: '#C29A6A', a: '#E87AB8', t: '#8A4AC8' }];
+const NAAN_P = [{ n: '#C8303E', d: '#8A1E28', a: '#F2C24E', t: '#F2C24E' }, { n: '#2E4E8A', d: '#1E3460', a: '#FFFFFF', t: '#E8C24E' }, { n: '#7A4AA8', d: '#52307A', a: '#F4D6FF', t: '#F2C24E' }, { n: '#4E8A4A', d: '#2E5E2E', a: '#F6E8B0', t: '#E8B84A' }, { n: '#F2A6BE', d: '#C8708E', a: '#FFFFFF', t: '#C8303E' }]; // 座布團的顏色：朱紅、藍染、紫、抹茶、櫻花
 function plzBack(g, d, sp, x, y, w, h, ts, fx, now, pz) { const S = SC.S;
   if (fx.carpet > now && !d.ride) { // 烤餅魔毯：狗狗趴在大烤餅上飄著
     const P = NAAN_P[fx.cpat || 0] || NAAN_P[0], cw = Math.max(26, Math.round(sp.w * 1.25 * (pz.long || 1) + 6)), cx = d.x, cy = d.y - pz.lift + 1.5, dir = d.dir < 0 ? -1 : 1, Q = S / 2;
@@ -6956,7 +6957,8 @@ const FBG_PAL = { day: ['#7CC05A', '#6CAE4C', '#94D270', '#5E9A40'], meadow: ['#
 // 農場風景的樹：海邊、沙漠是椰子樹；雪地的樹上有積雪
 function sceneTree(FB, type, f, ell, g, ox = 0) { const tree0 = treeKit(type, f, ell, g, ox);
   const palm = (x, y, r) => { ell(x + 1, y + r * .9, r * .5, r * .18, 'rgba(30,60,20,.25)'); for (let k = 0; k < r * 1.5; k += .5) f(x - .7 + Math.sin(k / 4) * .8, y - r * .6 + k, 1.6, .5, k % 2 < 1 ? '#8A5A2E' : '#A8743E'); [[-1, -.3], [1, -.3], [-.7, -.8], [.7, -.8], [0, -1]].forEach(([dx, dy]) => { for (let k = 0; k < r * .9; k += .5) f(x + dx * k, y - r * .6 + dy * k * .5 + k * k * .03, 1.4, 1, '#3E8A34'); }); ell(x, y - r * .6, 1.4, 1.2, '#7A4A22'); };
-  if (FB === 'beach' || FB === 'desert') return palm;
+  if (FB === 'beach') return palm;
+  if (FB === 'desert') return treeKit('pine', f, ell, g, ox);
   if (FB === 'night') return (x, y, r) => { tree0(x, y, r); ell(x, y - r * .45, r * .7, r * .32, '#FFFFFF'); ell(x - r * .2, y - r * .1, r * .45, r * .18, '#F4F8FC'); };
   return tree0; }
 // 牧場那半邊的風景小東西（座標 0–200，畫的時候會往右移）
@@ -6977,7 +6979,7 @@ function fbgExtras(FB, f, ell, rnd, H) { const out = (x, y) => !(x > 10 && x < 1
     [[88, 30], [140, 30]].forEach(([x, y]) => { ell(x, y + 6, 6, 1.6, 'rgba(0,0,0,.12)'); for (let k = -6; k <= 6; k += .5) f(x + k, y + Math.abs(k) * .5, .5, 6 - Math.abs(k) * .5, Math.floor((k + 6) / 3) % 2 ? '#FF6A6A' : '#FFFFFF'); f(x - .3, y, .6, 7, '#8A6A4A'); }); }
   if (FB === 'night') { for (let i = 0; i < 180; i++) { const x = rnd() * 204, y = rnd() * H; f(x, y, .6, .6, 'rgba(255,255,255,.95)'); }
     { const x = 140, y = 40; ell(x + 1, y + 1, 6, 1.5, 'rgba(80,100,130,.25)'); ell(x, y - 3, 5, 4.4, '#FFFFFF'); ell(x, y - 10, 3.4, 3, '#FFFFFF'); f(x - 1.6, y - 11, .8, .8, '#2A2420'); f(x + .8, y - 11, .8, .8, '#2A2420'); f(x - .2, y - 10, 1.8, .7, '#F2882A'); f(x - 3.6, y - 7.4, 7.2, 1.2, '#E8402E'); f(x + 2, y - 7, 1.2, 3, '#E8402E'); f(x - 3, y - 13.6, 6, 1, '#3A3A48'); f(x - 2, y - 17, 4, 3.6, '#3A3A48'); } }
-  if (FB === 'desert') { [[84, 56], [134, 60], [6, 120], [196, 180]].forEach(([x, y]) => { f(x - 1, y - 9, 2.4, 9, '#4E8A3A'); f(x - .6, y - 9, .8, 9, '#6AAA4A'); f(x - 4, y - 6, 3, 1.6, '#4E8A3A'); f(x - 4, y - 8, 1.4, 3, '#4E8A3A'); f(x + 1.4, y - 5, 3, 1.6, '#4E8A3A'); f(x + 3, y - 7.5, 1.4, 3, '#4E8A3A'); ell(x + .2, y, 3, .8, 'rgba(120,80,30,.25)'); });
+  if (FB === 'desert') { [[84, 56], [134, 60], [6, 120], [196, 180], [60, 90], [170, 120]].forEach(([x, y]) => { ell(x + .2, y, 4, .9, 'rgba(120,80,30,.22)'); for (let k = -3; k <= 3; k++) { const h = 5 - Math.abs(k) * .8; f(x + k * 1.1 - .3, y - h, .7, h, k % 2 ? '#6A9A4A' : '#8AB45A'); f(x + k * 1.1 + (k < 0 ? -.6 : .4), y - h, .5, .6, '#B8C878'); } });
     for (let i = 0; i < 12; i++) { const x = rnd() * 200, y = 20 + rnd() * (H - 30); if (!out(x, y)) continue; ell(x, y, 2 + rnd() * 2, 1.2, '#B8925A'); ell(x - .5, y - .4, 1.2, .6, '#D8B47A'); } } }
 /* ================= 第三區：河邊浴場（山車洗澡、釣魚、放水燈） ================= */
 const BIG_WX = 400; // 河邊在大畫布上的起點
@@ -7933,8 +7935,8 @@ function stallPop(k, thanks) { document.querySelectorAll('.stpop').forEach(o => 
     const tick = ts => { if (!o.isConnected) return; bossDraw(g, k, ts, o._talk, 'scene'); pg.fillStyle = BS.bg; pg.fillRect(0, 0, 36, 36); bossDraw(pg, k, ts, o._talk, 'face'); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
     o._next = () => { o._li = (o._li + 1) % BS.lines.length; bossSay(o, k, BS.lines[o._li]); }; if (thanks) bossSay(o, k, thanks); else { o._li = Math.floor(Math.random() * BS.lines.length) - 1; o._next(); } }
   o.addEventListener('click', async e => { const b = e.target.closest('[data-st]'); if (e.target === o || (b && b.dataset.st === 'x')) return o.remove(); if (b && b.dataset.st === 'next') { sfx('tap'); return o._next(); } if (!b || TEAM.busy) return; TEAM.busy = true;
-    try { if (b.dataset.st === 'buy') { await api('stall', { k: b.dataset.k, item: b.dataset.i, tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(k === 'fw' ? '買好了，到背包按「施放」🎆' : k === 'cloth' ? '買好了，狗狗已經戴上頭巾 👳' : '買好了，到廚房「我的料理」享用 😋'); }
-      else { await api('wear', { tb: +b.dataset.tb }); sfx('tap'); tToast(+b.dataset.tb >= 0 ? '戴上了 👳' : '拿下來了'); }
+    try { if (b.dataset.st === 'buy') { await api('stall', { k: b.dataset.k, item: b.dataset.i, tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(k === 'fw' ? '買好了，到背包按「施放」🎆' : k === 'cloth' ? '買好了，狗狗已經戴上頭巾 🎌' : '買好了，到廚房「我的料理」享用 😋'); }
+      else { await api('wear', { tb: +b.dataset.tb }); sfx('tap'); tToast(+b.dataset.tb >= 0 ? '戴上了 🎌' : '拿下來了'); }
       await teamLoad(); TEAM.busy = false; stallPop(k, BOSS[k].thanks[Math.floor(Math.random() * BOSS[k].thanks.length)]); teamPaint(); } catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '攤販已經離開了，下次再來' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
 // 珠寶攤：把礦坑挖到的寶石賣給珠寶商，比在礦坑賣給老拉姆貴 5 倍
 function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => o.remove()); const k = 'gem', me = mine() || {}, BS = BOSS[k], GM = dnGems(), G = ((((TEAM.st.inv || {}).dino) || {}).gems) || {}, gk = Object.keys(GM).filter(g => G[g] > 0), tot = gk.reduce((n, g) => n + G[g] * GM[g].v * 5, 0), o = document.createElement('div'); o.className = 'anpmod stpop';
@@ -8445,7 +8447,7 @@ function farmLights(g, ts, ph) { if (ph === 'day' || ph === 'golden') return; co
   // 穀倉、田邊小屋的燈
   { const DS = FMS.ds || {}, L = rlayOf(), off = L.bg && L.bg.barn ? L.bg.barn : DS.rlay === 'grid' ? [-54, 15] : DS.rlay && DS.rlay !== 'classic' ? [10, 20] : [20, 20], fl = .9 + Math.sin(ts / 400) * .06;
     const bx = BIG_RX + off[0] + 100, by = off[1] + 58; glow(bx, by, 24, .45 * on * fl); glow(bx, by - 2, 8, .4 * on * fl, '255,230,160'); // 穀倉大門透出來的燈
-    const hx = { windmill: 40, india: 42, mushroom: 40 }[DS.fobj] ?? 50, hy = { windmill: 54, india: 44, mushroom: 48 }[DS.fobj] ?? 46; glow(hx, hy, 18, .4 * on * fl); glow(hx, hy, 6, .4 * on * fl, '255,230,160'); } // 田邊小屋的窗
+    const hx = { windmill: 40, india: 71.5, mushroom: 40 }[DS.fobj] ?? 50, hy = { windmill: 54, india: 42.4, mushroom: 48 }[DS.fobj] ?? 46; glow(hx, hy, 18, .4 * on * fl); glow(hx, hy, 6, .4 * on * fl, '255,230,160'); } // 田邊小屋的窗
   // 田地上面那排柵欄掛小燈泡（一閃一閃）
   const cols = ['255,214,90', '255,150,80', '255,140,190', '120,220,255', '170,255,140'];
   for (let x = 16, i = 0; x < 186; x += 5.5, i++) { const sag = Math.sin(((x - 12) % 24) / 24 * Math.PI) * 3, y = 67 + sag, tw = .55 + .45 * Math.sin(ts / 380 + i * 1.7); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(40,30,20,.6)'; g.fillRect(x * S, (y - .2) * S, 5.5 * S, .25 * S);
@@ -8517,8 +8519,15 @@ function bigObj(f, ell, ob, rnd) { const P = polyKit(f);
   if (ob === 'windmill') { for (let i = 0; i < 30; i++) { const w = 7 + i * .25; f(40 - w / 2, 28 + i, w, 1, i % 6 === 0 ? '#C8B48A' : '#F2E6D2'); } f(37, 50, 6, 8, '#9A7A54'); f(38.5, 52, 3, 6, '#5A3A1E'); ell(40, 27, 3.5, 2.6, '#9A5A3A');
     [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => { for (let k = 2; k < 15; k++) f(40 + dx * k - (dy ? 1.2 : 0), 27 + dy * k - (dx ? 1.2 : 0), dy ? 2.4 : 1, dx ? 2.4 : 1, '#FFF8EA'); });
     for (let x = 70; x < 176; x += 9) { f(x, 48, .8, 14, '#4E8A34'); ell(x + .4, 47, 3, 3, '#E8A21E'); ell(x + .4, 47, 1.4, 1.4, '#6A3A14'); } scare(160, 26); return; }
-  if (ob === 'india') { f(22, 52, 40, 6, '#E8D8C0'); f(22, 52, 40, 1, '#FFF6E6'); for (let x = 26; x < 60; x += 9) f(x, 34, 2.5, 18, '#F6EEDC'); f(22, 32, 40, 3, '#C8642A'); P([[24, 32], [42, 18], [60, 32]], '#F2A03A'); ell(42, 22, 7, 5, '#F2B04A'); f(41.5, 12, 1, 6, '#D9A21E'); ell(42, 12, 1.4, 1.4, '#FFD84A');
-    [[72, 50], [82, 52]].forEach(([x, y]) => { ell(x, y, 4, 3.2, '#C8642A'); ell(x, y - 2.6, 2.2, 1, '#7A3A14'); }); for (let x = 96; x < 176; x += 10) { ell(x, 50, 2.6, 1.6, '#E8402E'); f(x - .4, 46, .8, 3, '#FFD84A'); } scare(166, 26); return; }
+  if (ob === 'india') { // 日式東屋＋石燈籠＋松樹盆栽＋紫陽花
+    f(20, 54, 44, 4, '#9A968C'); f(20, 54, 44, 1, '#C8C4BA'); f(20, 57, 44, 1, '#6E6A62');
+    [33, 50].forEach(x => f(x, 36, 1.8, 18, '#7A5A3A')); f(27, 47, 30, 1.6, '#A87A48'); f(29, 48.6, 1, 5, '#5A3A22'); f(54, 48.6, 1, 5, '#5A3A22');
+    [24, 58].forEach(x => { f(x, 34, 2.4, 20, '#5A3A22'); f(x, 34, .7, 20, '#7A5A3A'); });
+    P([[16, 35], [68, 35], [57, 24], [27, 24]], '#8A7048'); f(16, 34.4, 52, 1.8, '#5E4A2E'); for (let x = 20; x < 66; x += 3) f(x, 26 + Math.abs(x - 42) * .12, .6, 8 - Math.abs(x - 42) * .12, '#A88A58');
+    P([[27, 24], [57, 24], [51, 16], [33, 16]], '#A88A58'); for (let x = 31; x < 54; x += 3) f(x, 17.5, .6, 6, '#C8AA74'); f(32, 14.6, 20, 2, '#3E2E1E'); f(30.6, 13.4, 1.6, 1.6, '#3E2E1E'); f(51.8, 13.4, 1.6, 1.6, '#3E2E1E');
+    f(67, 55, 9, 2, '#8A867C'); f(69.6, 47, 3.6, 8, '#A8A498'); f(68, 45.5, 7, 1.5, '#9A968C'); f(68.6, 39.5, 5.8, 6, '#B8B4A8'); f(70.2, 41, 2.6, 2.8, '#FFD27A'); P([[65, 39.6], [78, 39.6], [74.6, 35.6], [68.4, 35.6]], '#8A867C'); ell(71.5, 35, 1.4, 1.2, '#8A867C');
+    f(81, 51, 8, 3.4, '#4A5A6E'); f(81, 51, 8, .8, '#6A7A8E'); f(84.6, 45, 1.2, 6, '#6A4A2E'); ell(83, 46, 3.6, 1.6, '#3E7A3A'); ell(87, 43, 3.4, 1.5, '#3E7A3A'); ell(85, 40.6, 2.8, 1.4, '#4E8A44');
+    for (let x = 96; x < 176; x += 10) { ell(x, 52, 3, 1, '#3E7A3A'); ell(x, 49.6, 2.8, 2.2, (x / 10) % 2 ? '#8A7AD8' : '#6A9AE0'); ell(x - .8, 49, 1.2, .9, '#C8C0F4'); } scare(166, 26); return; }
   if (ob === 'mushroom') { f(28, 40, 24, 18, '#FFF4E0'); f(36, 46, 7, 12, '#8A5A30'); ell(39.5, 46, 3.5, 2.5, '#8A5A30'); ell(40, 38, 20, 12, '#E8413A'); f(20, 38, 40, 3, '#E8413A'); [[30, 32, 3], [42, 28, 4], [52, 34, 3], [37, 37, 2]].forEach(([x, y, r]) => ell(x, y, r, r * .8, '#FFFFFF'));
     [[70, 52], [80, 55], [150, 50]].forEach(([x, y]) => { f(x - .8, y, 1.6, 4, '#FFF4E0'); ell(x, y, 3, 2, '#E8A21E'); }); for (let x = 96; x < 176; x += 7) { f(x, 50, .6, 8, '#4E8A34'); ell(x + .3, 49.5, 1.6, 1.4, ['#FF6A8A', '#FFC21E', '#B88AFF'][Math.floor(x / 7) % 3]); } return; }
   // 經典：茅草屋、乾草、稻草人
@@ -8691,7 +8700,7 @@ function ranchLayBG(g, f, ell, rnd, W, H, DS, lay) { const HP = HOUSE_P[DS.rhous
     Object.entries(BGS.fill || {}).forEach(([k, t]) => { if (PN[k]) fill(PN[k], ...FILL[t]); });
     if (BGS.path) stones(...BGS.path);
     (BGS.dirt || []).forEach(([x, y, a, b]) => { ell(x, y, a, b, '#D8C08A'); for (let k = 0; k < 40; k++) f(x - a * .8 + rnd() * a * 1.6, y - b * .8 + rnd() * b * 1.6, .5, .5, '#C4A870'); });
-    (BGS.sand || []).forEach(([x, y, a, b]) => { ell(x, y, a, b, '#E8C888'); ell(x + 4, y + 3, a * .6, b * .4, '#F0D49A'); });
+    (BGS.sand || []).forEach(([x, y, a, b]) => { ell(x, y, a, b, lay === 'oasis' ? '#E4E0D6' : '#E8C888'); ell(x + 4, y + 3, a * .6, b * .4, lay === 'oasis' ? '#F2F0EA' : '#F0D49A'); if (lay === 'oasis') for (let k = 1; k < 4; k++) { ell(x, y, a * k / 4, b * k / 4, 'rgba(160,152,140,.35)'); ell(x, y, a * k / 4 - .6, b * k / 4 - .4, lay === 'oasis' ? '#ECE9E1' : '#F0D49A'); } });
     if (BGS.trail) { const T = BGS.trail; let q = 0; for (let k = 0; k < T.length - 1; k++) { const [x0, y0] = T[k], [x1, y1] = T[k + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 9)); // 踏腳石小徑，兩旁零星小花
       for (let j = 0; j < n; j++) { const x = x0 + (x1 - x0) * j / n + (q % 2 ? 2 : -2), y = y0 + (y1 - y0) * j / n; q++; ell(x, y + .7, 4, 2.2, '#7E7666'); ell(x, y, 3.6, 2, '#D8D0C0'); ell(x - 1, y - .6, 1.6, .8, '#EEE8DC');
         if (q % 3 === 0) { const fx = x + (q % 2 ? 7 : -7), col = ['#FF9AB8', '#FFD84A', '#FFFFFF', '#B8C8FF'][q % 4]; f(fx, y - 1, 1, 1, col); f(fx + 1.5, y, 1, 1, col); f(fx + .7, y + 1.2, .6, 1.4, '#4E9A3A'); } } } }
@@ -8704,7 +8713,7 @@ function ranchLayBG(g, f, ell, rnd, W, H, DS, lay) { const HP = HOUSE_P[DS.rhous
       ell(x, y + 1, w * .38, 2, '#C8A24A'); ell(x - 1, y, w * .3, 1.4, '#E8C86A'); for (let i = 0; i < 6; i++) f(x - w * .3 + i * w * .12, y - .6, .4, 1.4, '#A8822E'); });
     (BGS.lily || []).forEach(([x, y], i) => { ell(x, y, 3.4, 1.8, '#3E8A3A'); ell(x - .6, y - .4, 2.4, 1.2, '#5EAA4E'); f(x + .8, y - .4, 1.4, .5, '#4A8ED0'); if (i % 2 === 0) { f(x - 1, y - 2.2, 1, 1.4, '#FF9AC4'); f(x + .4, y - 2.6, 1, 1.8, '#FFC4DC'); f(x + 1.6, y - 2.2, 1, 1.4, '#FF9AC4'); f(x + .3, y - 1.2, .8, .6, '#FFE070'); } }); // 湖面的蓮花和蓮葉
     (BGS.flowers || []).forEach(([x, y, a, b], j) => { ell(x, y + .8, a + 1, b + 1, '#5E9A40'); ell(x, y, a, b, '#6EAE4C'); for (let k = 0; k < a * b * 1.6; k++) { const px = x + (rnd() - .5) * a * 1.7, py = y + (rnd() - .5) * b * 1.7; if (((px - x) / a) ** 2 + ((py - y) / b) ** 2 > .8) continue; const col = ['#FF5A8A', '#FFD030', '#FFFFFF', '#9A7AFF', '#FF7A3A'][(k + j) % 5]; f(px, py, 1.6, 1.6, col); f(px + .5, py + .5, .6, .6, '#FFF4A0'); } }); // 花田
-    if (BGS.isle) { const [x, y] = BGS.isle; ell(x, y + 1, 11, 6, '#8A7048'); ell(x, y, 10, 5.4, '#8CC46A'); ell(x - 2, y - 1, 6, 3, '#A4D47E'); palm(x + 2, y + 1); }
+    if (BGS.isle) { const [x, y] = BGS.isle; ell(x, y + 1, 11, 6, '#8A7048'); ell(x, y, 10, 5.4, '#8CC46A'); ell(x - 2, y - 1, 6, 3, '#A4D47E'); if (lay === 'oasis') { const lx = x + 2, ly = y + 1; ell(lx, ly + .4, 4, 1.2, 'rgba(40,50,30,.3)'); f(lx - 3, ly - 1.5, 6, 1.5, '#8A867C'); f(lx - 1.2, ly - 7, 2.4, 5.5, '#A8A498'); f(lx - 3, ly - 8, 6, 1.2, '#9A968C'); f(lx - 2.4, ly - 13, 4.8, 5, '#B8B4A8'); f(lx - 1, ly - 12, 2, 2.4, '#FFD27A'); for (let k = 0; k < 3; k++) f(lx - 5 + k * .9, ly - 14 - k, 10 - k * 1.8, 1, '#8A867C'); ell(lx, ly - 16.6, 1.2, 1, '#8A867C'); } else palm(x + 2, y + 1); }
     (BGS.deco || []).forEach(([t, x, y, r]) => t === 'tree' ? tree(x, y, 8) : t === 'bush' ? (ell(x, y + 2, 7, 2, 'rgba(30,60,20,.3)'), ell(x, y - 2, 7, 5, '#4E9A3A'), ell(x - 2, y - 4, 4, 3, '#6CB84E'), f(x - 3, y - 4, 1, 1, '#FF9AB8'), f(x + 2, y - 2, 1, 1, '#FFD84A')) : t === 'bale' ? bale(x, y) : t === 'trough' ? trough(x, y) : t === 'palm' ? palm(x, y) : t === 'apple' ? apple(x, y) : t === 'rock' ? rock(x, y, r || 4) : t === 'windmill' ? windmill(x, y - 36) : t === 'well' ? well(x, y - 8) : 0);
     stones(4, 290, 196, 290); ranchBarn(f, ell, HP, BGS.barn[0], BGS.barn[1]); if (PN.chick) nest(PN.chick.x1 - 16, PN.chick.y1 - 10);
     for (let i = 0; i < 20; i++) { const x = 8 + rnd() * 184, y = 282 + rnd() * 16, col = ['#FFFFFF', '#FFD84A', '#FF9AB8'][i % 3]; f(x, y, 1, 1, col); }
@@ -8822,17 +8831,17 @@ const TAROT = `愚者|新的開始|像背著小包包出發的旅人，心裡輕
 錢幣皇后|實際又溫暖|把生活和身邊的人都照顧得好好的。|忘了自己|忙著照顧大家，也要留時間給自己。|2|0
 錢幣國王|富足成功|事業和財運都很穩，是成功的象徵。|太在意得失|錢很重要，但開心更重要。|2|-1`.split('\n').map((l, i) => { const [nm, uk, ut, rk, rt, lu, lr] = l.split('|'); return { i, nm, uk, ut, rk, rt, lu: +lu, lr: +lr }; });
 const FT_Q = [['all', '整體運勢'], ['love', '愛情・家人'], ['work', '工作・學業'], ['money', '財運'], ['health', '健康'], ['trip', '旅行']];
-const FT_COL = [['紫羅蘭', '#8A5CD0'], ['孔雀藍', '#1E8AA8'], ['番紅花橘', '#F08A1E'], ['玫瑰粉', '#E86A9A'], ['薄荷綠', '#4EBE8E'], ['金黃', '#E8B830'], ['寶石紅', '#C8303E'], ['天空藍', '#5AA8E8'], ['象牙白', '#F4ECD8'], ['檀木棕', '#9A6A3E']];
-const FT_ITEM = ['一小包香料', '銅製小鈴鐺', '紅色手繩', '一杯熱奶茶（記得是瓶裝水煮的）', '孔雀羽毛圖案的小物', '山車造型的鑰匙圈', '一條印花絲巾', '蓮花圖案的明信片', '幾顆芒果乾', '小鏡子', '一本小筆記本', '舒服的布鞋'];
+const FT_COL = [['紫羅蘭', '#8A5CD0'], ['琉璃藍', '#1E5AA8'], ['柿子橘', '#F08A1E'], ['玫瑰粉', '#E86A9A'], ['薄荷綠', '#4EBE8E'], ['金黃', '#E8B830'], ['寶石紅', '#C8303E'], ['天空藍', '#5AA8E8'], ['象牙白', '#F4ECD8'], ['焙茶棕', '#9A6A3E']];
+const FT_ITEM = ['一小包金平糖', '御守的小鈴鐺', '紅色手繩', '一杯熱焙茶', '櫻花圖案的小物', '山車造型的鑰匙圈', '一條手拭巾', '立山風景的明信片', '幾顆柿餅', '小鏡子', '一本小筆記本', '舒服的布鞋'];
 const FT_DIR = ['東方', '南方', '西方', '北方', '東南方', '西北方', '東北方', '西南方'];
-const FT_SAY = { 5: ['星星全都站在你這邊，今天想做的事放膽去做吧！', '水晶球亮得刺眼——今天是閃閃發光的一天。', '好運像恆河的水一樣源源不絕，記得分一點給身邊的人。', '你今天就像泰姬瑪哈陵一樣耀眼，走到哪裡都有人注意到你。', '幸運之神坐在你的肩膀上，連排隊都會排到最快的那一條。', '今天的你說什麼都特別有說服力，想要的東西大膽開口吧！'], 4: ['順風順水的一天，小小的努力會有大大的回報。', '今天的你很有魅力，主動開口會有好事發生。', '好消息正在路上，耐心等一下就會到。', '今天直覺特別準，第一個念頭通常就是對的。', '有人在默默關心你，留意身邊的小驚喜。', '適合嘗試新東西，一道沒吃過的菜、一條沒走過的路都會帶來好心情。'], 3: ['平穩的一天，照著自己的步調走就好。', '不好也不壞，多喝水、早點睡，運氣會慢慢升上來。', '今天適合整理東西，清出空間，好運才進得來。', '普通的一天也有普通的幸福，一杯熱奶茶就能讓心情變好。', '事情會照計畫進行，不用想太多，跟著行程走就對了。', '今天適合當個好聽眾，聽別人說話會得到意外的收穫。'], 2: ['有點小波折，但都是可以笑著帶過的小事。', '說話前先停三秒，可以避開不必要的誤會。', '今天別急著做決定，等明天再看看。', '可能會有點小迷糊，重要的東西放在同一個口袋裡。', '計畫可能會臨時變動，保持彈性，反而會遇到更好的安排。', '今天容易累，找空檔坐下來休息一下，別硬撐。'], 1: ['水晶球有點霧霧的……今天低調一點，好好休息就是最好的開運。', '小心丟三落四，出門前再檢查一次包包。', '運氣在充電中，吃點好吃的犒賞自己吧。', '今天不適合衝第一，跟在大家後面慢慢走最安全。', '如果遇到不順，深呼吸、笑一笑，壞運氣就會被嚇跑。', '早點睡！明天的星星已經在幫你準備好運了。'] };
+const FT_SAY = { 5: ['星星全都站在你這邊，今天想做的事放膽去做吧！', '水晶球亮得刺眼——今天是閃閃發光的一天。', '好運像黑部水壩的洩洪一樣源源不絕，記得分一點給身邊的人。', '你今天就像金澤的金箔一樣耀眼，走到哪裡都有人注意到你。', '幸運之神坐在你的肩膀上，連排隊都會排到最快的那一條。', '今天的你說什麼都特別有說服力，想要的東西大膽開口吧！'], 4: ['順風順水的一天，小小的努力會有大大的回報。', '今天的你很有魅力，主動開口會有好事發生。', '好消息正在路上，耐心等一下就會到。', '今天直覺特別準，第一個念頭通常就是對的。', '有人在默默關心你，留意身邊的小驚喜。', '適合嘗試新東西，一道沒吃過的菜、一條沒走過的路都會帶來好心情。'], 3: ['平穩的一天，照著自己的步調走就好。', '不好也不壞，多喝水、早點睡，運氣會慢慢升上來。', '今天適合整理東西，清出空間，好運才進得來。', '普通的一天也有普通的幸福，一杯熱茶就能讓心情變好。', '事情會照計畫進行，不用想太多，跟著行程走就對了。', '今天適合當個好聽眾，聽別人說話會得到意外的收穫。'], 2: ['有點小波折，但都是可以笑著帶過的小事。', '說話前先停三秒，可以避開不必要的誤會。', '今天別急著做決定，等明天再看看。', '可能會有點小迷糊，重要的東西放在同一個口袋裡。', '計畫可能會臨時變動，保持彈性，反而會遇到更好的安排。', '今天容易累，找空檔坐下來休息一下，別硬撐。'], 1: ['水晶球有點霧霧的……今天低調一點，好好休息就是最好的開運。', '小心丟三落四，出門前再檢查一次包包。', '運氣在充電中，吃點好吃的犒賞自己吧。', '今天不適合衝第一，跟在大家後面慢慢走最安全。', '如果遇到不順，深呼吸、笑一笑，壞運氣就會被嚇跑。', '早點睡！明天的星星已經在幫你準備好運了。'] };
 // 各項運勢依星星多寡給不同的評語（高：4–5 顆、中：3 顆、低：1–2 顆）
 const FT_SUBC = { love: { hi: ['家人之間特別有默契，一個眼神就懂', '今天適合說出心裡話，對方會很感動', '和另一半一起散步，會聊出好多新話題'], mid: ['平平淡淡就是幸福，陪家人吃頓飯吧', '多一點耐心，家裡的氣氛會更好', '傳張照片給家人，分享今天看到的風景'], lo: ['小心一句玩笑話被誤會，說話溫柔一點', '有點小摩擦也沒關係，睡一覺就和好了', '今天多聽少說，給彼此一點空間'] },
   work: { hi: ['腦袋特別清楚，難題一下子就解開', '今天的表現會被看見，努力有回報', '靈感爆發，想到的點子都很好用'], mid: ['按部就班就好，不用急著求表現', '先把手邊的事做完，再想下一步', '適合整理資料、排計畫'], lo: ['容易分心，把手機收起來會好很多', '今天別接太多事，量力而為', '小錯誤要多檢查一遍，就不會出問題'] },
   money: { hi: ['有機會遇到超划算的好東西', '今天殺價特別順利，大膽開口吧', '意外的小收入正在路上'], mid: ['收支平衡，照預算花就沒問題', '買東西前先比價，會省下一筆', '小錢不用太計較，開心最重要'], lo: ['今天不適合衝動購物，看看就好', '錢包收好，人多的地方特別要注意', '想買的東西先放購物車，明天再決定'] },
   health: { hi: ['精神超好，走一整天也不累', '胃口大開，吃什麼都特別香', '睡得好、氣色好，整個人亮起來'], mid: ['記得多喝水，別等口渴才喝', '走路累了就坐下來休息一下', '吃東西七分飽，身體會很舒服'], lo: ['今天容易累，早點休息比什麼都重要', '小心冷氣房和外面的溫差，帶件薄外套', '辛辣的食物淺嘗就好，腸胃會感謝你'] },
   trip: { hi: ['一路順暢，拍的照片張張都好看', '會遇到意想不到的美景，記得抬頭看', '旅伴們笑聲不斷，是很棒的回憶'], mid: ['照著行程走就很好，不用趕', '跟緊大家，集合時間記清楚', '慢慢逛，小巷子裡藏著驚喜'], lo: ['出門前再確認一次護照、手機、錢包', '人多的景點慢慢走，別跟大家走散', '行程可能小延誤，帶點零食和耐心'] } };
-const FT_DO = ['穿亮色的衣服出門', '對路上的人微笑說 Namaste', '喝一杯熱熱的瑪薩拉奶茶', '拍一張全家的合照', '早上伸個懶腰再起床', '吃一口沒吃過的印度點心', '整理包包', '寫下今天最開心的一件事', '多走一段路看看風景', '給家人一個擁抱', '聽一首喜歡的歌', '把房間的窗簾拉開曬太陽'];
+const FT_DO = ['穿亮色的衣服出門', '對路上的人微笑說「こんにちは」', '喝一杯熱熱的加賀棒茶', '拍一張全家的合照', '早上伸個懶腰再起床', '吃一口沒吃過的和菓子', '整理包包', '寫下今天最開心的一件事', '多走一段路看看風景', '給家人一個擁抱', '聽一首喜歡的歌', '把房間的窗簾拉開曬太陽'];
 const FT_DONT = ['熬夜滑手機', '喝來路不明的水', '一個人走進沒人的小巷', '跟別人比較', '把重要的東西放在後口袋', '空著肚子出門', '生悶氣', '一次買太多紀念品', '邊走路邊看手機', '說「隨便」'];
 const FT_HELP = ['比你年長的家人', '笑容很甜的人', '穿紫色衣服的人', '說話很溫柔的人', '旅途上剛認識的人', '身邊比較安靜的那個人', '喜歡拍照的旅伴', '路邊的小販'];
 const FT_SUB = { love: ['和家人一起吃頓飯，感情會更好', '一句謝謝能讓對方開心一整天', '今天適合翻翻以前的合照', '主動傳個訊息關心一下吧'], work: ['先做最難的那件事，後面就輕鬆了', '列清單會讓你效率加倍', '今天的靈感特別多，記得寫下來', '請教別人會得到意外的好點子'], money: ['今天不適合衝動購物', '小錢會悄悄回到你身上', '整理錢包，財運會變好', '殺價成功率比平常高！'], health: ['多喝水、多伸展', '早點睡比什麼都重要', '出門走走曬曬太陽', '吃東西慢慢來，腸胃會感謝你'], trip: ['帶上一件薄外套，早晚溫差大', '跟緊大家，別脫隊喔', '路上會遇到讓你會心一笑的風景', '拍照的時候記得也拍拍自己'] };
@@ -9337,7 +9346,7 @@ function libHTML() { const S = tvSeen(), n = TRIVIA.filter((_, i) => S.has(i)).l
   <div class="libbar"><span class="libnum"><b>${n}</b>／${TRIVIA.length}</span><span class="libprog"><i style="width:${Math.round(n / TRIVIA.length * 100)}%"></i></span><small>${left ? `還有 <b>${left}</b> 則還沒探索，多玩幾場小遊戲就會收進來` : '全部探索完成了！🎉'}</small></div>
   <label class="libsrch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" data-t="libq" placeholder="搜尋小知識，例如：雪之大谷、合掌造" value="${esc(TEAM.libQ || '')}" autocomplete="off"></label>
   <p class="libnone" hidden>找不到符合的小知識，換個關鍵字試試</p>
-  <div class="libl">${all.map(i => { const t = TRIVIA[i], x = triviaDay(t[0]), seen = S.has(i); return `<div class="libi${seen ? '' : ' new'}">${x ? `<a class="libday" href="#d${x.d.n}-r${x.k}" style="--c:var(--${x.d.c})">${x.d.date}<small>${x.d.wd}</small></a>` : '<span class="libday no">🇮🇳</span>'}<div><b>${t[0]}${seen ? '' : '<em class="libnew">未探索</em>'}</b><p>${t[1]}</p>${x ? `<a class="trday sm" href="#d${x.d.n}-r${x.k}">我們 ${x.d.date}（${x.d.wd}）會去・看當天行程 ›</a>` : ''}</div></div>`; }).join('')}</div></div>`; }
+  <div class="libl">${all.map(i => { const t = TRIVIA[i], x = triviaDay(t[0]), seen = S.has(i); return `<div class="libi${seen ? '' : ' new'}">${x ? `<a class="libday" href="#d${x.d.n}-r${x.k}" style="--c:var(--${x.d.c})">${x.d.date}<small>${x.d.wd}</small></a>` : '<span class="libday no">🇯🇵</span>'}<div><b>${t[0]}${seen ? '' : '<em class="libnew">未探索</em>'}</b><p>${t[1]}</p>${x ? `<a class="trday sm" href="#d${x.d.n}-r${x.k}">我們 ${x.d.date}（${x.d.wd}）會去・看當天行程 ›</a>` : ''}</div></div>`; }).join('')}</div></div>`; }
 function libFilter(root) { const box = (root || document).querySelector('#team .lib'); if (!box) return; const q = (TEAM.libQ || '').trim().toLowerCase(), ws = q.split(/\s+/).filter(Boolean); let n = 0;
   box.querySelectorAll('.libi').forEach(el => { const t = el.textContent.toLowerCase(), ok = ws.every(w => t.includes(w)); el.hidden = !ok; if (ok) n++; }); const no = box.querySelector('.libnone'); if (no) no.hidden = n > 0; }
 document.addEventListener('input', e => { const i = e.target.closest('#team [data-t="libq"]'); if (!i) return; TEAM.libQ = i.value; libFilter(); });
