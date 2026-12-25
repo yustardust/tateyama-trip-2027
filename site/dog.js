@@ -661,16 +661,107 @@ function farmDeco(sel) { const bg = sel.fbg || 'day', ob = sel.fobj || 'classic'
   let h = FARM_DECO.replace(cls, `<div class="fmsky bg-${bg}" aria-hidden="true">${FM_BGX[bg] || ''}`);
   if (ob !== 'classic' && FM_OBJ[ob]) h = h.replace(/<svg class="fmhut"[\s\S]*<\/svg>/, FM_OBJ[ob]);
   return h; }
+document.head.insertAdjacentHTML('beforeend', `<style>/* 農場改造面板（新版）：黏在畫面下方，上面看農場 */
+.dcpan.dcsheet { position: sticky; bottom: 0; z-index: 40; margin: 8px 0 0; padding: 8px 10px 0; border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -6px 16px rgba(80, 50, 20, .18); max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
+.dchd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.dchd b { font-size: calc(15px * var(--fs, 1)); color: #6E4422; flex: 1; }
+.dchd span { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: #9A6A2A; }
+.dchd .fbx { position: static; }
+.dctabs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 6px; margin: 0 -2px; }
+.dctabs::-webkit-scrollbar, .dcopts2::-webkit-scrollbar, .dcthm::-webkit-scrollbar { display: none; }
+.dctab { appearance: none; position: relative; flex: 0 0 auto; min-width: 50px; border: 0; border-radius: 11px; padding: 4px 7px 3px; background: #F4EBDD; color: #6A4A2A; font: inherit; font-size: calc(11px * var(--fs, 1)); font-weight: 800; cursor: pointer; line-height: 1.2; }
+.dctab i { display: block; font-style: normal; font-size: calc(17px * var(--fs, 1)); line-height: 1.25; }
+.dctab.on { background: #2F4A7A; color: #fff; }
+.dctab.dot::after { content: ""; position: absolute; right: 4px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #E8962A; border: 1.5px solid #fff; }
+.dchint { margin: 0 2px 6px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: #9A7A5A; }
+.dcopts2, .dcthm { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 9px; scroll-snap-type: x proximity; }
+.dcopt { appearance: none; flex: 0 0 88px; scroll-snap-align: start; border: 2px solid #E2CFA8; background: #fff; border-radius: 12px; padding: 4px 4px 5px; font: inherit; color: #4A3420; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.dcopt.wide { flex-basis: 118px; }
+.dcth { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 8px; overflow: hidden; background: linear-gradient(110deg, #EFE4D2 30%, #F8F0E2 50%, #EFE4D2 70%) 0 0 / 300% 100%; animation: dcshim 1.4s linear infinite; margin-bottom: 3px; display: flex; align-items: center; justify-content: center; }
+.dcth img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: auto; }
+.dcth img.dcth0 { opacity: 0; }
+.dcth img.dcdog { width: auto; height: 86%; object-fit: contain; image-rendering: pixelated; }
+.dcth:has(img:not(.dcth0)), .dcth:has(.dcnone) { animation: none; background: #F4EBDD; }
+.dcnone { font-size: calc(12px * var(--fs, 1)); font-weight: 800; color: #A8907A; }
+@keyframes dcshim { to { background-position: -300% 0; } }
+.dcopt b { font-size: calc(12px * var(--fs, 1)); font-weight: 900; line-height: 1.25; text-align: center; }
+.dcopt small { font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; color: #9A7A5A; }
+.dcopt.lock small { color: #B8862A; }
+.dcopt.on { border-color: #3E8A4A; background: #EAF7E6; }
+.dcopt.on small, .dcopt.was small { color: #3E8A4A; }
+.dcopt.try { border-color: #E8962A; background: #FFF4E0; box-shadow: 0 0 0 2px #F8D08A; }
+.dcopt.try small { color: #C8741A; }
+.dcsheet .dnrow { display: flex; align-items: center; gap: 6px; margin: 2px 2px 6px; }
+.dcsheet .dnrow > span { font-size: calc(12px * var(--fs, 1)); font-weight: 900; color: #6E4422; flex: 0 0 auto; }
+.dcsheet .dnrow input { flex: 1; min-width: 0; border: 2px solid #E2CFA8; border-radius: 10px; padding: 5px 8px; font: inherit; font-size: calc(12.5px * var(--fs, 1)); background: #fff; }
+.dcsheet .dnrow small { font-size: calc(11px * var(--fs, 1)); color: #9A7A5A; font-weight: 700; }
+.dcbar { position: sticky; bottom: 0; margin: 0 -10px; padding: 8px 10px 10px; background: #FFF1D6; border-top: 2px dashed #E8C88A; display: flex; align-items: center; gap: 6px; }
+.dcbar .t { flex: 1; min-width: 0; font-size: calc(12.5px * var(--fs, 1)); font-weight: 900; color: #6E4422; line-height: 1.35; }
+.dcbar .t small { display: block; font-weight: 700; color: #9A7A5A; font-size: calc(10.5px * var(--fs, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dcbar.idle { background: #F7F0E4; border-top: 2px solid #EADBC2; }
+.dcbar.idle small { font-size: calc(11px * var(--fs, 1)); color: #9A7A5A; font-weight: 700; line-height: 1.4; }
+</style>`);
+/* ---- 農場改造面板：上面看農場，下面一次一個分類，選項都有縮圖（從真的農場畫面裁下來），試看的東西集中在最下面一條 ---- */
+const DECO_TAB = { fbg: ['🏞', '風景'], fobj: ['🌾', '田地'], rtree: ['🌲', '樹林'], rfence: ['🎋', '圍籬'], rlay: ['🗺', '排版'], rpath: ['🛤', '小路'], rstone: ['🪨', '石子路'], rhouse: ['🏯', '屋舍'] };
+const DECO_HINT = { fbg: '田地、牧場、河邊的季節和地面一起換', fobj: '田地上方的小屋和擺設', rtree: '整個農場最外圈的樹', rfence: '牧場圍籬的樣子', rlay: '牧場裡圍籬和水池怎麼排', rpath: '田地和牧場中間那條路', rstone: '河邊老街地上的石子顏色', rhouse: '牧場的屋子和雞舍' };
+const DECO_THEME = [['haru', '🌸 櫻花春日', { fbg: 'sakura', rtree: 'sakura', rfence: 'bamboo', rstone: 'blush', rhouse: 'mint' }],
+  ['natsu', '🎐 夏日稻田', { fbg: 'beach', fobj: 'windmill', rtree: 'cypress', rfence: 'picket', rstone: 'moss', rhouse: 'choco' }],
+  ['aki', '🍁 紅葉秋日', { fbg: 'dusk', rtree: 'maple', rfence: 'wood', rstone: 'brick', rhouse: 'red' }],
+  ['fuyu', '❄️ 雪國合掌', { fbg: 'night', rtree: 'pine', rfence: 'white', rstone: 'snow', rhouse: 'palace' }],
+  ['niwa', '🪨 枯山水庭園', { fbg: 'day', fobj: 'india', rtree: 'pine', rfence: 'stone', rstone: 'cream', rhouse: 'blue' }],
+  ['cha', '🍵 宇治茶鄉', { fbg: 'meadow', fobj: 'mushroom', rtree: 'rose', rfence: 'pink', rstone: 'slate', rhouse: 'choco' }]];
+function decoBase(who) { const o = {}; Object.entries(DECO_UI).forEach(([c, d]) => { o[c] = Object.keys(d.o)[0]; }); return Object.assign(o, (who && who.deco) || {}); } // 已經換上的（不含試看）
+const decoCost = (c, k) => decoOwned(c, k) ? 0 : (((TEAM.st.shop || {})['d_' + c + '_' + k] || {}).cost || 0);
+const decoTabName = t => t === 'dog' ? '看家犬' : t === 'theme' ? '主題' : (DECO_TAB[t] || [, ''])[1];
 function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return '';
-  const SH = TEAM.st.shop || {}, sel = decoSel(who), me = mine() || {}, dogOpen = TEAM.decoOpen === 'dog', cats = Object.entries(DECO_UI).filter(([, d]) => dogOpen ? d.v === 'dog' : d.v !== 'dog' && (view === 'all' || d.v === view));
-  const mvOk = view === 'all' || view === 'ranch', btn = `<div class="dcrow"><button class="dcbtn${TEAM.decoOpen === view ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${TEAM.decoOpen === view ? ' ▲' : ''}</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}<button class="dcbtn dogbtn${dogOpen ? ' on' : ''}" data-t="decoopen" data-v="dog">看家犬${dogOpen ? ' ▲' : ''}</button></div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
-  if (TEAM.decoOpen !== view && !dogOpen) return btn;
-  const prev = TEAM.decoPrev || {}, pk = Object.keys(prev).find(c => (dogOpen ? DECO_UI[c].v === 'dog' : (view === 'all' || DECO_UI[c].v === view)) && !decoOwned(c, prev[c]));
-  const dnm = dogOpen ? `<div class="dccat dname"><b>幫看家犬取名字（點牧場裡的牠就會看到）</b><div class="dnrow"><input id="dname1" maxlength="8" placeholder="例如：小黑" value="${esc(sel.dname || '')}"><button class="kbtn" data-t="dname" data-n="1">取名</button></div>${sel.fdog2 && sel.fdog2 !== 'none' ? `<div class="dnrow"><input id="dname2" maxlength="8" placeholder="第二隻的名字" value="${esc(sel.dname2 || '')}"><button class="kbtn" data-t="dname" data-n="2">取名</button></div>` : ''}</div>` : '';
-  return btn + `<div class="dcpan">${dnm}${cats.map(([c, d], ci) => `${view === 'all' && !dogOpen && (ci === 0 || cats[ci - 1][1].v !== d.v) ? `<div class="dcgrp">${d.v === 'farm' ? '🌾 田地' : d.v === 'ranch' ? '🐄 牧場' : d.v === 'dog' ? '🐕 看家犬' : '🏡 整個農場'}</div>` : ''}<div class="dccat"><b>${d.t}</b><div class="dcopts">${Object.entries(d.o).filter(([k]) => k !== 'none').map(([k, n]) => { const has = decoOwned(c, k), it = SH['d_' + c + '_' + k], on = sel[c] === k;
-    return `<button class="dco${on ? ' on' : ''}${has ? '' : ' lock'}" data-t="decopick" data-c="${c}" data-k="${k}"><span>${c === 'rstone' ? `<i class="stsw" style="background:${STONE_PAL[k].c[0]};border-color:${STONE_PAL[k].l}"></i>` : ''}${n}</span><small>${has ? (on ? '使用中' : it ? '已擁有' : '免費') : on ? `試看中・🪙 ${it ? it.cost : '?'}` : `🪙 ${it ? it.cost : '?'}`}</small></button>`; }).join('')}</div></div>`).join('')}
-    ${pk ? `<div class="dcbuy"><span>正在試看「${DECO_UI[pk].o[prev[pk]]}」</span><button class="kbtn coin" data-t="buy" data-k="d_${pk}_${prev[pk]}" ${(me.coins || 0) < ((SH['d_' + pk + '_' + prev[pk]] || {}).cost || 0) ? 'disabled' : ''}>🪙 ${(SH['d_' + pk + '_' + prev[pk]] || {}).cost} 買下</button><button class="kbtn ghost" data-t="decoundo" data-c="${pk}">不要</button></div>` : ''}
-    <p class="tfine">點一下就能換；還沒買的可以先點來試看，喜歡再買。家人來你的農場也看得到。</p></div>`; }
+  const open = TEAM.decoOpen === view, mvOk = view === 'all' || view === 'ranch';
+  const btn = `<div class="dcrow"><button class="dcbtn${open ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${open ? ' ▲' : ''}</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}</div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
+  if (!open) return btn;
+  const me = mine() || {}, sel = decoSel(who), cur = decoBase(who), prev = TEAM.decoPrev || {};
+  const cats = Object.keys(DECO_TAB).filter(c => view === 'all' || DECO_UI[c].v === view), tabs = [...(view === 'all' ? ['theme'] : []), ...cats, 'dog'];
+  let tab = TEAM.decoTab; if (!tabs.includes(tab)) tab = TEAM.decoTab = cats[0];
+  const chg = c => prev[c] !== undefined && prev[c] !== cur[c];
+  const tabH = tabs.map(t => { const [i, n] = t === 'dog' ? ['🐕', '看家犬'] : t === 'theme' ? ['🎨', '主題'] : DECO_TAB[t], dot = t === 'dog' ? chg('fdog') || chg('fdog2') : t !== 'theme' && chg(t); return `<button class="dctab${t === tab ? ' on' : ''}${dot ? ' dot' : ''}" data-t="dctab" data-v="${t}"><i>${i}</i>${n}</button>`; }).join('');
+  const card = (c, k, n) => { const isCur = cur[c] === k, on = sel[c] === k, cost = decoCost(c, k), it = (TEAM.st.shop || {})['d_' + c + '_' + k];
+    const st = isCur ? '使用中' : on ? (cost ? `試看中・🪙 ${cost}` : '試看中') : cost ? `🪙 ${cost}` : it ? '已擁有' : '免費';
+    return `<button class="dcopt${on && isCur ? ' on' : ''}${on && !isCur ? ' try' : ''}${!on && isCur ? ' was' : ''}${cost ? ' lock' : ''}" data-t="decopick" data-c="${c}" data-k="${k}"><span class="dcth">${dcThumb(c, k)}</span><b>${n}</b><small>${st}</small></button>`; };
+  const row = c => `<div class="dcopts2" data-sl="o_${c}">${Object.entries(DECO_UI[c].o).map(([k, n]) => card(c, k, n)).join('')}</div>`;
+  let body;
+  if (tab === 'theme') body = `<p class="dchint">一次換一整套（先試看，不會直接扣錢；已經有的不用再買）</p><div class="dcthm" data-sl="thm">${DECO_THEME.map(([k, n, set]) => { const ks = Object.entries(set), on = ks.every(([c, v]) => sel[c] === v), done = ks.every(([c, v]) => cur[c] === v), cost = ks.reduce((t, [c, v]) => t + (cur[c] === v ? 0 : decoCost(c, v)), 0);
+      return `<button class="dcopt wide${done ? ' on' : on ? ' try' : ''}" data-t="dcthm" data-k="${k}"><span class="dcth">${dcThumb('theme', k)}</span><b>${n}</b><small>${done ? '使用中' : cost ? `🪙 ${cost}` : '都有了・免費換'}</small></button>`; }).join('')}</div>`;
+  else if (tab === 'dog') body = `<p class="dchint">看家犬會幫你顧田地和牧場，偷東西的時候被牠看到會留下名字</p>
+    <div class="dnrow"><span>第一隻</span><input id="dname1" maxlength="8" placeholder="取個名字，例如：小黑" value="${esc(sel.dname || '')}"><button class="kbtn ghost" data-t="dname" data-n="1">取名</button></div>${row('fdog')}
+    <div class="dnrow"><span>第二隻</span>${sel.fdog2 && sel.fdog2 !== 'none' ? `<input id="dname2" maxlength="8" placeholder="第二隻的名字" value="${esc(sel.dname2 || '')}"><button class="kbtn ghost" data-t="dname" data-n="2">取名</button>` : '<small>跟第一隻輪流顧，兩邊都有狗狗看著</small>'}</div>${row('fdog2')}`;
+  else body = `<p class="dchint">${DECO_HINT[tab] || DECO_UI[tab].t}</p>${row(tab)}`;
+  const P = Object.entries(prev).filter(([c, k]) => DECO_UI[c] && k !== cur[c]), cost = P.reduce((t, [c, k]) => t + decoCost(c, k), 0), poor = (me.coins || 0) < cost;
+  const bar = P.length ? `<div class="dcbar"><div class="t">試看中 ${P.length} 項${cost ? `・共 🪙 ${cost}` : ''}<small>${P.map(([c, k]) => DECO_UI[c].o[k]).join('、')}${poor ? `・金幣還差 ${cost - (me.coins || 0)}` : ''}</small></div><button class="kbtn coin" data-t="decoall" ${poor ? 'disabled' : ''}>${cost ? '全部買下' : '全部換上'}</button><button class="kbtn ghost" data-t="decoclr">還原</button></div>`
+    : `<div class="dcbar idle"><small>點選項先試看，上面的農場馬上換給你看；沒買的，關掉就會換回原本的樣子</small></div>`;
+  setTimeout(dcAfter, 0);
+  return btn + `<div class="dcpan dcsheet"><div class="dchd"><b>農場改造</b><span>🪙 ${me.coins || 0}</span><button class="fbx" data-t="decoopen" data-v="${view}" aria-label="關閉">✕</button></div><div class="dctabs" data-sl="tabs">${tabH}</div>${body}${bar}</div>`; }
+/* 縮圖：把這個選項換上去畫一次農場，裁下那一塊（第一次打開那個分類時一張一張慢慢畫，畫過就記住） */
+const DC_TH = {}, DC_BOX = {}; let dcThB = 0;
+const dcKeyOf = D => 'big|' + [D.rtree, D.rfence, D.rhouse, D.fbg, D.fobj, D.rlay, D.rpath, D.rstone].join(',');
+function dcThKey(c, k) { const b = decoBase(FMS.who); return c + '|' + k + '|' + dcKeyOf(b); }
+function dcThumb(c, k) { if (c === 'fdog' || c === 'fdog2') return k === 'none' ? '<span class="dcnone">不要</span>' : `<img src="${cuteURL('fd_' + k)}" alt="" class="dcdog">`;
+  const u = DC_TH[dcThKey(c, k)]; return u ? `<img src="${u}" alt="">` : `<img class="dcth0" data-c="${c}" data-k="${k}" alt="">`; }
+function dcBox(c, ds) { const H = FMS.H || 318;
+  if (c === 'theme') return [0, 0, 600, H]; if (c === 'fbg') return [BIG_RX - 10, 0, 210, 150]; if (c === 'rlay') return [BIG_RX, 0, 200, H]; if (c === 'rtree') return [0, 0, 92, 58]; if (c === 'rstone') return [BIG_WX + 10, 150, 110, 70];
+  const key = c + '|' + ds.rlay; if (DC_BOX[key]) return DC_BOX[key];
+  const m = decoMask(c); let x0 = 400, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < 400; x++) if (m[y * 400 + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return (DC_BOX[key] = [0, 0, 400, H]);
+  let w = Math.max(56, x1 - x0 + 14), h = Math.max(36, y1 - y0 + 12); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return (DC_BOX[key] = [cx - w / 2, cy - h / 2, w, h]); }
+function dcRender(c, k) { const DS0 = FMS.ds, base = decoBase(FMS.who), th = c === 'theme' && DECO_THEME.find(t => t[0] === k), ds = th ? { ...base, ...th[2] } : { ...base, [c]: k };
+  const box = dcBox(c, ds), kk = dcKeyOf(ds), had = !!(FMS.bgs || {})[kk]; FMS.ds = ds; let cv; try { cv = bigBG(); } finally { FMS.ds = DS0; }
+  const S = SC.S, o = document.createElement('canvas'); o.width = 144; o.height = 90; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high';
+  let [x, y, w, h] = box; const ar = o.width / o.height; if (w / h > ar) { const nw = h * ar; x += (w - nw) / 2; w = nw; } else { const nh = w / ar; y += (h - nh) / 2; h = nh; }
+  x = Math.max(0, Math.min(600 - w, x)); y = Math.max(0, Math.min((FMS.H || 318) - h, y)); g.drawImage(cv, x * S, y * S, w * S, h * S, 0, 0, o.width, o.height);
+  if (!had && kk !== dcKeyOf(DS0 || {})) delete FMS.bgs[kk]; return o.toDataURL('image/webp', .82); }
+function dcThumbRun() { if (dcThB) return; const el = document.querySelector('#team img.dcth0'); if (!el || !FMS.big || !FMS.who) return; dcThB = 1;
+  setTimeout(() => { const c = el.dataset.c, k = el.dataset.k, key = dcThKey(c, k); try { if (!DC_TH[key]) DC_TH[key] = dcRender(c, k); } catch (er) { DC_TH[key] = DC_TH[key] || 'data:,'; }
+    document.querySelectorAll('#team img.dcth0').forEach(i => { if (i.dataset.c === c && i.dataset.k === k) { i.src = DC_TH[key]; i.classList.remove('dcth0'); } }); dcThB = 0; dcThumbRun(); }, 30); }
+function dcAfter() { document.querySelectorAll('#team [data-sl]').forEach(el => { const v = (TEAM.dcSL || {})[el.dataset.sl]; if (v) el.scrollLeft = v; });
+  const on = document.querySelector('#team .dctab.on'), tb = on && on.parentNode; if (tb && !(TEAM.dcSL || {}).tabs) { const r = on.offsetLeft - tb.clientWidth / 2 + on.clientWidth / 2; if (r > 0) tb.scrollLeft = r; } dcThumbRun(); }
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.dataset && t.dataset.sl) (TEAM.dcSL = TEAM.dcSL || {})[t.dataset.sl] = t.scrollLeft; }, true);
 /* ================= 牧場（試做畫面）：養神牛、山羊、雞、駱駝，產牛奶、羊奶、雞蛋 ================= */
 const RANCH_A = {
   chick: { W: '#FFFFFF', G: '#E6E0D6', R: '#E8383A', o: '#FF9A1E', K: '#2A2420', T: '#F2EEE6', p: '#FFB0B8', g: '#EEE8DE' },
@@ -1407,7 +1498,7 @@ function fsMount() { const box = document.querySelector('.fscw'); if (!box) retu
       if (TEAM.moveMode && FMS.big && FMS.who && FMS.who.slot === TEAM.st.me) { if (Date.now() - (FMS.dragEnd || 0) > 400) tToast('按住動物拖到想去的地方，再放開；拖到田裡會施肥'); return; }
       const anHit = FMS.big && FMS.mode === 'pasture' && !TEAM.decoOpen && (() => { const rx = x - BIG_RX; return (FMS.bubs || []).some(b => Math.abs(rx - b.x) < 9 && y > b.y - 19 && y < b.y + 2) || fsAnimals().some(a => Math.hypot(a.x - rx, (a.y - 5) - y) < 11); })(); // 動物走到田地、河邊：點動物或牠的泡泡一樣有反應，不會叫狗狗走過去
       if (FMS.big && x >= BIG_WX && !TEAM.decoOpen && !anHit) return riverClick(x - BIG_WX, y);
-      if (FMS.big && TEAM.decoOpen && FMS.who && FMS.who.slot === TEAM.st.me) { const c = decoHit(x, y); if (c) { sfx('tap'); TEAM.decoCat = c; TEAM.decoOpen = DECO_UI[c] && DECO_UI[c].v === 'dog' ? 'dog' : TEAM.decoOpen === 'dog' ? 'all' : TEAM.decoOpen; const cy = e.clientY; teamPaint(); window.scrollBy({ top: cy - innerHeight * .28, behavior: 'smooth' }); return; } } // 點到的東西移到畫面上方，下面跳出選單，邊選邊看
+      if (FMS.big && TEAM.decoOpen && FMS.who && FMS.who.slot === TEAM.st.me) { const c = decoHit(x, y); if (c) { sfx('tap'); const tb = DECO_UI[c] && DECO_UI[c].v === 'dog' ? 'dog' : c; if (TEAM.decoTab !== tb) { TEAM.decoTab = tb; if (TEAM.dcSL) delete TEAM.dcSL.tabs; teamPaint(); tToast(`換到「${decoTabName(tb)}」`); } return; } } // 改造中點農場上的東西：下面直接切到那一類
       if (FMS.big && !TEAM.decoOpen) { const hitD = D => D && Math.abs(x - D[0]) < 9 && y > D[1] - 16 && y < D[1] + 3, d1 = hitD(FMS.fdogAt), d2 = !d1 && hitD(FMS.fdog2At); if (d1 || d2) { const sl = decoSel(FMS.who), own = FMS.who.slot === TEAM.st.me, nm = d1 ? sl.dname : sl.dname2, br = DECO_UI.fdog.o[d1 ? sl.fdog : sl.fdog2] || '看家犬'; sfx('tap'); return gdogPop(d1 ? 1 : 2); } }
       if (FMS.big && !TEAM.decoOpen && !anHit && x >= BIG_RX && x < BIG_WX && houseHit(x, y)) { sfx('tap'); if (!saunaOpenNow() && !saunaOf(FMS.who)) return tToast('♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧'); return saunaOpen(); } // 點牧場的房子：進三溫暖
       if (FMS.big) { if (x < BIG_RX && !anHit) return bigFieldClick(x, y); x -= BIG_RX; }
@@ -1623,12 +1714,19 @@ document.addEventListener('click', async e => {
   else if (t === 'rhelp') { await ranchDo('help', b.dataset.k, b.dataset.o); }
   else if (t === 'fshopopen') { TEAM.fshop = b.dataset.v ? true : !TEAM.fshop; sfx('tap'); teamPaint(); if (TEAM.fshop) { const f = $('.fshop'); if (f) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   else if (t === 'shoptab') { TEAM.shopTab = b.dataset.v; sfx('tap'); teamPaint(); }
-  else if (t === 'decoopen') { TEAM.decoOpen = TEAM.decoOpen === b.dataset.v ? null : b.dataset.v; if (!TEAM.decoOpen) TEAM.decoPrev = null; sfx('tap'); teamPaint(); }
+  else if (t === 'decoopen') { const opening = TEAM.decoOpen !== b.dataset.v; TEAM.decoOpen = opening ? b.dataset.v : null; TEAM.decoPrev = null; TEAM.moveMode = false; TEAM.dcSL = null; sfx('tap'); teamPaint(); if (opening) setTimeout(() => { const n = document.querySelector('#team .tbigw') || document.querySelector('#team .fsbox'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
+  else if (t === 'dctab') { const v = b.dataset.v; sfx('tap'); TEAM.decoTab = v; const d = DECO_UI[v], sd = d && d.v === 'ranch' ? 'r' : d && d.v === 'farm' ? 'f' : v === 'rstone' ? 'w' : ''; if (sd && TEAM.side !== sd && FMS.big) { bigSide(sd); const tb = document.getElementById('tbig'); if (tb) tb.scrollTo({ left: sd === 'r' ? tb.scrollWidth / 3 : sd === 'w' ? tb.scrollWidth : 0, behavior: 'smooth' }); } teamPaint(); }
+  else if (t === 'dcthm') { const th = DECO_THEME.find(x => x[0] === b.dataset.k); if (!th) return; sfx('sparkle'); const cur = decoBase(mine()); TEAM.decoPrev = TEAM.decoPrev || {}; Object.entries(th[2]).forEach(([c, k]) => { if (cur[c] === k) delete TEAM.decoPrev[c]; else TEAM.decoPrev[c] = k; }); teamPaint(); }
+  else if (t === 'decoclr') { TEAM.decoPrev = null; sfx('tap'); teamPaint(); }
+  else if (t === 'decoall') { const cur = decoBase(mine()), P = Object.entries(TEAM.decoPrev || {}).filter(([c, k]) => DECO_UI[c] && k !== cur[c]); if (!P.length || TEAM.busy) return; TEAM.busy = true; b.disabled = true; let ok = 0, paid = 0;
+    try { for (const [c, k] of P) { if (decoOwned(c, k)) await api('deco', { cat: c, k }); else { await api('buy', { item: 'd_' + c + '_' + k, n: 1, tz: -new Date().getTimezoneOffset() }); paid++; } ok++; } } catch (er) { tToast(ERRMSG[er.message] || '有一項沒換成功，請再試一次'); }
+    TEAM.busy = false; TEAM.decoPrev = null; await teamLoad(); teamPaint(); if (ok === P.length) { sfx(paid ? 'coin' : 'pop'); tToast(paid ? `買好了，換上 ${ok} 項 🎉` : `換好了 ${ok} 項 ✨`); } }
   else if (t === 'dcpick') { sfx('tap'); const v = DECO_UI[b.dataset.c].v; if (v === 'ranch') TEAM.side = 'r'; else if (v === 'farm') TEAM.side = 'f'; TEAM.decoPrev = Object.assign(TEAM.decoPrev || {}, { [b.dataset.c]: b.dataset.k }); teamPaint(); }
   else if (t === 'dcok') { const c = b.dataset.c, k = b.dataset.k; if (TEAM.decoPrev) delete TEAM.decoPrev[c]; TEAM.decoCat = null; if (k) await go(() => api('deco', { cat: c, k }), `換好了：${DECO_UI[c].o[k]}`); else teamPaint(); }
   else if (t === 'decoundo') { if (TEAM.decoPrev) delete TEAM.decoPrev[b.dataset.c]; sfx('tap'); teamPaint(); }
   else if (t === 'decopick') { const c = b.dataset.c, k = b.dataset.k; sfx('tap'); { const sd = DECO_UI[c].v === 'ranch' ? 'r' : DECO_UI[c].v === 'farm' ? 'f' : TEAM.side || 'f', tb = document.getElementById('tbig'); if (TEAM.side !== sd) { bigSide(sd); if (tb) tb.scrollTo({ left: sd === 'r' ? tb.scrollWidth : 0, behavior: 'smooth' }); } }
-    if (!decoOwned(c, k)) { TEAM.decoPrev = Object.assign(TEAM.decoPrev || {}, { [c]: k }); teamPaint(); }
+    if (k === decoBase(mine())[c]) { if (TEAM.decoPrev) delete TEAM.decoPrev[c]; teamPaint(); }
+    else if (!decoOwned(c, k)) { TEAM.decoPrev = Object.assign(TEAM.decoPrev || {}, { [c]: k }); teamPaint(); }
     else { if (TEAM.decoPrev) delete TEAM.decoPrev[c]; await go(() => api('deco', { cat: c, k }), `換好了：${DECO_UI[c].o[k]}`); } }
   else if (t === 'rbuyopen') { TEAM.rbuy = !TEAM.rbuy; sfx('tap'); teamPaint(); }
   else if (t === 'rdemo') { const a = RANCH_A[b.dataset.a] || {}; sfx('tap'); tToast(b.dataset.w === 'pet' ? `${a.name || '動物'}好開心 💕（試做畫面）` : '這是牧場的試做畫面，還不能真的用喔'); if (b.dataset.w === 'pet') { const y = b.closest('.rpen'); if (y) { const h = document.createElement('i'); h.className = 'rheart'; h.textContent = '💕'; y.querySelector('.ryard').appendChild(h); setTimeout(() => h.remove(), 1200); } } }
