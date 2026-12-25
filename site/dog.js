@@ -1,4 +1,104 @@
 
+/* ================= 飛羽派遣行會：十隻鳥在農場幫忙，日本白鶴照「一例一休」排班（不發薪水） ================= */
+const BIRD_INFO = {
+  raicho: { nm: '立山雷鳥', job: '採收', eff: '作物熟了會自動幫你收進倉庫', say: ['熟了就交給我，一顆都不會漏掉！', '春天換上新羽毛，採收也特別有精神～'] },
+  kawagarasu: { nm: '梓川河烏', job: '澆水', eff: '上班的日子，田裡長大中的作物都不用再澆水', say: ['梓川的水最清了，澆起來作物都笑了。', '水壺裝滿了，今天也一塊一塊澆過去。'] },
+  kitsutsuki: { nm: '大斑啄木鳥', job: '翻土', eff: '收成完的地自動翻好；這天種下的作物長快 10%', say: ['叩叩叩！土翻鬆了，種子才睡得舒服。', '安全帽戴好再上工，這是規定。'] },
+  fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜的，有一半會被牠趕跑', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
+  tobi: { nm: '黑鳶', job: '送貨', eff: '每天一次，把倉庫裡超過 20 個的作物載去賣（一次最多 30 個）', say: ['貨箱綁好了，起飛！', '市場的價錢我很熟，放心交給我。'] },
+  kamome: { nm: '黑尾鷗', job: '帳房', eff: '上班的日子，賣東西多拿 10% 金幣', say: ['算盤打一打，一分錢都不會算錯。', '帳要清楚，大家才安心。'] },
+  sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '做料理時，有 25% 的機會多做一份', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
+  tsubame: { nm: '家燕', job: '郵差', eff: '每天帶回一包種子，送進你的背包', say: ['郵差包裡有好東西喔！', '春天回來啦，順路幫你帶了禮物。'] },
+  niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
+  tsuru: { nm: '日本白鶴', job: '排班經理', eff: '照「一例一休」幫大家排班：每隻鳥一週一天例假、一天休息日', say: ['一例一休，大家都要好好休息。', '休息日想請誰加班，要先問過牠本人喔。'] },
+};
+const BIRD_ORDER = ['tsuru', 'raicho', 'kawagarasu', 'kitsutsuki', 'fukuro', 'tobi', 'kamome', 'sekirei', 'tsubame', 'niwatori'];
+const BH_WD = ['日', '一', '二', '三', '四', '五', '六'];
+function bhCss() { if (document.getElementById('bhcss')) return; const st = document.createElement('style'); st.id = 'bhcss'; st.textContent = `
+.bhov { position: fixed; inset: 0; z-index: 9000; background: rgba(30,24,18,.55); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .2s; }
+.bhov.on { opacity: 1; }
+.bhbox { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: #FBF5E8; border-radius: 22px 22px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; box-shadow: 0 -6px 24px rgba(0,0,0,.25); }
+.bhhd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bhhd h3 { margin: 0; flex: 1; font-size: calc(20px * var(--fs, 1)); color: #4A3220; font-weight: 900; letter-spacing: .06em; }
+.bhhd small { color: #8A6A4A; font-weight: 700; font-size: calc(13px * var(--fs, 1)); }
+.bhx { border: 0; background: #E8DCC6; color: #5A3A22; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; font-weight: 900; }
+.bhboss { display: flex; gap: 10px; align-items: center; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 16px; padding: 8px 10px; margin-bottom: 10px; }
+.bhboss img { width: 58px; height: 58px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
+.bhboss p { margin: 0; font-size: calc(14px * var(--fs, 1)); color: #4A3A2A; line-height: 1.55; }
+.bhboss b { color: #7A2A2A; }
+.bhgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.bhc { position: relative; border: 1.5px solid #E6D6B8; background: #fff; border-radius: 14px; padding: 8px 8px 8px 72px; min-height: 70px; text-align: left; font: inherit; color: #3A2A1A; }
+.bhc img { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; }
+.bhc.off img { filter: grayscale(.7) opacity(.6); }
+.bhc b { display: block; font-size: calc(14.5px * var(--fs, 1)); font-weight: 900; }
+.bhc i { display: block; font-style: normal; font-size: calc(12.5px * var(--fs, 1)); color: #7A6A58; }
+.bhc em { display: inline-block; margin-top: 3px; font-style: normal; font-size: calc(11.5px * var(--fs, 1)); font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #DDF0D6; color: #2E6A2A; }
+.bhc em.rei { background: #EEE6F8; color: #5A3A8A; } .bhc em.xiu { background: #FCE8D2; color: #9A5A1A; } .bhc em.ot { background: #FFE0E0; color: #A82A2A; }
+.bhsec { margin: 14px 2px 6px; font-weight: 900; color: #5A3A22; font-size: calc(15px * var(--fs, 1)); }
+.bhrep { list-style: none; margin: 0; padding: 0; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; }
+.bhrep li { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-top: 1px dashed #EADFCC; font-size: calc(13.5px * var(--fs, 1)); color: #3A2A1A; }
+.bhrep li:first-child { border-top: 0; }
+.bhrep img { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.bhrep .no { color: #9A8A78; }
+.bhwk { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: calc(12.5px * var(--fs, 1)); }
+.bhwk th, .bhwk td { border: 1px solid #EFE4D0; padding: 4px 2px; text-align: center; }
+.bhwk th { background: #F4EAD6; color: #5A3A22; } .bhwk td:first-child { text-align: left; padding-left: 6px; white-space: nowrap; font-weight: 700; }
+.bhwk .t { background: #FFF6D8; } .bhwk .r { color: #7A4AB8; font-weight: 900; } .bhwk .x { color: #C0782A; font-weight: 900; } .bhwk .w { color: #4E9A44; }
+.bhnote { margin: 6px 2px 0; font-size: calc(12px * var(--fs, 1)); color: #8A7A68; }
+.bhdet { text-align: center; }
+.bhdet img { width: 132px; height: 132px; object-fit: contain; image-rendering: pixelated; }
+.bhdet h4 { margin: 2px 0 0; font-size: calc(20px * var(--fs, 1)); color: #4A3220; }
+.bhdet .job { display: inline-block; margin: 4px 0 8px; padding: 2px 12px; border-radius: 999px; background: #4A3220; color: #FBF0D8; font-weight: 800; font-size: calc(13px * var(--fs, 1)); }
+.bhdet .say { background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 12px; margin: 0 0 8px; color: #4A3A2A; font-size: calc(14px * var(--fs, 1)); }
+.bhdet .eff { margin: 0 0 8px; font-size: calc(14px * var(--fs, 1)); color: #3A2A1A; }
+.bhdet .sch { margin: 0 0 12px; font-size: calc(13px * var(--fs, 1)); color: #7A6A58; }
+.bhbtns { display: flex; flex-direction: column; gap: 8px; }
+`; document.head.appendChild(st); }
+const bhImg = k => IMG['bd_' + k] || '';
+function bhState() { const B = TEAM.st && TEAM.st.inv && TEAM.st.inv.birds; return B || null; }
+function bhStatus(k, B) { const off = B.off[k] || [9, 9]; if (B.wd === off[0]) return ['rei', '例假']; if (B.wd === off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
+function bhRepRows(B) { const R = B.rep || {}, rows = [];
+  const row = (k, txt) => rows.push(`<li><img src="${bhImg(k)}" alt="">${txt}</li>`);
+  if (R.h) row('raicho', `立山雷鳥收了 <b>${R.h}</b> 份作物進倉庫`);
+  if (R.t) row('kitsutsuki', `大斑啄木鳥翻好了 <b>${R.t}</b> 塊地`);
+  if (R.w) row('kawagarasu', `梓川河烏幫 <b>${R.w}</b> 塊田澆好水`);
+  if (R.s) row('tobi', `黑鳶載了 <b>${R.s}</b> 個作物去賣，換回 <b>${R.g}</b> 金幣`);
+  else if (R.tb) row('tobi', '黑鳶看過倉庫了，今天沒有多的作物要賣');
+  if (R.m) row('tsubame', `家燕送來一包「${cInfo(R.m).name}」種子`);
+  if (R.owl) row('fukuro', `長尾林鴞昨晚趕跑了 <b>${R.owl}</b> 個小偷`);
+  if (R.c) row('sekirei', `白鶺鴒多做了 <b>${R.c}</b> 份料理`);
+  return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄，等大家忙一下再回來看看～</li>'; }
+function bhMain(B) { const today = BH_WD[B.wd], offNow = BIRD_ORDER.filter(k => !B.on.includes(k)), d = B.day.slice(5).replace('-', '/');
+  const boss = offNow.length ? `今天 <b>${B.on.length}</b> 隻上班；${offNow.map(k => BIRD_INFO[k].nm + (B.wd === B.off[k][0] ? '（例假）' : '（休息日）')).join('、')}放假。` : '今天十隻全員到齊！';
+  return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${today}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div>
+  <div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${boss}<br>點每隻鳥可以看牠的工作，休息日也可以請牠加班。</p></div>
+  <div class="bhgrid">${BIRD_ORDER.map(k => { const [c, t] = bhStatus(k, B); return `<button class="bhc${c === 'rei' || c === 'xiu' ? ' off' : ''}" data-b="${k}"><img src="${bhImg(k)}" alt=""><b>${BIRD_INFO[k].nm}</b><i>${BIRD_INFO[k].job}</i><em class="${c}">${t}</em></button>`; }).join('')}</div>
+  <div class="bhsec">📋 今天的工作報告</div><ul class="bhrep">${bhRepRows(B)}</ul>
+  <div class="bhsec">🗓️ 這週的班表</div>
+  <table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${BIRD_ORDER.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.off[k]; const v = i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'; return `<td class="${i === B.wd ? 't' : ''}">${v}</td>`; }).join('')}</tr>`).join('')}</table>
+  <p class="bhnote">● 上班　例＝例假（不能加班）　休＝休息日（問過本人可以加班）・鳥只在行會裡，不會在農場走來走去</p>`; }
+function bhDetail(k, B) { const I = BIRD_INFO[k], [c, t] = bhStatus(k, B), o = B.off[k], say = I.say[(new Date().getHours()) % I.say.length];
+  const ot = c === 'xiu' ? `<button class="tbtn" data-b="ot" data-k="${k}">🙏 請牠今天加班</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
+  return `<div class="bhhd"><h3>${I.nm}</h3><button class="bhx" data-b="back" aria-label="返回">←</button></div>
+  <div class="bhdet"><img src="${bhImg(k)}" alt=""><div class="job">${I.job}・${t}</div>
+  <p class="say">「${say}」</p><p class="eff">${I.eff}</p><p class="sch">例假：星期${BH_WD[o[0]]}　休息日：星期${BH_WD[o[1]]}</p>
+  <div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`; }
+function bhOpen() { const B = bhState(); if (!B) { tToast('先認領身分才能進行會喔'); return; } bhCss(); document.querySelectorAll('.bhov').forEach(o => o.remove());
+  const o = document.createElement('div'); o.className = 'bhov'; o.innerHTML = `<div class="bhbox">${bhMain(B)}</div>`; document.body.appendChild(o); document.body.classList.add('ttlock'); requestAnimationFrame(() => o.classList.add('on'));
+  const box = o.querySelector('.bhbox'), close = () => { o.classList.remove('on'); document.body.classList.remove('ttlock'); setTimeout(() => o.remove(), 200); };
+  o.addEventListener('click', async e => { if (e.target === o) return close(); const b = e.target.closest('[data-b]'); if (!b) return; const v = b.dataset.b, S = bhState(); sfx('tap');
+    if (v === 'x') return close();
+    if (v === 'back') { box.innerHTML = bhMain(S); box.scrollTop = 0; return; }
+    if (v === 'ot') { b.disabled = true; try { await api('birds', { act: 'ot', k: b.dataset.k }); await teamLoad(); tToast(`${BIRD_INFO[b.dataset.k].nm}答應今天加班了！`); box.innerHTML = bhDetail(b.dataset.k, bhState()); } catch (err) { b.disabled = false; tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } return; }
+    if (BIRD_INFO[v]) { box.innerHTML = bhDetail(v, S); box.scrollTop = 0; } }); }
+// 神宮神雞：上班的日子，田裡熟了、動物餓了會提醒（同樣的狀況半小時內只叫一次）
+function bhRooster() { try { const B = bhState(), me = mine(); if (!B || !me || !B.on.includes('niwatori')) return; const now = srvNow();
+  const ripe = (me.plots || []).filter(p => p && p.c && p.e && now >= p.e).length, R = me.ranch || {}, hungry = Object.keys(R).filter(k => R[k] && R[k].n > 0 && !R[k].f).length;
+  if (!ripe && !hungry) return; const key = `${ripe}:${hungry}`, last = JSON.parse(localStorage.getItem('bhRooster') || '{}');
+  if (last.k === key && now - last.t < 30 * 60e3) return; localStorage.setItem('bhRooster', JSON.stringify({ k: key, t: now }));
+  tToast(`🐓 神宮神雞：咕咕！${ripe ? `田裡有 ${ripe} 塊熟了` : ''}${ripe && hungry ? '、' : ''}${hungry ? `${hungry} 種動物肚子餓了` : ''}`); } catch (e) { } }
+setInterval(bhRooster, 60e3); setTimeout(bhRooster, 8000);
+
 /* ================= 狗狗團員基地（聊天室・印度農場・排行榜） ================= */
 const TEAM_SLOTS = [['by', '博宇'], ['hy', '慧玉'], ['gp', '光平'], ['lx', '樂嫙'], ['th', '亭瀚'], ['yy', '毓茵']];
 const DOGLIST = [
@@ -1320,7 +1420,7 @@ document.addEventListener('click', async e => {
       clearTimeout(MNPET.tm); MNPET.tm = setTimeout(() => { const o2 = document.querySelector('#team .mnfarm'); if (o2 && MNPET.until <= Date.now()) o2.outerHTML = marnieFarmHTML(Date.now()); }, 3700); } } }
   else if (t === 'reset') { const m = memberOf(b.dataset.s); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定解除？'; return; } await go(() => api('reset', { slot: b.dataset.s }), `已解除 ${m ? m.name : ''} 的認領`); }
 });
-const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
+const ERRMSG = { closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
 
 /* ================= 狗狗廣場（像素場景，大家的狗狗在北陸散步） ================= */
 const YORKIE = {
@@ -2354,8 +2454,8 @@ document.addEventListener('click', async e => {
   const go = async (fn, msg) => { if (TEAM.busy) return; TEAM.busy = true; try { const r = await fn(); await teamLoad(); tToast(typeof msg === 'function' ? msg(r) : msg); } catch (err) { tToast(ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; };
   if (t === 'sell') sfx('coin'), await go(() => api('sell', { item: b.dataset.k }), r => `賣了 ${r.n} 個，得到 ${r.gain} 金幣`);
   else if (t === 'sell1') sfx('coin'), await go(() => api('sell', { item: b.dataset.k, n: 1 }), r => `賣了 ${r.n} 個，得到 ${r.gain} 金幣`);
-  else if (t === 'selln') { const k = b.dataset.k, n = Math.max(1, Math.min(((TEAM.st.inv || {}).items || {})[k] || 0, (TEAM.sellN || {})[k] || 1)); sfx('coin'); (TEAM.sellN = TEAM.sellN || {})[k] = 1; await go(() => api('sell', { item: k, n }), r => `賣了 ${r.n} 個，得到 ${r.gain} 金幣`); }
-  else if (t === 'craft') await go(() => api('craft', { recipe: b.dataset.k }), `做好了一份${RC[b.dataset.k].name}！`);
+  else if (t === 'selln') { const k = b.dataset.k, n = Math.max(1, Math.min(((TEAM.st.inv || {}).items || {})[k] || 0, (TEAM.sellN || {})[k] || 1)); sfx('coin'); (TEAM.sellN = TEAM.sellN || {})[k] = 1; await go(() => api('sell', { item: k, n }), r => `賣了 ${r.n} 個，得到 ${r.gain} 金幣${r.bonus ? `（黑尾鷗多算了 ${r.bonus}）` : ''}`); }
+  else if (t === 'craft') await go(() => api('craft', { recipe: b.dataset.k }), r => r.extra ? `做好了${RC[b.dataset.k].name}！白鶺鴒還多做了一份 🍳` : `做好了一份${RC[b.dataset.k].name}！`);
   else if (t === 'giftpick') { TEAM.giftPick = TEAM.giftPick === b.dataset.k ? null : b.dataset.k; teamPaint(); }
   else if (t === 'gift' && b.dataset.s === 'mn') { const k = b.dataset.k; TEAM.giftPick = null; if (TEAM.busy) return; TEAM.busy = true;
     try { const r = await api('gift', { dish: k, to: 'mn' }); mnGiftShow(k, r.gain); await teamLoad(); teamPaint(); } catch (err) { tToast(ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; }
@@ -6512,9 +6612,10 @@ function guardHTML(who) { if (!who || !who.dog) return ''; const ph = guardPh(wh
 setInterval(() => { document.querySelectorAll('.tguard').forEach(el => { const ph = guardPh(el.dataset.slot, srvNow()), c = 'tguard ph-' + ph; if (el.className !== c) el.className = c; }); }, 250);
 /* ---- 信箱：動態改放在信箱裡，分成還沒看過、已經看過 ---- */
 function boardRows(who, me) { const own = who.slot === me.slot;
-  return (TEAM.st.log || []).filter(l => l.whom === who.slot && /^(water|steal|msteal|pee|poop|dung|rhelp|catch|caught|wildstay|wildgo|gift|give)/.test(l.text)).slice(0, 40).map(l => {
+  return (TEAM.st.log || []).filter(l => l.whom === who.slot && /^(water|steal|msteal|owl|pee|poop|dung|rhelp|catch|caught|wildstay|wildgo|gift|give)/.test(l.text)).slice(0, 40).map(l => {
     const a = memberOf(l.who); if (!a) return null; const [kind, c, n, th] = l.text.split(':'), nm = `<b class="bdn">${esc(a.nick || a.name)}</b>`, crop = cInfo(c).name, pc = l.text.split(':')[2] || '';
     const row = (cls, who2, txt) => ({ ts: l.ts, html: `<li class="bd ${cls}">${who2}<span>${txt}</span><small>${ago(l.ts)}</small></li>` });
+    if (kind === 'owl') return row('steal', nm, `想來偷${crop}，被巡邏的長尾林鴞趕跑了 🦉`);
     if (kind === 'msteal') return row('steal mystery', `<b class="bdn myst">神秘的狗</b>`, own ? `偷吃了你 ${n} 個${crop}（看家狗沒看到是誰…）` : `偷吃了 ${n} 個${crop}`);
     if (kind === 'catch') { const t = memberOf(th); return row('catch', nm, `抓到 ${esc(t ? t.nick : '小偷')} 偷 ${crop}，搶回 ${n} 個！👮 警察獎勵 50 元`); }
     if (kind === 'caught') return row('caught', nm, `把你剛剛偷的 ${n} 個${crop}搶回去了 👮`);
@@ -7539,7 +7640,7 @@ function hallPop() { const me = mine(); if (!me) return; document.querySelectorA
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
   o.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (e.target === o) return close(); if (!b) return; const h = b.dataset.h; close(); if (h === 'no') return; sfx('tap');
-    if (h === 'in') return dnOpen(); if (h === 'gem') return gemStallPop(); return stallPop(h); }); }
+    if (h === 'in') return bhOpen(); if (h === 'gem') return gemStallPop(); return stallPop(h); }); }
 // 茶席會動的部分：櫻花瓣飄落（有的落進河裡漂走）、茶釜的熱氣、鹿威し隔一陣子「叩」一下、蹲踞水面的漣漪
 function rvTeaAnim(F0, E, g, ts) { const ph = farmPhase(), dk = ph === 'night' ? .55 : ph === 'dusk' ? .25 : 0, F = (x, y, w, h, c) => F0(x, y, w, h, dk && c[0] === '#' ? cDk(c, dk) : c);
   for (let i = 0; i < 14; i++) { const u = (ts / 9000 + i / 14) % 1, x0 = 84 + (i * 17 % 30), y = 60 + u * 34, x = x0 - u * 16 + Math.sin(u * 11 + i) * 2.2; g.globalAlpha = u > .85 ? (1 - u) / .15 : 1; F(x, y, .5, .5, i % 3 ? '#F6C0D0' : '#FCE2EA'); if (i % 4 === 0) F(x + .5, y + (Math.sin(ts / 300 + i) > 0 ? 0 : .5), .5, .5, '#F2B0C4'); } g.globalAlpha = 1;
@@ -7977,7 +8078,7 @@ function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => 
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「主人限定です！」\n（日文：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); }
     const ck = Object.keys(STALL_POS).find(k => { const [sx, sy] = STALL_POS[k], [hw, h] = STALL_HIT[k]; return Math.abs(x - sx) < hw && y > sy - h && y < sy + 3; }); if (ck) { sfx('tap'); return tToast(`${STALL_INFO[ck][0]} ${STALL_INFO[ck][1]}：準備中\n商人早上 7 點到晚上 7 點不定期會來開店`); } }
-  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return dnOpenVisit(FMS.who); return dnOpen(); } // 右上角的飛羽派遣行會
+  if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return tToast(`🐦 ${FMS.who.nick || FMS.who.name}家的飛羽派遣行會\n鳥兒們今天也在幫忙顧農場`); return hallPop(); } // 右上角的飛羽派遣行會
   if (!(RV.boat && RV.boat.mode === 'ride')) { const ti = treeHit(x, y); if (ti >= 0 && (treesOf(FMS.who)[ti] || own)) return treeTap(ti); }
   if (RV.boat && RV.boat.mode === 'ride') { sfx('tap'); if (boatInWater(x, y)) boatGo(x, y); else boatLand(x, y); RV.boat.tapT = now; return; } // 坐在船上：點河面划過去，點岸上靠岸下船
   if (RV.boat && RV.boat.mode === 'back' && Math.hypot(x - RV.boat.x, y - RV.boat.y) < 16) { sfx('tap'); return tToast('小船正在漂回岸邊，等它停好再坐喔'); }

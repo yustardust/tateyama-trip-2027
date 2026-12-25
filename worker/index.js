@@ -109,6 +109,24 @@ const ANIMALS = {
   bear:  { name: '月之輪熊', e: '🐻', cap: 20, grow: 0, every: 7, prod: 'honey', eat: ['mango', 'pumpkin'], wild: 1 }, // 印度的懶熊：愛吃水果，會帶回野蜂蜜
 };
 const RANCH0 = () => ({});
+// off：[例假, 休息日]（0 是星期日）。每天最多 3 隻放假；休息日可以請牠加班，例假不行
+const BIRDS = { raicho: [0, 1], niwatori: [0, 1], tobi: [1, 2], fukuro: [2, 3], sekirei: [2, 3], kawagarasu: [3, 4], kamome: [4, 5], tsubame: [4, 5], kitsutsuki: [5, 6], tsuru: [0, 6] };
+const twWd = now => new Date(now + 8 * 3600e3).getUTCDay();
+const twNight = now => { const h = new Date(now + 8 * 3600e3).getUTCHours(); return h >= 22 || h < 6; };
+const birdOn = (inv, k, now) => { const B = BIRDS[k], w = twWd(now); if (!B || w === B[0]) return false; if (w === B[1]) return !!(inv.bot && inv.bot.d === twDay(now) && (inv.bot.k || []).includes(k)); return true; };
+const birdRep = (inv, now) => { const d = twDay(now); if (!inv.brep || inv.brep.d !== d) inv.brep = { d, h: 0, w: 0, t: 0, s: 0, g: 0, m: '', owl: 0, c: 0, tb: 0 }; return inv.brep; };
+const birdView = (inv, now) => ({ wd: twWd(now), day: twDay(now), on: Object.keys(BIRDS).filter(k => birdOn(inv, k, now)), ot: inv.bot && inv.bot.d === twDay(now) ? inv.bot.k || [] : [], rep: inv.brep && inv.brep.d === twDay(now) ? inv.brep : null, off: BIRDS });
+// 每次打開狗窩時結算：雷鳥收成、啄木鳥翻土、河烏澆水、黑鳶載去賣、家燕送信
+function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => birdOn(inv, k, now); let ch = false, coins = 0; const was = JSON.stringify(R0);
+  if (on('raicho')) plots.forEach((p, i) => { if (p && p.c && now >= plotEnd(p) && !plotDead(p, now)) { const n = (p.left || 0) + (p.bonus || 0); add(inv.items, p.c, n); R0.h += n; plots[i] = { till: 0 }; ch = true; } });
+  if (on('kitsutsuki')) plots.forEach((p, i) => { if (p && p.till === 0 && !p.c) { plots[i] = p.dung ? { till: 1, dung: p.dung } : null; R0.t++; ch = true; } });
+  if (on('kawagarasu')) plots.forEach(p => { if (p && p.c && now < plotEnd(p) && !p.hw) { p.hw = 1; R0.w++; ch = true; } });
+  if (on('tobi') && !R0.tb) { R0.tb = 1; ch = true; let left = 30; Object.keys(inv.items).sort((a, b) => (inv.items[b] || 0) - (inv.items[a] || 0)).forEach(k => { const c = CROPS[k], have = inv.items[k] || 0; if (!c || c.junk || !c.p || have <= 20 || left <= 0) return; const n = Math.min(have - 20, left); left -= n; add(inv.items, k, -n); R0.s += n; coins += n * c.p; });
+    if (on('kamome')) coins = Math.round(coins * 1.1); R0.g += coins; }
+  if (on('tsubame') && !R0.m) { const sd = pickSeed(); add(inv.seeds, sd, 1); R0.m = sd; ch = true; }
+  if (JSON.stringify(R0) !== was) ch = true;
+  return { ch, coins }; }
+
 /* ================= 礦坑恐龍工坊：挖化石、雇恐龍（照勞基法、最低工資法） ================= */
 // 1 金幣 = 新台幣 100 元（遊戲換算）。g：3 重工、2 中工、1 輕工；need：拼好骨架要幾片化石；want：期望月薪；floor：最低能接受；
 // food：喜歡的食物（面談時可以談月薪以外的伙食）；fmax：舊欄位，不再使用；rest／hol：休息日加班、國定假日上工的意願（love 喜歡、ok 可以、no 不要）；prod：上班日一天的產出
@@ -161,7 +179,7 @@ function dinoHalf(D, k, s, day, rep) { dinoAdd(s, day, 'h', 1); const A = DINOS[
 function dinoAdd(s, day, key, v) { const ym = day.slice(0, 7), O = s.out = s.out || {}; if (!O.m || O.m.ym !== ym) O.m = { ym, p: 0, g: 0, gv: 0, w: 0, h: 0 }; O.all = O.all || { p: 0, g: 0, gv: 0, w: 0, h: 0 }; O.m[key] = (O.m[key] || 0) + v; O.all[key] = (O.all[key] || 0) + v; if (!O.d || O.d.day < day) O.d = { day, p: 0, g: 0, gv: 0, w: 0, h: 0 }; if (O.d.day === day) O.d[key] = (O.d[key] || 0) + v; } // d：本日
 const dinoWorksNow = (D, s, ty, now) => !s.stop && !(s.pl || []).includes(twDay(now)) && (ty === 'work' || (ty === 'rest' && s.rest && !dinoUnionNo(D, now) && (s.mh && s.mh[0] === twDay(now).slice(0, 7) ? s.mh[1] : 0) + 8 <= dinoOtCap(D)) || (ty === 'hol' && s.hol));
 // 每天結算：照勞基法算薪水、休息日加班費（第 24 條）、國定假日加倍（第 39 條）、實物（第 22 條）
-function dinoTick(inv, now, coins) { const D = inv.dino, today = twDay(now); let dc = 0, ch = false;
+function dinoTick(inv, now, coins) { return { ch: false, dc: 0 }; const D = inv.dino, today = twDay(now); let dc = 0, ch = false;
   DINO_K.forEach(k => { const G0 = D.gone[k]; if (!D.staff[k] && !D.ind[k] && (D.fos[k] || 0) >= DINOS[k].need && !(G0 && G0.at && now < G0.at)) { D.ind[k] = { tr: dinoMkInd() }; ch = true; } }); // 骨架湊齊、還沒雇用：醒來一隻新的恐龍（個性隨機）
   if (D.union && D.union.st === 'angry' && now >= D.union.until) { D.union.st = 'new'; ch = true; }
   const ks = DINO_K.filter(k => D.staff[k]), yday = dinoPrev(today); if (!ks.length) { if (D.last !== yday) { D.last = yday; ch = true; } return { ch, dc }; }
@@ -489,7 +507,7 @@ async function me(db, req) {
 const parsePos = s => { try { const a = JSON.parse(s || 'null'); return Array.isArray(a) && a.length >= 3 && a.length <= 7 ? a : null; } catch (e) { return null; } };
 const parsePos2 = s => { try { const a = JSON.parse(s || 'null'); return Array.isArray(a) && a.length === 2 ? a : null; } catch (e) { return null; } };
 const parseSay = (s, now) => { try { let a = JSON.parse(s || 'null'); if (!Array.isArray(a)) return []; if (a.length === 2 && !Array.isArray(a[0])) a = [a]; return a.filter(x => Array.isArray(x) && x.length === 2 && now - x[1] < SAY_KEEP).slice(-SAY_N); } catch (e) { return []; } };
-const parseInv = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } o.seeds = o.seeds || {}; o.items = o.items || {}; Object.keys(o.seeds).forEach(k => { if (CROPS[k] && CROPS[k].tree) { if (o.seeds[k] > 0) o.items[k] = (o.items[k] || 0) + o.seeds[k]; delete o.seeds[k]; } }); /* 果樹作物不能再種在田地：舊的種子換成同樣數量的果實 */ return { trees: Array.isArray(o.trees) ? o.trees.slice(0, 4) : [], seeds: o.seeds || {}, items: o.items || {}, dishes: o.dishes || {}, gifts: Array.isArray(o.gifts) ? o.gifts : [], drop: o.drop || null, lastDrop: o.lastDrop || 0, day: o.day || ['', 0], pts: o.pts || 0, tools: o.tools || {}, fert: o.fert || {}, lastPee: o.lastPee || 0, lastPoop: o.lastPoop || 0, lastLawn: o.lastLawn || 0, well: Array.isArray(o.well) ? o.well : null, lastRoll: o.lastRoll || 0, sauna: o.sauna && o.sauna.an ? o.sauna : null, noSteal: o.noSteal || 0, saunaDone: o.saunaDone || null, soko: o.soko || {}, spot: o.spot || {}, masala: o.masala || {}, sdlv: o.sdlv || {}, mslv: o.mslv || {}, pens: o.pens || {}, fish: o.fish || { t: 0, day: ['', 0] }, giveD: o.giveD || ['', 0], lamp: o.lamp || null, lamps: Array.isArray(o.lamps) ? o.lamps : [], gday: o.gday || ['', 0], buff: o.buff || {}, pdex: o.pdex || {}, fw: o.fw || {}, ranch: o.ranch || RANCH0(), ranchV: 2, stat: o.stat || {}, statV: o.statV || 0, wild: o.wild || null, wildW: o.wildW || 0, wildLast: o.wildLast || null, hire: o.hire || 0, tv: Array.isArray(o.tv) ? o.tv : [], wear: { own: (o.wear && Array.isArray(o.wear.own)) ? o.wear.own : [], tb: o.wear && Number.isFinite(o.wear.tb) ? o.wear.tb : -1 }, mood: o.mood || {}, pet: o.pet || {}, deco: { own: (o.deco && o.deco.own) || {}, sel: (o.deco && o.deco.sel) || {} }, seen: seenOf(o), dino: dinoNorm(o.dino) }; };
+const parseInv = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } o.seeds = o.seeds || {}; o.items = o.items || {}; Object.keys(o.seeds).forEach(k => { if (CROPS[k] && CROPS[k].tree) { if (o.seeds[k] > 0) o.items[k] = (o.items[k] || 0) + o.seeds[k]; delete o.seeds[k]; } }); /* 果樹作物不能再種在田地：舊的種子換成同樣數量的果實 */ return { trees: Array.isArray(o.trees) ? o.trees.slice(0, 4) : [], seeds: o.seeds || {}, items: o.items || {}, dishes: o.dishes || {}, gifts: Array.isArray(o.gifts) ? o.gifts : [], drop: o.drop || null, lastDrop: o.lastDrop || 0, day: o.day || ['', 0], pts: o.pts || 0, tools: o.tools || {}, fert: o.fert || {}, lastPee: o.lastPee || 0, lastPoop: o.lastPoop || 0, lastLawn: o.lastLawn || 0, well: Array.isArray(o.well) ? o.well : null, lastRoll: o.lastRoll || 0, sauna: o.sauna && o.sauna.an ? o.sauna : null, noSteal: o.noSteal || 0, saunaDone: o.saunaDone || null, soko: o.soko || {}, spot: o.spot || {}, masala: o.masala || {}, sdlv: o.sdlv || {}, mslv: o.mslv || {}, pens: o.pens || {}, fish: o.fish || { t: 0, day: ['', 0] }, giveD: o.giveD || ['', 0], lamp: o.lamp || null, lamps: Array.isArray(o.lamps) ? o.lamps : [], gday: o.gday || ['', 0], buff: o.buff || {}, pdex: o.pdex || {}, fw: o.fw || {}, ranch: o.ranch || RANCH0(), ranchV: 2, stat: o.stat || {}, statV: o.statV || 0, wild: o.wild || null, wildW: o.wildW || 0, wildLast: o.wildLast || null, hire: o.hire || 0, tv: Array.isArray(o.tv) ? o.tv : [], wear: { own: (o.wear && Array.isArray(o.wear.own)) ? o.wear.own : [], tb: o.wear && Number.isFinite(o.wear.tb) ? o.wear.tb : -1 }, mood: o.mood || {}, pet: o.pet || {}, deco: { own: (o.deco && o.deco.own) || {}, sel: (o.deco && o.deco.sel) || {} }, seen: seenOf(o), dino: dinoNorm(o.dino), brep: o.brep || null, bot: o.bot || null }; };
 // 圖鑑：拿過的作物、種子、料理都記下來（只會增加）
 function seenOf(o) { const s = Object.assign({}, o.seen || {}); [o.seeds, o.items].forEach(m => Object.keys(m || {}).forEach(k => { if (m[k] > 0 && CROPS[k]) s[k] = 1; }));
   Object.keys(o.dishes || {}).forEach(k => { if (o.dishes[k] > 0 && RECIPES[k]) s['d:' + k] = 1; }); (Array.isArray(o.gifts) ? o.gifts : []).forEach(g => { if (g && RECIPES[g.d]) s['d:' + g.d] = 1; }); return s; }
@@ -591,10 +609,11 @@ async function onRequest(ctx) {
       if (u) await db.prepare('UPDATE members SET seen = ? WHERE slot = ?').bind(now, u.slot).run();
       if (u) { const wi = parseInv(u.inv); if (wi.sauna && now >= wi.sauna.until) { saunaFinish(wi, now); u.inv = JSON.stringify(wi); await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(u.inv, u.slot).run(); const rr = rows.find(x => x.slot === u.slot); if (rr) rr.inv = u.inv; }  if (wi.well && wi.well[1] > (wi.well[2] || 0)) { const pl = parsePlots(u.plots); if (wellWater(pl, wi.well[0], wi.well[1], now)) { u.plots = JSON.stringify(pl); await db.prepare('UPDATE members SET plots = ? WHERE slot = ?').bind(u.plots, u.slot).run(); const rr = rows.find(x => x.slot === u.slot); if (rr) rr.plots = u.plots; } } }// 水井自動澆水；三溫暖泡好了自動出來
       if (u) { const wv = parseInv(u.inv); let refund = 0; if (wv.deco.own.d_fdog_husky) { delete wv.deco.own.d_fdog_husky; if (wv.deco.sel.fdog === 'husky') wv.deco.sel.fdog = 'black'; refund = 800; await db.prepare('UPDATE members SET coins = coins + ? WHERE slot = ?').bind(refund, u.slot).run(); u.coins = (u.coins || 0) + refund; const rr0 = rows.find(x => x.slot === u.slot); if (rr0) rr0.coins = u.coins; } const dk = dinoTick(wv, now, u.coins || 0); if (dk.dc) { u.coins = Math.max(0, (u.coins || 0) + dk.dc); await db.prepare('UPDATE members SET coins = ? WHERE slot = ?').bind(u.coins, u.slot).run(); const rr1 = rows.find(x => x.slot === u.slot); if (rr1) rr1.coins = u.coins; } if (wildTick(wv, now, u.slot) || refund || dk.ch) { const js = JSON.stringify(wv); await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(js, u.slot).run(); u.inv = js; const rr = rows.find(x => x.slot === u.slot); if (rr) rr.inv = js; } }
+      if (u) { const bi = parseInv(u.inv), bp = parsePlots(u.plots), bt = birdTick(bi, bp, now); if (bt.ch) { u.inv = JSON.stringify(bi); u.plots = JSON.stringify(bp); u.coins = (u.coins || 0) + bt.coins; await db.prepare('UPDATE members SET inv = ?, plots = ?, coins = ? WHERE slot = ?').bind(u.inv, u.plots, u.coins, u.slot).run(); const rr = rows.find(x => x.slot === u.slot); if (rr) { rr.inv = u.inv; rr.plots = u.plots; rr.coins = u.coins; } } }
       const members = Object.keys(SLOTS).map(s => { const r = rows.find(x => x.slot === s); return r ? pub(r) : { slot: s, name: SLOTS[s], nick: '', dog: '', coins: 0, claimed: false, seen: 0, plots: emptyPlots(), ranch: {}, deco: {} }; });
       const log = ((await db.prepare('SELECT id, ts, text, who, whom FROM log ORDER BY id DESC LIMIT 80').all()).results) || [];
       const last = await db.prepare('SELECT MAX(id) AS m FROM chat').first();
-      let inv = null; if (u) { const v = parseInv(u.inv); const day = twDay(now); inv = { seeds: v.seeds, items: v.items, dishes: v.dishes, gifts: v.gifts, pts: v.pts, tools: v.tools, fert: v.fert, dropNext: Math.max(0, DROP_GAP - (now - v.lastDrop)), dropToday: v.day[0] === day ? v.day[1] : 0, dropMax: DROP_DAY, soko: v.soko, spot: v.spot, masala: v.masala, sdlv: v.sdlv, mslv: v.mslv, well: v.well || null, sauna: v.sauna, saunaDone: v.saunaDone, lawnNext: Math.max(0, 5 * 60e3 - (now - (v.lastLawn || 0))), fishNext: 0, giveLeft: giveLeft(v, now), fishLeft: 99, peeNext: Math.max(0, PEE_GAP - (now - v.lastPee)), poopNext: Math.max(0, POOP_GAP - (now - v.lastPoop)), buff: v.buff, pdex: v.pdex, fw: v.fw, wear: v.wear, tv: v.tv, seen: v.seen, deco: v.deco , mood: v.mood, pet: v.pet, wild: v.wild, stat: v.stat, dino: { fos: v.dino.fos, staff: v.dino.staff, gone: v.dino.gone, gems: v.dino.gems, ind: Object.fromEntries(Object.entries(v.dino.ind).map(([k, x]) => [k, { tr: x.tr, want: dinoAdj(DINOS[k], x.tr).want }])), run: v.dino.run, digLeft: Math.max(0, DINO_DIG_FREE - (v.dino.dig[0] === twDay(now) ? v.dino.dig[1] : 0)), iv: v.dino.iv, owe: Math.round(v.dino.owe), rep: v.dino.rep, union: v.dino.union } }; }
+      let inv = null; if (u) { const v = parseInv(u.inv); const day = twDay(now); inv = { birds: birdView(v, now), seeds: v.seeds, items: v.items, dishes: v.dishes, gifts: v.gifts, pts: v.pts, tools: v.tools, fert: v.fert, dropNext: Math.max(0, DROP_GAP - (now - v.lastDrop)), dropToday: v.day[0] === day ? v.day[1] : 0, dropMax: DROP_DAY, soko: v.soko, spot: v.spot, masala: v.masala, sdlv: v.sdlv, mslv: v.mslv, well: v.well || null, sauna: v.sauna, saunaDone: v.saunaDone, lawnNext: Math.max(0, 5 * 60e3 - (now - (v.lastLawn || 0))), fishNext: 0, giveLeft: giveLeft(v, now), fishLeft: 99, peeNext: Math.max(0, PEE_GAP - (now - v.lastPee)), poopNext: Math.max(0, POOP_GAP - (now - v.lastPoop)), buff: v.buff, pdex: v.pdex, fw: v.fw, wear: v.wear, tv: v.tv, seen: v.seen, deco: v.deco , mood: v.mood, pet: v.pet, wild: v.wild, stat: v.stat, dino: { fos: v.dino.fos, staff: v.dino.staff, gone: v.dino.gone, gems: v.dino.gems, ind: Object.fromEntries(Object.entries(v.dino.ind).map(([k, x]) => [k, { tr: x.tr, want: dinoAdj(DINOS[k], x.tr).want }])), run: v.dino.run, digLeft: Math.max(0, DINO_DIG_FREE - (v.dino.dig[0] === twDay(now) ? v.dino.dig[1] : 0)), iv: v.dino.iv, owe: Math.round(v.dino.owe), rep: v.dino.rep, union: v.dino.union } }; }
       const sc = ((await db.prepare('SELECT game, slot, best, lines, plays, ts FROM scores').all()).results) || [];
       const games = {}; sc.forEach(r => { (games[r.game] = games[r.game] || []).push({ slot: r.slot, best: r.best, lines: r.lines, plays: r.plays, ts: r.ts }); });
       Object.values(games).forEach(a => a.sort((x, y) => y.best - x.best));
@@ -770,9 +789,9 @@ async function onRequest(ctx) {
         if (p && !(p.till > 0 && p.till <= now)) return bad(p.till === 0 ? 'untilled' : p.till ? 'tilling' : 'busy', 409);
         if (c.r || c.buy) { if (!(inv.seeds[body.crop] > 0)) return bad('noseed', 409); add(inv.seeds, body.crop, -1); }
         const dung = p && p.dung; // 別人留下的大便：種下去當肥料，長快 15%
-        const dur = c.h * 3600e3 * (inv.tools.house ? 0.85 : 1) * (dung ? 1 - poopPct(dung.pc) : 1);
+        const dur = c.h * 3600e3 * (inv.tools.house ? 0.85 : 1) * (dung ? 1 - poopPct(dung.pc) : 1) * (birdOn(inv, 'kitsutsuki', now) ? .9 : 1);
         const tz = Number.isFinite(+body.tz) && +body.tz >= -720 && +body.tz <= 840 ? Math.round(+body.tz) : 480;
-        own[idx] = { c: body.crop, t: now, e: now + dur, left: c.n, by: [], n: needWater(c), w: 0, lw: 0, tz, spr: !!inv.tools.spr, w1: 1 }; if ((inv.hire || 0) > now) own[idx].hw = 1; // 短工上班中：新種的也幫忙澆
+        own[idx] = { c: body.crop, t: now, e: now + dur, left: c.n, by: [], n: needWater(c), w: 0, lw: 0, tz, spr: !!inv.tools.spr, w1: 1 }; if ((inv.hire || 0) > now || birdOn(inv, 'kawagarasu', now)) own[idx].hw = 1; // 短工上班中：新種的也幫忙澆
         if (dung) { own[idx].dg = dung.by; if (dung.pc) own[idx].dpc = dung.pc; if (dung.pc === 'rb') own[idx].bonus = 1; }
         await saveMe(); return json({ ok: true, dung: dung ? dung.by : null, dpc: dung ? dung.pc || '' : '' });
       }
@@ -878,6 +897,7 @@ async function onRequest(ctx) {
         if ((inv.noSteal || 0) > now) return json({ error: 'caught', wait: Math.ceil((inv.noSteal - now) / 1000) }, 429); // 剛被看家犬發現：15 秒內不能再偷
         if ((p.by || []).includes(u.slot)) return bad('again', 409);
         if (c.n - p.left >= Math.floor(c.n * STEAL_MAX)) return bad('guarded', 409);
+        { const oi0 = parseInv(o.inv); if (birdOn(oi0, 'fukuro', now) && twNight(now) && Math.random() < .5) { birdRep(oi0, now).owl++; await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(oi0), owner).run(); await addLog(db, `owl:${p.c}`, u.slot, owner); return bad('owl', 409); } }
         const n = 1 + (Math.random() < 0.35 ? 1 : 0), got = Math.min(n, Math.floor(c.n * STEAL_MAX) - (c.n - p.left));
         p.left -= got; p.by = (p.by || []).concat(u.slot); add(inv.items, p.c, got); statAdd(inv, 'steal');
         const oi = parseInv(o.inv), byDog = guardSees(owner, now, 'f', oi), seen = byDog, seenBy = byDog ? 'dog' : ''; statAdd(oi, 'stolen'); if (byDog) inv.noSteal = now + 15000;
@@ -892,6 +912,8 @@ async function onRequest(ctx) {
     }
 
     const saveInv = inv => db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run();
+    if (path === 'birds' && req.method === 'POST') { const inv = parseInv(u.inv), k = body.k, B = BIRDS[k]; if (!B || body.act !== 'ot') return bad('bird'); const w = twWd(now), d = twDay(now);
+      if (w === B[0]) return bad('reiday', 409); if (w !== B[1]) return bad('working', 409); if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
     if (path === 'drop' && req.method === 'GET') {
       const inv = parseInv(u.inv);
       if (inv.drop && now - inv.drop[2] < DROP_TTL) return json({ drop: { id: inv.drop[0], seed: inv.drop[1] } });
@@ -912,16 +934,16 @@ async function onRequest(ctx) {
     if (path === 'sell' && req.method === 'POST') {
       const inv = parseInv(u.inv), k = body.item, c = CROPS[k], have = inv.items[k] || 0, n = Math.min(have, Math.max(1, +body.n || have));
       if (!c || !have) return bad('none', 409);
-      add(inv.items, k, -n);
-      await db.prepare('UPDATE members SET inv = ?, coins = coins + ? WHERE slot = ?').bind(JSON.stringify(inv), n * c.p, u.slot).run();
-      return json({ ok: true, n, gain: n * c.p });
+      add(inv.items, k, -n); const kb = birdOn(inv, 'kamome', now), gain = kb ? Math.round(n * c.p * 1.1) : n * c.p;
+      await db.prepare('UPDATE members SET inv = ?, coins = coins + ? WHERE slot = ?').bind(JSON.stringify(inv), gain, u.slot).run();
+      return json({ ok: true, n, gain, bonus: kb ? gain - n * c.p : 0 });
     }
     if (path === 'craft' && req.method === 'POST') {
       const inv = parseInv(u.inv), rc = RECIPES[body.recipe]; if (!rc || rc.shop) return bad('recipe');
       if (Object.entries(rc.need).some(([k, n]) => (inv.items[k] || 0) < n)) return bad('lack', 409);
-      Object.entries(rc.need).forEach(([k, n]) => add(inv.items, k, -n)); add(inv.dishes, body.recipe, 1);
+      Object.entries(rc.need).forEach(([k, n]) => add(inv.items, k, -n)); add(inv.dishes, body.recipe, 1); const ex = birdOn(inv, 'sekirei', now) && Math.random() < .25; if (ex) { add(inv.dishes, body.recipe, 1); birdRep(inv, now).c++; }
       await saveInv(inv);
-      return json({ ok: true, dish: body.recipe });
+      return json({ ok: true, dish: body.recipe, extra: ex ? 1 : 0 });
     }
     if (path === 'gift' && req.method === 'POST') {
       const to = body.to, k = body.dish, rc = RECIPES[k];
