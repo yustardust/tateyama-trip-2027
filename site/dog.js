@@ -2072,7 +2072,10 @@ const CAT_LINES = {
 };
 const CATIMG = {};
 function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_' + k]; if (!src) return null;
-  o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = c; }; im.src = src; return null; }
+  o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = k === 'kk_sleep' ? catLieFlat(c) : c; }; im.src = src; return null; }
+function catLieFlat(c) { c.getContext('2d').clearRect(42, 44, c.width - 42, c.height - 44); const a = 38 * Math.PI / 180, W = Math.ceil(c.width * Math.cos(a) + c.height * Math.sin(a)) + 2, H = Math.ceil(c.width * Math.sin(a) + c.height * Math.cos(a)) + 2, r = document.createElement('canvas'); r.width = W; r.height = H; const g = r.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(W / 2, H / 2); g.rotate(a); g.drawImage(c, -c.width / 2, -c.height / 2);
+  const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) return c; const o2 = document.createElement('canvas'); o2.width = x1 - x0 + 1; o2.height = y1 - y0 + 1; o2.getContext('2d').drawImage(r, -x0, -y0); return o2; }
 // 不要停在狗狗身上：每一段開始時看狗狗站在哪裡，把太近的點拿掉（記住結果，同一段裡不會換地方）
 const CAT_AV = {};
 function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Object.values(SC.dogs || {}).filter(d => d && d.m && !d.npc).map(d => [d.tx !== undefined ? d.tx : d.x, d.ty !== undefined ? d.ty : d.y]);
@@ -4245,7 +4248,7 @@ function wheelAsk() {
   const o = document.createElement('div'); o.className = 'mngift wask';
   o.innerHTML = `<div class="mgcard"><div class="waskart">${DOG(me.dog, 64)}<span class="waskw"></span></div>
     <b class="mgt">${on ? '要下來休息嗎？' : `要讓「${esc(me.nick)}」上去跑水車嗎？`}</b>
-    <p class="mgsay">${on ? `還可以再跑 ${Math.ceil((d.wheel - now) / 1000)} 秒` : mnOn ? '可可美美正在上面玩，牠們會讓給你～' : '一次只能一隻狗狗上去，跑 3 分鐘'}</p>
+    ${on || mnOn ? `<p class="mgsay">${on ? `還可以再跑 ${Math.ceil((d.wheel - now) / 1000)} 秒` : '可可美美正在上面玩，牠們會讓給你～'}</p>` : ''}
     <div class="waskb"><button class="tbtn" data-w="${on ? 'off' : 'on'}">${on ? '下來休息' : '上去運動'}</button><button class="tbtn ghost" data-w="no">${on ? '繼續跑' : '不要'}</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
