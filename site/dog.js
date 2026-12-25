@@ -2953,7 +2953,7 @@ function sokoCardHTML(me) {
   let next = 1; while (next <= SOKO_LV.length && done[next]) next++;
   const all = next > SOKO_LV.length, stars = Object.entries(done).reduce((s, [n, mv]) => s + (mv <= SOKO_OPT[n - 1] ? 3 : mv <= SOKO_OPT[n - 1] * 1.5 ? 2 : 1), 0);
   const tier = n => n <= 10 ? '入門' : n <= 20 ? '普通' : n <= 30 ? '進階' : n <= 45 ? '困難' : '超難';
-  return `<div class="tgcard sk"><div class="tgtitle"><b>推箱子</b><small>把酒樽推到紅毛氈的座台上，全部推到就過關！步數越少分數越高</small></div>
+  return `<div class="tgcard sk"><div class="tgtitle"><b>推箱子</b><small>把輪島塗重箱推到紅毛氈的座台上，全部推到就過關！步數越少分數越高</small></div>
     <div class="tgmy">已過關<b>${cleared}</b><small>／ ${SOKO_LV.length} 關・★ ${stars}・過新關卡 +30 積分</small></div>
     <div class="skbar"><i style="width:${cleared / SOKO_LV.length * 100}%"></i></div>
     <button class="tbtn tgplay skgo" data-t="skplay" data-l="${all ? SOKO_LV.length : next}">${all ? '🎉 全部過關！再玩最後一關' : `挑戰第 ${next} 關<small>${tier(next)}・最少 ${SOKO_OPT[next - 1]} 步</small>`}</button>
@@ -3038,15 +3038,17 @@ function skPaint() {
     g.fillStyle = '#C8303A'; g.fillRect(X + p, Y + p, cs - p * 2, cs - p * 2); g.strokeStyle = '#E8C04A'; g.lineWidth = Math.max(1.5, cs * .05); g.strokeRect(X + p + cs * .05, Y + p + cs * .05, cs - p * 2 - cs * .1, cs - p * 2 - cs * .1);
     g.fillStyle = '#E8C04A'; [[p, p], [cs - p, p], [p, cs - p], [cs - p, cs - p]].forEach(([dx, dy]) => { g.beginPath(); g.arc(X + dx, Y + dy, cs * .05, 0, 7); g.fill(); });
     g.fillStyle = 'rgba(255,230,140,.8)'; const cx = X + cs / 2, cy = Y + cs / 2, r = cs * .12; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.ellipse(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9, r * .55, r * .35, a, 0, 7); g.fill(); } }); // 中間一朵金色的櫻花紋
-  SK.box.forEach(k => { const [x, y] = k.split(',').map(Number), on = L.goal.has(k), p = cs * .1, X = x * cs + p, Y = y * cs + p, w = cs - p * 2; // 菰樽（稻草包著的酒樽）
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(X + w / 2 + 2, Y + w + 1, w * .46, w * .1, 0, 0, 7); g.fill();
-    g.fillStyle = on ? '#F2E2B0' : '#E2D2A0'; g.beginPath(); g.roundRect(X, Y + w * .1, w, w * .88, w * .16); g.fill();
-    g.strokeStyle = 'rgba(150,120,60,.35)'; g.lineWidth = 1; for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(X + i * w / 9, Y + w * .14); g.lineTo(X + i * w / 9, Y + w * .94); g.stroke(); }
-    g.fillStyle = on ? '#F8EED0' : '#EEE2BC'; g.beginPath(); g.ellipse(X + w / 2, Y + w * .12, w * .5, w * .12, 0, 0, 7); g.fill(); g.strokeStyle = '#B8964E'; g.lineWidth = 1; g.stroke();
-    g.strokeStyle = '#6E4A2A'; g.lineWidth = Math.max(1.5, w * .05); [.26, .84].forEach(v => { g.beginPath(); g.moveTo(X, Y + w * v); g.lineTo(X + w, Y + w * v); g.stroke(); });
-    g.fillStyle = on ? '#D8303A' : '#B8282E'; g.fillRect(X + w * .24, Y + w * .36, w * .52, w * .4); g.fillStyle = '#F8F2E4'; g.fillRect(X + w * .32, Y + w * .42, w * .36, w * .28);
-    g.fillStyle = '#2A2228'; g.fillRect(X + w * .47, Y + w * .45, w * .06, w * .22); g.fillRect(X + w * .4, Y + w * .5, w * .2, w * .04); // 「酒」字的筆畫感
-    if (on) { g.fillStyle = 'rgba(255,240,180,.4)'; g.beginPath(); g.roundRect(X + 2, Y + w * .12, w - 4, w * .2, 4); g.fill(); } });
+  SK.box.forEach(k => { const [x, y] = k.split(',').map(Number), on = L.goal.has(k), p = cs * .1, X = x * cs + p, Y = y * cs + p, w = cs - p * 2; // 輪島塗的三層重箱：黑漆、朱紅邊、金色櫻花蒔繪
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(X + w / 2 + 2, Y + w + 1, w * .48, w * .1, 0, 0, 7); g.fill();
+    const bx = X + w * .04, bw = w * .92, by = Y + w * .1, bh = w * .88;
+    g.fillStyle = '#B8282E'; g.beginPath(); g.roundRect(bx, by, bw, bh, w * .08); g.fill();
+    [[.02, .3], [.36, .27], [.67, .3]].forEach(([t, h]) => { g.fillStyle = '#1A1214'; g.beginPath(); g.roundRect(bx + w * .03, by + bh * t + w * .02, bw - w * .06, bh * h - w * .02, w * .05); g.fill(); });
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx + w * .06, by + w * .05, bw - w * .12, w * .03);
+    g.fillStyle = '#1A1214'; g.beginPath(); g.roundRect(bx - w * .02, by - w * .07, bw + w * .04, w * .12, w * .05); g.fill(); g.fillStyle = '#C8303A'; g.fillRect(bx, by - w * .02, bw, w * .03);
+    g.strokeStyle = '#E2B84A'; g.lineWidth = Math.max(1, w * .035); g.beginPath(); g.moveTo(X + w / 2, by - w * .07); g.lineTo(X + w / 2, by + bh); g.stroke();
+    const fx = X + w * .7, fy = by + bh * .5, fr = w * .12; g.fillStyle = '#F2C84E'; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.ellipse(fx + Math.cos(a) * fr * .62, fy + Math.sin(a) * fr * .62, fr * .48, fr * .34, a, 0, 7); g.fill(); } g.fillStyle = '#B8282E'; g.beginPath(); g.arc(fx, fy, fr * .22, 0, 7); g.fill();
+    g.fillStyle = '#E2B84A'; [[.24, .2], [.3, .82], [.2, .56]].forEach(([u, v]) => { g.beginPath(); g.arc(X + w * u, by + bh * v, w * .03, 0, 7); g.fill(); });
+    if (on) { g.strokeStyle = 'rgba(255,226,120,.95)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(bx - 2, by - w * .09, bw + 4, bh + w * .11, w * .1); g.stroke(); } });
   const [px, py] = SK.pl; if (SK.dog && SK.dog.complete && SK.dog.width) { g.save(); g.translate(px * cs + cs / 2, py * cs + cs / 2); g.scale(SK.face, 1); g.drawImage(SK.dog, -cs * .48, -cs * .5, cs * .96, cs * .96); g.restore(); }
   else { g.fillStyle = '#2F4A7A'; g.beginPath(); g.arc(px * cs + cs / 2, py * cs + cs / 2, cs * .35, 0, 7); g.fill(); }
 }
@@ -7289,8 +7291,8 @@ function rvMine(f, ell, rnd, tree, txt) { const X = 178, base = 64;
   [[X - 4.6, apex + 2.6, 1], [X + 5.2, apex + 3.6, -1]].forEach(([bx, by, d]) => { ell(bx, by, 2, 1.5, '#F4F2EC'); ell(bx - d * .6, by - .5, 1.3, .8, '#8A6A48'); ell(bx + d * 1.6, by - 1.2, 1, .9, '#F4F2EC'); f(bx + d * 1.9 - .2, by - 1.6, .5, .4, '#E8402E'); f(bx + d * 1.6 - .2, by - 1.2, .4, .4, '#1E1A16'); f(bx + d * 2.6 - .2, by - 1, .5, .3, '#2A2420'); f(bx - .6, by + 1.4, .4, .6, '#F0A040'); f(bx + .4, by + 1.4, .4, .6, '#F0A040'); });
   // 屋簷下的招牌
   f(X - 9.6, wt + .2, 19.2, 4.2, '#2E1E12'); f(X - 9.2, wt + .6, 18.4, 3.4, '#E8D8B0'); if (txt) txt(X, wt + 2.4, '飛羽派遣行會', 2.4, '#3A2414');
-  // 石燈籠（左）、雪吊松（右）、求人告示板
-  { const lx = X - 23, ly = base + 2; f(lx - 1.2, ly - 1.2, 2.4, 1.2, '#8A867C'); f(lx - .5, ly - 5.4, 1, 4.2, '#9E9A8E'); f(lx - 1.6, ly - 8, 3.2, 2.6, '#A8A396'); f(lx - .8, ly - 7.4, 1.6, 1.4, '#3A3630'); for (let k = 0; k < 2; k += .5) f(lx - 2.8 + k * .8, ly - 8.5 - k, 5.6 - k * 1.6, .5, '#8A867C'); ell(lx, ly - 10.6, .6, .5, '#9E9A8E'); }
+  // 雪吊松（右）、求人告示板
+
   { const px = X + 23.5, py = base + 2.6; ell(px, py, 4, 1, 'rgba(30,50,20,.3)'); f(px - .4, py - 8, .9, 8, '#5A3A22'); [[0, -9, 5, 2.2], [-1, -6.4, 4.4, 1.8], [1, -11, 3.4, 1.6]].forEach(([dx, dy, rx, ry]) => { ell(px + dx, py + dy, rx, ry, '#2E5A34'); ell(px + dx - .6, py + dy - .5, rx * .6, ry * .5, '#4A7A44'); });
     f(px - .2, py - 17, .4, 6, '#C8A060'); for (let k = -4; k <= 4; k += 1.6) { for (let u = 0; u < 1; u += .1) f(px + k * u - .2, py - 17 + u * 7.4, .3, .3, '#D8C090'); } } // 雪吊：中間一根竹竿、繩子往外拉
   { const nx = X - 13.6, ny = base + 2.4; f(nx - 3.2, ny - 1, .6, 1, '#5A3A22'); f(nx + 2.6, ny - 1, .6, 1, '#5A3A22'); f(nx - 3.6, ny - 6.6, 7.2, 5.6, '#3A2414'); f(nx - 3.2, ny - 6.2, 6.4, 4.8, '#B47C48');
@@ -7339,9 +7341,9 @@ function gasshoShopSpr(kind, sc) { const { P, O, L, done } = stallKit(44, 48);
   if (kind === 'gem') { [[-7, '#E8B83A'], [-3.6, '#F4D06A'], [3, '#E8B83A'], [6.4, '#D8A02A']].forEach(([x, c]) => { P(x, -8.8, 2.4, 2.4, c); P(x, -8.8, 2.4, .5, '#FFF0A0'); P(x + 1.6, -8.8, .5, 2.4, cDk(c, .2)); }); O(0, -8, 1.4, 1, '#E8B83A', '#A8822E', '#FFF0A0'); }
   return done(sc); }
 // 合掌村小街的點綴：石疊路邊的石燈籠、左邊一叢竹林、大門旁的地藏、圍籬邊的紫陽花
-const RV_LANT = [[6, 106], [44, 104], [60, 244], [8, 284], [30, 202], [56, 280], [152, 188], [154, 232], [162, 124]];
+const RV_LANT = [[44, 104, 0], [152, 188, 1]]; // 石燈籠只留兩座：左邊矮的、右岸高的（第三個數字 1 是高的）
 function rvDeco(f, ell, rnd) {
-  RV_LANT.forEach(([x, y]) => { ell(x + .4, y + .6, 2.6, .8, 'rgba(30,50,20,.3)'); f(x - 1.6, y - 1.2, 3.2, 1.2, '#8A867C'); f(x - .6, y - 5.4, 1.2, 4.2, '#9E9A8E'); f(x - .6, y - 5.4, .4, 4.2, '#B8B4A8');
+  RV_LANT.forEach(([x, y0, t]) => { const T = t ? 6 : 0, y = y0 - T; ell(x + .4, y0 + .6, 2.6, .8, 'rgba(30,50,20,.3)'); f(x - 1.6, y0 - 1.2, 3.2, 1.2, '#8A867C'); f(x - .6, y - 5.4, 1.2, 4.2 + T, '#9E9A8E'); f(x - .6, y - 5.4, .4, 4.2 + T, '#B8B4A8');
     f(x - 1.8, y - 8.2, 3.6, 2.8, '#A8A396'); f(x - .9, y - 7.6, 1.8, 1.6, '#3A3630'); for (let k = 0; k < 2; k += .5) f(x - 3 + k * .8, y - 8.7 - k, 6 - k * 1.6, .5, k < .5 ? '#7E7A70' : '#8A867C'); ell(x, y - 10.8, .7, .6, '#9E9A8E'); });
   for (let i = 0; i < 9; i++) { const x = 4 + i * 1.6 + rnd() * .8, y0 = 186 + (i % 3) * 3, h = 30 + rnd() * 8; f(x, y0 + 40 - h, .9, h, i % 2 ? '#5E9A44' : '#4E8A3A'); f(x, y0 + 40 - h, .35, h, '#8AC060'); for (let y = y0 + 40 - h; y < y0 + 40; y += 4) f(x - .1, y, 1.1, .35, '#3E6A2E');
     for (let k = 0; k < 4; k++) { const ly = y0 + 40 - h + k * 6 + 2, s2 = k % 2 ? 1 : -1; f(x + (s2 > 0 ? .9 : -2.6), ly, 2.6, .6, '#6EAE4E'); f(x + (s2 > 0 ? 1.4 : -3), ly + .6, 2, .5, '#5A9A40'); } } // 竹林
@@ -7470,13 +7472,7 @@ function rvVillage(f, ell, rnd, txt) {
     [[cx - 17, cy - 3.4], [cx - 19, cy + 2], [cx + 18, cy + 3.2], [cx + 15.6, cy - 5.6], [cx + 4, cy + ry + 1.4], [cx - 6, cy + ry + 1]].forEach(([x, y]) => iris(x, y));
     { const x0 = cx - 18.6, x1 = cx - 6.4, y0 = cy + 4.6; for (let xx = x0; xx < x1; xx += .25) { const k = (xx - x0) / (x1 - x0), ay = y0 - Math.sin(k * Math.PI) * 1.1 - k * 1.2; f(xx, ay - 1.3, .25, 1.6, ((xx - x0) / 1.1 | 0) % 2 ? '#ABA79C' : '#B8B4A8'); f(xx, ay - 1.4, .25, .25, '#D2CEC2'); f(xx, ay + .3, .25, .5, '#6E6A62'); if (((xx - x0) * 4 | 0) % 9 === 0) f(xx, ay - 1.3, .25, 1.6, '#8A867C'); }
       { const k = .5; ell(x0 + (x1 - x0) * k, y0 + 1.6, (x1 - x0) * .45, .5, 'rgba(20,50,50,.3)'); } } // 虹橋
-    { const lx = cx - 13, ly = cy - 4.4, st = (x, y, w, h, c) => { f(x, y, w, h, c); f(x, y, w * .25, h, 'rgba(255,255,255,.18)'); f(x + w * .78, y, w * .22, h, 'rgba(0,0,0,.14)'); };
-      ell(lx - 2.8, ly + 1.4, 2.6, 1.2, '#6E6A62'); ell(lx - 2.9, ly + 1, 2.2, .9, '#9E9A8E'); ell(lx - 3.2, ly + .8, 1, .4, '#BEBAAE'); ell(lx - 2.4, ly + .7, 1.2, .3, '#5E8A44'); // 腳下的石頭
-      st(lx - 3.1, ly - 5.2, .8, 6, '#8E8A80'); st(lx + 2.2, ly - 5.2, .8, 8.6, '#8E8A80'); for (let k = 0; k < 3; k++) { ell(lx + 2.6, ly + 3.4, 1 + k * .7, .3 + k * .15, `rgba(230,248,246,${.6 - k * .17})`); } // 兩隻腳（一隻在水裡，有漣漪）
-      st(lx - 3.8, ly - 5.8, 7.6, .9, '#9E9A8E'); f(lx - 3.8, ly - 5.8, 7.6, .25, '#C2BEB2'); // 中台
-      st(lx - 1.9, ly - 8.8, 3.8, 3, '#A8A396'); f(lx - 1.1, ly - 8.3, 2.2, 1.9, '#2E2A26'); f(lx - .1, ly - 8.3, .2, 1.9, '#6E6A62'); f(lx - 1.1, ly - 8.3, 2.2, .3, '#1E1A18'); // 火袋
-      for (let k = 0; k < 2.6; k += .25) { const w = 11.4 - k * 2.9; f(lx - w / 2, ly - 9.2 - k, w, .25, k < .5 ? '#6E6A62' : k < 1.4 ? '#8A867C' : '#A09C90'); } f(lx - 5.9, ly - 9.7, .6, .5, '#6E6A62'); f(lx + 5.3, ly - 9.7, .6, .5, '#6E6A62'); for (let i = 0; i < 10; i++) f(lx - 4.6 + rnd() * 9, ly - 10 - rnd() * 1.6, .25, .25, rnd() < .5 ? '#5E8A44' : '#7AAA56'); // 笠和青苔
-      ell(lx, ly - 12.3, .9, .8, '#9E9A8E'); ell(lx - .25, ly - 12.5, .4, .35, '#C2BEB2'); f(lx - .2, ly - 13.4, .4, .5, '#8A867C'); } }
+    /* 徽軫燈籠拿掉了：這一區只留兩座石燈籠 */ }
   { const px = 82, py = 264; rvPine(f, ell, rnd, px, py, 1.15); const top = py - 27; f(px - .3, top, .6, py - 14 - top, '#C8A46A'); f(px - .3, top, .25, py - 14 - top, '#E8CC8A'); ell(px, top, .8, .7, '#E0C088'); ell(px, top - .2, .4, .3, '#FFF0C0'); // 唐崎松＋雪吊
     for (let i = 0; i <= 18; i++) { const ex = px - 11.6 + i * 1.29, ey = py - 7 - Math.abs(i - 9) * .45; rvLine(f, px, top + .4, ex, ey, i % 2 ? 'rgba(232,212,150,.9)' : 'rgba(210,186,120,.85)', .25); f(ex - .25, ey, .5, .5, '#C8A46A'); } }
   // 春天的杜鵑花叢：修剪成圓頂的つつじ（光從左上照下來），葉子一片片看得到，開滿五瓣的小花（桃紅、粉紅，還有一叢白杜鵑），底下青苔和庭石
@@ -7518,8 +7514,8 @@ function rvVillage(f, ell, rnd, txt) {
   // 小店前面的花盆、野花
   [[34, 108], [94, 176], [18, 196], [64, 250], [16, 28]].forEach(([x, y], i) => { ell(x, y, 3, 1.6, '#3E7A42'); for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 1.5 * Math.sqrt(k / 7); ell(x + Math.cos(a) * r * 1.4, y - .6 + Math.sin(a) * r, .8, .7, ['#8A9AE0', '#F2C040', '#F4A0B8'][i % 3]); } });
   rvChaya(f, ell, rnd, txt);
-  RV_LANT.forEach(([x, y]) => { ell(x + .5, y + .7, 3.2, 1, 'rgba(30,50,20,.32)'); f(x - 2, y - 1.4, 4, 1.4, '#7E7A70'); f(x - 2, y - 1.4, 4, .3, '#A8A396'); // 基礎
-    f(x - .7, y - 6.2, 1.4, 4.8, '#9E9A8E'); f(x - .7, y - 6.2, .4, 4.8, '#BAB6AA'); f(x + .45, y - 6.2, .25, 4.8, '#7E7A70'); f(x - .9, y - 4.2, 1.8, .3, '#8A867C'); // 竿
+  RV_LANT.forEach(([x, y0, t]) => { const T = t ? 6 : 0, y = y0 - T; if (t) { f(x - 2.8, y0 - 2, 5.6, 2, '#7E7A70'); f(x - 2.8, y0 - 2, 5.6, .3, '#A8A396'); } ell(x + .5, y0 + .7, 3.2, 1, 'rgba(30,50,20,.32)'); f(x - 2, y0 - 1.4 - (t ? 1.4 : 0), 4, 1.4, '#7E7A70'); f(x - 2, y0 - 1.4 - (t ? 1.4 : 0), 4, .3, '#A8A396'); // 基礎
+    f(x - .7, y - 6.2, 1.4, 4.8 + T, '#9E9A8E'); f(x - .7, y - 6.2, .4, 4.8 + T, '#BAB6AA'); f(x + .45, y - 6.2, .25, 4.8 + T, '#7E7A70'); f(x - .9, y - 4.2, 1.8, .3, '#8A867C'); // 竿
     f(x - 2, y - 7, 4, .9, '#8A867C'); f(x - 2, y - 7, 4, .3, '#B4B0A4'); // 中台
     f(x - 1.7, y - 9.8, 3.4, 2.8, '#A8A396'); f(x - 1.7, y - 9.8, .4, 2.8, '#C2BEB2'); f(x - .9, y - 9.4, 1.8, 2, '#3A3630'); f(x - .9, y - 9.4, 1.8, .3, '#2A2622'); f(x - .1, y - 9.4, .2, 2, '#6E6A62'); // 火袋和窗
     for (let k = 0; k < 2.2; k += .25) { const w = 7.6 - k * 2.6; f(x - w / 2, y - 10.2 - k, w, .25, k < .5 ? '#6E6A62' : k < 1.2 ? '#8A867C' : '#9E9A8E'); } f(x - 3.9, y - 10.6, .5, .5, '#6E6A62'); f(x + 3.4, y - 10.6, .5, .5, '#6E6A62'); // 笠（兩端微微翹起）
@@ -8481,7 +8477,7 @@ function farmLights(g, ts, ph) { if (ph === 'day' || ph === 'golden') return; co
   for (let x = 16, i = 0; x < 186; x += 5.5, i++) { const sag = Math.sin(((x - 12) % 24) / 24 * Math.PI) * 3, y = 67 + sag, tw = .55 + .45 * Math.sin(ts / 380 + i * 1.7); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(40,30,20,.6)'; g.fillRect(x * S, (y - .2) * S, 5.5 * S, .25 * S);
     g.globalCompositeOperation = 'lighter'; glow(x, y + 1, 3.2, .7 * on * tw, cols[i % 5]); g.fillStyle = `rgba(${cols[i % 5]},${.9 * tw})`; g.fillRect((x - .5) * S, (y + .5) * S, S, S); }
   // 飛羽派遣行會：紙門、門口亮燈，石燈籠也點起來
-  RV_LANT.forEach(([x, y], i) => glow(BIG_WX + x, y - 7, 4.2, .6 * on * (.85 + .15 * Math.sin(ts / 300 + i)), '255,205,120'));
+  RV_LANT.forEach(([x, y, t], i) => glow(BIG_WX + x, y - 7 - (t ? 6 : 0), 4.2, .6 * on * (.85 + .15 * Math.sin(ts / 300 + i)), '255,205,120'));
   RV_HOUSE.slice(0, 3).forEach(([x, b, w], i) => { const fl = .9 + .1 * Math.sin(ts / 420 + i * 2); glow(BIG_WX + x - w / 2 + 5, b - 3.5, 5.6, .85 * on * fl, '255,200,110'); glow(BIG_WX + x + w / 2 - 5, b - 3.5, 5.6, .85 * on * fl, '255,200,110'); glow(BIG_WX + x, b - 10 - w * .7, 3, .5 * on * fl, '255,190,100'); }); // 合掌村點燈
   glow(BIG_WX + 58, 48.6, 5.6, .8 * on * (.9 + .1 * Math.sin(ts / 260)), '255,205,130'); // 野點茶席的行燈
   { const fl = .9 + .1 * Math.sin(ts / 380); [[-7.4, 104.6], [7.4, 104.6], [-4, 95.6], [4.6, 95.6]].forEach(([dx, y]) => glow(BIG_WX + 181 + dx, y, 6, .7 * on * fl, '255,190,100')); [[-5.4, 100.6], [5.4, 100.6]].forEach(([dx, y]) => glow(BIG_WX + 181 + dx, y, 3.4, .9 * on * fl, '255,225,170')); } // 茶屋街的格子透出燈光、白提燈
