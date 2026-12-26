@@ -281,7 +281,7 @@ function syOpenReal(epReplay) { const st = TEAM.st; if (!st || !st.me || !st.inv
   const night = today ? syNight(V.d) : null, title = `${today ? `第 ${night} 夜　` : ''}「${SY_DISHES[dish].nm.replace(/（.*）/, '')}」`;
   o.innerHTML = `<div class="sybox"><div class="syhd"><span style="font-size:22px">🏮</span><b>深夜食堂</b><button class="syx" data-y="x">✕</button></div>
     <div class="sysc">${syRoom(dish)}<div class="syp m">${syFace('m', 200, { u: 'r' })}</div>${syCounter()}<div class="syp l">${syFace(main, 220, { u: 'r' })}</div><div class="syp r" style="display:none"></div></div>
-    <div class="sydl"><div class="syfc"></div><div class="sytx"><div class="nm"></div><div class="ln"></div></div><span class="go">點一下繼續 ▼</span></div><div class="sybar"><button data-y="skip">跳過故事</button><button data-y="book">📖 故事簿</button></div><div class="syend" style="display:none"></div></div>`;
+    <div class="sydl"><div class="syfc"></div><div class="sytx"><div class="nm"></div><div class="ln"></div></div><span class="go">點一下繼續 ▼</span></div><div class="sybar"><button data-y="skip">跳過故事</button><button data-y="book">📖 食堂回憶</button></div><div class="syend" style="display:none"></div></div>`;
   document.body.appendChild(o);
   const $o = q => o.querySelector(q), dl = $o('.sydl'), R = $o('.syp.r'), Lp = $o('.syp.l'), Mp = $o('.syp.m');
   const show = () => { const [sp, t] = L[i]; clearInterval(tm); if (sp && sp !== 'm' && sp !== main && sp !== other) { other = sp; R.innerHTML = syFace(sp, 220, { u: 'r' }); R.style.display = ''; }
@@ -302,7 +302,7 @@ function syEnd(o, dish, today) { const V = TEAM.st.inv.sy, D = SY_DISHES[V.dish]
   el.innerHTML = `<div class="sysec">🍶 今天的料理</div><div class="sycard">${syFood(V.dish, 400)}<div class="in"><h4>${D.nm}</h4><p>${D.d}</p><span class="syfx">${F[0]} 吃了以後 1 小時：在廣場${F[1]}</span>
     <div class="syrow">${!V.b ? `<span class="pr">🎁 ${syGift(V) ? `${syGift(V)}說：這份我請你吃！` : '老闆說：這份我請客。'}</span><button class="sybtn r" data-y="buy">謝謝！</button>` : V.b < (V.max || 3) ? `<span class="pr">🪙 ${V.price} 金幣打包一份<small style="color:#A8907A;font-weight:500">（還能打包 ${(V.max || 3) - V.b} 份・你有 ${me ? me.coins || 0 : 0}）</small></span><button class="sybtn r" data-y="buy">再打包一份</button>` : '<span class="pr" style="color:#A8907A">老闆說：今天的食材用完了。</span><button class="sybtn" disabled>明天請早</button>'}</div></div></div>
     ${bag ? `<div class="sysec">🥡 打包的料理（還沒吃）</div><div class="sybag">${bag}</div>` : ''}
-    <div class="syrow" style="margin-top:12px;justify-content:space-between"><button class="sybtn" data-y="again">${today ? '再聽一次' : '再看一次'}</button><button class="sybtn" data-y="book">📖 故事簿</button></div>
+    <div class="syrow" style="margin-top:12px;justify-content:space-between"><button class="sybtn" data-y="again">${today ? '再聽一次' : '再看一次'}</button><button class="sybtn" data-y="book">📖 食堂回憶</button></div>
     `;
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function syBuy(o) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'buy' }); sfx('coin'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有買成功，等一下再試'); } SY.busy = false;
@@ -314,5 +314,5 @@ async function syEat(i, o, p) { if (SY.busy) return; SY.busy = true; let r; try 
   if (p) p.remove(); const F = SY_FXI[r.fx]; tToast(`好好吃！${F[0]} 接下來 1 小時，狗狗在廣場${F[1]}`); if (o && o.isConnected) syEnd(o, r.k, true); if (!TEAM.fxOn) teamPaint(); }
 function syBook() { syCss(); const V = TEAM.st.inv.sy, o = document.createElement('div'); o.className = 'syov';
   const rows = SY_STORY.map((e, ep) => { const seen = V.seen.includes(ep) || ep === V.ep, k = syDish(ep), P = SY_PPL[e.c]; return `<button data-ep="${ep}" class="${seen ? '' : 'lk'}"${seen ? '' : ' disabled'}>${seen ? syFace(e.c, 40) : '<i class="sylk">🏮</i>'}<span>${seen ? `${P.nm}${e.ch > 1 ? '・後來' : ''}「${SY_DISHES[k].nm.replace(/（.*）/, '')}」` : '？？？'}<small>${seen ? P.role : e.ch > 1 ? '這位客人的後續故事' : '還沒來過的客人'}</small></span></button>`; }).join('');
-  o.innerHTML = `<div class="sybox"><div class="syhd"><span style="font-size:22px">📖</span><b>故事簿<small>看過的故事都會記在這裡，可以再看一次（已看 ${V.seen.length} / ${SY_STORY.length}）</small></b><button class="syx" data-y="x">✕</button></div><div class="sylist">${rows}</div></div>`;
+  o.innerHTML = `<div class="sybox"><div class="syhd"><span style="font-size:22px">📖</span><b>食堂回憶<small>看過的故事都會記在這裡，可以再看一次（已看 ${V.seen.length} / ${SY_STORY.length}）</small></b><button class="syx" data-y="x">✕</button></div><div class="sylist">${rows}</div></div>`;
   document.body.appendChild(o); o.addEventListener('click', ev => { const b = ev.target.closest('[data-ep]'); if (ev.target === o || ev.target.closest('[data-y="x"]')) return o.remove(); if (!b) return; o.remove(); const ep = +b.dataset.ep; syOpen(ep === V.ep ? undefined : ep); }); }
