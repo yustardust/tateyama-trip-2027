@@ -1013,7 +1013,7 @@ async function onRequest(ctx) {
       return bad('act'); }
     if (path === 'fp' && req.method === 'POST') { // 庭院擺設、和室：買、擺、搬、收、換牆和地板
       const inv = parseInv(u.inv), F = inv.fp = fpNorm(inv.fp), act = body.act, k = String(body.k || ''), z = body.z === 'room' ? 'room' : 'farm', L = F[z];
-      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 396 && y >= 16 && y <= 314 : x >= 2 && x <= 118 && y >= 2 && y <= 78;
+      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 596 && y >= 16 && y <= 314 : x >= 2 && x <= 118 && y >= 2 && y <= 78;
       const spare = k => FPC[k] === 0 ? 99 : (F.own[k] || 0) - F.farm.concat(F.room).filter(it => it[0] === k).length;
       if (act === 'buy') { if (!FPC[k]) return bad('item'); if ((F.own[k] || 0) >= 9) return bad('max', 409); if ((u.coins || 0) < FPC[k]) return bad('nocoin', 409); F.own[k] = (F.own[k] || 0) + 1;
         await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), FPC[k], u.slot).run(); return json({ ok: true, fp: F, coins: (u.coins || 0) - FPC[k] }); }
