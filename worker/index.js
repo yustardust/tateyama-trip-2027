@@ -663,6 +663,11 @@ async function onRequest(ctx) {
       const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('rate').first(); let c = null; try { c = r ? JSON.parse(r.v) : null; } catch (e) { }
       if (!c || !c.jpy || now - c.ts > 6 * 3600e3) { try { const x = await (await fetch('https://open.er-api.com/v6/latest/TWD')).json(); if (x && x.rates && x.rates.JPY && x.rates.USD) { c = { jpy: +(1 / x.rates.JPY).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3), ts: now, src: (x.time_last_update_unix || 0) * 1000 }; await db.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind('rate', JSON.stringify(c)).run(); } } catch (e) { } }
       if (!c) return json({ error: 'rate' }, 502); return json(c); }
+    if (path === 'cerr') { // 前端錯誤紀錄
+      const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('cerr').first(); let L = []; try { L = r ? JSON.parse(r.v) : []; } catch (e) { }
+      if (req.method === 'GET') return json({ errs: L });
+      const sl = String(req.headers.get('x-slot') || '').slice(0, 8); L.push({ t: now, sl, m: String(body.m || '').slice(0, 300), s: String(body.s || '').slice(0, 900), c: String(body.c || '').slice(0, 300), ua: String(req.headers.get('user-agent') || '').slice(0, 120) }); L = L.slice(-40);
+      await db.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('cerr', JSON.stringify(L)).run(); return json({ ok: true }); }
     if (path === 'notice') { // 旅途隨身的公告欄：誰都看得到；認領身分的家人可以發布、改、清掉（選填集合地點）
       if (req.method === 'GET') { const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('notice').first(); let n = null; try { n = r ? JSON.parse(r.v) : null; } catch (e) { } return json({ notice: n }); }
       const u = await me(db, req); if (!u) return bad('auth', 401);

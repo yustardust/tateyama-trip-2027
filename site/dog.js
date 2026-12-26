@@ -465,9 +465,13 @@ async function teamLoad() {
 function teamFrame(inner) {
   return `<div class="thead"><h2>狗狗團員基地</h2><div class="thsnd">${sndBtn('thsndb')}</div></div>${inner}`;
 }
-function teamPaint() {
+let CERR_N = 0; function cerr(e, c) { try { console.error(e); if (CERR_N++ > 6) return; fetch('/api/cerr', { method: 'POST', headers: { 'content-type': 'application/json', 'x-slot': (TEAM.id && TEAM.id.slot) || '' }, body: JSON.stringify({ m: String((e && e.message) || e), s: String((e && e.stack) || ''), c: (c || '') + ' v=' + (window.APP_V || '') + ' hash=' + location.hash }) }).catch(() => { }); } catch (er) { } }
+window.addEventListener('error', e => cerr(e.error || e.message, 'onerror')); window.addEventListener('unhandledrejection', e => cerr(e.reason, 'promise'));
+function teamPaint() { try { return teamPaint0(); } catch (e) { const st = ['picking', TEAM.picking, 'plotPop', TEAM.plotPop, 'fertIdx', TEAM.fertIdx, 'decoCat', TEAM.decoCat, 'wildPop', TEAM.wildPop, 'fp', TEAM.fpOpen, 'deco', TEAM.decoOpen].join(','); cerr(e, 'teamPaint ' + st);
+    if (TEAM._tpRetry) return; TEAM._tpRetry = 1; TEAM.picking = null; TEAM.plotPop = null; TEAM.fertIdx = null; TEAM.decoCat = null; TEAM.wildPop = null; TEAM.plantAsk = null; try { teamPaint0(); } catch (e2) { cerr(e2, 'teamPaint retry'); } TEAM._tpRetry = 0; try { tToast('畫面出了點問題，已經記下來了'); } catch (e3) { } } }
+function teamPaint0() {
   const box = $('#team'); if (!box) return;
-  if (TEAM.fxOn && document.querySelector('#team .fxp')) { TEAM.fxWant = 1; return; }
+  if (TEAM.fxOn && document.querySelector('#team .fxp')) { const fx = document.querySelector('#team .fxp'); if (Date.now() - (fx._t || (fx._t = Date.now())) < 8000) { TEAM.fxWant = 1; return; } document.querySelectorAll('#team .fxp').forEach(x => x.remove()); TEAM.fxOn = 0; TEAM.fxWant = 0; } /* 動畫卡住超過 8 秒：收掉，不要讓畫面停住 */
   if (TEAM.err === 'nodb') { box.innerHTML = teamFrame(`<div class="tbox center">${DOG('husky', 64)}<h3>資料庫還沒接上</h3><p>請在 Cloudflare 的 india-trip-2027 → Settings → Bindings，加一個 D1 資料庫，名稱填 DB。</p></div>`); return; }
   if (TEAM.err === 'net' && !TEAM.st) { box.innerHTML = teamFrame(`<div class="tbox center">${DOG('dachs', 64)}<h3>連不上網路</h3><p>有網路時再打開就可以了。</p><button class="tbtn" data-t="retry">再試一次</button></div>`); return; }
   const popEl = document.querySelector('#tbody .tpopc'), popY = popEl ? popEl.scrollTop : 0, popWas = TEAM.popLast; // 視窗（例如選種子）重畫時記住捲到哪裡
@@ -3769,7 +3773,7 @@ function fxPotty(tile, kind) {
     const fx = document.createElement('div'); fx.className = 'fxp ' + kind;
     const bare = tile.classList.contains('tplothost'), LW = bare ? 40 : 54, LH = Math.max(34, Math.round(LW * tile.clientHeight / Math.max(1, tile.clientWidth)));
     fx.innerHTML = `<canvas width="${LW}" height="${LH}"></canvas><span class="fxtag">${pee ? '尿尿施肥 +8%' : '大便施肥 +15%'}</span>`;
-    tile.appendChild(fx); TEAM.fxOn = (TEAM.fxOn || 0) + 1;
+    tile.appendChild(fx); fx._t = Date.now(); TEAM.fxOn = (TEAM.fxOn || 0) + 1;
     const g = fx.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false;
     const spr = p => dogSprite(dog, p), gy = LH - 4, cx = Math.round(LW / 2);
     const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
