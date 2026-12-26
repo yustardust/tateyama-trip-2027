@@ -632,7 +632,6 @@ const DECO_UI = { fbg: { t: '農場風景（田地和牧場一起換）', v: 'al
   rfence: { t: '圍籬', v: 'ranch', o: { wood: '原木', white: '白色木欄', bamboo: '竹籬', pink: '粉彩木欄', stone: '石牆', picket: '奶油色尖木欄', kenninji: '建仁寺垣' } },
   rlay: { t: '牧場排版', v: 'ranch', o: { classic: '經典牧場', grid: '田字四宮格', meadow: '大草原', isle: '湖心小島', shade: '遮陽棚牧場', lake: '大湖畔', lotus: '睡蓮大湖', band: '湖畔木棧道', path: '中央小徑', orchard: '果園角落', open: '自由放牧', creek: '小溪放牧', oasis: '庭園池畔', grove: '林間空地', windy: '風車花田' } },
   rpath: { t: '中間的小路', v: 'all', o: { stone: '石板路', dirt: '泥土小路' } },
-  rstone: { t: '河邊市集的石子路顏色', v: 'all', o: { gray: '暗灰', cream: '米白', sand: '沙黃', slate: '藍灰', moss: '青苔綠', brick: '磚紅', blush: '粉彩', snow: '雪白' } },
   rhouse: { t: '屋舍', v: 'ranch', o: { red: '紅色穀倉', blue: '藍色穀倉', mint: '薄荷粉紅', choco: '巧克力小屋', palace: '茅草民家', machiya: '紅殼町家', kura: '海鼠壁土藏', nagaya: '白壁長屋門', minka: '焦茶古民家', gassho: '合掌造' } },
   fdog: { t: '幫你顧田地和牧場，偷東西的時候被牠看到會留下名字', v: 'dog', o: { black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } },
   fdog2: { t: '第二隻看家犬：跟第一隻輪流顧田地和牧場，兩邊都有狗狗顧', v: 'dog', o: { none: '不要', black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } } };
@@ -704,14 +703,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>/* 農場改造面板（�
 .dcbar.idle small { font-size: calc(11px * var(--fs, 1)); color: #9A7A5A; font-weight: 700; line-height: 1.4; }
 </style>`);
 /* ---- 農場改造面板：上面看農場，下面一次一個分類，選項都有縮圖（從真的農場畫面裁下來），試看的東西集中在最下面一條 ---- */
-const DECO_TAB = { fbg: ['🏞', '風景'], fobj: ['🌾', '田地'], rtree: ['🌲', '樹林'], rfence: ['🎋', '圍籬'], rlay: ['🗺', '排版'], rpath: ['🛤', '小路'], rstone: ['🪨', '石子路'], rhouse: ['🏯', '屋舍'] };
-const DECO_HINT = { fbg: '田地、牧場、河邊的季節和地面一起換', fobj: '田地上方的小屋和擺設', rtree: '整個農場最外圈的樹', rfence: '牧場圍籬的樣子', rlay: '牧場裡圍籬和水池怎麼排', rpath: '田地和牧場中間那條路', rstone: '河邊老街地上的石子顏色', rhouse: '牧場的屋子和雞舍' };
-const DECO_THEME = [['haru', '🌸 櫻花春日', { fbg: 'sakura', rtree: 'sakura', rfence: 'bamboo', rstone: 'blush', rhouse: 'mint' }],
-  ['natsu', '🏖 夏日海邊', { fbg: 'beach', fobj: 'windmill', rtree: 'cypress', rfence: 'picket', rstone: 'moss', rhouse: 'choco' }],
-  ['aki', '🍁 紅葉秋日', { fbg: 'dusk', rtree: 'maple', rfence: 'wood', rstone: 'brick', rhouse: 'red' }],
-  ['fuyu', '❄️ 雪國冬日', { fbg: 'night', rtree: 'pine', rfence: 'kenninji', rstone: 'snow', rhouse: 'gassho' }],
-  ['niwa', '🌲 松林庭園', { fbg: 'day', fobj: 'india', rtree: 'pine', rfence: 'stone', rstone: 'cream', rhouse: 'blue' }],
-  ['cha', '🍄 繽紛花園', { fbg: 'meadow', fobj: 'mushroom', rtree: 'rose', rfence: 'pink', rstone: 'slate', rhouse: 'choco' }]];
+const DECO_TAB = { fbg: ['🏞', '風景'], fobj: ['🌾', '田地'], rtree: ['🌲', '樹林'], rfence: ['🎋', '圍籬'], rlay: ['🗺', '排版'], rpath: ['🛤', '小路'], rhouse: ['🏯', '屋舍'] };
+const DECO_HINT = { fbg: '田地、牧場、河邊的季節和地面一起換', fobj: '田地上方的小屋和擺設', rtree: '整個農場最外圈的樹', rfence: '牧場圍籬的樣子', rlay: '牧場裡圍籬和水池怎麼排', rpath: '田地和牧場中間那條路', rhouse: '牧場的屋子和雞舍' };
+const DECO_THEME = [['haru', '🌸 櫻花春日', { fbg: 'sakura', rtree: 'sakura', rfence: 'bamboo', rhouse: 'mint' }],
+  ['natsu', '🏖 夏日海邊', { fbg: 'beach', fobj: 'windmill', rtree: 'cypress', rfence: 'picket', rhouse: 'choco' }],
+  ['aki', '🍁 紅葉秋日', { fbg: 'dusk', rtree: 'maple', rfence: 'wood', rhouse: 'red' }],
+  ['fuyu', '❄️ 雪國冬日', { fbg: 'night', rtree: 'pine', rfence: 'kenninji', rhouse: 'gassho' }],
+  ['niwa', '🌲 松林庭園', { fbg: 'day', fobj: 'india', rtree: 'pine', rfence: 'stone', rhouse: 'blue' }],
+  ['cha', '🍄 繽紛花園', { fbg: 'meadow', fobj: 'mushroom', rtree: 'rose', rfence: 'pink', rhouse: 'choco' }]];
 function decoBase(who) { const o = {}; Object.entries(DECO_UI).forEach(([c, d]) => { o[c] = Object.keys(d.o)[0]; }); return Object.assign(o, (who && who.deco) || {}); } // 已經換上的（不含試看）
 const decoCost = (c, k) => decoOwned(c, k) ? 0 : (((TEAM.st.shop || {})['d_' + c + '_' + k] || {}).cost || 0);
 const decoTabName = t => t === 'dog' ? '看家犬' : t === 'theme' ? '主題' : (DECO_TAB[t] || [, ''])[1];
@@ -10190,13 +10189,13 @@ function decoHit(x, y) { const H = FMS.H, hitM = (cat, rr = 2) => { const m = de
   const D = FMS.fdogAt; if (D && Math.abs(x - D[0]) < 10 && y > D[1] - 18 && y < D[1] + 3) return 'fdog';
   const D2 = FMS.fdog2At; if (D2 && Math.abs(x - D2[0]) < 10 && y > D2[1] - 18 && y < D2[1] + 3) return 'fdog2';
   if (hitM('rhouse', 5)) return 'rhouse'; if (x < BIG_RX && hitM('fobj', 4)) return 'fobj'; if (hitM('rfence')) return 'rfence';
-  if (x >= BIG_WX && mkPave(x - BIG_WX, y) > .15) return 'rstone'; // 點河邊的石子路：換石頭顏色
-  if (x >= BIG_WX && x < BIG_WX + 112 && mkPave(x - BIG_WX, y) > .15) return 'rstone';
+  if (x >= BIG_WX && mkPave(x - BIG_WX, y) > .15) return null; // （石子路的選項已經拿掉）
+  
   if (y < 15 || y > H - 15 || (x < BIG_RX && x < 12) || (x > 388 && x < BIG_WX)) return 'rtree';
   if (x >= BIG_RX) { const lx = x - BIG_RX, P = rlayOf().pens || {}; if (Object.values(P).some(p => lx > p.x0 && lx < p.x1 && y > p.y0 && y < p.y1)) return 'rlay'; }
   return 'fbg'; }
 function decoCatHTML(who, c) { const d = DECO_UI[c]; if (!d) return ''; const SH = TEAM.st.shop || {}, me = mine() || {}, cur = ((who && who.deco) || {})[c] || Object.keys(d.o)[0], pick = (TEAM.decoPrev || {})[c] || cur, has = decoOwned(c, pick), it = SH['d_' + c + '_' + pick];
-  const name = { fbg: '農場風景', fobj: '田地擺設', rtree: '外圍樹林', rfence: '圍籬', rlay: '牧場排版', rhouse: '屋舍', rstone: '河邊石子路顏色', fdog: '看家犬', fdog2: '第二隻看家犬' }[c] || d.t;
+  const name = { fbg: '農場風景', fobj: '田地擺設', rtree: '外圍樹林', rfence: '圍籬', rlay: '牧場排版', rhouse: '屋舍', fdog: '看家犬', fdog2: '第二隻看家犬' }[c] || d.t;
   const ok = pick === cur ? `<button class="dcok" data-t="dccancel">好</button>` : has ? `<button class="dcok" data-t="dcok" data-c="${c}" data-k="${pick}">確認換上</button>` : `<button class="dcok" data-t="buy" data-k="d_${c}_${pick}" ${(me.coins || 0) < ((it || {}).cost || 0) ? 'disabled' : ''}>🪙 ${(it || {}).cost} 確認買下</button>`;
   return `<div class="dcpop"><b class="dcpt">${name}</b><p class="dcps">點一下先看看，喜歡再確認</p><div class="dcopts">${Object.entries(d.o).filter(([k]) => k !== 'none').map(([k, n]) => { const own2 = decoOwned(c, k), it2 = SH['d_' + c + '_' + k]; return `<button class="dco${k === pick ? ' on' : ''}${own2 ? '' : ' lock'}" data-t="dcpick" data-c="${c}" data-k="${k}"><span>${c === 'rstone' ? `<i class="stsw" style="background:${STONE_PAL[k].c[0]};border-color:${STONE_PAL[k].l}"></i>` : ''}${n}</span><small>${k === cur ? '使用中' : own2 ? (it2 ? '已擁有' : '免費') : `🪙 ${it2 ? it2.cost : '?'}`}</small></button>`; }).join('')}</div>
     <div class="dcfoot"><button class="dcno" data-t="dccancel">取消</button>${ok}</div></div>`; }
