@@ -812,7 +812,7 @@ function fpMount() { const cv = FMS.cv; if (!cv || cv._fp) return; cv._fp = 1;
     if (!FP_D || e.pointerId !== FP_D.id) return; e.preventDefault(); e.stopPropagation(); FP_D.cx = e.clientX; FP_D.cy = e.clientY; const [x, y] = fpCvXY(e), it = fpOf(FMS.who).farm[FP_D.i]; if (!it) return; it[1] = Math.max(4, Math.min(596, x + FP_D.dx)); it[2] = Math.max(16, Math.min(314, y + FP_D.dy)); FP_D.mv = Math.max(FP_D.mv, Math.hypot(it[1] - FP_D.x0, it[2] - FP_D.y0)); }, true);
   const up = async e => { if (FP_PAN && e && e.pointerId === FP_PAN.id) { if (FP_PAN.mv > 6) FP_SW = Date.now(); FP_PAN = null; return; }
     if (!FP_D || (e && e.pointerId !== FP_D.id)) return; const D = FP_D; FP_D = null; FP_SW = Date.now(); const it = fpOf(FMS.who).farm[D.i]; if (!it) return;
-    if (D.mv < 1.2) { it[1] = D.x0; it[2] = D.y0; TEAM.fpSel = TEAM.fpSel === D.i ? null : D.i; sfx('tap'); teamPaint(); return; }
+    if (D.mv < 1.2) { it[1] = D.x0; it[2] = D.y0; TEAM.fpSel = D.i; sfx('tap'); teamPaint(); return; } // 點一下已經擺好的：選起來，下面出現移動工具
     if (fpBad(it[1], it[2])) { it[1] = D.x0; it[2] = D.y0; return tToast('田裡和邊邊不能放，放回原本的地方'); }
     const r = await fpApi({ act: 'move', z: 'farm', i: D.i, x: it[1], y: it[2] }); if (!r) { it[1] = D.x0; it[2] = D.y0; } else { sfx('tap'); TEAM.fpSel = D.i; teamPaint(); } };
   cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
