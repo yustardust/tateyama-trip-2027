@@ -6569,7 +6569,7 @@ const ELE = { seatDy: -35.5, seatDx: -2 };
 const eleRider = () => Object.values(SC.dogs).find(d => !d.npc && d.ride === 1) || null;
 const eleHit = (wx, wy) => { const L = ELEM.dir < 0 ? ELEM.x - 39 : ELEM.x - 26, R = ELEM.dir < 0 ? ELEM.x + 26 : ELEM.x + 39; return wx >= L + 2 && wx <= R - 2 && wy >= ELEM.y - 68 && wy <= ELEM.y + 1; };
 const eleClamp = (x, y) => [Math.max(30, Math.min(170, x)), Math.max(128, Math.min(SC.YMAX, y))];
-const eleGround = () => [Math.max(8, Math.min(192, ELEM.x + (ELEM.dir < 0 ? -1 : 1) * 18)), Math.min(SC.YMAX, ELEM.y + 6)];
+const eleGround = () => [Math.max(8, Math.min(192, ELEM.x + (ELEM.dir < 0 ? -1 : 1) * 18)), Math.min(SC.YMAX, ELEM.y + 11)];
 function eleTick(dt) { const d = eleRider(); ELEM.moving = false;
   if (d && !d.hop) { const mv = Math.hypot(d.x - ELEM.x, d.y - ELEM.y) > .05; ELEM.moving = mv || d.moving; if (Math.abs(d.x - ELEM.x) > .05) ELEM.dir = d.x > ELEM.x ? 1 : -1; ELEM.x = d.x; ELEM.y = d.y; }
   else if (!d) { const dx = ELEM.hx - ELEM.x, dy = ELEM.hy - ELEM.y, dist = Math.hypot(dx, dy); if (dist > .4) { SC.noEle = 1; const [nx, ny] = ftnStep(ELEM.x, ELEM.y, ELEM.hx, ELEM.hy, Math.min(dist, 12 * dt), 1.7, ELEM); SC.noEle = 0; if (Math.abs(nx - ELEM.x) > .02) ELEM.dir = nx > ELEM.x ? 1 : -1; ELEM.x = nx; ELEM.y = ny; ELEM.moving = true; } else ELEM.dir = 1; }
