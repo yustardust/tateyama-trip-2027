@@ -178,7 +178,9 @@ const SY_DISH = ['tako', 'tamago', 'tonjiru', 'chazuke', 'jaga', 'karaage', 'nap
 const SY_FX = { tako: 'note', tamago: 'mini', tonjiru: 'fly', chazuke: 'petal', jaga: 'chick', karaage: 'giant', napo: 'heart', nikujaga: 'heart', oden: 'lant', ramen: 'lant', hotaru: 'fly', masu: 'petal', omu: 'heart', curry: 'giant', shoga: 'giant', yaki: 'mini', yakisoba: 'note', korokke: 'note', cabbage: 'petal', tkg: 'chick', buri: 'spark', udon: 'fly', saba: 'lant', pudding: 'mini', ebi: 'spark' };
 const syEp = d => { const n = Math.round((Date.parse(d) - Date.parse(SY_BASE)) / 864e5); return ((n % SY_EPS) + SY_EPS) % SY_EPS; };
 const syNorm = o => { o = o && typeof o === 'object' ? o : {}; return { d: o.d || '', b: o.b || 0, bag: Array.isArray(o.bag) ? o.bag.filter(k => SY_FX[k]).slice(0, 30) : [], seen: Array.isArray(o.seen) ? o.seen.filter(x => x >= 0 && x < SY_EPS) : [] }; };
-const syView = (inv, now) => { const S = syNorm(inv.sy), d = twDay(now), ep = syEp(d); return { d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
+// 營業時間：晚上 10 點開門、早上 6 點打烊（台灣時間）；過了半夜還算同一晚
+const syNight = now => twDay(now - 6 * 3600e3), syIsOpen = now => { const h = new Date(now + 8 * 3600e3).getUTCHours(); return h >= 22 || h < 6; };
+const syView = (inv, now) => { const S = syNorm(inv.sy), d = syNight(now), ep = syEp(d); return { open: syIsOpen(now), d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
 
 // 庭院擺設＋和室：f_ 是農場上的擺設、r_ 是和室的家具、w_ 是和室的牆、m_ 是和室的地板；0 是免費（基本款），其他要用金幣買
 const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200,
@@ -1001,7 +1003,7 @@ async function onRequest(ctx) {
       if (act === 'ack') { H.news = []; await saveInv(inv); return json({ ok: true }); }
       return bad('act'); }
     if (path === 'sy' && req.method === 'POST') { // 深夜食堂：看故事、買今天的料理、吃掉
-      const inv = parseInv(u.inv), S = inv.sy = syNorm(inv.sy), d = twDay(now), ep = syEp(d), act = body.act;
+      const inv = parseInv(u.inv), S = inv.sy = syNorm(inv.sy), d = syNight(now), ep = syEp(d), act = body.act; if ((act === 'buy' || act === 'seen') && !syIsOpen(now)) return bad('closed', 409); // 打烊了
       if (S.d !== d) { S.d = d; S.b = 0; }
       if (act === 'seen') { if (!S.seen.includes(ep)) S.seen.push(ep); await saveInv(inv); return json({ ok: true, seen: S.seen }); }
       if (act === 'buy') { const n = S.b || 0; if (n >= SY_MAX) return bad('soldout', 409); const cost = n ? SY_PRICE : 0; if ((u.coins || 0) < cost) return bad('nocoin', 409); const k = SY_DISH[ep % 25]; S.b = n + 1; S.bag.push(k); if (!S.seen.includes(ep)) S.seen.push(ep); // 每天第一份免費，之後可以用金幣再打包兩份
