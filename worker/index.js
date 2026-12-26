@@ -191,7 +191,7 @@ const fpSc = v => Math.round(Math.max(.5, Math.min(2.5, +v || 1)) * 10) / 10, fp
 const fpZone = k => k.startsWith('f_') ? 'farm' : k.startsWith('r_') ? 'room' : '';
 const fpNorm = o => { o = o && typeof o === 'object' ? o : {}; const own = {}; Object.entries(o.own || {}).forEach(([k, n]) => { if (FPC[k]) own[k] = Math.max(0, Math.min(9, n | 0)); });
   const L = (a, z) => (Array.isArray(a) ? a : []).filter(it => Array.isArray(it) && FPC[it[0]] !== undefined && fpZone(it[0]) === z).slice(0, FP_MAX[z]).map(([k, x, y, fl, sc, lz]) => [k, Math.round(+x * 10) / 10 || 0, Math.round(+y * 10) / 10 || 0, fl ? 1 : 0, fpSc(sc), fpLz(lz)]);
-  return { own, farm: L(o.farm, 'farm'), room: L(o.room, 'room'), wall: FPC[o.wall] !== undefined && o.wall.startsWith('w_') ? o.wall : 'w_shoji', floor: FPC[o.floor] !== undefined && o.floor.startsWith('m_') ? o.floor : 'm_tatami' }; };
+  return { own, farm: L(o.farm, 'farm'), room: L(o.room, 'room').map(it => (it[1] = Math.min(176, it[1]), it[2] = Math.min(132, it[2]), it)), /* 和室改成 180 寬：超出去的家具移回房間裡 */ wall: FPC[o.wall] !== undefined && o.wall.startsWith('w_') ? o.wall : 'w_shoji', floor: FPC[o.floor] !== undefined && o.floor.startsWith('m_') ? o.floor : 'm_tatami' }; };
 const fpPub = s => { try { const F = fpNorm((JSON.parse(s || '{}') || {}).fp); return { farm: F.farm, room: F.room, wall: F.wall, floor: F.floor }; } catch (e) { return { farm: [], room: [], wall: 'w_shoji', floor: 'm_tatami' }; } };
 
 /* ================= 礦坑恐龍工坊：挖化石、雇恐龍（照勞基法、最低工資法） ================= */
@@ -1014,7 +1014,7 @@ async function onRequest(ctx) {
       return bad('act'); }
     if (path === 'fp' && req.method === 'POST') { // 庭院擺設、和室：買、擺、搬、收、換牆和地板
       const inv = parseInv(u.inv), F = inv.fp = fpNorm(inv.fp), act = body.act, k = String(body.k || ''), z = body.z === 'room' ? 'room' : 'farm', L = F[z];
-      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 596 && y >= 16 && y <= 314 : x >= 2 && x <= 238 && y >= 2 && y <= 118;
+      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 596 && y >= 16 && y <= 314 : x >= 2 && x <= 178 && y >= 2 && y <= 133;
       const spare = k => FPC[k] === 0 ? 99 : (F.own[k] || 0) - F.farm.concat(F.room).filter(it => it[0] === k).length;
       if (act === 'buy') { if (!FPC[k]) return bad('item'); if ((F.own[k] || 0) >= 9) return bad('max', 409); if ((u.coins || 0) < FPC[k]) return bad('nocoin', 409); F.own[k] = (F.own[k] || 0) + 1;
         await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), FPC[k], u.slot).run(); return json({ ok: true, fp: F, coins: (u.coins || 0) - FPC[k] }); }

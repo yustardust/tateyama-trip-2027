@@ -916,7 +916,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   if (t === 'fpdesel') { TEAM.fpSel = null; sfx('tap'); return teamPaint(); }
   if (t === 'fpflip' || t === 'fptake') { const i = TEAM.fpSel, it = fpOf(mine()).farm[i]; if (!it) return; const r = t === 'fptake' ? await fpApi({ act: 'take', z: 'farm', i }, `${FP_META[it[0]].nm}收起來了`) : await fpApi({ act: 'move', z: 'farm', i, x: it[1], y: it[2], fl: it[3] ? 0 : 1 }); if (r) { sfx(t === 'fptake' ? 'pop' : 'tap'); if (t === 'fptake') TEAM.fpSel = null; teamPaint(); } } });
 // ===== 和室：點屋子進去，自己換牆、換地板、擺家具（像動物森友會的房間）；別人也可以進來參觀 =====
-const RM_W = 240, RM_H = 120, RM_FLOOR = 38, /* 和室放大一倍：寬 240、深 120（原本 120×80），畫面可以左右滑 */ RM_K = 1.4; // RM_K：家具在和室裡放大一點 // 和室畫布大小（跟農場同一種單位）、牆和地板的分界
+const RM_W = 180, RM_H = 135, RM_FLOOR = 38, /* 和室放大：寬 180、深 135（原本 120×80），整間一次看完，不用左右滑 */ RM_K = 1.4; // RM_K：家具在和室裡放大一點 // 和室畫布大小（跟農場同一種單位）、牆和地板的分界
 const RM = { who: null, cv: null, hold: null, sel: null, tab: 'r', D: null, raf: 0, prevW: null, prevM: null };
 function rmBG(wall, floor) { const S = SC.S, c = document.createElement('canvas'); c.width = RM_W * S; c.height = RM_H * S; const g = c.getContext('2d');
   const F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2, Math.max(1, Math.round(w * 2)) * S / 2, Math.max(1, Math.round(h * 2)) * S / 2); };
@@ -946,7 +946,7 @@ function rmBG(wall, floor) { const S = SC.S, c = document.createElement('canvas'
   return c; }
 function rmOpen(who) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dog = null; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
   o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p><div class="rmpan" hidden></div>' : '<p class="rmtip">這是家人的和室，可以參觀但不能動喔</p>'}</div>`;
-  document.body.appendChild(o); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_H * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-x'; sfx('tap');
+  document.body.appendChild(o); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_H * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } rmClick(e); });
   if (own) rmInput(cv); cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
@@ -954,6 +954,7 @@ let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
   if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0);
+  st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dg = !RM.edit && rmDogTick(ts);
   const order = st.L.map((it, i) => [it, i]); if (dg) order.push([['dog', dg.x, dg.y], -1]); order.sort((a, b) => zk(a[0]) - zk(b[0]));
   order.forEach(([[k, x, y, fl, sc], i]) => { if (k === 'dog') return rmDogPaint(g, ts, dg); sc = sc || 1; const a = fpArt(k), W = a.width / S, H = a.height / S, K = RM_K * sc; g.save(); g.translate(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2); g.scale(fl ? -K : K, K); g.drawImage(a, -W / 2 * S, -(H - 3) * S); g.restore();
@@ -979,13 +980,13 @@ function rmPanel() { const p = document.querySelector('.rmov .rmpan'); if (!p) r
     : `<div class="dcopts2">${ks.map(k => card(k, (tab === 'w' ? F.wall : F.floor) === k)).join('')}</div>`;
   const bar = sel ? `<div class="fpszr" style="padding:0 4px"><span>大小 <b>${Math.round((sel[4] || 1) * 100)}%</b></span><button data-r="size" data-d="-" aria-label="縮小">－</button><button data-r="size" data-d="+" aria-label="放大">＋</button><span>前後 <b>${(sel[5] || 0) > 0 ? '+' : ''}${sel[5] || 0}</b></span><button data-r="layer" data-d="+">⬆ 上層</button><button data-r="layer" data-d="-">⬇ 下層</button></div><div class="dcbar"><div class="t">選了：${FP_META[sel[0]].nm}<small>按住可以拖到別的地方</small></div><button class="kbtn ghost" data-r="flip">↔ 翻面</button><button class="kbtn ghost" data-r="take">收起來</button><button class="kbtn" data-r="desel">好了</button></div>`
     : RM.hold ? `<div class="dcbar"><div class="t">拿著：${FP_META[RM.hold].nm}<small>點房間裡想放的地方（掛軸、圓窗會掛在牆上）</small></div><button class="kbtn ghost" data-r="drop">先不放</button></div>`
-      : `<div class="dcbar idle"><small>點家具再點房間放下去，按住可以拖；牆和地板點一下就換。擺了 ${L.length}/48・房間可以左右滑</small></div>`;
+      : `<div class="dcbar idle"><small>點家具再點房間放下去，按住可以拖；牆和地板點一下就換。擺了 ${L.length}/48</small></div>`;
   p.innerHTML = `<div class="dchd"><b>佈置和室</b><span>🪙 ${me.coins || 0}</span></div><div class="dctabs">${[['r', '🪑', '家具'], ['w', '🖼', '牆壁'], ['m', '🟫', '地板']].map(([t, i, n]) => `<button class="dctab${tab === t ? ' on' : ''}" data-r="tab" data-v="${t}"><i>${i}</i>${n}</button>`).join('')}</div>${rows}${bar}`; }
 const RM_TH = {}; function rmThumb(k) { if (RM_TH[k]) return RM_TH[k]; const F = fpMine(), c = k.startsWith('w_') ? rmBG(k, F.floor || 'm_tatami') : rmBG(F.wall || 'w_shoji', k), o = document.createElement('canvas'); o.width = 144; o.height = 90; const g = o.getContext('2d'), S = SC.S;
   if (k.startsWith('w_')) g.drawImage(c, 0, 0, 60 * S, RM_FLOOR * S, 0, 0, 144, 90); else g.drawImage(c, 0, RM_FLOOR * S, 60 * S, 42 * S, 0, 0, 144, 90); return RM_TH[k] = o.toDataURL(); }
 async function rmClick(e) { const b = e.target.closest('[data-r]'); if (!b) return; const t = b.dataset.r, F = fpMine(); sfx('tap');
   if (t === 'tab') { RM.tab = b.dataset.v; RM.hold = null; return rmPanel(); }
-  if (t === 'edit') { RM.edit = !RM.edit; RM.hold = null; RM.sel = null; RM.D = null; const o = b.closest('.rmov'), p = o.querySelector('.rmpan'); b.classList.toggle('on', RM.edit); b.textContent = RM.edit ? '✓ 設計完成' : '🛠 設計'; p.hidden = !RM.edit; const tip = o.querySelector('.rmview'); if (tip) tip.hidden = RM.edit; RM.cv.style.touchAction = RM.edit ? 'none' : 'pan-x'; if (RM.edit) { rmPanel(); tToast('點家具再點房間放下去，按住可以拖'); } else tToast('佈置好了！狗狗回到房間裡囉'); return; }
+  if (t === 'edit') { RM.edit = !RM.edit; RM.hold = null; RM.sel = null; RM.D = null; const o = b.closest('.rmov'), p = o.querySelector('.rmpan'); b.classList.toggle('on', RM.edit); b.textContent = RM.edit ? '✓ 設計完成' : '🛠 設計'; p.hidden = !RM.edit; const tip = o.querySelector('.rmview'); if (tip) tip.hidden = RM.edit; RM.cv.style.touchAction = RM.edit ? 'none' : 'pan-y'; if (RM.edit) { rmPanel(); tToast('點家具再點房間放下去，按住可以拖'); } else tToast('佈置好了！狗狗回到房間裡囉'); return; }
   if (t === 'size' || t === 'layer') { const it = F.room[RM.sel]; if (!it) return; const up = b.dataset.d === '+'; if (t === 'size') { it[4] = Math.round(Math.max(.5, Math.min(2.5, (it[4] || 1) + (up ? .1 : -.1))) * 10) / 10; [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4]); } else it[5] = Math.max(-20, Math.min(20, (it[5] || 0) + (up ? 1 : -1))); rmPanel(); const i = RM.sel;
     clearTimeout(RM.nt); RM.nt = setTimeout(() => { const c = fpMine().room[i]; if (c) fpApi({ act: 'move', z: 'room', i, x: c[1], y: c[2], sc: c[4] || 1, lz: c[5] || 0 }); }, 600); return; }
   if (t === 'drop') { RM.hold = null; return rmPanel(); } if (t === 'desel') { RM.sel = null; return rmPanel(); }
@@ -1005,7 +1006,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rmbox { width: min(560px, 100%); background: #FFF8EC; border: 3px solid #8A6A44; border-radius: 18px; padding: 10px 10px 0; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .rmhd { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; } .rmhd b { flex: 1; font-size: calc(17px * var(--fs, 1)); color: #4A2E1A; }
 .rmx { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #F1E4CC; color: #6A4A2A; font-size: calc(16px * var(--fs, 1)); }
-.rmcw { overflow-x: auto; overflow-y: hidden; border-radius: 10px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; } .rmcw canvas { display: block; width: 200%; max-width: none; height: auto; border-radius: 10px; image-rendering: pixelated; touch-action: none; box-shadow: inset 0 0 0 2px #3A2414; }
+.rmcw { overflow: hidden; border-radius: 10px; } .rmcw canvas { display: block; width: 100%; max-width: none; height: auto; border-radius: 10px; image-rendering: pixelated; touch-action: none; box-shadow: inset 0 0 0 2px #3A2414; }
 .rmpan { margin-top: 8px; } .rmtip { margin: 10px 4px 12px; font-size: calc(13px * var(--fs, 1)); color: #8A6A4A; font-weight: 700; text-align: center; }
 .rmpan .dcbar { margin: 0 -10px; border-radius: 0 0 15px 15px; }
 .fpth img { object-fit: contain !important; image-rendering: pixelated !important; }
@@ -1036,7 +1037,7 @@ function rmDogTick(ts) { const who = RM.who; if (!who || !who.dog) return null; 
   if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = 1.6 + Math.random() * 3.4; } else { const st = Math.min(e, 13 * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
   else if ((d.wait -= dt) <= 0) { d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * 110)); d.ty = RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; }
   return d; }
-function rmDogPaint(g, ts, d) { const S = SC.S, sp = dogSprite(RM.who.dog, d.moving ? (Math.floor(d.ph / 2.6) % 2 ? 'b' : 'a') : 'a'), K = 2, w = sp.w * K, h = sp.h * K;
+function rmDogPaint(g, ts, d) { const S = SC.S, sp = dogSprite(RM.who.dog, d.moving ? (Math.floor(d.ph / 2.6) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K; /* 狗狗跟家具差不多比例 */
   g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(d.x * S, d.y * S, w * .4 * S, 1.6 * S, 0, 0, 7); g.fill();
   g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(d.x * 2) * S / 2, Math.round(d.y * 2) * S / 2); g.scale(d.dir < 0 ? -1 : 1, 1); g.drawImage(sp.cv, -w / 2 * S, -h * S, w * S, h * S); g.restore(); }
 function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return '';
