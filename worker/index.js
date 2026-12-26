@@ -183,7 +183,7 @@ const syNight = now => twDay(now - 6 * 3600e3), syIsOpen = now => { const h = ne
 const syView = (inv, now) => { const S = syNorm(inv.sy), d = syNight(now), ep = syEp(d); return { open: syIsOpen(now), d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
 
 // 庭院擺設＋和室：f_ 是農場上的擺設、r_ 是和室的家具、w_ 是和室的牆、m_ 是和室的地板；0 是免費（基本款），其他要用金幣買
-const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200,
+const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200, f_shidare: 0, f_nodateset: 0, f_koke: 0, f_kenroku: 0, f_yukitsuri: 0, f_tsutsuji: 0, f_kuromatsu: 0, f_chikurin: 0, f_maki: 0, f_koinobori: 0,
   r_zabuton: 0, r_chabudai: 0, r_andon: 0, r_ikebana: 0, r_kakejiku: 0, r_bonsai: 0, r_daruma: 40, r_hibachi: 60, r_kotatsu: 80, r_maru: 80, r_tansu: 100, r_byobu: 120, r_irori: 150, r_koto: 150, r_kabuto: 180,
   w_shoji: 0, w_tsuchi: 0, w_shikkui: 60, w_seigaiha: 80, w_sakura: 100, w_tsuru: 120, m_tatami: 0, m_wood: 0, m_aotatami: 60, m_doma: 40, m_shuin: 100 };
 const FP_MAX = { farm: 40, room: 24 };
