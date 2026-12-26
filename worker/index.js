@@ -187,9 +187,10 @@ const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_ba
   r_zabuton: 0, r_chabudai: 0, r_andon: 0, r_ikebana: 0, r_kakejiku: 0, r_bonsai: 0, r_daruma: 40, r_hibachi: 60, r_kotatsu: 80, r_maru: 80, r_tansu: 100, r_byobu: 120, r_irori: 150, r_koto: 150, r_kabuto: 180,
   w_shoji: 0, w_tsuchi: 0, w_shikkui: 60, w_seigaiha: 80, w_sakura: 100, w_tsuru: 120, m_tatami: 0, m_wood: 0, m_aotatami: 60, m_doma: 40, m_shuin: 100 };
 const FP_MAX = { farm: 40, room: 48 };
+const fpSc = v => Math.round(Math.max(.5, Math.min(2.5, +v || 1)) * 10) / 10, fpLz = v => Math.max(-20, Math.min(20, v | 0)); // 大小（0.5～2.5 倍）、上下層（-20～20）
 const fpZone = k => k.startsWith('f_') ? 'farm' : k.startsWith('r_') ? 'room' : '';
 const fpNorm = o => { o = o && typeof o === 'object' ? o : {}; const own = {}; Object.entries(o.own || {}).forEach(([k, n]) => { if (FPC[k]) own[k] = Math.max(0, Math.min(9, n | 0)); });
-  const L = (a, z) => (Array.isArray(a) ? a : []).filter(it => Array.isArray(it) && FPC[it[0]] !== undefined && fpZone(it[0]) === z).slice(0, FP_MAX[z]).map(([k, x, y, fl]) => [k, Math.round(+x * 10) / 10 || 0, Math.round(+y * 10) / 10 || 0, fl ? 1 : 0]);
+  const L = (a, z) => (Array.isArray(a) ? a : []).filter(it => Array.isArray(it) && FPC[it[0]] !== undefined && fpZone(it[0]) === z).slice(0, FP_MAX[z]).map(([k, x, y, fl, sc, lz]) => [k, Math.round(+x * 10) / 10 || 0, Math.round(+y * 10) / 10 || 0, fl ? 1 : 0, fpSc(sc), fpLz(lz)]);
   return { own, farm: L(o.farm, 'farm'), room: L(o.room, 'room'), wall: FPC[o.wall] !== undefined && o.wall.startsWith('w_') ? o.wall : 'w_shoji', floor: FPC[o.floor] !== undefined && o.floor.startsWith('m_') ? o.floor : 'm_tatami' }; };
 const fpPub = s => { try { const F = fpNorm((JSON.parse(s || '{}') || {}).fp); return { farm: F.farm, room: F.room, wall: F.wall, floor: F.floor }; } catch (e) { return { farm: [], room: [], wall: 'w_shoji', floor: 'm_tatami' }; } };
 
@@ -1018,8 +1019,8 @@ async function onRequest(ctx) {
       if (act === 'buy') { if (!FPC[k]) return bad('item'); if ((F.own[k] || 0) >= 9) return bad('max', 409); if ((u.coins || 0) < FPC[k]) return bad('nocoin', 409); F.own[k] = (F.own[k] || 0) + 1;
         await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), FPC[k], u.slot).run(); return json({ ok: true, fp: F, coins: (u.coins || 0) - FPC[k] }); }
       if (act === 'put') { if (FPC[k] === undefined || fpZone(k) !== z) return bad('item'); const x = +body.x, y = +body.y; if (!ok(x, y)) return bad('where', 409); if (spare(k) <= 0) return bad('notown', 409); if (L.length >= FP_MAX[z]) return bad('full', 409);
-        L.push([k, Math.round(x * 10) / 10, Math.round(y * 10) / 10, body.fl ? 1 : 0]); await saveInv(inv); return json({ ok: true, fp: F }); }
-      if (act === 'move') { const i = body.i | 0, x = +body.x, y = +body.y; if (!L[i]) return bad('none', 409); if (!ok(x, y)) return bad('where', 409); L[i] = [L[i][0], Math.round(x * 10) / 10, Math.round(y * 10) / 10, body.fl === undefined ? L[i][3] : body.fl ? 1 : 0]; await saveInv(inv); return json({ ok: true, fp: F }); }
+        L.push([k, Math.round(x * 10) / 10, Math.round(y * 10) / 10, body.fl ? 1 : 0, 1, 0]); await saveInv(inv); return json({ ok: true, fp: F }); }
+      if (act === 'move') { const i = body.i | 0, x = +body.x, y = +body.y; if (!L[i]) return bad('none', 409); if (!ok(x, y)) return bad('where', 409); L[i] = [L[i][0], Math.round(x * 10) / 10, Math.round(y * 10) / 10, body.fl === undefined ? L[i][3] : body.fl ? 1 : 0, body.sc === undefined ? fpSc(L[i][4]) : fpSc(body.sc), body.lz === undefined ? fpLz(L[i][5]) : fpLz(body.lz)]; await saveInv(inv); return json({ ok: true, fp: F }); }
       if (act === 'take') { const i = body.i | 0; if (!L[i]) return bad('none', 409); L.splice(i, 1); await saveInv(inv); return json({ ok: true, fp: F }); }
       if (act === 'style') { if (FPC[k] === undefined || !(k.startsWith('w_') || k.startsWith('m_'))) return bad('item'); if (FPC[k] && !F.own[k]) return bad('notown', 409); if (k.startsWith('w_')) F.wall = k; else F.floor = k; await saveInv(inv); return json({ ok: true, fp: F }); }
       return bad('act'); }
