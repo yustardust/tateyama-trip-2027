@@ -626,14 +626,14 @@ const FARM_DECO = `<div class="fmsky" aria-hidden="true"><i class="fmcl c1"></i>
   <path d="M10 17h30" stroke="#A47E2A" stroke-width="3" stroke-linecap="round"/><path d="M16 17q9-14 18 0z" fill="#EAC45E" stroke="#A47E2A" stroke-width="2"/><path d="M16 15h18" stroke="#C8413A" stroke-width="2.5"/></svg>
   <i class="fmfence"></i></div>`;
 /* ================= 裝扮：田地風景、擺設、牧場植物、圍籬、屋舍 ================= */
-const DECO_UI = { fbg: { t: '農場風景（田地和牧場一起換）', v: 'all', o: { day: '青青草地', meadow: '芝櫻花海', sakura: '櫻花春日', dusk: '紅葉秋日', beach: '夏日稻田', night: '雪國冬日', desert: '內灘砂丘' } },
-  fobj: { t: '田地擺設', v: 'farm', o: { classic: '稻草人草屋', windmill: '水車小屋', india: '日式東屋', mushroom: '茶畑茶屋' } },
-  rtree: { t: '外圍樹林', v: 'ranch', o: { forest: '雜木林', pine: '松樹林', cypress: '杉樹林', sakura: '櫻花林', rose: '竹林', maple: '楓樹林', ginkgo: '銀杏林' } },
-  rfence: { t: '圍籬', v: 'ranch', o: { wood: '丸太柵', white: '白壁土塀', bamboo: '四目竹垣', pink: '山茶花生垣', stone: '石垣', picket: '建仁寺垣' } },
+const DECO_UI = { fbg: { t: '農場風景（田地和牧場一起換）', v: 'all', o: { day: '青青草地', meadow: '繽紛花海', sakura: '櫻花春日', dusk: '秋天落葉', beach: '海邊沙灘', night: '冬天雪地', desert: '內灘砂丘' } },
+  fobj: { t: '田地擺設', v: 'farm', o: { classic: '稻草人草屋', windmill: '風車花田', india: '日式東屋', mushroom: '蘑菇小屋' } },
+  rtree: { t: '外圍樹林', v: 'ranch', o: { forest: '闊葉樹林', pine: '松樹林', cypress: '柏樹林', sakura: '櫻花林', rose: '玫瑰樹林', maple: '楓樹林', ginkgo: '銀杏林' } },
+  rfence: { t: '圍籬', v: 'ranch', o: { wood: '原木', white: '白色木欄', bamboo: '竹籬', pink: '粉彩木欄', stone: '石牆', picket: '奶油色尖木欄' } },
   rlay: { t: '牧場排版', v: 'ranch', o: { classic: '經典牧場', grid: '田字四宮格', meadow: '大草原', isle: '湖心小島', shade: '遮陽棚牧場', lake: '大湖畔', lotus: '睡蓮大湖', band: '湖畔木棧道', path: '中央小徑', orchard: '果園角落', open: '自由放牧', creek: '小溪放牧', oasis: '庭園池畔', grove: '林間空地', windy: '風車花田' } },
   rpath: { t: '中間的小路', v: 'all', o: { stone: '石板路', dirt: '泥土小路' } },
   rstone: { t: '河邊市集的石子路顏色', v: 'all', o: { gray: '暗灰', cream: '米白', sand: '沙黃', slate: '藍灰', moss: '青苔綠', brick: '磚紅', blush: '粉彩', snow: '雪白' } },
-  rhouse: { t: '屋舍', v: 'ranch', o: { red: '紅殼町家', blue: '海鼠壁土藏', mint: '白壁長屋門', choco: '焦茶古民家', palace: '合掌造' } },
+  rhouse: { t: '屋舍', v: 'ranch', o: { red: '紅色穀倉', blue: '藍色穀倉', mint: '薄荷粉紅', choco: '巧克力小屋', palace: '茅草民家' } },
   fdog: { t: '幫你顧田地和牧場，偷東西的時候被牠看到會留下名字', v: 'dog', o: { black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } },
   fdog2: { t: '第二隻看家犬：跟第一隻輪流顧田地和牧場，兩邊都有狗狗顧', v: 'dog', o: { none: '不要', black: '小黑狗', schnau: '雪納瑞', corgi: '柯基', shiba: '柴犬', gsd: '德國牧羊犬', golden: '黃金獵犬', border: '邊境牧羊犬' } } };
 function decoSel(who) { const o = {}; Object.entries(DECO_UI).forEach(([c, d]) => { o[c] = Object.keys(d.o)[0]; }); Object.assign(o, (who && who.deco) || {});
@@ -707,11 +707,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>/* 農場改造面板（�
 const DECO_TAB = { fbg: ['🏞', '風景'], fobj: ['🌾', '田地'], rtree: ['🌲', '樹林'], rfence: ['🎋', '圍籬'], rlay: ['🗺', '排版'], rpath: ['🛤', '小路'], rstone: ['🪨', '石子路'], rhouse: ['🏯', '屋舍'] };
 const DECO_HINT = { fbg: '田地、牧場、河邊的季節和地面一起換', fobj: '田地上方的小屋和擺設', rtree: '整個農場最外圈的樹', rfence: '牧場圍籬的樣子', rlay: '牧場裡圍籬和水池怎麼排', rpath: '田地和牧場中間那條路', rstone: '河邊老街地上的石子顏色', rhouse: '牧場的屋子和雞舍' };
 const DECO_THEME = [['haru', '🌸 櫻花春日', { fbg: 'sakura', rtree: 'sakura', rfence: 'bamboo', rstone: 'blush', rhouse: 'mint' }],
-  ['natsu', '🎐 夏日稻田', { fbg: 'beach', fobj: 'windmill', rtree: 'cypress', rfence: 'picket', rstone: 'moss', rhouse: 'choco' }],
+  ['natsu', '🏖 夏日海邊', { fbg: 'beach', fobj: 'windmill', rtree: 'cypress', rfence: 'picket', rstone: 'moss', rhouse: 'choco' }],
   ['aki', '🍁 紅葉秋日', { fbg: 'dusk', rtree: 'maple', rfence: 'wood', rstone: 'brick', rhouse: 'red' }],
-  ['fuyu', '❄️ 雪國合掌', { fbg: 'night', rtree: 'pine', rfence: 'white', rstone: 'snow', rhouse: 'palace' }],
-  ['niwa', '🪨 枯山水庭園', { fbg: 'day', fobj: 'india', rtree: 'pine', rfence: 'stone', rstone: 'cream', rhouse: 'blue' }],
-  ['cha', '🍵 宇治茶鄉', { fbg: 'meadow', fobj: 'mushroom', rtree: 'rose', rfence: 'pink', rstone: 'slate', rhouse: 'choco' }]];
+  ['fuyu', '❄️ 雪國冬日', { fbg: 'night', rtree: 'pine', rfence: 'white', rstone: 'snow', rhouse: 'palace' }],
+  ['niwa', '🌲 松林庭園', { fbg: 'day', fobj: 'india', rtree: 'pine', rfence: 'stone', rstone: 'cream', rhouse: 'blue' }],
+  ['cha', '🍄 繽紛花園', { fbg: 'meadow', fobj: 'mushroom', rtree: 'rose', rfence: 'pink', rstone: 'slate', rhouse: 'choco' }]];
 function decoBase(who) { const o = {}; Object.entries(DECO_UI).forEach(([c, d]) => { o[c] = Object.keys(d.o)[0]; }); return Object.assign(o, (who && who.deco) || {}); } // 已經換上的（不含試看）
 const decoCost = (c, k) => decoOwned(c, k) ? 0 : (((TEAM.st.shop || {})['d_' + c + '_' + k] || {}).cost || 0);
 const decoTabName = t => t === 'dog' ? '看家犬' : t === 'theme' ? '主題' : (DECO_TAB[t] || [, ''])[1];
@@ -1348,86 +1348,17 @@ function chainPath(C, i, j) { const jn = (a, b) => { const A = C[a], B = C[b]; r
   if (prev[j] === undefined) return []; const seq = []; for (let n = j; n !== -1; n = prev[n]) seq.unshift(n); const P = []; for (let k = 0; k < seq.length - 1; k++) P.push(jn(seq[k], seq[k + 1])); return P; }
 const HOUSE_P = (() => { const red = { sr: '#9A6234', srl: '#7E4C26', sw: '#A8423A', swl: '#8A3430', tr: '#C08850', rA: '#8A5630', rAl: '#6A3E1E', rD: '#6E401E', rDl: '#56301A', rB: '#B87A42', rBl: '#8E5A2E', rC: '#9A6234', rCl: '#764622', rk: '#5A3418', rg: '#D8A060', w: '#C0443A', wl: '#A0362E', wt: '#F2E8D8', dr: '#B03E36', cA: '#D8803A', cB: '#B4602A', cAl: '#A85A24', cBl: '#8E4A1E', cw: '#E0A866', cwl: '#B8804A', ce: '#C8783A' };
   const pinkRoof = { rA: '#D88AA6', rAl: '#C07090', rD: '#C07090', rDl: '#A85A7A', rB: '#F4AFC4', rBl: '#DC8EA8', rC: '#E89AB4', rCl: '#CC7C98', rk: '#A85A7A', rg: '#FFD6E2', sr: '#E89AB4', srl: '#CC7C98' };
-  const KW = { cA: '#6A6E76', cB: '#545860', cAl: '#5A5E66', cBl: '#464A52', ce: '#2E3036', cw: '#C8A070', cwl: '#A8804E' }; Object.assign(red, KW, { jp: 'machiya' });
-  return { red, blue: { ...red, jp: 'kura' },
-    mint: { ...red, jp: 'nagaya', cw: '#F2EEE4', cwl: '#D8D0C0' },
-    choco: { ...red, jp: 'minka', cw: '#8A5A34', cwl: '#6E4628' },
-    palace: { ...red, rA: '#9A7A44', rAl: '#7A5E32', rD: '#7A5E32', rDl: '#5E4626', rB: '#C8A468', rBl: '#A8844E', rC: '#B8955A', rCl: '#9A7A44', rk: '#4A3620', rg: '#E2CC94', sr: '#B8955A', srl: '#9A7A44', w: '#F2ECDE', wl: '#DCD2BE', sw: '#E8E0CE', swl: '#D0C6B0', dr: '#4A3220', tr: '#4A3220', wt: '#FFFFFF', cA: '#C8A468', cB: '#A8844E', cAl: '#A8844E', cBl: '#8A6A3A', cw: '#F2ECDE', cwl: '#DCD2BE', ce: '#4A3220', thatch: 1, jp: 'gassho' } }; })();
+  return { red, blue: { ...red, w: '#4A7EC0', wl: '#3A68A6', sw: '#4472B0', swl: '#365C94', dr: '#3A6EAA', cw: '#A8C8E8', cwl: '#86A8CC' },
+    mint: { ...red, ...pinkRoof, w: '#8ED8C0', wl: '#6CC0A4', sw: '#7ECCB2', swl: '#5EB096', dr: '#6CC0A4', tr: '#FFFFFF', cA: '#F4AFC4', cB: '#E089A6', cAl: '#DC8EA8', cBl: '#C8708E', cw: '#FFF0E6', cwl: '#F0D0C0', ce: '#F4AFC4' },
+    choco: { ...red, rA: '#F0B0C8', rAl: '#D890AC', rD: '#D890AC', rDl: '#C07894', rB: '#FFD0E0', rBl: '#F0B0C8', rC: '#F8C0D4', rCl: '#E0A0BA', rk: '#C07894', rg: '#FFFFFF', sr: '#F8C0D4', srl: '#E0A0BA', w: '#7A4A2E', wl: '#5E3620', sw: '#6A3E24', swl: '#4E2E18', dr: '#8E5A38', tr: '#FFF4E0', wt: '#FFF4E0', cA: '#FFD0E0', cB: '#F0B0C8', cAl: '#F0B0C8', cBl: '#D890AC', cw: '#B07A4A', cwl: '#8E5A34', ce: '#FFFFFF', sprinkle: 1 },
+    palace: { ...red, rA: '#9A7A44', rAl: '#7A5E32', rD: '#7A5E32', rDl: '#5E4626', rB: '#C8A468', rBl: '#A8844E', rC: '#B8955A', rCl: '#9A7A44', rk: '#4A3620', rg: '#E2CC94', sr: '#B8955A', srl: '#9A7A44', w: '#F2ECDE', wl: '#DCD2BE', sw: '#E8E0CE', swl: '#D0C6B0', dr: '#4A3220', tr: '#4A3220', wt: '#FFFFFF', cA: '#C8A468', cB: '#A8844E', cAl: '#A8844E', cBl: '#8A6A3A', cw: '#F2ECDE', cwl: '#DCD2BE', ce: '#4A3220', thatch: 1 } }; })();
 // 屋舍的額外裝飾：巧克力屋頂撒彩色糖、印度宮殿屋頂上多一個金色圓頂
 function houseExtra(H, f, P2, ell) {
   if (H.sprinkle) { const C = ['#FF6A8A', '#6AC8FF', '#FFE04A', '#8AE07A', '#B88AFF']; let q = 3; for (let i = 0; i < 40; i++) { q = (q * 37 + 11) % 97; const x = 82 + (q * 7) % 36, y = 10 + (q * 13) % 26; if (y > 34 - Math.abs(x - 100) * .4) continue; f(x, y, 1, .5, C[i % 5]); } for (let x = 64; x < 80; x += 3) f(x, 36 + (80 - x) * .38, 1, 1.5, '#FFFFFF'); }
   if (H.thatch) { let q = 5; for (let i = 0; i < 70; i++) { q = (q * 37 + 11) % 97; const x = 82 + (q * 7) % 36, y = 10 + (q * 13) % 26; if (y > 34 - Math.abs(x - 100) * .4) continue; f(x, y, .5, 2, i % 3 ? '#7A5E32' : '#E2CC94'); } }
 }
 // 牧場外圍植物：換成不同的樹林
-// ===== 日式圍籬：白壁土塀、山茶花生垣、建仁寺垣（h：橫的一段，v：直的一段；y 是地面） =====
-function fenceKitJP(f, type) {
-  if (type === 'white') { // 白壁土塀：黑色石台、白牆、上面一排瓦
-    const h = (x0, x1, y) => { f(x0, y + .5, x1 - x0, 1.2, 'rgba(30,60,20,.25)'); f(x0, y - 2, x1 - x0, 2.4, '#3E3A36'); f(x0, y - 2, x1 - x0, .5, '#5A5650');
-      f(x0, y - 8.4, x1 - x0, 6.6, '#2E2C2A'); f(x0, y - 8, x1 - x0, 6, '#F4F0E6'); f(x0, y - 2.8, x1 - x0, .8, '#DCD6C8'); for (let x = x0 + 9; x < x1 - 2; x += 18) { f(x, y - 6.4, 2.6, 2.6, '#2E2C2A'); f(x + .4, y - 6, 1.8, 1.8, '#5E5A54'); }
-      f(x0 - 1, y - 10.4, x1 - x0 + 2, 2.4, '#2E3034'); f(x0 - 1, y - 10.4, x1 - x0 + 2, 1.6, '#5E626A'); for (let x = x0; x < x1; x += 1.6) f(x, y - 10.4, .5, 1.6, '#464A52'); f(x0 - 1, y - 10.6, x1 - x0 + 2, .5, '#7A7E86'); };
-    const v = (x, y0, y1) => { f(x - 2.4, y0 - 9, 4.8, y1 - y0 + 9, '#2E2C2A'); f(x - 2, y0 - 8.6, 4, y1 - y0 + 8, '#F4F0E6'); f(x + 1.2, y0 - 8.6, .8, y1 - y0 + 8, '#DCD6C8'); f(x - 2.8, y0 - 10.4, 5.6, y1 - y0 + 3, '#2E3034'); f(x - 2.2, y0 - 10.4, 4.4, y1 - y0 + 2.4, '#5E626A'); for (let y = y0 - 10; y < y1 - 7.4; y += 1.6) f(x - 2.2, y, 4.4, .5, '#464A52'); f(x - 2.4, y1 - 2, 4.8, 2.4, '#3E3A36'); };
-    return { h, v }; }
-  if (type === 'pink') { // 山茶花生垣：修剪整齊的綠籬，開著紅色和粉紅色的山茶花
-    const leaf = (x, y, w, hh, seed) => { let q = Math.abs(Math.round(x * 7 + y * 13 + seed)) + 1; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-      f(x - .5, y - .5, w + 1, hh + 1, '#163C1E'); f(x, y, w, hh, '#2E6A2E'); f(x, y, w, hh * .35, '#3E823A'); for (let i = 0; i < w * hh * .5; i++) f(x + rn() * w, y + rn() * hh, .5, .5, rn() < .5 ? '#5EA44E' : '#1E4E24');
-      for (let i = 0; i < w * hh * .045; i++) { const px = x + .6 + rn() * (w - 1.6), py = y + .4 + rn() * (hh - 1.4), c = rn() < .55 ? '#D8203A' : '#F07AA0'; f(px, py, 1, 1, c); f(px + .25, py + .25, .5, .5, '#F2D040'); } };
-    const h = (x0, x1, y) => { f(x0, y + .5, x1 - x0, 1.4, 'rgba(30,60,20,.28)'); leaf(x0, y - 8, x1 - x0, 8.4, 1); };
-    const v = (x, y0, y1) => leaf(x - 2.4, y0 - 8, 4.8, y1 - y0 + 8, 2);
-    return { h, v }; }
-  if (type === 'picket') { // 建仁寺垣：剖開的竹片密密排成一面牆，黑色押縁橫著固定，上面有竹子壓頂
-    const h = (x0, x1, y) => { f(x0, y + .5, x1 - x0, 1.2, 'rgba(30,60,20,.25)'); f(x0, y - 9.4, x1 - x0, 9.6, '#5A4220');
-      for (let x = x0 + .2; x < x1; x += .8) f(x, y - 9, .6, 9, ((x - x0) * 1.25 | 0) % 3 === 0 ? '#9A7A3E' : ((x - x0) * 1.25 | 0) % 3 === 1 ? '#C8A660' : '#B8944E');
-      [y - 7.6, y - 4.8, y - 2].forEach(yy => { f(x0, yy, x1 - x0, 1, '#2A2018'); f(x0, yy, x1 - x0, .4, '#4A3A2A'); }); f(x0 - .4, y - 10.4, x1 - x0 + .8, 1.6, '#6E7E2A'); f(x0 - .4, y - 10.4, x1 - x0 + .8, .6, '#A8B84A');
-      for (let x = x0; x <= x1 + .1; x += 14) { f(x - 1, y - 10.6, 2, 11, '#3E2A16'); f(x - .6, y - 10.6, .8, 11, '#6A4A2A'); } };
-    const v = (x, y0, y1) => { f(x - 1.6, y0 - 9.4, 3.2, y1 - y0 + 9.4, '#5A4220'); f(x - 1.2, y0 - 9.4, 2.4, y1 - y0 + 9.4, '#B8944E'); for (let y = y0 - 9; y < y1; y += 2.8) f(x - 1.6, y, 3.2, .8, '#2A2018'); f(x - 1.8, y0 - 10.4, 3.6, y1 - y0 + 2, '#6E7E2A'); f(x - 1.8, y0 - 10.4, 1.2, y1 - y0 + 2, '#A8B84A'); };
-    return { h, v }; }
-  return null; }
-// ===== 竹林：一叢一叢的竹子，一節一節的，上面是細細的竹葉 =====
-function bambooKit(f, ell) { return (x, y, r) => { let q = Math.abs(Math.round(x * 13 + y * 7)) + 3; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647;
-  ell(x + 1, y + r * .85, r * .9, r * .26, 'rgba(30,60,20,.3)'); const n = 5 + Math.round(rn() * 2), H = r * 2.4;
-  const cs = []; for (let i = 0; i < n; i++) cs.push([x + (i - (n - 1) / 2) * r * .32 + (rn() - .5) * 1.2, (rn() - .5) * .14, .9 + rn() * .5]);
-  ell(x, y - H * .72, r * 1.05, r * .62, '#1E4E24'); ell(x - r * .2, y - H * .8, r * .8, r * .45, '#2E6A2E');
-  cs.forEach(([cx, lean, w], i) => { const top = y + r * .8 - H * (.85 + rn() * .15); for (let yy = top; yy < y + r * .8; yy += .5) { const dx = (y + r * .8 - yy) * lean; f(cx + dx - .2, yy, w + .4, .5, '#2E5A22'); f(cx + dx, yy, w, .5, i % 2 ? '#6AA84A' : '#7EBC58'); f(cx + dx, yy, w * .35, .5, '#A8D880'); }
-    for (let yy = top + 2; yy < y + r * .8; yy += 2.6 + rn()) { const dx = (y + r * .8 - yy) * lean; f(cx + dx - .2, yy, w + .4, .5, '#3E7A2E'); f(cx + dx - .2, yy + .5, w + .4, .3, '#C8E8A0'); } });
-  for (let i = 0; i < r * 5; i++) { const px = x + (rn() - .5) * r * 2.4, py = y - H * (.5 + rn() * .45); f(px, py, 1.4, .5, rn() < .5 ? '#4E9A3A' : '#8ACC6A'); f(px + .6, py + .5, .8, .4, '#2E6A2E'); } }; }
-// ===== 夏日稻田：上面一整排綠油油的水田（取代原本的海） =====
-function paddyBand(f, x0, x1, rnd, off = 0) { f(x0, 0, x1 - x0, 16, '#5E9A40'); for (let k = 0; k < 3; k++) { const y = 1 + k * 5; f(x0, y, x1 - x0, 4.2, '#6AA8C8'); f(x0, y, x1 - x0, 1, '#9AD0E8');
-    for (let x = x0 + ((k + off) % 2) * 1.2; x < x1; x += 2.4) { f(x, y + .6, .5, 3.2, '#3E8A2E'); f(x + .5, y + .4, .5, 2, '#7AC050'); } f(x0, y + 4.2, x1 - x0, .8, '#7A6A3E'); }
-  for (let i = 0; i < 10; i++) { const x = x0 + rnd() * (x1 - x0); f(x, 1.4 + Math.floor(rnd() * 3) * 5, 2.4, .4, '#E8F6FF'); } }
-// 夏天的小東西：紅蜻蜓、小小的水田、風鈴架
-function summerBits(f, ell, rnd, H, out, side) { for (let i = 0; i < 16; i++) { const x = rnd() * 200, y = 20 + rnd() * (H - 28); if (out && !out(x, y)) continue; f(x - 1.2, y, 2.6, .4, '#E8402E'); f(x - .2, y - .6, .5, 1.6, '#C8301E'); f(x - 1, y - .4, 1, .3, 'rgba(255,255,255,.7)'); f(x + .4, y - .4, 1, .3, 'rgba(255,255,255,.7)'); }
-  if (!side) [[86, 20], [130, 20]].forEach(([x, y]) => { f(x - 9, y - 1, 18, 9, '#7A6A3E'); f(x - 8.4, y - .4, 16.8, 7.8, '#6AA8C8'); for (let xx = x - 7.6; xx < x + 8; xx += 2.2) for (let yy = y + .4; yy < y + 7; yy += 2.4) { f(xx, yy, .5, 1.6, '#3E8A2E'); f(xx + .5, yy, .4, 1, '#7AC050'); } f(x - 8.4, y - .4, 16.8, .6, '#9AD0E8'); }); }
-// ===== 田地擺設：水車小屋、茶畑茶屋 =====
-function bigObjJP(f, ell, ob, rnd, P, scare) {
-  if (ob === 'windmill') { // 水車小屋：杉皮屋頂的小屋、旁邊轉動的大水車（畫成靜止的）、水道流到小水田
-    f(14, 55, 70, 3.6, '#4A3A24'); f(14, 55.6, 70, 2.2, '#5AA0D0'); f(14, 55.6, 70, .6, '#9AD0EE'); for (let x = 16; x < 82; x += 5) f(x, 56.6, 2, .4, '#D0ECFA');
-    f(32, 38, 28, 17.4, '#3A2414'); f(32.6, 38.6, 26.8, 16.4, '#8A6040'); for (let x = 34; x < 59; x += 2.6) f(x, 38.6, .5, 16.4, '#6E4828'); f(41, 44, 8, 11, '#2A1A10'); f(52, 42, 5, 4, '#2A1A10'); f(52.5, 42.5, 4, 3, '#E8C870');
-    P([[28, 39], [64, 39], [56, 26], [36, 26]], '#3A2A1A'); P([[29.4, 38.4], [62.6, 38.4], [55.2, 27], [36.8, 27]], '#7A5A3A'); for (let y = 29; y < 38; y += 1.6) f(36 - (y - 27) * .7, y, 28 + (y - 27) * 1.4, .4, '#5E422A'); f(35.6, 25.4, 20.8, 1.8, '#2A1E14');
-    const cx = 22, cy = 44, R = 10; ell(cx, cy, R + .8, R + .8, '#3A2414'); ell(cx, cy, R, R, '#9A7048'); ell(cx, cy, R - 1.6, R - 1.6, '#3A2414'); ell(cx, cy, R - 2.2, R - 2.2, '#6AA8C8');
-    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); for (let t = 1.6; t < R; t += .5) f(cx + c * t - .3, cy + s * t - .3, .7, .7, '#7A5030'); f(cx + c * R - 1, cy + s * R - 1, 2, 2, '#5A3A1E'); }
-    ell(cx, cy, 1.8, 1.8, '#3A2414'); f(cx + R - 2, cy + 6, 4, 5, '#9AD0EE'); f(cx + R - 1.4, cy + 7, 2.6, 4, '#E0F4FF');
-    f(92, 44, 84, 14, '#7A6A3E'); f(92.8, 44.8, 82.4, 12.4, '#6AA8C8'); f(92.8, 44.8, 82.4, .8, '#9AD0E8'); for (let x = 94; x < 175; x += 2.6) for (let y = 46; y < 56; y += 3) { f(x, y, .5, 2.2, '#3E8A2E'); f(x + .5, y, .4, 1.4, '#7AC050'); }
-    scare(160, 26); return true; }
-  if (ob === 'mushroom') { // 茶畑茶屋：一排排圓圓的茶樹、小茶屋、紅色野點傘和鋪著紅布的長椅
-    for (let row = 0; row < 3; row++) { const y = 32 + row * 9; for (let x = 76; x < 178; x += 1) { const bump = Math.sin(x / 3.2 + row) * .6; f(x, y - 3.6 + bump, 1, 5.2 - bump, '#1E4E24'); f(x, y - 3 + bump, 1, 3.8 - bump, row % 2 ? '#3E8A3A' : '#4E9A3E'); if ((x + row * 3) % 4 === 0) f(x, y - 3 + bump, .6, .6, '#8ACC5A'); } f(76, y + 1.8, 102, 1.4, '#8A6A3A'); }
-    f(22, 38, 30, 18, '#3A2414'); f(22.6, 38.6, 28.8, 17, '#C8A070'); for (let x = 25, i = 0; x < 50; x += 6, i++) { f(x, 41, 4.4, 9, '#5A3A22'); f(x + .4, 41.4, 3.6, 8.2, i === 1 ? '#2A1A10' : '#FBF6E8'); if (i !== 1) { f(x + 2, 41.4, .3, 8.2, '#C8A878'); f(x + .4, 45.4, 3.6, .3, '#C8A878'); } }
-    P([[17, 39], [57, 39], [49, 27], [25, 27]], '#2E3034'); P([[18.4, 38.4], [55.6, 38.4], [48.4, 28], [25.6, 28]], '#5E626A'); for (let y = 29.6; y < 38; y += 1.5) f(25 - (y - 28) * .65, y, 24 + (y - 28) * 1.3, .5, '#4A4E56'); f(24, 26.4, 26, 1.8, '#2E3034');
-    f(31.6, 40.4, 6, 4, '#2E4A7A'); f(31.6, 44, 6, .4, '#1E3456');
-    f(60, 50, 16, 2, '#C8302A'); f(60, 52, 16, .6, '#7A1E14'); f(61, 52.6, 1, 4, '#5A3A22'); f(74, 52.6, 1, 4, '#5A3A22'); f(67.6, 30, .8, 26, '#5A3A22');
-    P([[57, 36], [68, 28], [79, 36]], '#7A1E14'); P([[58.4, 35.4], [68, 29], [77.6, 35.4]], '#D83A2E'); for (let k = -4; k <= 4; k++) P([[68, 29], [68 + k * 2.4, 35.4], [68 + k * 2.4 + .3, 35.4]], '#A8281E');
-    return true; }
-  return false; }
-// ===== 牧場的小東西：蘇鐵（取代椰子樹）、火の見櫓（取代風車）、白壁小倉（取代穀倉筒倉） =====
-function ranchJP(f, ell) {
-  const palmJ = (x, y) => { ell(x + .8, y + .6, 5, 1.4, 'rgba(30,60,20,.3)'); f(x - .4, y - 6, 2.4, 6.4, '#5A4228'); for (let yy = y - 6; yy < y; yy += 1) f(x - .4, yy, 2.4, .4, '#7A5E3A');
-    for (let k = 0; k < 9; k++) { const a = Math.PI * (1.05 + k * .1), L = 7 + (k % 2) * 1.4; for (let t = 0; t < L; t += .5) { const px = x + .8 + Math.cos(a) * t, py = y - 6.4 + Math.sin(a) * t * .6 + t * t * .035; f(px - .3, py - .3, .8, .6, '#2E6A2E'); if (t > 1 && (t * 2) % 2 === 0) { f(px - .2, py - 1, .5, .7, '#4E9A3E'); f(px - .2, py + .4, .5, .7, '#3E8A34'); } } } };
-  const windmillJ = (x, y) => { [-4, 4].forEach(dx => { for (let k = 0; k < 34; k += .5) f(x + dx * (1 - k / 60) - .6, y + 2 + k, 1.2, .5, '#5A3A22'); }); for (let yy = y + 8; yy < y + 36; yy += 7) { f(x - 4, yy, 8, .7, '#7A5030'); for (let t = 0; t < 7; t += .5) { f(x - 4 + t * 8 / 7, yy + t, .6, .5, '#6A4428'); f(x + 4 - t * 8 / 7, yy + t, .6, .5, '#6A4428'); } }
-    f(x - 5.4, y + 2, 10.8, 1.2, '#3A2414'); f(x - 5, y - 3.4, 10, 5.6, '#3A2414'); f(x - 4.4, y - 2.8, 8.8, 4.4, '#8A6040'); ell(x, y - .6, 1.6, 1.8, '#C8A040'); ell(x - .4, y - 1, .6, .7, '#F0D070');
-    const P = polyKit(f); P([[x - 7, y - 3], [x, y - 9], [x + 7, y - 3]], '#2E3034'); P([[x - 5.8, y - 3.4], [x, y - 8.2], [x + 5.8, y - 3.4]], '#5E626A'); f(x - .3, y - 11, .6, 2.4, '#2E3034'); };
-  const siloJ = (x, y) => { const P = polyKit(f); f(x - .5, y + 6, 16, 28.5, '#2E2C2A'); f(x, y + 6.4, 15, 27.6, '#F4F0E6'); f(x, y + 26, 15, 8, '#3E444C'); for (let yy = y + 27; yy < y + 34; yy += 3) for (let xx = x + 1 + ((yy - y) % 6 < 3 ? 0 : 1.5); xx < x + 14; xx += 3) { f(xx, yy, 1.2, .4, '#F4F0E6'); f(xx + .4, yy - .4, .4, 1.2, '#F4F0E6'); }
-    f(x + 5, y + 12, 5, 4, '#2E2C2A'); f(x + 5.4, y + 12.4, 4.2, 3.2, '#4A4E56'); P([[x - 3, y + 7], [x + 18, y + 7], [x + 14, y - 1], [x + 1, y - 1]], '#2E3034'); P([[x - 2, y + 6.4], [x + 17, y + 6.4], [x + 13.4, y], [x + 1.6, y]], '#5E626A'); for (let yy = y + 1.4; yy < y + 6.4; yy += 1.4) f(x + 1 - (yy - y) * .5, yy, 13 + (yy - y), .4, '#464A52'); f(x, y - 1.6, 15, 1.4, '#2E3034'); };
-  return { palm: palmJ, windmill: windmillJ, silo: siloJ }; }
-function treeKit(type, f, ell, g, ox = 0) { if (type === 'rose') return bambooKit(f, ell); // 竹林 // ox：畫在大畫布右半邊（牧場）時的位移，讓樹上的玫瑰花跟著樹一起移過去
+function treeKit(type, f, ell, g, ox = 0) { // ox：畫在大畫布右半邊（牧場）時的位移，讓樹上的玫瑰花跟著樹一起移過去
   const sh = (x, y, rx, ry) => ell(x + 1, y, rx, ry, 'rgba(30,60,20,.3)');
   if (type === 'pine') return (x, y, r) => { r *= 1.35; sh(x, y + r * .7, r * .6, r * .2); f(x - 1, y + r * .35, 2.2, r * .45, '#5A3A1E'); // 松樹：一層一層的三角形
     for (let i = 0; i < 4; i++) { const yy = y - r * .95 + i * r * .32, w = r * (.22 + i * .17), hh = r * .42; for (let k = 0; k < hh; k += .5) { const ww = .6 + w * (k / hh); f(x - ww - .6, yy + k, ww * 2 + 1.2, .5, '#163C22'); f(x - ww, yy + k, ww * 2, .5, '#2A6A3A'); f(x - ww, yy + k, ww * .8, .5, k < 1.5 ? '#6AB070' : '#3E8A4E'); } } };
@@ -1479,7 +1410,7 @@ function pastureBG(g, f, ell, rnd, W, H, DS, noLeft) {
   [[30, 120, 7, 3], [22, 170, 6, 2.5], [44, 210, 5, 2], [88, 150, 6, 2], [100, 220, 6, 2], [36, 250, 4, 1.6], [120, 262, 5, 2], [24, 200, 4, 1.6], [118, 92, 11, 4], [104, 98, 6, 2], [160, 92, 4, 2], [70, 112, 3, 1.5]].forEach(([x, y, rx, ry]) => ell(x, y, rx, ry, '#B8935A'));
   // 駱駝區：黃沙、小棕櫚樹
   { const P = PAST_PENS.camel; f(P.x0 + 1.5, P.y0 + 1, P.x1 - P.x0 - 3, P.y1 - P.y0 - 2, '#E8C888'); for (let i = 0; i < 50; i++) f(P.x0 + 2 + rnd() * (P.x1 - P.x0 - 4), P.y0 + 2 + rnd() * (P.y1 - P.y0 - 4), .5, .5, '#D4AE6C'); ell(170, 210, 12, 3, '#DDB874');
-    ranchJP(f, ell).palm(186, 160); } // 蘇鐵
+    f(186, 146, 1.6, 14, '#8A5A2E'); [[-5, -1], [5, -1], [-3, -3], [3, -3]].forEach(([dx, dy]) => ell(186.8 + dx, 146 + dy, 4.5, 1.4, '#3E8A34')); ell(186.8, 145, 2, 1.5, '#5EAA4A'); }
   // 池塘（不規則形狀）
   const pond = [[167, 110, 22, 18], [151, 99, 10, 8], [182, 123, 9, 9], [153, 122, 10, 7], [183, 96, 7, 7]];
   pond.forEach(([x, y, rx, ry]) => ell(x, y + 1, rx + 1.6, ry + 1.6, '#5E8A3E')); pond.forEach(([x, y, rx, ry]) => ell(x, y, rx + .8, ry + .8, '#8A7048'));
@@ -1501,52 +1432,34 @@ function pastureBG(g, f, ell, rnd, W, H, DS, noLeft) {
   const front = () => ranchCoop(fO, eO, HP, 0, 25);
   return { hrail: K.h, vrail: K.v, front };
 }
-// 牧場的屋子（日式）：紅殼町家、海鼠壁土藏、白壁長屋門、焦茶古民家、合掌造；位置和大小跟原本的穀倉一樣（主屋 x 76–124、旁邊小屋 x 62–80，地面 y 65）
-function ranchBarn(fO, eO, HP, dx, dy) { const f = (x, y, w, h, c) => fO(x + dx, y + dy, w, h, c), ell2b = (x, y, rx, ry, c) => eO(x + dx, y + dy, rx, ry, c); const P2 = polyKit(f), O = '#22201E', J = HP.jp || 'machiya';
-  // 瓦屋頂：上窄下寬的梯形、一排一排的瓦、屋脊和兩端的鬼瓦
-  const kawara = (x0, x1, yT, yE, oh, inset, C = ['#5E626A', '#4A4E56', '#7A7E86', '#34373C']) => { const L = x0 - oh, Rr = x1 + oh, a = x0 + inset, b = x1 - inset;
-    P2([[L - .6, yE + .8], [a - .6, yT - .2], [b + .6, yT - .2], [Rr + .6, yE + .8]], O); P2([[L, yE], [a, yT + .4], [b, yT + .4], [Rr, yE]], C[0]);
-    for (let y = yT + 1.6; y < yE; y += 1.5) { const k = (y - yT) / (yE - yT), xa = a + (L - a) * k, xb = b + (Rr - b) * k; f(xa + .3, y, xb - xa - .6, .5, C[1]); }
-    for (let x = a + 1; x < b; x += 2) { const xb2 = L + (x - a) * ((Rr - L) / (b - a)); P2([[x, yT + .4], [x + .4, yT + .4], [xb2 + .4, yE], [xb2, yE]], C[1]); }
-    f(L, yE - .6, Rr - L, .6, C[2]); f(a - 1, yT - 1.4, b - a + 2, 1.8, C[3]); f(a - 1, yT - 1.4, b - a + 2, .5, C[2]);
-    [[a - 2.4, yT - 2.6], [b - .2, yT - 2.6]].forEach(([x, y]) => { f(x, y, 2.6, 3, C[3]); f(x + .5, y + .5, 1.6, .8, C[2]); }); };
-  const pent = (x0, x1, yH, yL, C = ['#5E626A', '#4A4E56', '#7A7E86']) => { P2([[x0 - .6, yH - .6], [x1 + .6, yL - .6], [x1 + .6, yL + 1], [x0 - .6, yH + 1]], O); P2([[x0, yH], [x1, yL], [x1, yL + .5], [x0, yH + .5]], C[0]);
-    for (let k = 0; k < 3; k++) P2([[x0, yH - .2 - k * .1], [x1, yL - .2 - k * .1], [x1, yL + .2], [x0, yH + .2]], k % 2 ? C[1] : C[0]); f(Math.min(x0, x1), Math.max(yH, yL) + .3, Math.abs(x1 - x0), .4, C[2]); };
-  const plaster = (x, y, w, h, c = '#F2EEE4', l = '#DCD6C8') => { f(x - .5, y - .5, w + 1, h + 1, O); f(x, y, w, h, c); f(x, y + h - .6, w, .6, l); };
-  const boards = (x, y, w, h, c = '#2E2A26', l = '#433E38') => { f(x - .5, y - .5, w + 1, h + 1, O); f(x, y, w, h, c); for (let xx = x + 1.5; xx < x + w; xx += 2) f(xx, y, .4, h, l); };
-  const namako = (x, y, w, h) => { f(x - .5, y - .5, w + 1, h + 1, O); f(x, y, w, h, '#3E444C'); for (let yy = y + 1; yy < y + h; yy += 3) for (let xx = x + ((yy - y) % 6 < 3 ? 1 : 2.5); xx < x + w - 1; xx += 3) { f(xx, yy, 1.4, .4, '#F2EEE4'); f(xx + .5, yy - .5, .4, 1.4, '#F2EEE4'); } };
-  const shoji = (x, y, w, h) => { f(x - .4, y - .4, w + .8, h + .8, '#5A3A22'); f(x, y, w, h, '#FBF6E8'); for (let xx = x + 2; xx < x + w; xx += 2) f(xx, y, .3, h, '#C8A878'); for (let yy = y + 2.4; yy < y + h; yy += 2.4) f(x, yy, w, .3, '#C8A878'); };
-  const lattice = (x, y, w, h, bg, bar) => { f(x - .4, y - .4, w + .8, h + .8, O); f(x, y, w, h, bg); for (let xx = x + .4; xx < x + w; xx += 1) f(xx, y, .5, h, bar); f(x, y, w, .5, bar); f(x, y + h - .5, w, .5, bar); };
-  const noren = (x, y, w, c = '#2E4A7A') => { f(x, y - .6, w, .6, '#5A3A22'); for (let k = 0; k < 3; k++) { f(x + k * w / 3 + .1, y, w / 3 - .3, 6, c); f(x + k * w / 3 + .1, y + 5.4, w / 3 - .3, .6, cDk(c, .25)); } ell2b(x + w / 2, y + 2.6, 1.4, 1.4, '#F2EEE4'); ell2b(x + w / 2, y + 2.6, .7, .7, c); };
-  const roofT = HP.thatch ? null : 1;
-  if (J === 'machiya') { // 紅殼町家：二樓蟲籠窗、一樓紅殼格子、門口藍暖簾
-    plaster(63, 41, 16, 15, '#EEE8DA'); namako(63, 56, 16, 8.5); pent(61, 81, 38, 38.5); f(68, 44, 5, 4, O); f(68.5, 44.5, 4, 3, '#4A3A2A');
-    plaster(79, 33, 42, 11, '#E6D8BC', '#CCBC9C'); for (let x = 86; x < 114; x += 1.4) f(x, 35.5, .6, 6, '#3A2014'); f(85.5, 35, 29, .6, '#3A2014'); f(85.5, 41.5, 29, .6, '#3A2014');
-    kawara(79, 121, 20, 32, 4, 9); pent(76, 124, 44.5, 44.5); f(76, 45.4, 48, .6, '#3A2014');
-    f(78.5, 46, 43, 19.5, O); lattice(79, 46.5, 14, 18.5, '#2A140C', HP.w); lattice(107, 46.5, 14, 18.5, '#2A140C', HP.w);
-    f(93, 46.5, 14, 18.5, '#1E120C'); f(93, 59, 14, 6, '#3A2A1A'); noren(93, 47, 14, '#2E4A7A'); f(79, 64.4, 42, .8, '#4A3A2A');
-    [[78, 46], [92.5, 46], [106.5, 46], [121, 46]].forEach(([x, y]) => f(x, y, 1, 19, '#3A2014')); }
-  else if (J === 'kura') { // 海鼠壁土藏：上白壁、下海鼠壁、鐵門、小窗
-    boards(63, 40, 16, 24.5); pent(61, 81, 37, 38.5); f(68, 52, 6, 12.5, '#1A1816');
-    plaster(80, 30, 40, 22); namako(80, 52, 40, 12.5); kawara(80, 120, 18, 29, 4, 8);
-    f(95, 34, 10, 8, O); f(95.5, 34.5, 9, 7, '#2A2E34'); f(95.5, 34.5, 4.4, 7, '#3A4048'); f(100.1, 34.5, 4.4, 7, '#3A4048'); f(94.5, 33.5, 11, 1, '#F2EEE4'); f(94.5, 42, 11, 1, '#F2EEE4');
-    f(93, 49.5, 14, 15.5, O); f(94, 50.5, 12, 14.5, '#F2EEE4'); f(95.4, 52, 9.2, 13, '#2A2E34'); f(99.8, 52, .4, 13, '#16181C'); [[96.5, 55], [102.5, 55], [96.5, 61], [102.5, 61]].forEach(([x, y]) => f(x, y, 1, 1, '#8A8E96'));
-    f(80, 51.6, 40, .8, '#DCD6C8'); }
-  else if (J === 'nagaya') { // 白壁長屋門：一長排白壁、黑板腰牆，中間大木門
-    plaster(63, 40, 58, 12); boards(63, 52, 58, 12.5); for (let x = 63; x < 121; x += 9.6) f(x, 40, .8, 24.5, '#2E2A26'); f(63, 47, 58, .7, '#2E2A26');
-    kawara(63, 121, 27, 38, 4, 5); [[70, 43], [80, 43], [113, 43]].forEach(([x, y]) => { f(x, y, 5, 3, O); for (let k = 0; k < 4; k++) f(x + .5 + k * 1.2, y + .4, .5, 2.2, '#8A7A5A'); });
-    f(90.5, 41.5, 19, 23.5, O); f(91.5, 42.5, 17, 22.5, '#6A4A2E'); f(100, 42.5, .5, 22.5, O); for (let y = 45; y < 64; y += 4) for (let x = 93; x < 108; x += 3) f(x, y, .8, .8, '#2A2420'); f(90, 40.4, 20, 1.4, '#3A2A1C'); f(92, 42.5, 16, .6, '#8A6A44'); }
-  else if (J === 'minka') { // 焦茶古民家：入母屋造的大屋頂、焦茶木牆、紙門、緣側
-    boards(63, 44, 16, 20.5, '#5A3A22', '#6E4A2E'); pent(61, 81, 41, 42); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { ell2b(66 + i * 3.4, 61 - j * 2.6, 1.6, 1.3, '#8A5A30'); ell2b(66 + i * 3.4, 61 - j * 2.6, .7, .6, '#D8A868'); }
-    f(78.5, 40, 43, 25, O); f(79, 40.5, 42, 24, '#5A3A22'); for (let x = 79; x < 121; x += 7) f(x, 40.5, 1, 24, '#3E2614'); shoji(82, 45, 16, 12.5); shoji(102, 45, 16, 12.5);
-    f(77, 58.6, 46, 2.4, '#3E2614'); f(77, 58.6, 46, 1, '#C8A070'); for (let x = 79; x < 122; x += 6) f(x, 61, 1, 4, '#3E2614');
-    kawara(79, 121, 16, 40, 6, 6, ['#4E4238', '#3E342C', '#6E6258', '#2A2420']); P2([[92, 22], [100, 15.6], [108, 22]], O); P2([[93.4, 21.4], [100, 16.6], [106.6, 21.4]], '#C8A878'); for (let x = 95; x < 106; x += 1.6) f(x, 17.5 + Math.abs(x - 100) * .55, .4, 21.4 - 17.5 - Math.abs(x - 100) * .55, '#8A6A44'); }
-  else { // 合掌造：又陡又厚的茅草屋頂、白色山牆上一排排小窗
-    P2([[63, 64.5], [63, 46], [71, 37], [79, 46], [79, 64.5]], O); P2([[64, 64], [64, 46.4], [71, 38.6], [78, 46.4], [78, 64]], '#5A3A22'); P2([[61, 47], [71, 35], [81, 47], [79, 47], [71, 37.4], [63, 47]], '#9A7A44'); f(68.5, 53, 5, 11, '#1E120C');
-    P2([[70, 47], [100, 4], [130, 47]], O); P2([[71.6, 46.2], [100, 6], [128.4, 46.2]], HP.rB); for (let i = 0; i < 160; i++) { const t = (i * 37 % 97) / 97, s = (i * 53 % 89) / 89, y = 7 + t * 38, half = (y - 6) * .7; const x = 100 + (s - .5) * 2 * half; f(x, y, .5, 1.8, i % 3 ? HP.rBl : HP.rg); }
-    P2([[80, 46.2], [100, 17], [120, 46.2]], O); P2([[81.6, 45.6], [100, 19.2], [118.4, 45.6]], '#F2ECDE'); [[100, 19.2, 0], [100, 30, 1]].forEach(() => { }); f(80, 33, 40, .8, '#4A3220'); f(80, 39.5, 40, .8, '#4A3220'); f(99.6, 19.2, .8, 26.4, '#4A3220');
-    [[96, 25], [101, 25], [92, 35], [97, 35], [102, 35], [107, 35], [88, 41.5], [93, 41.5], [104, 41.5], [109, 41.5]].forEach(([x, y]) => { f(x, y, 3, 2.6, '#4A3220'); f(x + .4, y + .4, 2.2, 1.8, '#F4D088'); });
-    f(77.5, 46, 45, 19, O); f(78, 46.5, 44, 18.5, '#5A3A22'); for (let x = 78; x < 122; x += 7.3) f(x, 46.5, 1, 18.5, '#3E2614'); shoji(81, 49, 12, 10); shoji(107, 49, 12, 10); f(94, 49, 12, 16, '#1E120C'); f(94, 59, 12, 6, '#3A2A1A'); noren(94, 49.5, 12, '#5A4A3A'); }
+// 大穀倉（可以放在牧場的不同位置）
+function ranchBarn(fO, eO, HP, dx, dy) { const f = (x, y, w, h, c) => fO(x + dx, y + dy, w, h, c), ell2b = (x, y, rx, ry, c) => eO(x + dx, y + dy, rx, ry, c); const P2 = polyKit(f), D = 12, O = '#3A2210';
+    // 旁邊小倉庫
+    P2([[62, 48], [80, 41], [80, 29], [62, 36]], O); P2([[63, 47.2], [80, 40.6], [80, 30], [63, 36.6]], HP.sr); for (let k = 1; k < 11; k++) P2([[63, 36.6 + k], [80, 30 + k], [80, 30.4 + k], [63, 37 + k]], HP.srl);
+    f(63, 47, 17, 17, O); f(64, 47.5, 16, 16.5, HP.sw); for (let x = 65.5; x < 80; x += 2.5) f(x, 47.5, .5, 16.5, HP.swl); f(64, 47.5, 16, .8, HP.tr);
+    f(68, 53, 7, 11, O); f(69, 54, 5, 10, '#2A1810'); f(69, 54, 5, 1, '#4A3020');
+    // 主屋屋頂（後面延伸的面）
+    const fr = [[77, 40], [84, 27], [100, 19], [116, 27], [123, 40]], bk = fr.map(([x, y]) => [x, y - D]);
+    P2([fr[0], fr[1], bk[1], bk[0]], O); P2([fr[3], fr[4], bk[4], bk[3]], O); P2([fr[1], fr[2], bk[2], bk[1]], O); P2([fr[2], fr[3], bk[3], bk[2]], O);
+    const sh = (a, b, col, ln) => { P2([[a[0] + .6, a[1]], [b[0] + .6, b[1]], [b[0] + .6, b[1] - D + .6], [a[0] + .6, a[1] - D + .6]], col); for (let k = 2; k < D; k += 2) P2([[a[0] + .6, a[1] - k], [b[0], b[1] - k], [b[0], b[1] - k + .5], [a[0] + .6, a[1] - k + .5]], ln); };
+    sh(fr[0], fr[1], HP.rA, HP.rAl); sh(fr[3], fr[4], HP.rD, HP.rDl);
+    sh(fr[1], fr[2], HP.rB, HP.rBl); sh(fr[2], fr[3], HP.rC, HP.rCl); P2([[bk[1][0], bk[1][1]], [bk[2][0], bk[2][1]], [bk[3][0], bk[3][1]], [bk[3][0], bk[3][1] + .8], [bk[2][0], bk[2][1] + .8], [bk[1][0], bk[1][1] + .8]], HP.rk);
+    // 屋脊
+    P2([[100, 19.5], [100, 7.5], [101, 7.5], [101, 19.5]], HP.rg);
+    // 正面紅牆（雙斜形狀）
+    P2([[78, 65], [78, 40], [84.5, 28.5], [100, 20.8], [115.5, 28.5], [122, 40], [122, 65]], O); P2([[79, 64.2], [79, 40.4], [85.2, 29.4], [100, 22], [114.8, 29.4], [121, 40.4], [121, 64.2]], HP.w);
+    for (let x = 81.5; x < 121; x += 2.5) { const top = x < 85 ? 40.4 - (x - 79) * 1.7 : x < 100 ? 29.4 - (x - 85.2) * .5 : x < 115 ? 22 + (x - 100) * .5 : 29.4 + (x - 114.8) * 1.7; f(x, top + .6, .5, 64.2 - top - .6, HP.wl); }
+    // 屋簷木框
+    P2([[76, 41.5], [83.8, 27], [100, 18.8], [116.2, 27], [124, 41.5], [122.6, 41.5], [115.6, 28.6], [100, 20.8], [84.4, 28.6], [77.4, 41.5]], O); P2([[77, 40.8], [84.3, 27.6], [100, 19.6], [115.7, 27.6], [123, 40.8], [122.6, 40.8], [115.4, 28.4], [100, 20.4], [84.6, 28.4], [77.4, 40.8]], HP.tr);
+    f(79, 41, 42, 1.4, HP.wt); f(79, 42.4, 42, .5, HP.wl);
+    // 乾草窗
+    f(94, 27, 12, 10, O); f(95, 28, 10, 8, HP.wt); f(96, 29, 8, 6, '#2A1810'); f(96, 32, 8, 3, '#C8A040'); f(96, 32, 8, .6, '#E8C860'); f(99.7, 29, .6, 6, HP.wt);
+    // 大門：左邊敞開、右邊有白色 X
+    f(86, 46, 28, 19, O); f(87, 47, 26, 18, HP.wt); f(88, 48, 12, 17, '#2A1810'); f(88, 48, 12, 2, '#4A3020'); f(88, 60, 12, 5, '#3A2A1A');
+    f(100.5, 48, 11.5, 17, HP.dr); f(100.5, 48, 11.5, 1, HP.wt); f(100.5, 64, 11.5, 1, HP.wt); f(100.5, 48, 1, 17, HP.wt); f(111, 48, 1, 17, HP.wt);
+    for (let k = 0; k < 16; k++) { f(101.2 + k * 9.6 / 16, 49 + k * .95, 1.2, 1, HP.wt); f(110.6 - k * 9.6 / 16, 49 + k * .95, 1.2, 1, HP.wt); }
+    f(86, 44.5, 28, 1.5, O); f(86.5, 45, 27, .8, HP.tr);
+    houseExtra(HP, f, P2, ell2b);
 }
 // 雞舍小屋（架高、三角屋頂、斜坡）
 function ranchCoop(fO, eO, HP, dx, dy) { const f = (x, y, w, h, c) => fO(x + dx, y + dy, w, h, c), ell2 = (x, y, rx, ry, c) => eO(x + dx, y + dy, rx, ry, c); const P2 = polyKit(f);
@@ -1568,7 +1481,7 @@ function polyKit(f) { return (pts, col) => { const ys = pts.map(p => p[1]), y0 =
 // 牧場柵欄：粗粗的木樁＋兩條橫木（照參考圖）
 const FENCE_P = { picket: { picket: 1, O: '#8A7A5E', p: '#FFF4DC', pl: '#FFFFFF', pd: '#E6D6B4', r: '#F2E4C4', rl: '#FFFAEC' }, wood: { O: '#3A2210', p: '#A86E3A', pl: '#C88E52', pd: '#7E4C26', pt: '#D8A060', r: '#9A6234', rl: '#C08850' }, white: { O: '#6A6A74', p: '#F2F0EA', pl: '#FFFFFF', pd: '#CCC8C0', pt: '#FFFFFF', r: '#E6E4DE', rl: '#FFFFFF' },
   pink: { O: '#8A4A62', p: '#F6B8CC', pl: '#FFD8E4', pd: '#D88AA6', pt: '#FFE8F0', r: '#F2A8C0', rl: '#FFD0DE' }, bamboo: { O: '#4A5A1E', p: '#B8C85A', pl: '#D8E27A', pd: '#8A9A3A', pt: '#E8F09A', r: '#A8B84A', rl: '#D0DC70', node: '#6E7E2A' }, stone: { stone: 1 } };
-function fenceKit(f, type = 'wood') { const P = FENCE_P[type] || FENCE_P.wood; { const JK = fenceKitJP(f, type); if (JK) return JK; }
+function fenceKit(f, type = 'wood') { const P = FENCE_P[type] || FENCE_P.wood;
   if (P.stone) { // 石牆：一顆一顆的石頭疊起來
     const SC2 = ['#9A948A', '#AAA49A', '#8A847A', '#B4AEA4'], stone = (x, y, w, h, i) => { f(x - .5, y - .5, w + 1, h + 1, '#4E4A44'); f(x, y, w, h, SC2[i % 4]); f(x, y, w, .6, '#D0CAC0'); f(x + w - .6, y + .6, .6, h - .6, '#6E6A62'); };
     const h = (x0, x1, y) => { f(x0, y + .5, x1 - x0, 1.2, 'rgba(30,60,20,.22)'); let i = 0; for (let x = x0; x < x1; x += 4.5, i++) stone(x, y - 3.5, Math.min(4, x1 - x), 3.5, i); i = 1; for (let x = x0 - 2; x < x1; x += 4.5, i++) { const xx = Math.max(x0, x); stone(xx, y - 7.5, Math.min(4, x1 - xx, x + 4 - xx), 3.5, i); } };
@@ -1815,7 +1728,7 @@ function fsMount() { const box = document.querySelector('.fscw'); if (!box) retu
         if (bh) { const own = FMS.who.slot === TEAM.st.me, a = ranchOf(FMS.who)[bh.k]; sfx('tap'); if (own) return ranchDo(bh.st === 'ready' ? 'harvest' : 'feed', bh.k); if (bh.st === 'hungry') return ranchDo('help', bh.k, FMS.who.slot); const ss = rSteal(a, TEAM.st.me); if (ss === 'ok') return ranchDo('steal', bh.k, FMS.who.slot); return; }
         const SPC = { baby: 'chick', duckling: 'duck', capyspa: 'capy', capyyuzu: 'capy' }, near = fsAnimals().map(a => ({ a, d: Math.hypot(a.x - x, (a.y - 5) - y) })).filter(o => o.d < 11).sort((p, q) => p.d - q.d)[0];
         const hit = near ? [SPC[near.a.k] || near.a.k] : Object.entries(fsPens()).filter(([k]) => k !== 'capy' && k !== 'flock').find(([k, P]) => x >= P.x0 && x <= P.x1 && y >= P.y0 - 8 && y <= P.y1 && (k !== 'cow' || !Object.entries(fsPens()).some(([k2, P2]) => k2 === 'pond' && x >= P2.x0 && x <= P2.x1 && y >= P2.y0 && y <= P2.y1)));
-        if (!hit) { if (x > 80 && x < 146 && y < 86) tToast('屋子：收成的雞蛋、牛肉會放進廚房的倉庫；點屋子正面可以進和室'); else if (FMS.big && FMS.who.slot === TEAM.st.me) odGoBig(x + BIG_RX, y); return; } // 自己家：點牧場的空地，狗狗跑過去
+        if (!hit) { if (x > 80 && x < 146 && y < 86) tToast('大穀倉：收成的雞蛋、牛肉會放進廚房的倉庫；點穀倉正面可以進和室'); else if (FMS.big && FMS.who.slot === TEAM.st.me) odGoBig(x + BIG_RX, y); return; } // 自己家：點牧場的空地，狗狗跑過去
         if (near && near.a.k === 'peacock' && !near.a.baby && !(near.a.fanT > 0)) { near.a.fanT = 5; near.a.moving = false; } // 點孔雀：開屏給你看
         if (near && near.a.wild) { sfx('tap'); TEAM.wildPop = 1; return teamPaint(); }
         const k = hit[0] === 'pond' ? 'duck' : hit[0] === 'flock' ? 'sheep' : hit[0], A = TEAM.st.animals[k], a = ranchOf(FMS.who)[k], z = rState(a, k, Date.now()), own = FMS.who.slot === TEAM.st.me; sfx('tap');
@@ -7743,17 +7656,18 @@ const BIG_RX = 200;
 const PLOTB = i => ({ x: 20 + (i % 2) * 86, y: 80 + Math.floor(i / 2) * 46.33, w: 76, h: 39 }); // 原本 6 塊田的面積，切成 8 塊（2 欄 × 4 排）
 // 田地風景：地面顏色 [底色, 斑點1, 斑點2, 小草/紋路]
 const FBG_PAL = { day: ['#7CC05A', '#6CAE4C', '#94D270', '#5E9A40'], meadow: ['#86C85E', '#74B850', '#A0DA78', '#5E9A40'], sakura: ['#92CE70', '#82BE60', '#B2DE92', '#6AAA4A'], dusk: ['#C9B04E', '#B89C3C', '#DCC466', '#9A7E2A'],
-  beach: ['#6EB84E', '#5EA640', '#86CC64', '#4E8A34'], night: ['#EEF3F8', '#DDE6EF', '#FFFFFF', '#CBD8E6'], desert: ['#E2C083', '#D2AC6C', '#ECD09A', '#C49A5A'] };
+  beach: ['#EED9A4', '#E2C88E', '#F6E6BC', '#D4B47A'], night: ['#EEF3F8', '#DDE6EF', '#FFFFFF', '#CBD8E6'], desert: ['#E2C083', '#D2AC6C', '#ECD09A', '#C49A5A'] };
 // 農場風景的樹：海邊、沙漠是椰子樹；雪地的樹上有積雪
 function sceneTree(FB, type, f, ell, g, ox = 0) { const tree0 = treeKit(type, f, ell, g, ox);
   const palm = (x, y, r) => { ell(x + 1, y + r * .9, r * .5, r * .18, 'rgba(30,60,20,.25)'); for (let k = 0; k < r * 1.5; k += .5) f(x - .7 + Math.sin(k / 4) * .8, y - r * .6 + k, 1.6, .5, k % 2 < 1 ? '#8A5A2E' : '#A8743E'); [[-1, -.3], [1, -.3], [-.7, -.8], [.7, -.8], [0, -1]].forEach(([dx, dy]) => { for (let k = 0; k < r * .9; k += .5) f(x + dx * k, y - r * .6 + dy * k * .5 + k * k * .03, 1.4, 1, '#3E8A34'); }); ell(x, y - r * .6, 1.4, 1.2, '#7A4A22'); };
-  if (FB === 'beach') return tree0; // 夏日稻田：一般的樹
+  if (FB === 'beach') return palm;
   if (FB === 'desert') return treeKit('pine', f, ell, g, ox);
   if (FB === 'night') return (x, y, r) => { tree0(x, y, r); ell(x, y - r * .45, r * .7, r * .32, '#FFFFFF'); ell(x - r * .2, y - r * .1, r * .45, r * .18, '#F4F8FC'); };
   return tree0; }
 // 牧場那半邊的風景小東西（座標 0–200，畫的時候會往右移）
 function fbgExtrasR(FB, f, ell, rnd, H) {
-  if (FB === 'beach') { paddyBand(f, 0, 200, rnd, 1); summerBits(f, ell, rnd, H, null, 1); }
+  if (FB === 'beach') { f(0, 0, 200, 15, '#4AA8DC'); f(0, 0, 200, 6, '#3A90C8'); for (let x = 0; x < 200; x += 1) { const y = 14 + Math.sin((x + 200) / 6) * 1.4; f(x, y, 1, 1.4, '#FFFFFF'); f(x, y + 1.4, 1, 1.2, '#CFEFF8'); } for (let i = 0; i < 18; i++) f(rnd() * 200, 2 + rnd() * 9, 3, .5, '#9AD8F2');
+    for (let i = 0; i < 14; i++) { const x = rnd() * 196, y = 24 + rnd() * (H - 34); ell(x, y, 1.4, 1, '#FFE6E0'); f(x - .2, y - .8, .4, 1.4, '#E8B0A8'); } }
   if (FB === 'sakura') for (let i = 0; i < 150; i++) { const x = rnd() * 200, y = rnd() * H; f(x, y, 1, .6, '#FFC2D8'); f(x + .5, y + .5, .6, .5, '#FF9ABC'); }
   if (FB === 'dusk') for (let i = 0; i < 130; i++) { const x = rnd() * 200, y = rnd() * H, c = ['#E8642A', '#D8402A', '#F2A82A', '#B8661E'][i % 4]; f(x, y, 1.4, .8, c); f(x + .4, y - .4, .6, .4, c); }
   if (FB === 'night') for (let i = 0; i < 180; i++) f(rnd() * 200, rnd() * H, .6, .6, 'rgba(255,255,255,.95)');
@@ -7764,9 +7678,10 @@ function fbgExtras(FB, f, ell, rnd, H) { const out = (x, y) => !(x > 10 && x < 1
   if (FB === 'sakura') { for (let i = 0; i < 150; i++) { const x = rnd() * 204, y = rnd() * H; f(x, y, 1, .6, '#FFC2D8'); f(x + .5, y + .5, .6, .5, '#FF9ABC'); } [[88, 22], [140, 18], [74, 30], [128, 34]].forEach(([x, y]) => { ell(x, y + 3.6, 4.6, 1.2, 'rgba(40,60,20,.22)'); f(x - .6, y + 1, 1.2, 2.8, '#7A4A2A'); ell(x, y, 5, 3.4, '#E87AA0'); ell(x, y - .6, 4.4, 2.8, '#FFB0CC'); ell(x - 1.4, y - 1.4, 1.6, 1, '#FFE0EC'); }); }
   if (FB === 'dusk') { for (let i = 0; i < 160; i++) { const x = rnd() * 204, y = rnd() * H; if (!out(x, y) && rnd() < .8) continue; const c = ['#E8642A', '#D8402A', '#F2A82A', '#B8661E'][i % 4]; f(x, y, 1.4, .8, c); f(x + .4, y - .4, .6, .4, c); }
     [[86, 62], [96, 64], [130, 63]].forEach(([x, y]) => { ell(x, y, 3.4, 2.4, '#C8641E'); ell(x, y, 2.6, 2, '#F0882A'); f(x - .3, y - 3, .8, 1.4, '#4E7A2A'); }); }
-  if (FB === 'beach') summerBits(f, ell, rnd, H, out, 0); // 紅蜻蜓、小水田
+  if (FB === 'beach') { for (let i = 0; i < 26; i++) { const x = rnd() * 200, y = 20 + rnd() * (H - 28); if (!out(x, y)) continue; if (i % 3) { ell(x, y, 1.4, 1, '#FFE6E0'); f(x - .2, y - .8, .4, 1.4, '#E8B0A8'); } else { const c = '#FF8A5A'; f(x - .3, y - 2, .8, 4, c); f(x - 2, y - .5, 4, .8, c); f(x - 1.4, y + .8, .8, 1.2, c); f(x + .8, y + .8, .8, 1.2, c); } }
+    [[88, 30], [140, 30]].forEach(([x, y]) => { ell(x, y + 6, 6, 1.6, 'rgba(0,0,0,.12)'); for (let k = -6; k <= 6; k += .5) f(x + k, y + Math.abs(k) * .5, .5, 6 - Math.abs(k) * .5, Math.floor((k + 6) / 3) % 2 ? '#FF6A6A' : '#FFFFFF'); f(x - .3, y, .6, 7, '#8A6A4A'); }); }
   if (FB === 'night') { for (let i = 0; i < 180; i++) { const x = rnd() * 204, y = rnd() * H; f(x, y, .6, .6, 'rgba(255,255,255,.95)'); }
-    { const x = 140, y = 40; ell(x + 1, y + 1, 6, 1.5, 'rgba(80,100,130,.25)'); ell(x, y - 3, 5, 4.4, '#FFFFFF'); ell(x, y - 10, 3.4, 3, '#FFFFFF'); f(x - 1.6, y - 11, .8, .8, '#2A2420'); f(x + .8, y - 11, .8, .8, '#2A2420'); f(x - .2, y - 10, 1.8, .7, '#F2882A'); polyKit(f)([[x - 3.4, y - 12.6], [x + 3.4, y - 12.6], [x + 2.4, y - 17], [x - 2.4, y - 17]], '#C8302A'); f(x - 3.4, y - 13.2, 6.8, .6, '#E8584A'); f(x - 2, y - 16.4, 1, 3, '#E8584A'); f(x - 4.4, y - 4, 2.4, .6, '#6A4A2E'); f(x + 2.2, y - 4.4, 2.4, .6, '#6A4A2E'); } } // 雪だるま：紅水桶、樹枝手
+    { const x = 140, y = 40; ell(x + 1, y + 1, 6, 1.5, 'rgba(80,100,130,.25)'); ell(x, y - 3, 5, 4.4, '#FFFFFF'); ell(x, y - 10, 3.4, 3, '#FFFFFF'); f(x - 1.6, y - 11, .8, .8, '#2A2420'); f(x + .8, y - 11, .8, .8, '#2A2420'); f(x - .2, y - 10, 1.8, .7, '#F2882A'); f(x - 3.6, y - 7.4, 7.2, 1.2, '#E8402E'); f(x + 2, y - 7, 1.2, 3, '#E8402E'); f(x - 3, y - 13.6, 6, 1, '#3A3A48'); f(x - 2, y - 17, 4, 3.6, '#3A3A48'); } }
   if (FB === 'desert') { [[84, 56], [134, 60], [6, 120], [196, 180], [60, 90], [170, 120]].forEach(([x, y]) => { ell(x + .2, y, 4, .9, 'rgba(120,80,30,.22)'); for (let k = -3; k <= 3; k++) { const h = 5 - Math.abs(k) * .8; f(x + k * 1.1 - .3, y - h, .7, h, k % 2 ? '#6A9A4A' : '#8AB45A'); f(x + k * 1.1 + (k < 0 ? -.6 : .4), y - h, .5, .6, '#B8C878'); } });
     for (let i = 0; i < 12; i++) { const x = rnd() * 200, y = 20 + rnd() * (H - 30); if (!out(x, y)) continue; ell(x, y, 2 + rnd() * 2, 1.2, '#B8925A'); ell(x - .5, y - .4, 1.2, .6, '#D8B47A'); } } }
 /* ================= 第三區：河邊浴場（山車洗澡、釣魚、放水燈） ================= */
@@ -8004,7 +7919,7 @@ function riverBG(f, ell, rnd, PL, tree, H, grassy, FB, RS, txt) {
   for (let i = 0; i < 90; i++) { const y = rnd() * H, c = RV_C(y), w = RV_W(y), s2 = rnd() < .5 ? -1 : 1, x = c + s2 * (w + 1 + rnd() * 2.4); ell(x, y, .9 + rnd() * 1.2, .7 + rnd() * .5, rnd() < .5 ? '#6E6A62' : '#A8A296'); } // 河岸的石頭
   for (let y = 22, r = 0; y < H; y += 2.2, r++) [-1, 1].forEach(s2 => { const c = RV_C(y), w = RV_W(y), x = c + s2 * (w + 1.3) + (r % 2) * .6 * s2, col = ['#9A968C', '#ABA79C', '#8A867C', '#B6B2A6'][(r + (s2 > 0 ? 2 : 0)) % 4]; ell(x, y, 1.9, 1.25, '#5E5A52'); ell(x, y - .1, 1.6, 1, col); f(x - .9, y - .7, 1, .4, '#CCC8BC'); }); // 石垣
   if (FB === 'night') for (let y = 0; y < H; y += .5) { const c = RV_C(y), w = RV_W(y), a = 1.6 + Math.sin(y / 7) * .8; f(c - w - 2.5, y, 2.5 + a, .5, '#E8F4FC'); f(c + w - a, y, 2.5 + a, .5, '#E8F4FC'); } // 雪地：河岸邊結薄冰
-  if (FB === 'desert') for (let y = 0; y < H; y += .5) { const c = RV_C(y), w = RV_W(y); f(c - w - 2.5, y, 2.5, .5, '#E2C88E'); f(c + w, y, 2.5, .5, '#E2C88E'); }
+  if (FB === 'beach' || FB === 'desert') for (let y = 0; y < H; y += .5) { const c = RV_C(y), w = RV_W(y); f(c - w - 2.5, y, 2.5, .5, '#E2C88E'); f(c + w, y, 2.5, .5, '#E2C88E'); }
   // 河裡的大石頭，水流過去濺起白色水花
   [[106, 70], [140, 92], [112, 126], [160, 182], [104, 240], [150, 272]].forEach(([x, yy], i) => { ell(x + .4, yy + .8, 3.6, 1.6, 'rgba(20,50,40,.4)'); ell(x, yy, 3.2, 2.2, '#6E6A62'); ell(x - .6, yy - .6, 2, 1.2, '#A8A296'); ell(x + 2.6, yy + 1.4, 1.6, .6, '#E6F6F4'); ell(x - 2.4, yy + 1.6, 1.4, .5, '#E6F6F4'); });
   rvFall(f, ell, rnd);
@@ -9259,7 +9174,7 @@ function bigBG() { const DS = FMS.ds || {}, key = 'big|' + [DS.rtree, DS.rfence,
   const ell = (cx, cy, rx, ry, col) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); f(cx - w, cy + dy, w * 2, .5, col); } };
   const fR = (x, y, w, h, col) => f(x + BIG_RX, y, w, h, col), eR = (cx, cy, rx, ry, col) => ell(cx + BIG_RX, cy, rx, ry, col);
   // 右半邊：牧場（左邊那排樹不種，跟田地接起來）
-  const FB = FBG_PAL[DS.fbg] ? DS.fbg : 'day', PL = FBG_PAL[FB], grassy = !['night', 'desert'].includes(FB);
+  const FB = FBG_PAL[DS.fbg] ? DS.fbg : 'day', PL = FBG_PAL[FB], grassy = !['beach', 'night', 'desert'].includes(FB);
   const GMAP = { '#7CC05A': 0, '#6CAE4C': 1, '#94D270': 2, '#5E9A40': 3, '#72B652': 0, '#7AB858': 0, '#64A048': 1 }, mapC = col => FB !== 'day' && GMAP[col] !== undefined ? PL[GMAP[col]] : col; // 牧場的草地換成農場風景的地面
   const fRm = (x, y, w, h, col) => fR(x, y, w, h, mapC(col)), eRm = (cx, cy, rx, ry, col) => eR(cx, cy, rx, ry, mapC(col)), DSr = { ...DS, tk: sceneTree(FB, DS.rtree, fR, eR, g, BIG_RX) };
   rlayApply(); const LY = rlayOf(), R = DS.rlay && DS.rlay !== 'classic' ? ranchLayBG(g, fRm, eRm, rnd, 200, H, DSr, DS.rlay) : pastureBG(g, fRm, eRm, rnd, 200, H, DSr, true); LY.rails.forEach(([t, a, b, c2]) => t === 'h' ? R.hrail(a, b, c2) : R.vrail(a, b, c2)); R.front(); FMS.prail = R;
@@ -9284,7 +9199,7 @@ function bigBG() { const DS = FMS.ds || {}, key = 'big|' + [DS.rtree, DS.rfence,
   for (let x = 186; x < BIG_RX - 2; x += 4.5) { ell(x, 171.6, 2.6, 1.5, '#9A927E'); ell(x, 171, 2.2, 1.1, '#E6DCC4'); } }
   const tree = sceneTree(FB, DS.rtree, f, ell, g);
   // 樹林：上面一整排、左邊、下面（跟牧場同一種樹）；海邊：上面是海
-  if (FB === 'beach') paddyBand(f, 0, BIG_RX + 4, rnd); // 夏日稻田：上面一整排水田
+  if (FB === 'beach') { f(0, 0, BIG_RX + 4, 15, '#4AA8DC'); f(0, 0, BIG_RX + 4, 6, '#3A90C8'); for (let x = 0; x < BIG_RX + 4; x += 1) { const y = 14 + Math.sin(x / 6) * 1.4; f(x, y, 1, 1.4, '#FFFFFF'); f(x, y + 1.4, 1, 1.2, '#CFEFF8'); } for (let i = 0; i < 18; i++) f(rnd() * 200, 2 + rnd() * 9, 3, .5, '#9AD8F2'); }
   else for (let x = -4; x < BIG_RX + 6; x += 11) tree(x + (rnd() - .5) * 4, 4 + rnd() * 4, 8 + rnd() * 2);
   [[10, 30, 9], [6, 52, 8], [186, 24, 8]].forEach(([x, y, r]) => tree(x, y, r));
   for (let y = 64; y < H - 30; y += 15) tree(1 + rnd() * 2, y + rnd() * 4, 6 + rnd() * 1.5);
@@ -9298,7 +9213,7 @@ function bigBG() { const DS = FMS.ds || {}, key = 'big|' + [DS.rtree, DS.rfence,
   // 第三區：河邊浴場（座標 0–200，畫的時候往右移 400）
   const fq = (x, y, w, h, col) => { g.fillStyle = col; const X = Math.round((x + BIG_WX) * S), Y = Math.round(y * S); g.fillRect(X, Y, Math.max(1, Math.round((x + BIG_WX + w) * S) - X), Math.max(1, Math.round((y + h) * S) - Y)); };
   const eq = (cx, cy, rx, ry, col) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); fq(cx - w, cy + dy, w * 2, .25, col); } };
-  riverBG(fq, eq, rnd, PL, (x, y, r) => (!DS.rtree || DS.rtree === 'forest') && !['desert', 'night'].includes(FB) ? rvRoundTree(fq, eq, x, y, r) : tree(x + BIG_WX, y, r), H, grassy, FB, DS.rstone, (x, y, s, sz, col) => { g.save(); g.font = `900 ${sz * S}px 'Noto Sans TC', 'PingFang TC', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, (x + BIG_WX) * S, y * S); g.restore(); });
+  riverBG(fq, eq, rnd, PL, (x, y, r) => (!DS.rtree || DS.rtree === 'forest') && !['beach', 'desert', 'night'].includes(FB) ? rvRoundTree(fq, eq, x, y, r) : tree(x + BIG_WX, y, r), H, grassy, FB, DS.rstone, (x, y, s, sz, col) => { g.save(); g.font = `900 ${sz * S}px 'Noto Sans TC', 'PingFang TC', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, (x + BIG_WX) * S, y * S); g.restore(); });
   { // 河邊也跟著農場風景換：花瓣、落葉、雪、海、沙漠的沙紋（沙紋、小花、貝殼不會畫進河裡）
     const keep = ['sakura', 'dusk', 'night'].includes(FB), inR = (x, y) => y > 16 && Math.abs(x - RV_C(y)) < RV_W(y) + 2;
     fbgExtrasR(FB, (x, y, w, h, col) => { if (!keep && inR(x, y)) return; f(x + BIG_WX, y, w, h, col); }, (cx, cy, rx, ry, col) => { if (!keep && inR(cx, cy)) return; ell(cx + BIG_WX, cy, rx, ry, col); }, rnd, H); }
@@ -9307,7 +9222,6 @@ function bigBG() { const DS = FMS.ds || {}, key = 'big|' + [DS.rtree, DS.rfence,
 function bigObj(f, ell, ob, rnd) { const P = polyKit(f);
   const hay = (x, y) => { f(x, y, 10, 7, '#8A6A20'); f(x + .5, y + .5, 9, 6, '#E8C24E'); f(x + .5, y + .5, 9, 1, '#FFE08A'); f(x + 3, y + .5, .5, 6, '#C49A3A'); f(x + 6.5, y + .5, .5, 6, '#C49A3A'); };
   const scare = (x, y) => { f(x - .5, y, 1.5, 22, '#7A4A22'); f(x - 8, y + 6, 17, 1.5, '#7A4A22'); P([[x - 6, y + 5], [x + 7, y + 5], [x + 8, y + 15], [x - 7, y + 15]], '#C8413A'); for (let k = 0; k < 4; k++) f(x - 5 + k * 3.5, y + 5, .5, 10, '#E8735A'); ell(x + .3, y + 1, 3.6, 3.4, '#F2D9A0'); f(x - 1.5, y + .5, 1, 1, '#2A1A10'); f(x + 1.5, y + .5, 1, 1, '#2A1A10'); P([[x - 6, y - 1], [x + 6.5, y - 1], [x + .3, y - 7]], '#D8B050'); f(x - 7, y - 1.5, 14, 1.5, '#B88A30'); };
-  if (bigObjJP(f, ell, ob, rnd, P, scare)) return;
   if (ob === 'windmill') { for (let i = 0; i < 30; i++) { const w = 7 + i * .25; f(40 - w / 2, 28 + i, w, 1, i % 6 === 0 ? '#C8B48A' : '#F2E6D2'); } f(37, 50, 6, 8, '#9A7A54'); f(38.5, 52, 3, 6, '#5A3A1E'); ell(40, 27, 3.5, 2.6, '#9A5A3A');
     [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => { for (let k = 2; k < 15; k++) f(40 + dx * k - (dy ? 1.2 : 0), 27 + dy * k - (dx ? 1.2 : 0), dy ? 2.4 : 1, dx ? 2.4 : 1, '#FFF8EA'); });
     for (let x = 70; x < 176; x += 9) { f(x, 48, .8, 14, '#4E8A34'); ell(x + .4, 47, 3, 3, '#E8A21E'); ell(x + .4, 47, 1.4, 1.4, '#6A3A14'); } scare(160, 26); return; }
@@ -9474,18 +9388,17 @@ function ranchLayBG(g, f, ell, rnd, W, H, DS, lay) { const HP = HOUSE_P[DS.rhous
   const trough = (x, y) => { f(x, y, 14, 5, '#5A3A1E'); f(x + .5, y + .5, 13, 4, '#8A5A30'); f(x + 1, y + 1, 12, 2, '#4A9AD8'); f(x + 1, y + 1, 12, .5, '#BFE6F7'); };
   const bale = (x, y) => { f(x, y, 10, 7, '#8A6A20'); f(x + .5, y + .5, 9, 6, '#E8C24E'); f(x + .5, y + .5, 9, 1, '#FFE08A'); f(x + 3, y + .5, .5, 6, '#C49A3A'); f(x + 6.5, y + .5, .5, 6, '#C49A3A'); };
   const rock = (x, y, r) => { ell(x, y + .8, r, r * .6, '#5E584E'); ell(x, y, r, r * .6, '#9A948A'); ell(x - r * .3, y - r * .2, r * .4, r * .25, '#BEB8AC'); };
-  const palm0 = (x, y) => { f(x, y - 14, 1.6, 14, '#8A5A2E'); [[-5, -1], [5, -1], [-3, -3], [3, -3]].forEach(([dx, dy]) => ell(x + .8 + dx, y - 14 + dy, 4.5, 1.4, '#3E8A34')); ell(x + .8, y - 15, 2, 1.5, '#5EAA4A'); };
+  const palm = (x, y) => { f(x, y - 14, 1.6, 14, '#8A5A2E'); [[-5, -1], [5, -1], [-3, -3], [3, -3]].forEach(([dx, dy]) => ell(x + .8 + dx, y - 14 + dy, 4.5, 1.4, '#3E8A34')); ell(x + .8, y - 15, 2, 1.5, '#5EAA4A'); };
   const pond = (cx, cy, rx, ry) => { const P = [[cx, cy, rx, ry], [cx - rx * .6, cy - ry * .5, rx * .5, ry * .5], [cx + rx * .6, cy + ry * .5, rx * .45, ry * .55]];
     P.forEach(([x, y, a, b]) => ell(x, y + 1, a + 1.6, b + 1.6, '#5E8A3E')); P.forEach(([x, y, a, b]) => ell(x, y, a + .8, b + .8, '#8A7048')); P.forEach(([x, y, a, b]) => ell(x, y, a, b, '#4A8ED0')); P.forEach(([x, y, a, b]) => ell(x - 1.5, y - 1.5, a * .78, b * .7, '#5CA4E2'));
     [[cx - rx * .7, cy + ry * .3], [cx + rx * .5, cy - ry * .6]].forEach(([x, y]) => { ell(x, y, 2.4, 1.4, '#3E8A3A'); }); f(cx - 2, cy - ry * .5, 4, .5, '#BFE6F7'); };
   const nest = (x, y) => { ell(x + 3, y + 1, 6, 2.6, '#A07A3A'); ell(x + 3, y + .5, 5, 2, '#D8B060'); };
   const stones = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / 4.4; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; ell(x, y + .6, 3, 1.6, '#9A927E'); ell(x, y, 2.6, 1.3, '#E6DCC4'); } };
   const apple = (x, y) => { ell(x, y + 8, 7, 2.4, 'rgba(40,70,20,.25)'); f(x - 1, y + 2, 2.5, 7, '#7A4A22'); ell(x, y, 8.5, 7.5, '#2E6A2A'); ell(x, y, 7.8, 6.8, '#4E9A3A'); ell(x - 2.4, y - 2.4, 3.8, 2.6, '#6CB84E'); for (let i = 0; i < 7; i++) { const a = i * .9; f(x + Math.cos(a) * 4.6, y + Math.sin(a) * 3.6, 1.6, 1.6, '#D8303A'); } };
-  const silo0 = (x, y) => { f(x, y, 15, 34, '#5E584E'); f(x + .5, y, 14, 34, '#C8C0B4'); for (let yy = y + 3; yy < y + 34; yy += 4) f(x + .5, yy, 14, .6, '#A8A094'); f(x + .5, y, 3, 34, '#DCD6CA'); ell(x + 7.5, y, 7.5, 3.6, '#6A4232'); ell(x + 7.5, y - .6, 6.4, 2.6, '#A86E54'); };
+  const silo = (x, y) => { f(x, y, 15, 34, '#5E584E'); f(x + .5, y, 14, 34, '#C8C0B4'); for (let yy = y + 3; yy < y + 34; yy += 4) f(x + .5, yy, 14, .6, '#A8A094'); f(x + .5, y, 3, 34, '#DCD6CA'); ell(x + 7.5, y, 7.5, 3.6, '#6A4232'); ell(x + 7.5, y - .6, 6.4, 2.6, '#A86E54'); };
   const well = (x, y) => { ell(x, y + 8, 7, 2.6, '#6E685E'); f(x - 6, y, 12, 8, '#9A948A'); for (let i = 0; i < 4; i++) f(x - 6 + i * 3, y + (i % 2) * 2.5, 2.6, 1.6, '#B4AEA2'); f(x - 6, y, 12, 1, '#6A645A'); f(x - 5, y - 9, 1.2, 9, '#7A4A22'); f(x + 4, y - 9, 1.2, 9, '#7A4A22'); f(x - 7, y - 11, 14, 2.6, '#A9703C'); f(x - .5, y - 7, 1.4, 3, '#5A4A3A'); };
-  const windmill0 = (x, y) => { for (let i = 0; i < 36; i++) { const w = 7 + i * .25; f(x - w / 2, y + i, w, 1, i % 6 === 0 ? '#C8B48A' : '#F2E6D2'); } f(x - 3, y + 26, 6, 10, '#9A7A54'); f(x - 1.5, y + 29, 3, 7, '#5A3A1E'); ell(x, y - 1, 3.5, 2.6, '#9A5A3A');
+  const windmill = (x, y) => { for (let i = 0; i < 36; i++) { const w = 7 + i * .25; f(x - w / 2, y + i, w, 1, i % 6 === 0 ? '#C8B48A' : '#F2E6D2'); } f(x - 3, y + 26, 6, 10, '#9A7A54'); f(x - 1.5, y + 29, 3, 7, '#5A3A1E'); ell(x, y - 1, 3.5, 2.6, '#9A5A3A');
     [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => { for (let k = 2; k < 15; k++) f(x + dx * k - (dy ? 1.2 : 0), y - 1 + dy * k - (dx ? 1.2 : 0), dy ? 2.4 : 1, dx ? 2.4 : 1, '#FFF8EA'); }); };
-  const { palm, windmill, silo } = ranchJP(f, ell); // 蘇鐵、火の見櫓、白壁小倉
   let coopAt = [0, 25];
   const BGS = (RLAY[lay] || {}).bg;
   if (BGS) { // 新排版的背景：照設定畫穀倉、草地、水塘、小路、擺設
