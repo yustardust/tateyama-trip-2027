@@ -7823,7 +7823,7 @@ function pkDeal() {
   PK.stock = deck; PK.waste = []; PK.fd = [[], [], [], []]; PK.score = 0; PK.mv = 0; PK.undo = []; PK.sel = null; PK.hint = null; PK.t0 = Date.now(); PK.sec = 0; pkRender(); pkHud(); }
 const pkTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 function pkTick() { if (!PK.on || PK.over) return; PK.sec = Math.floor((Date.now() - PK.t0) / 1000); const t = $('#pktime'); if (t) t.textContent = pkTime(PK.sec); }
-function pkHud() { const s = $('#pkscore'); if (!s) return; s.textContent = PK.score.toLocaleString(); $('#pkmv').textContent = PK.mv; $('#pkdraw').textContent = `翻 ${PK.draw} 張`; $('#pkundo').disabled = !PK.undo.length || PK.over; pkTick(); }
+function pkHud() { const s = $('#pkscore'); if (!s) return; s.textContent = (PK.over ? PK.score : PK.score + pkProg()).toLocaleString(); $('#pkmv').textContent = PK.mv; $('#pkdraw').textContent = `翻 ${PK.draw} 張`; $('#pkundo').disabled = !PK.undo.length || PK.over; pkTick(); }
 function pkPop(t, col) { const p = $('#pkpop'); if (!p) return; p.textContent = t; p.style.color = col || '#FFE9A8'; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
 const pkSelOf = el => { const z = el.dataset.z; if (z === 'w') return PK.waste.length ? { t: 'w' } : null; if (z === 'c') return { t: 'c', c: +el.dataset.c, k: +el.dataset.k }; if (z === 'f') return PK.fd[+el.dataset.f].length ? { t: 'f', s: +el.dataset.f } : null; return null; };
 const pkSrcCards = s => s.t === 'w' ? [PK.waste[PK.waste.length - 1]] : s.t === 'c' ? PK.col[s.c].slice(s.k) : [PK.fd[s.s][PK.fd[s.s].length - 1]];
@@ -7892,16 +7892,17 @@ function pkRender() { const w = $('#pkwrap'), t = $('#pktab'); if (!t || !w) ret
       y += cd.up ? up : dn; }); }
   t.innerHTML = h; }
 function pkFace(c) { const s = PK_SU[c.su], k = c.r > 10; return `<span class="pkn" style="color:${s[1]}"><b>${PK_RK[c.r]}</b><i>${s[0]}</i></span><span class="pkbig${k ? ' pkk' : ''}" style="color:${s[1]}">${k ? `<b>${PK_RK[c.r]}</b><i>${s[0]}</i>` : s[0]}</span>`; }
-function pkNew() { if (!PK.over && PK.score > 0 && PK.mv > 0) scoreSubmit({ game: 'peaks', score: PK.score, lines: 0 }).catch(() => { }); pkReset(); }
+const pkProg = () => PK.fd.reduce((a, f) => a + f.length, 0) * 50 + Math.max(0, PK.col.reduce((a, c) => a + c.filter(x => x.up).length, 0) - 7) * 15; // 擺牌獎勵（開局本來就翻開的 7 張不算）
+function pkNew() { if (!PK.over && PK.score > 0 && PK.mv > 0) scoreSubmit({ game: 'peaks', score: PK.score + pkProg(), lines: 0 }).catch(() => { }); pkReset(); }
 async function pkSubmit(win, line) { try { const r = await scoreSubmit({ game: 'peaks', score: PK.score, lines: win ? 1 : 0 }); const s = $('#pksave'); if (s) s.textContent = (r.isBest ? '🎉 刷新你的最高分！' : `你的最高分是 ${r.best.toLocaleString()}`) + (r.pts ? `　獲得 ${r.pts} 積分` : ''); }
   catch (e) { const s = $('#pksave'); if (s) s.textContent = e.message === 'queued' ? '📶 沒有網路，成績先存在手機裡，有網路時會自動補傳' : '分數沒上傳成功，請再試一次'; } }
-async function pkWin() { if (PK.over) return; PK.over = true; PK.sec = Math.floor((Date.now() - PK.t0) / 1000); const base = PK.score, bonus = Math.min(20000, Math.floor(700000 / Math.max(30, PK.sec))); PK.score += bonus; pkHud(); sfx('win'); buzz([40, 40, 80]);
+async function pkWin() { if (PK.over) return; PK.over = true; PK.sec = Math.floor((Date.now() - PK.t0) / 1000); const prog = pkProg(), base = PK.score + prog, bonus = Math.min(20000, Math.floor(700000 / Math.max(30, PK.sec))); PK.score = base + bonus; pkHud(); sfx('win'); buzz([40, 40, 80]);
   const m = $('#pkmsg'); m.hidden = false; m.innerHTML = `<b>全部接完了！🎉</b><span>${base.toLocaleString()} 分 ＋ 時間獎勵 ${bonus.toLocaleString()}（${pkTime(PK.sec)}）</span><span><b>${PK.score.toLocaleString()} 分</b></span><small id="pksave">分數上傳中…</small><div class="ttmb"><button class="tbtn ghost" id="pkquit">先休息</button><button class="tbtn" id="pkagain">再玩一局</button></div>`;
   return pkSubmit(true); }
-async function pkEnd() { if (PK.over) return; PK.over = true; PK.sec = Math.floor((Date.now() - PK.t0) / 1000); sfx('over'); const m = $('#pkmsg'); m.hidden = false; const n = PK.fd.reduce((a, f) => a + f.length, 0);
-  m.innerHTML = `<b>這局先到這裡</b><span>${PK.score.toLocaleString()} 分・${pkTime(PK.sec)}・收了 ${n} 張牌</span><small id="pksave">分數上傳中…</small><div class="ttmb"><button class="tbtn ghost" id="pkquit">離開</button><button class="tbtn" id="pkagain">再玩一次</button></div>`; pkHud();
+async function pkEnd() { if (PK.over) return; PK.over = true; PK.sec = Math.floor((Date.now() - PK.t0) / 1000); sfx('over'); const m = $('#pkmsg'); m.hidden = false; const n = PK.fd.reduce((a, f) => a + f.length, 0), prog = pkProg(); PK.score += prog;
+  m.innerHTML = `<b>這局先到這裡</b><span>${PK.score.toLocaleString()} 分・${pkTime(PK.sec)}・收了 ${n} 張牌</span><span style="font-size:.86em;opacity:.8">含擺牌獎勵 ${prog.toLocaleString()} 分</span><small id="pksave">分數上傳中…</small><div class="ttmb"><button class="tbtn ghost" id="pkquit">離開</button><button class="tbtn" id="pkagain">再玩一次</button></div>`; pkHud();
   return pkSubmit(false); }
-function pkClose() { if (!PK.over && PK.score > 0 && PK.mv > 0) { PK.over = true; scoreSubmit({ game: 'peaks', score: PK.score, lines: 0 }).then(r => tToast(`已幫你結算經典接龍：${PK.score.toLocaleString()} 分${r.pts ? `・獲得 ${r.pts} 積分` : ''}`)).catch(() => { }); } pkQuit(); } // 按 ✕ 直接離開、這局結束
+function pkClose() { if (!PK.over && PK.score > 0 && PK.mv > 0) { PK.score += pkProg(); PK.over = true; scoreSubmit({ game: 'peaks', score: PK.score, lines: 0 }).then(r => tToast(`已幫你結算經典接龍：${PK.score.toLocaleString()} 分${r.pts ? `・獲得 ${r.pts} 積分` : ''}`)).catch(() => { }); } pkQuit(); } // 按 ✕ 直接離開、這局結束
 function pkQuit() { sndStop(); PK.on = false; PK.auto = false; clearInterval(PK.tm); document.querySelectorAll('.pkghost').forEach(g => g.remove()); const o = $('#pkov'); if (o) o.remove(); document.body.classList.remove('ttlock'); teamLoad().then(teamPaint); }
 document.addEventListener('click', e => { if (e.target.closest('#team [data-t="pkplay"]')) pkOpen(); });
 window.addEventListener('hashchange', () => { if (PK.on && location.hash !== '#team') pkQuit(); });
