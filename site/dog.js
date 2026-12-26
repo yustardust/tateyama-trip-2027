@@ -948,6 +948,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fpmvb { display: flex; gap: 8px; width: 100%; } .fpmvb .kbtn { flex: 1; }
 .fpnud { display: inline-flex; gap: 3px; } .fpnud button { width: 30px; height: 30px; border-radius: 8px; border: 0; background: #F1E4CC; color: #6A4A2A; font-size: 13px; font-weight: 900; }
 </style>`);
+// 廣場左上角的合掌屋：點進去選要看誰的和室（自己的可以佈置，家人的可以參觀）
+function rmPick() { document.querySelectorAll('.papop').forEach(x => x.remove()); const me = TEAM.st.me, L = (TEAM.st.members || []).filter(m => m.claimed && m.nick).sort((a, b) => (b.slot === me) - (a.slot === me)), o = document.createElement('div'); o.className = 'papop';
+  o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><span style="font-size:40px">🏡</span><div><b>合掌屋的和室</b><small>每個人都有一間，要去看誰的？</small></div></div>
+    <div class="papb rmlist">${L.map(m => { const F = fpOf(m), n = F.room.length; return `<button type="button" class="kbtn${m.slot === me ? '' : ' ghost'}" data-pa="${m.slot}">${m.slot === me ? '🏠 我的和室（佈置）' : `${esc(m.nick)}的和室`}<small>${n ? `擺了 ${n} 樣` : '還空空的'}・${FP_META[F.wall].nm}</small></button>`; }).join('')}</div></div>`;
+  o.addEventListener('click', e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b) return; sfx('tap'); o.remove(); if (b.dataset.pa === 'x') return; const m = (TEAM.st.members || []).find(x => x.slot === b.dataset.pa); if (m) rmOpen(m); });
+  document.body.appendChild(o); }
+document.head.insertAdjacentHTML('beforeend', `<style>.rmlist { max-height: 56vh; overflow-y: auto; } .rmlist .kbtn { display: flex; flex-direction: column; align-items: center; gap: 2px; } .rmlist .kbtn small { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; opacity: .75; }</style>`);
 function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return '';
   const open = TEAM.decoOpen === view, mvOk = view === 'all' || view === 'ranch';
   const btn = `<div class="dcrow"><button class="dcbtn${open ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${open ? ' ▲' : ''}</button><button class="dcbtn${TEAM.fpOpen ? ' on' : ''}" data-t="fpopen">🏮 擺設${TEAM.fpOpen ? ' ▲' : ''}</button><button class="dcbtn" data-t="roomopen">🏠 和室</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}</div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
@@ -3070,6 +3077,7 @@ document.addEventListener('click', e => {
     if (teaHit(wx, wy) && !d.hop) { if (d.ride === 5) { sfx('tap'); return teaOut(d, TEA.shore[0] + 6, TEA.shore[1] - 4, '從內橋亭出來囉～'); } return teaGo(d); }
     if (d.ride === 5 && !d.hop) { sfx('tap'); return teaOut(d, x, y, '從內橋亭出來囉～'); }
     { const lp = (SC.lampHit || []).find(l => Math.hypot(l.x - wx, l.y - 2 - wy) < 7); if (lp) { sfx('tap'); return tToast(`🏮 ${lp.m.nick || '家人'}：${lp.L.text}`); } }
+    if (wx < 68 && wy > 26 && wy < 58 && !(d.ride >= 1) && !catHit(wx, wy)) { sfx('tap'); return rmPick(); } // 點合掌屋：進和室
     if (wy > 104 && wy < 166 && wx > 80 && wx < 120 && !(d.ride >= 1)) { sfx('tap'); return ftOpen(); } // 點盆踊り櫓：進占卜師的房間
     { const gr = gardenHit(wx, wy); if (gr && !(d.ride >= 2)) return rosePick(gr); }
     const gp = lawnList(Date.now()).find(p => p.pc === 'gold' && p.id && p.who !== TEAM.st.me && Math.hypot(wx - p.x, wy - (p.y - 3)) < 6); if (gp) return lawnPick(gp);
