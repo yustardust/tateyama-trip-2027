@@ -8682,7 +8682,7 @@ function treePop(i) { document.querySelectorAll('.stpop').forEach(o => o.remove(
     catch (er) { tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } TEAM.busy = false; }); }
 /* ---- 攤販老闆：點攤位會跳出像小店櫃台的視窗，老闆站在櫃台後面跟你說話（點畫面換下一句） ---- */
 const BOSS = {
-  ft: { nm: '陰陽師 星見', bg: '#1E2A54', lines: ['我是陰陽師星見……在櫓台上等你很久了。', '把名字和生日告訴我，我帶你穿越回一千年前的平安京，在那裡替你占卜。', '平安京的星星比現在亮多了，式盤也看得更清楚。', '同一天問同一件事，抽到的牌都一樣喔。', '別緊張，好運跟壞運，在一千年前也只是一陣風。'] },
+  ft: { nm: '陰陽師 星見', bg: '#1E2A54', lines: ['我是陰陽師星見……大家都這樣叫我啦。', '其實我本來是學塔羅牌的，有一天醒來就在平安京了，還被當成陰陽師。', '式盤我到現在還是看不懂……所以我只會用塔羅牌替你占卜。', '把名字和生日告訴我，我替你抽三張塔羅牌。', '同一天問同一件事，抽到的牌都一樣喔。', '別跟別人說我不會看式盤喔。'] },
   fw: { nm: '花火師傅 源太', bg: '#2E4A7A', lines: ['歡迎光臨！夏祭的花火，今天特別便宜喔。', '線香花火拿在手上，火花小小的最好看。', '大花火要站遠一點看，狗狗才不會嚇到。', '顏色越多，夜空就越漂亮！', '這些花火都是我一支一支包好的。'], thanks: ['謝謝惠顧！放的時候要小心喔～', '好眼光！晚上放最漂亮。'] },
   food: { nm: '茶屋大叔 松吉', bg: '#8A2A1E', lines: ['來串剛烤好的五平餅吧！', '合掌村的味道，只有這裡吃得到。', '焙茶是我自己炒的，喝起來特別香。', '彈珠汽水一打開，會冒出好多泡泡喔。', '竹筒冰茶喝多了，身體會變得長長的呢。'], thanks: ['謝謝！趁熱吃最好吃。', '慢慢享用，不夠再來找我。'] },
   gem: { nm: '金箔師傅 金澤先生', bg: '#4A2A6A', lines: ['歡迎！聽說你挖到了不少好東西？', '賣給我，價錢比別的地方多 5 倍喔！', '這顆的顏色真漂亮，貼上金箔一定更美。', '我從金澤來，不一定什麼時候會再來。', '亮晶晶的東西我最喜歡了，有多少收多少！'], thanks: ['成交！我會把它做成金箔工藝品。', '好貨！下次挖到再留給我。'] },
@@ -9689,10 +9689,10 @@ function ftFormHTML() { let M = {}; try { M = JSON.parse(localStorage.getItem('f
       <label>生日<input name="bd" type="date" value="${esc(M.bd || '')}" required></label>
       <label>想問什麼<select name="q">${FT_Q.map(([k, t]) => `<option value="${k}"${M.q === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>心裡默念的一句話<small>（可以不填）</small><input name="wish" maxlength="30" placeholder="例如：希望旅行一路順利"></label>
-      <button type="button" class="ftgo" data-ft="go">✦ 穿越平安京占卜 ✦</button></form>`; }
+      <button type="button" class="ftgo" data-ft="go">✦ 抽三張塔羅牌 ✦</button></form>`; }
 // 占卜師的小房間（128×104 像素風；face＝頭像）：月光和室、掛軸、行燈、水晶球、會說話的占卜師 月讀
 // 陰陽師 星見的房間（128×104 像素風；face＝頭像）：平常在櫓台上的和室，占卜時會帶你穿越回一千年前的平安京（FT_ERA）
-let FT_ERA = 'now';
+let FT_ERA = 'heian'; // 他本來是學塔羅的，不知道為什麼到了平安京被當成陰陽師，所以只會塔羅
 function ftSeerDraw(g, ts, talk, mode) { const R = Math.round, face = mode === 'face', P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), Math.max(1, R(w)), Math.max(1, R(h))); }, E = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); P(cx - w, cy + y, w * 2 + 1, 1, c); } };
   const dx = face ? -46 : 0, dy = face ? -12 : 0, bob = face ? 0 : R(Math.sin(ts / 800) * .6), W = (x, y, w, h, c) => P(x + dx, y + dy + bob, w, h, c), WE = (cx, cy, rx, ry, c) => E(cx + dx, cy + dy + bob, rx, ry, c);
   const OL = '#16121E', WH = '#F2F0EA', WHS = '#C8C4D8', WHD = '#9A96B0', IN = '#2A3A6E', INL = '#4A5A9A', GOLD = '#F2C14E', SK = '#F4D6BC', SKD = '#DEB89A', HAIR = '#14101A', HAIRL = '#34304A', EB = '#1A1A22', heian = FT_ERA === 'heian';
@@ -9741,13 +9741,13 @@ function ftSeerDraw(g, ts, talk, mode) { const R = Math.round, face = mode === '
   if (!face) { const fa = Math.sin(ts / 900) * .15; for (let k = 0; k < 9; k++) { const a = -2.4 + k * .2 + fa; for (let t = 2; t < 11; t++) W(80 + Math.cos(a) * t, 50 + Math.sin(a) * t, 1, 1, t > 9 ? CR : k % 2 ? '#F4EEDC' : '#E8E0CC'); } W(79, 49, 3, 3, '#5A3A22'); E(80 + 8 * Math.cos(-1.6 + fa) + dx, 50 + 8 * Math.sin(-1.6 + fa) + dy + bob, 1.4, 1.4, CR); W(80, 51, 4, 4, SK); } // 右手拿著扇子（上面一顆紅太陽）
   if (!face) { const sx = 30, sy = 58 + Math.sin(ts / 500) * 1.5; W(sx - 2, sy - 6, 4, 4, '#FFFFFF'); W(sx - 4, sy - 2, 8, 2, '#FFFFFF'); W(sx - 2, sy, 4, 5, '#FFFFFF'); W(sx - 3, sy + 4, 2, 2, '#FFFFFF'); W(sx + 1, sy + 4, 2, 2, '#FFFFFF'); W(sx - 1, sy - 5, 1, 1, '#2A1E14'); W(sx + 1, sy - 5, 1, 1, '#2A1E14'); W(sx - .5, sy + 1, 1, 1, CR); } // 紙做的小式神
   if (face) return;
-  // 桌上：式盤（圓的天盤會慢慢轉、方的地盤）、攤開的塔羅牌、符咒和蠟燭
+  // 桌上：攤開的塔羅牌（他只會這個）、旁邊一個看不懂、積了灰的式盤，還有符咒和蠟燭
   P(16, 74, 96, 6, '#3A2414'); P(16, 74, 96, 1, '#6A4628'); P(20, 80, 5, 12, '#2A1A10'); P(103, 80, 5, 12, '#2A1A10');
   W(50, 69, 8, 6, SK); W(50, 69, 8, 1, SKD); // 左手（右手拿扇子）
-  const gl = .55 + .45 * Math.sin(ts / 500); for (let r = 18; r > 8; r -= 2) { g.globalAlpha = .05 + .04 * gl; E(64, 70, r, r * .55, heian ? '#FFD890' : '#C8D8FF'); } g.globalAlpha = 1;
-  P(50, 70, 28, 6, '#4A2E1C'); P(51, 70, 26, 5, '#A8743E'); P(51, 70, 26, 1, '#C8945A'); for (let x = 53; x < 76; x += 3) P(x, 73, 1, 1, '#4A2E1C'); // 地盤
-  E(64, 70, 9, 4, '#5A3A22'); E(64, 70, 8, 3, '#D8A860'); { const a0 = ts / 1400; for (let k = 0; k < 12; k++) { const a = a0 + k * Math.PI / 6; P(64 + Math.cos(a) * 6.5, 70 + Math.sin(a) * 2.4, 1, 1, k % 3 ? '#5A3A22' : '#C83A2A'); } for (let k = 0; k < 7; k++) P(61 + k * 1, 69.5 + Math.sin(k * 1.3 + a0) * .8, 1, 1, '#2A1E14'); } // 天盤（會轉）和北斗七星
-  [[86, -.3, '#F4ECD8'], [91, 0, '#E8C060'], [96, .3, '#C8A2FF']].forEach(([x, a, c]) => { P(x, 70 + Math.abs(a) * 3, 6, 4, '#2A1E44'); P(x + 1, 70 + Math.abs(a) * 3, 4, 4, c); P(x + 2, 71 + Math.abs(a) * 3, 2, 2, '#4A3A7A'); }); // 從未來帶來的塔羅牌
+  const gl = .55 + .45 * Math.sin(ts / 500); for (let r = 18; r > 8; r -= 2) { g.globalAlpha = .05 + .04 * gl; E(64, 72, r, r * .5, '#C8A2FF'); } g.globalAlpha = 1;
+  P(32, 70, 12, 5, '#4A2E1C'); P(33, 70, 10, 4, '#8A6A44'); E(38, 70, 4, 2, '#7A5A3A'); E(38, 70, 3, 1, '#A88A60'); for (let i = 0; i < 6; i++) P(33 + (i * 7) % 10, 70 + (i % 3), 1, 1, 'rgba(230,230,230,.5)'); // 角落積灰的式盤
+  for (let i = 0; i < 5; i++) { P(56 + i * .4, 72 - i * .5, 7, 4, '#2A1E44'); P(56.6 + i * .4, 72 - i * .5, 5.8, 3.4, '#5A3A9A'); } P(58, 70, 3, 1, GOLD); // 一疊塔羅牌（紫色牌背）
+  [[66, -.25, '#F4ECD8'], [72, 0, '#E8C060'], [78, .25, '#C8A2FF']].forEach(([x, a, c], i) => { const up = Math.max(0, Math.sin(ts / 700 + i)) * .8; P(x, 69 - up, 6, 6, '#2A1E44'); P(x + 1, 69.6 - up, 4, 4.8, c); P(x + 2, 70.6 - up, 2, 2.4, '#4A3A7A'); P(x + 2.6, 71 - up, .8, .8, GOLD); }); // 翻開的三張牌，輕輕浮起來
   P(22, 66, 8, 8, '#F4EEDC'); P(22, 66, 8, 1, '#C83A2A'); star5(26, 70, 2, '#C83A2A'); // 符
   P(40, 66, 3, 8, '#F4EEDC'); P(39, 74, 5, 1, '#3A2414'); { const f = .7 + .3 * Math.sin(ts / 110); P(41, 63 - R(f), 1, 3, '#FFC850'); for (let r = 6; r > 1; r--) { g.globalAlpha = .06 * f; E(41, 63, r, r, '#FFC870'); } g.globalAlpha = 1; } } // 蠟燭
 // 穿越特效：時鐘倒轉、年份往回數、五芒星亮起，最後到平安京
@@ -9766,8 +9766,7 @@ function ftWarp(done) { const o = document.createElement('div'); o.className = '
     if (u > .82) glow(cx, cy, 40 + (u - .82) * 900, '255,250,235', Math.min(1, (u - .82) / .12)); requestAnimationFrame(tick); };
   const R0 = Math.round; requestAnimationFrame(tick); }
 // 星辰占卜的特效（全螢幕像素風、不能跳過）：夜空 → 水晶球亮起來 → 星座魔法陣一圈圈畫出來 → 水晶球越來越亮、放出光芒 → 柔和的白光
-function ftCast(done) { ftWarp(() => { FT_ERA = 'heian'; const fo = document.querySelector('.ftsp'); if (fo) bossSay(fo, 'ft', '到了，這裡是一千年前的平安京。月亮和一千年後一樣圓，我用式盤替你選三張牌。'); setTimeout(() => ftCast0(done), 900); }); }
-function ftCast0(done) { const o = document.createElement('div'); o.className = 'ftcastv'; o.innerHTML = `<canvas></canvas>`; document.body.appendChild(o);
+function ftCast(done) { const o = document.createElement('div'); o.className = 'ftcastv'; o.innerHTML = `<canvas></canvas>`; document.body.appendChild(o);
   const cv = o.querySelector('canvas'), VW = 200, VH = Math.round(200 * innerHeight / innerWidth); cv.width = VW; cv.height = VH; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   const stars = Array.from({ length: 80 }, (_, i) => [dnHash(i * 3) % VW, dnHash(i * 3 + 1) % VH, dnHash(i * 3 + 2) % 100]), cx = VW / 2, cy = VH * .45, RR = VW * .43, BR = 25;
   const pts = Array.from({ length: 12 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 12, r = RR * (i % 2 ? .66 : .94); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }), cons = [[0, 3], [3, 7], [7, 11], [11, 2], [2, 6], [6, 10], [10, 1], [1, 5], [5, 9], [9, 0], [4, 8], [8, 0], [4, 1], [6, 9]];
@@ -9776,14 +9775,7 @@ function ftCast0(done) { const o = document.createElement('div'); o.className = 
   const line = (x0, y0, x1, y1, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let k = 0; k <= n; k++) px(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 1, 1, c); };
   const spark = (x, y, s2, c) => { px(x - s2, y, s2 * 2 + 1, 1, c); px(x, y - s2, 1, s2 * 2 + 1, c); px(x, y, 1, 1, '#FFFFFF'); };
   const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const ball = (t, pw) => { // 式盤：方形的地盤、上面轉動的圓形天盤、十二支的刻度和北斗七星
-    glow(cx, cy, BR * (2.2 + pw * 2.4) + Math.sin(t * 5) * 2, '255,200,110', .3 + pw * .45);
-    px(cx - BR - 3, cy - BR - 3, BR * 2 + 6, BR * 2 + 6, '#3A2414'); px(cx - BR - 2, cy - BR - 2, BR * 2 + 4, BR * 2 + 4, '#A8743E'); px(cx - BR - 2, cy - BR - 2, BR * 2 + 4, 1, '#D8A860');
-    for (let k = 0; k < 28; k++) { const s2 = (k % 7) / 7, side = k / 7 | 0, p = -BR + s2 * BR * 2 + 3; const [x, y] = side === 0 ? [cx + p, cy - BR] : side === 1 ? [cx + BR, cy + p] : side === 2 ? [cx - p, cy + BR] : [cx - BR, cy - p]; px(x - .5, y - .5, 1.5, 1.5, '#4A2E1C'); }
-    g.fillStyle = '#5A3A22'; g.beginPath(); g.arc(cx, cy, BR - 3, 0, 7); g.fill(); g.fillStyle = `hsl(36,${55 + pw * 20}%,${58 + pw * 14}%)`; g.beginPath(); g.arc(cx, cy, BR - 4, 0, 7); g.fill();
-    g.save(); g.translate(cx, cy); g.rotate(t * (.6 + pw * 2)); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; px(Math.cos(a) * (BR - 8) - 1, Math.sin(a) * (BR - 8) - 1, 2, 2, k % 3 ? '#5A3A22' : '#C83A2A'); } g.strokeStyle = 'rgba(90,58,34,.8)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, BR - 12, 0, 7); g.stroke();
-    const D7 = [[-7, -3], [-4, -4], [-1, -3], [1, 0], [5, 1], [7, 4], [4, 6]]; D7.forEach(([x, y], k) => { px(x - .5, y - .5, 2, 2, '#FFF4D0'); if (k) { const [x0, y0] = D7[k - 1]; line(x0, y0, x, y, 'rgba(255,244,208,.6)'); } }); g.restore(); px(cx - 1, cy - 1, 2, 2, '#2A1E14'); };
-  const ball0 = (t, pw) => { const hue = t * 70 % 360; // （原本的水晶球，沒有用了）
+  const ball = (t, pw) => { const hue = t * 70 % 360; // 水晶球：台座、球身、裡面轉動的霧、亮點
     px(cx - 13, cy + BR - 2, 26, 4, '#B8862E'); px(cx - 16, cy + BR + 2, 32, 3, '#8A5A1E'); px(cx - 11, cy + BR - 2, 22, 1, '#F2C14E');
     glow(cx, cy, BR * (2.2 + pw * 2.4) + Math.sin(t * 5) * 2, '200,150,255', .35 + pw * .45);
     g.fillStyle = '#3A1A7E'; g.beginPath(); g.arc(cx, cy, BR + 1, 0, 7); g.fill(); const bg = g.createRadialGradient(cx - 6, cy - 7, 2, cx, cy, BR); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(.25, `hsl(${270 + Math.sin(t * 2) * 20},90%,${82 + pw * 10}%)`); bg.addColorStop(.7, `hsl(${265 + Math.sin(t * 1.5) * 25},70%,${55 + pw * 20}%)`); bg.addColorStop(1, '#4A2AA8'); g.fillStyle = bg; g.beginPath(); g.arc(cx, cy, BR, 0, 7); g.fill();
@@ -9814,7 +9806,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ftstall .ftgo { background: linear-gradient(#C83A2A, #8A1E14); box-shadow: 0 4px 0 #5A0E0A, 0 0 16px rgba(242,193,78,.45); }
 .ftstall .ftres { background: radial-gradient(ellipse at 50% 0, #2A3A6E, #0E1438 85%); border-color: #F2C14E; box-shadow: inset 0 0 24px rgba(242,193,78,.25); color: #F4F0E6; }
 </style>`);
-function ftOpen() { FT_ERA = 'now'; document.querySelectorAll('.stpop').forEach(x => x.remove()); tarotLoad().catch(() => { }); const o = document.createElement('div'); o.className = 'anpmod stpop ftsp'; const k = 'ft', BS = BOSS.ft;
+function ftOpen() { FT_ERA = 'heian'; document.querySelectorAll('.stpop').forEach(x => x.remove()); tarotLoad().catch(() => { }); const o = document.createElement('div'); o.className = 'anpmod stpop ftsp'; const k = 'ft', BS = BOSS.ft;
   o.innerHTML = `<div class="kbox anp stbox ftstall"><button class="fbx" data-ft="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>盆踊り櫓的陰陽師</b><small>${BS.nm.split(' ')[1]}</small></div></div><div class="bsc" data-ft="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><div class="ftbody">${ftFormHTML()}</div></div>`;
   document.body.appendChild(o); sfx('pop');
   { const cv = o.querySelector('.bcv'), pt = o.querySelector('.bport'), g = cv.getContext('2d'), pg = pt.getContext('2d'); g.imageSmoothingEnabled = false; pg.imageSmoothingEnabled = false; o._li = -1;
@@ -9822,16 +9814,16 @@ function ftOpen() { FT_ERA = 'now'; document.querySelectorAll('.stpop').forEach(
     o._next = () => { o._li = (o._li + 1) % BS.lines.length; bossSay(o, k, BS.lines[o._li]); }; o._next(); }
   o.addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (e.target === o || (b && b.dataset.ft === 'x')) return o.remove(); if (!b) return;
     if (b.dataset.ft === 'next') { sfx('tap'); return o._next(); }
-    if (b.dataset.ft === 'again') { FT_ERA = 'now'; o.querySelector('.ftbody').innerHTML = ftFormHTML(); bossSay(o, k, '我們回到現代了。還想再問什麼呢？'); return; }
+    if (b.dataset.ft === 'again') { o.querySelector('.ftbody').innerHTML = ftFormHTML(); bossSay(o, k, '還想再問什麼呢？牌隨時都在。'); return; }
     if (b.dataset.ft === 'go') { const F = o.querySelector('.ftform'), nm = F.nm.value.trim(), bd = F.bd.value, q = F.q.value, wish = F.wish.value.trim(); if (!nm || !bd) { sfx('tap'); return bossSay(o, k, '我需要你的名字和生日，星星才找得到你喔。'); } try { localStorage.setItem('ft-me', JSON.stringify({ nm, bd, q })); } catch (er) { }
-      const r = ftCalc(nm, bd, q); b.disabled = true; bossSay(o, k, `${nm}……抓緊我的袖子，我們回到一千年前的平安京。`);
+      const r = ftCalc(nm, bd, q); b.disabled = true; bossSay(o, k, `${nm}……好，我替你洗牌。式盤我看不懂，還是塔羅牌最準。`);
       r.cards.forEach(c => tarotPre(tarotImg(c))); /* 先開始下載抽到的三張 */
       setTimeout(() => ftCast(() => tarotWait(r).then(() => { if (!o.isConnected) return; sfx('win'); o.querySelector('.ftbody').innerHTML = ftResHTML(nm, q, r, wish); bossSay(o, k, '左邊是過去、中間是現在、右邊是未來。'); r.cards.forEach((c, i) => setTimeout(() => { if (o.isConnected) sfx('tap'); }, 350 + i * 800)); setTimeout(() => { if (o.isConnected) bossSay(o, k, r.all >= 4 ? `好牌！三張牌綜合起來有 ${r.all} 顆星。` : r.all === 3 ? '牌面很平穩，照自己的步調走就好。' : '有幾張需要留意的牌，別擔心，聽我解給你聽。'); }, 2900); })), 1300); } }); }
 // 問單一項（例如財運）：只顯示那一項的運勢，不再把整體和其他項目全部列出來
 function ftOneHTML(nm, q, r, wish, wp) { const QN = Object.fromEntries(FT_Q), st = r.sub[q], band = st >= 4 ? 'hi' : st === 3 ? 'mid' : 'lo', L = FT_SUBC[q][band], c1 = r.subc[q], c2 = L.find(x => x !== c1) || '', more = FT_SAY[st][(r.num + st) % 6];
   return `<div class="ftres ftone"><small class="ftday">${r.day.slice(5).replace('-', ' 月 ')} 日・${esc(nm)}${r.zod ? `・${r.zod}` : ''}</small><h4>今日${QN[q].replace('・', '與')}</h4>${tarotHTML(r)}<div class="tsum"><small>三張牌綜合起來</small><div class="ftbig">${ftStars(st)}</div>
     <p class="ftmsg">${more}</p></div><ul class="ftlist"><li>${c1}</li>${c2 ? `<li>${c2}</li>` : ''}<li>${r.tip}</li></ul>
-    ${wish ? `<p class="ftwish">你心裡默念的「${esc(wish)}」<br>式盤說：實現的機率有 <b>${wp}%</b>${wp >= 80 ? '，很快就會成真！' : wp >= 60 ? '，再加把勁就會實現' : '，慢慢來，時候到了就會實現'}</p>` : ''}
+    ${wish ? `<p class="ftwish">你心裡默念的「${esc(wish)}」<br>塔羅牌說：實現的機率有 <b>${wp}%</b>${wp >= 80 ? '，很快就會成真！' : wp >= 60 ? '，再加把勁就會實現' : '，慢慢來，時候到了就會實現'}</p>` : ''}
     <div class="ftlucky"><div><small>幸運色</small><b><i style="background:${r.col[1]}"></i>${r.col[0]}</b></div><div><small>幸運數字</small><b>${r.num}</b></div><div><small>幸運物</small><b>${r.item}</b></div><div><small>幸運時段</small><b>${r.time}</b></div></div>
     <small class="ftnote">想看全部的運勢，可以選「整體運勢」再問一次喔～占卜只是好玩，好運要靠自己創造</small>
     <div class="ftbtns"><button type="button" data-ft="again">再占卜一次</button><button type="button" data-ft="x">謝謝陰陽師</button></div></div>`; }
@@ -9840,7 +9832,7 @@ function ftResHTML(nm, q, r, wish) { const wp = wish ? 40 + dnHash([...wish].red
     <div class="ftgrid">${Object.keys(L).map(k => `<div class="${k === q ? 'on' : ''}"><b>${L[k]}</b>${ftStars(r.sub[k])}<small>${r.subc ? r.subc[k] : ''}</small></div>`).join('')}</div>
     ${r.dos ? `<div class="ftdo"><div class="y"><b>宜</b>${r.dos.map(x => `<span>${x}</span>`).join('')}</div><div class="n"><b>忌</b>${r.dont.map(x => `<span>${x}</span>`).join('')}</div></div><p class="fthelp">✦ 今天的貴人：<b>${r.help}</b><br>✦ 幸運時段：<b>${r.time}</b></p>` : ''}
     <div class="ftlucky"><div><small>幸運色</small><b><i style="background:${r.col[1]}"></i>${r.col[0]}</b></div><div><small>幸運數字</small><b>${r.num}</b></div><div><small>幸運方位</small><b>${r.dir}</b></div><div><small>幸運物</small><b>${r.item}</b></div></div>
-    ${wish ? `<p class="ftwish">你心裡默念的「${esc(wish)}」<br>式盤說：實現的機率有 <b>${wp}%</b>${wp >= 80 ? '，很快就會成真！' : wp >= 60 ? '，再加把勁就會實現' : '，慢慢來，時候到了就會實現'}</p>` : ''}<p class="fttip">📜 ${q === 'all' ? '陰陽師的叮嚀' : QN[q] + '的提醒'}：${r.tip}</p><small class="ftnote">占卜只是好玩，好運要靠自己創造喔～同一天問同一件事，抽到的牌都一樣</small>
+    ${wish ? `<p class="ftwish">你心裡默念的「${esc(wish)}」<br>塔羅牌說：實現的機率有 <b>${wp}%</b>${wp >= 80 ? '，很快就會成真！' : wp >= 60 ? '，再加把勁就會實現' : '，慢慢來，時候到了就會實現'}</p>` : ''}<p class="fttip">📜 ${q === 'all' ? '陰陽師的叮嚀' : QN[q] + '的提醒'}：${r.tip}</p><small class="ftnote">占卜只是好玩，好運要靠自己創造喔～同一天問同一件事，抽到的牌都一樣</small>
     <div class="ftbtns"><button type="button" data-ft="again">再占卜一次</button><button type="button" data-ft="x">謝謝陰陽師</button></div></div>`; }
 /* ---- 牧場的三溫暖：點牧場的房子進去，挑最多 4 隻動物泡 20 分鐘，泡好了那種動物心情全滿、4 小時不會掉 ---- */
 const SAUNA_CAP = 4, SAUNA_MS = 20 * 60e3;
