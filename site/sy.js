@@ -297,7 +297,7 @@ function syOpenReal(epReplay) { const st = TEAM.st; if (!st || !st.me || !st.inv
   const night = today ? syNight(V.d) : null, title = `${today ? `第 ${night} 夜　` : ''}「${SY_DISHES[dish].nm.replace(/（.*）/, '')}」`;
   o.innerHTML = `<div class="sybox"><div class="syhd"><b>深夜食堂</b><button class="syx" data-y="x">✕</button></div>
     <div class="sysc">${syRoom(dish)}<div class="syp m">${syFace('m', 200, { u: 'r' })}</div>${syCounter()}<div class="syp l">${syFace(main, 220, { u: 'r' })}</div><div class="syp r" style="display:none"></div></div>
-    <div class="sydl"><div class="syfc"></div><div class="sytx"><div class="nm"></div><div class="ln"></div></div><span class="go">點一下繼續 ▼</span></div><div class="sybar"><button data-y="skip">跳過故事</button><button data-y="book">食堂回憶</button></div><div class="syend" style="display:none"></div></div>`;
+    <div class="sydl"><div class="syfc"></div><div class="sytx"><div class="nm"></div><div class="ln"></div></div><span class="go">點一下繼續 ▼</span></div><div class="sybar">${V.seen.includes(ep) ? '<button data-y="skip">跳過故事</button>' : '<span></span>'}<button data-y="book">食堂回憶</button></div><div class="syend" style="display:none"></div></div>`;
   document.body.appendChild(o);
   const $o = q => o.querySelector(q), dl = $o('.sydl'), R = $o('.syp.r'), Lp = $o('.syp.l'), Mp = $o('.syp.m');
   const show = () => { const [sp, t] = L[i]; clearInterval(tm); if (sp && sp !== 'm' && sp !== main && sp !== other) { other = sp; R.innerHTML = syFace(sp, 220, { u: 'r' }); R.style.display = ''; }
@@ -308,7 +308,7 @@ function syOpenReal(epReplay) { const st = TEAM.st; if (!st || !st.me || !st.inv
   const next = () => { if (typing) { clearInterval(tm); typing = 0; dl.querySelector('.ln').textContent = L[i][1]; return; } i++; if (i >= L.length) return finish(); sfx('tap'); show(); };
   o.addEventListener('click', async ev => { const b = ev.target.closest('[data-y]'); if (ev.target === o || (b && b.dataset.y === 'x')) { clearInterval(tm); return o.remove(); }
     if (ev.target.closest('.sydl')) return next(); if (!b) return; const y = b.dataset.y;
-    if (y === 'skip') return finish(); if (y === 'again') { o.remove(); return syOpen(epReplay); } if (y === 'book') { clearInterval(tm); o.remove(); return syBook(); }
+    if (y === 'skip') { if (!V.seen.includes(ep)) return; return finish(); } // 第一次看的故事不能跳過 if (y === 'again') { o.remove(); return syOpen(epReplay); } if (y === 'book') { clearInterval(tm); o.remove(); return syBook(); }
     if (y === 'buy') return syBuy(o); if (y === 'eat') return syEat(+b.dataset.i, o); });
   next(); }
 // 每天第一份是請客的：單數夜是今天的客人請，雙數夜是老闆請
