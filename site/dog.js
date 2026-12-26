@@ -3444,8 +3444,9 @@ function propsDraw(g) { const own = mgOwned(), S = SC.S, mn = SC.dogs._marnie;
     g.drawImage(im, Math.round((x - w / 2) * S), Math.round((y - w + 2) * S), w * S, w * S); }); }
 /* 兩隻神牛：偶爾（每 10 分鐘有四成機會）從左邊晃進來，在草地上慢慢走、低頭吃草，4 分鐘後從右邊離開。
    大家看到的時間一樣（用時間算），全部在手機上畫，不用網路 */
-const COW_SPOTS = [[60, 88], [130, 86], [176, 88], [190, 120], [70, 168], [128, 166], [176, 230], [80, 236], [150, 140], [50, 145]];
-const COWS = [{ x: -20, y: 160, tx: -20, ty: 160, dir: 1, ph: 0, k: 0 }, { x: -34, y: 168, tx: -34, ty: 168, dir: 1, ph: 0, k: 1 }];
+const COW_SPOTS = [[60, 88], [130, 86], [176, 88], [100, 66], [30, 68], [160, 128], [150, 140], [128, 166], [140, 200], [150, 240], [100, 258], [40, 262], [180, 258]];
+const cowSpots = () => cowSpots.L || (cowSpots.L = (L => L.length ? L : COW_SPOTS)(COW_SPOTS.filter(s => !ftnIn(s[0], s[1], 1.3)))); // 只挑走得到的點
+const COWS = [{ x: -20, y: 68, tx: -20, ty: 68, dir: 1, ph: 0, k: 0 }, { x: -34, y: 74, tx: -34, ty: 74, dir: 1, ph: 0, k: 1 }]; // 從上面那條空地進場
 let COW_CV = null;
 function cowSprites() { if (COW_CV) return COW_CV; const Q = SC.S / 2, W = 56, H = 44; COW_CV = [0, 1, 2].map(fr => { const c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q; const g = c.getContext('2d');
     const f = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x) * Q, Math.round(y) * Q, Math.max(1, Math.round(w)) * Q, Math.max(1, Math.round(h)) * Q); };
@@ -3484,12 +3485,13 @@ function cowsDraw(g, dt) { const now = Date.now(), win = Math.floor(now / 600e3)
   const spr = cowSprites(), S = SC.S;
   const two = SC.cowForce === 2 || (!SC.cowForce && mHash(win * 13 + 5) % 2 === 0); // 有時一隻、有時兩隻
   COWS.forEach((c, i) => { const rd = cowRider(i); if (rd) { c.x = c.tx = rd.x; c.y = c.ty = rd.y; c.dir = rd.dir || c.dir; c.init = 1; return; } const active = act0 && (i === 0 || two);
-    if (active) { const seg = Math.floor((t + i * 4) / 10); if (c.seg !== seg) { c.seg = seg; if (t < 6 + i * 3) { c.tx = 30 + i * 12; c.ty = 160 + i * 8; } else { const sp = COW_SPOTS[mHash(win * 31 + seg * 3 + i) % COW_SPOTS.length]; c.tx = sp[0] + (i ? 14 : 0); c.ty = sp[1] + (i ? 6 : 0); } } }
-    else { c.tx = 230 + i * 14; c.ty = c.y; }
+    if (active) { const seg = Math.floor((t + i * 4) / 10); if (c.seg !== seg) { c.seg = seg; if (t < 6 + i * 3) { c.tx = 30 + i * 12; c.ty = 68 + i * 6; } else { const SP = cowSpots(), sp = SP[mHash(win * 31 + seg * 3 + i) % SP.length]; c.tx = sp[0] + (i ? 14 : 0); c.ty = sp[1] + (i ? 6 : 0); } } }
+    else { if (c.out == null) c.out = c.x < 100 ? -1 : 1; c.tx = c.out < 0 ? -40 - i * 14 : 230 + i * 14; c.ty = c.y; if (c.x > c.tx - 1 && c.x < c.tx + 1) { } else if (!c.lp || Math.abs(c.x - c.lp.x) > 1.5) c.lp = { x: c.x, t: now }; else if (now - c.lp.t > 3000) { c.x = c.tx; c.lp = null; } }
+    if (active) c.out = null;
     if (!active && c.x < -25) return;
     if (!c.init) { c.init = 1; if (active && t > 10) { c.x = c.tx - 6; c.y = c.ty; } } // 打開頁面時神牛已經在散步：直接放在場上
     const dx = c.tx - c.x, dy = c.ty - c.y, dist = Math.hypot(dx, dy), v = active ? 5 : 9; c.moving = dist > .5;
-    if (c.moving && active) { if (!c.prog || dist < c.prog.d - 1.5 || c.prog.tx !== c.tx) c.prog = { t: now, d: dist, tx: c.tx }; else if (now - c.prog.t > 3000) { let sp, n = 0; do { sp = COW_SPOTS[Math.floor(Math.random() * COW_SPOTS.length)]; n++; } while (n < 8 && (ftnIn(sp[0], sp[1], 1.25) || Math.hypot(sp[0] - c.x, sp[1] - c.y) < 20)); c.tx = sp[0]; c.ty = sp[1]; c.orb = null; c.prog = { t: now, d: Math.hypot(c.tx - c.x, c.ty - c.y), tx: c.tx }; } }
+    if (c.moving && active) { if (!c.prog || dist < c.prog.d - 1.5 || c.prog.tx !== c.tx) c.prog = { t: now, d: dist, tx: c.tx }; else if (now - c.prog.t > 3000) { let sp, n = 0; do { sp = cowSpots()[Math.floor(Math.random() * cowSpots().length)]; n++; } while (n < 8 && (ftnIn(sp[0], sp[1], 1.25) || Math.hypot(sp[0] - c.x, sp[1] - c.y) < 20)); c.tx = sp[0]; c.ty = sp[1]; c.orb = null; c.prog = { t: now, d: Math.hypot(c.tx - c.x, c.ty - c.y), tx: c.tx }; } }
     if (c.moving) { const st = Math.min(dist, v * Math.max(0, Math.min(.2, dt || 0))); const [nx, ny] = ftnStep(c.x, c.y, c.tx, c.ty, st, 1.05, c), mx = nx - c.x; c.x = nx; c.y = ny; c.ph += st * .35; if (Math.abs(dx) > .5 && Math.abs(mx) > .01) c.dir = mx > 0 ? 1 : -1; }
     const fr = c.moving ? (Math.abs(Math.floor(c.ph)) % 2) : (Math.floor(now / 2500 + i) % 3 === 0 ? 0 : 2), im = SC.ph === 'night' ? nightCv(spr[fr]) : spr[fr], w = 23, h = 18;
     g.save(); g.translate(Math.round(c.x * S), 0); g.scale(c.dir, 1); g.drawImage(im, Math.round(-w / 2 * S), Math.round((c.y - h + 1) * S), w * S, h * S); g.restore(); }); }
