@@ -949,20 +949,20 @@ function rmBG(wall, floor) { const S = SC.S, c = document.createElement('canvas'
   F(0, 0, RM_W, 4, '#3A2414'); F(0, 4, RM_W, 2.2, '#6A4A2E'); F(0, 4, RM_W, .5, '#8A6A44'); // 天花板下的長押
   [0, RM_W - 2.4].forEach(x => { F(x, 0, 2.4, RM_FLOOR, '#4A2E1A'); F(x + .5, 0, .6, RM_FLOOR, '#6A4A2E'); });
   return c; }
-function rmOpen(who) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dog = null; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
-  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p><div class="rmpan" hidden></div>' : '<p class="rmtip">這是家人的和室，可以參觀但不能動喔</p>'}</div>`;
+function rmOpen(who) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dogs = null; RM.dogChk = 0; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
+  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p><div class="rmpan" hidden></div>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'}</div>`;
   document.body.appendChild(o); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_H * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } rmClick(e); });
-  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit || !RM.dog) return; const [x, y] = rmXY(e); rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
+  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit || !rmMyDog()) return; const [x, y] = rmXY(e); rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
   if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
-  const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dg = !RM.edit && rmDogTick(ts);
-  const order = st.L.map((it, i) => [it, i]); if (dg) order.push([['dog', dg.x, dg.y], -1]); order.sort((a, b) => zk(a[0]) - zk(b[0]));
-  order.forEach(([[k, x, y, fl, sc], i]) => { if (k === 'dog') return rmDogPaint(g, ts, dg); sc = sc || 1; const a = fpArt(k), W = a.width / S, H = a.height / S, K = RM_K * sc; g.save(); g.translate(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2); g.scale(fl ? -K : K, K); g.drawImage(a, -W / 2 * S, -(H - 3) * S); g.restore();
+  const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dgs = RM.edit ? [] : rmDogsTick(ts);
+  const order = st.L.map((it, i) => [it, i]); dgs.forEach((d, j) => order.push([['dog', d.x, d.y, j], -1])); order.sort((a, b) => zk(a[0]) - zk(b[0]));
+  order.forEach(([[k, x, y, fl, sc], i]) => { if (k === 'dog') return rmDogPaint(g, ts, dgs[fl]); sc = sc || 1; const a = fpArt(k), W = a.width / S, H = a.height / S, K = RM_K * sc; g.save(); g.translate(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2); g.scale(fl ? -K : K, K); g.drawImage(a, -W / 2 * S, -(H - 3) * S); g.restore();
     if (k === 'r_andon' || k === 'r_irori' || k === 'r_hibachi') { const fl2 = .8 + .2 * Math.sin(ts / 140 + i); g.save(); g.globalAlpha = .22 * fl2; const rg = g.createRadialGradient(x * S, (y - 9) * S, 0, x * S, (y - 9) * S, 18 * S); rg.addColorStop(0, 'rgba(255,200,110,1)'); rg.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = rg; g.fillRect((x - 16) * S, (y - 23) * S, 32 * S, 32 * S); g.restore(); }
     if (st.own && RM.edit && (RM.sel === i || (RM.D && RM.D.i === i))) { const M = FP_META[k], mw = M.w * K, mh = M.h * K; g.save(); g.strokeStyle = '#E8962A'; g.lineWidth = .6 * S; g.setLineDash([1.6 * S, 1.2 * S]); g.strokeRect((x - mw / 2 - 1.5) * S, (y - mh - 1.5) * S, (mw + 3) * S, (mh + 3) * S); g.restore(); } }); }
 const rmXY = e => { const r = RM.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RM_W, (e.clientY - r.top) / r.height * RM_H]; };
@@ -1036,18 +1036,27 @@ document.head.insertAdjacentHTML('beforeend', `<style>.fpszr { display: flex; fl
 .rmhd .rmed { margin-left: auto; margin-right: 8px; height: 34px; padding: 0 14px; border-radius: 17px; border: 0; background: #E8962A; color: #fff; font-weight: 900; font-size: calc(13.5px * var(--fs, 1)); box-shadow: 0 2px 0 #B5652A; } .rmhd .rmed.on { background: #6A9A4A; box-shadow: 0 2px 0 #4A7A2E; } .rmpan[hidden] { display: none; }</style>`);
 
 // 參觀和室的時候，主人的狗狗在房間裡走來走去
-function rmDogTick(ts) { const who = RM.who; if (!who || !who.dog) return null; let d = RM.dog; const now = ts || performance.now();
-  if (!d) d = RM.dog = { x: 40 + Math.random() * 160, y: RM_FLOOR + 30 + Math.random() * 40, wait: .6, dir: 1, ph: 0, t: now, tx: 0, ty: 0, moving: false };
-  const dt = Math.min(.1, (now - d.t) / 1000); d.t = now;
-  if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = 1.6 + Math.random() * 3.4; if (d.called) { d.called = 0; d.stay = now + 7000; } } else { const st = Math.min(e, (d.called ? 24 : 13) * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
-  else if ((d.wait -= dt) <= 0 && !(d.stay && now < d.stay)) { d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * 110)); d.ty = RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; }
-  return d; }
-function rmDogGo(x, y) { const d = RM.dog; d.tx = Math.max(10, Math.min(RM_W - 10, x)); d.ty = Math.max(RM_FLOOR + 10, Math.min(RM_H - 3, y)); d.moving = true; d.called = 1; d.stay = 0; RM.mark = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); }
-function rmDogPaint(g, ts, d) { const S = SC.S;  const sp = dogSprite(RM.who.dog, d.moving ? (Math.floor(d.ph / 2.6) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K; /* 狗狗跟家具差不多比例 */
+// 和室裡的狗狗：自己的和室＝自己的狗；去別人家＝主人在線上才看得到主人的狗，自己的狗是偷偷溜進去的，點地板叫的是自己的狗
+function rmDogMk(m, sneak, now) { return { slot: m.slot, breed: m.dog, nick: m.nick || m.name || '', sneak, ctrl: m.slot === TEAM.st.me, x: sneak ? 8 : 40 + Math.random() * (RM_W - 80), y: sneak ? RM_H - 10 : RM_FLOOR + 30 + Math.random() * 40, wait: sneak ? 0 : .6, dir: 1, ph: 0, t: now, tx: 0, ty: 0, moving: false, t0: now }; }
+function rmDogsTick(ts) { const who = RM.who, now = ts || performance.now(); if (!who || !TEAM.st) return [];
+  if (!RM.dogs || now - RM.dogChk > 5000) { RM.dogChk = now; const me = mine(), own = who.slot === TEAM.st.me, L = RM.dogs || [], want = [];
+    if (own) { if (who.dog) want.push([who, 0]); } else { const ow = memberOf(who.slot) || who; if (ow.dog && ownerOnline(ow)) want.push([ow, 0]); if (me && me.dog) want.push([me, 1]); }
+    const first = !RM.dogs; RM.dogs = want.map(([m, sn]) => L.find(d => d.slot === m.slot) || rmDogMk(m, sn, now));
+    if (first && !own && me && me.dog) tToast(ownerOnline(memberOf(who.slot) || who) ? `偷偷溜進${who.nick || '家人'}的和室……${who.nick || '主人'}的狗狗在家喔` : `偷偷溜進${who.nick || '家人'}的和室……主人不在家，點地板可以叫你的狗狗走過去`); }
+  RM.dogs.forEach(d => rmDogStep(d, now)); return RM.dogs; }
+const rmMyDog = () => (RM.dogs || []).find(d => d.ctrl);
+function rmDogStep(d, now) { const dt = Math.min(.1, (now - d.t) / 1000); d.t = now; const sp = d.sneak ? .6 : 1;
+  if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = (d.sneak ? 1 : 1.6) + Math.random() * 3.4; if (d.called) { d.called = 0; d.stay = now + 7000; } } else { const st = Math.min(e, (d.called ? 24 : 13) * sp * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
+  else { if (d.sneak && Math.random() < dt * .7) d.dir = -d.dir; /* 偷溜進來的：停下來左右張望 */ if ((d.wait -= dt) <= 0 && !(d.stay && now < d.stay)) { const r = d.sneak ? 50 : 110; d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * r)); d.ty = RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; } } }
+function rmDogGo(x, y) { const d = rmMyDog(); if (!d) return; d.tx = Math.max(10, Math.min(RM_W - 10, x)); d.ty = Math.max(RM_FLOOR + 10, Math.min(RM_H - 3, y)); d.moving = true; d.called = 1; d.stay = 0; RM.mark = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); }
+function rmDogPaint(g, ts, d) { if (!d) return; const S = SC.S, now = ts || performance.now(); const sp = dogSprite(d.breed, d.moving ? (Math.floor(d.ph / (d.sneak ? 1.8 : 2.6)) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K, sy = d.sneak ? .84 : 1; /* 偷溜：身體壓低 */
   g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(d.x * S, d.y * S, w * .4 * S, 1.6 * S, 0, 0, 7); g.fill();
-  g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(d.x * 2) * S / 2, Math.round(d.y * 2) * S / 2); g.scale(d.dir < 0 ? -1 : 1, 1); g.drawImage(sp.cv, -w / 2 * S, -h * S, w * S, h * S); g.restore(); }
+  g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(d.x * 2) * S / 2, Math.round(d.y * 2) * S / 2); g.scale(d.dir < 0 ? -1 : 1, sy); g.drawImage(sp.cv, -w / 2 * S, -h * S, w * S, h * S); g.restore();
+  const top = d.y - h * sy - 1.5;
+  if (d.sneak) { const bob = Math.sin(now / 300) * .4; g.save(); g.fillStyle = '#8EC8F0'; g.beginPath(); g.ellipse((d.x + w * .32) * S, (top + 1.6 + bob) * S, .7 * S, 1 * S, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo((d.x + w * .32 - .6) * S, (top + 1.2 + bob) * S); g.lineTo((d.x + w * .32) * S, (top - .4 + bob) * S); g.lineTo((d.x + w * .32 + .6) * S, (top + 1.2 + bob) * S); g.fill(); g.restore(); } /* 冒冷汗 */
+  if (RM.who && RM.who.slot !== TEAM.st.me) { const txt = d.sneak ? (now - d.t0 < 6000 ? '我（偷偷溜進來…）' : '我（偷偷的）') : d.nick; g.save(); g.font = `800 ${3.4 * S}px ${getComputedStyle(document.body).fontFamily}`; const tw = g.measureText(txt).width / S + 3, tx = Math.max(tw / 2 + 1, Math.min(RM_W - tw / 2 - 1, d.x)); g.fillStyle = d.sneak ? 'rgba(40,40,60,.72)' : 'rgba(90,60,30,.78)'; g.beginPath(); g.roundRect((tx - tw / 2) * S, (top - 5.4) * S, tw * S, 4.8 * S, 2.2 * S); g.fill(); g.fillStyle = '#FFFDF4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, tx * S, (top - 3) * S); g.restore(); } /* 去別人家：頭上標名字 */ }
 // 跟農場一樣：點到的地方揚起一團灰塵，留一個一閃一閃的狗腳印，狗狗走到了才消失
-function rmMarkPaint(g, now) { const tp = RM.mark, d = RM.dog, S = SC.S; if (!tp || !d) return; const u = (now - tp.t) / 1000, there = Math.hypot(d.x - tp.x, d.y - tp.y) < 2 && !d.moving;
+function rmMarkPaint(g, now) { const tp = RM.mark, d = rmMyDog(), S = SC.S; if (!tp || !d) return; const u = (now - tp.t) / 1000, there = Math.hypot(d.x - tp.x, d.y - tp.y) < 2 && !d.moving;
   if (u > 25 || (there && u > 1)) { RM.mark = null; return; } g.save();
   if (u < 1) { g.globalAlpha = .75 * (1 - u); g.strokeStyle = '#FFFFFF'; g.lineWidth = 1 * S; g.beginPath(); g.ellipse(tp.x * S, tp.y * S, (3 + u * 9) * S, (1.4 + u * 4) * S, 0, 0, 7); g.stroke();
     for (let i = 0; i < 10; i++) { const a = (i / 9) * Math.PI, r = 2.4 + u * 8, px = tp.x + Math.cos(a) * r, py = tp.y - Math.sin(a) * r * .45 - u * 4, rr = (1.5 + u * 2) * (i % 3 ? 1 : 1.35); g.globalAlpha = .8 * (1 - u * u); g.fillStyle = i % 2 ? '#EEE6CC' : '#D8C8A0'; g.beginPath(); g.arc(px * S, py * S, rr * S, 0, 7); g.fill(); } }
