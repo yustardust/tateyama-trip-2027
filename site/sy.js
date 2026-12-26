@@ -19,7 +19,7 @@ const SY_PPL = {
   yoshida: { nm: '吉田先生', role: '退役的艦上廚師', sk: '#E4B48C', hs: 'buzz', hc: '#4A4440', cl: '#F4F4F0', ct: 'shirt', old: 1, ey: 'calm' },
   an: { f: 1, nm: '阿杏', role: '柔道教練', sk: '#E8B890', hs: 'short', hc: '#2A1E18', cl: '#F6F4EE', ct: 'gi', big: 1 },
   gen: { nm: '阿玄', role: '輪島塗學徒', sk: '#EEC29C', hs: 'short', hc: '#1E1A18', hat: 'tenugui', hatc: '#2E3E6A', cl: '#4A4A44', ct: 'samue' },
-  sayuri: { f: 1, nm: '小百合', role: '演歌歌手', sk: '#F8DCC6', hs: 'updo', hc: '#16121A', cl: '#E85A8A', ct: 'kimono', ey: 'lash', lip: '#C83048', spk: 1 },
+  sayuri: { f: 1, nm: '小百合', role: '演歌歌手', sk: '#EFC6A4', hs: 'updo', hc: '#2A1E1C', cl: '#E85A8A', ct: 'kimono', ey: 'lash', lip: '#C8505E', bl: 1, spk: 1 },
   makoto: { nm: '阿誠', role: '肉舖少爺、吉他手', sk: '#F0C49E', hs: 'messy', hc: '#3A2A20', hat: 'hachi', hatc: '#F4F0E8', cl: '#3A6A4A', ct: 'apron', apc: '#F4EEE2' },
   xiaonuan: { f: 1, nm: '小暖', role: '從台灣來打工度假', sk: '#F4D2B4', hs: 'pony', hc: '#1E1A18', cl: '#8AD0BC', ct: 'hoodie', ey: 'lash', bl: 1 },
   yamada: { nm: '山田老師', role: '寫不出來的小說家', sk: '#EEC4A0', hs: 'messy', hc: '#4A4440', bd: 'st', cl: '#8A6A4A', ct: 'cardigan', gl: '#5A3A2A' },
