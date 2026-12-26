@@ -941,6 +941,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fpth img { object-fit: contain !important; image-rendering: pixelated !important; }
 .fscv.fpedit { touch-action: none; }
 .tbig.fpfree { scroll-snap-type: none !important; }
+.dcsheet { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important; } /* 手機最下面的系統列會蓋住面板：底部多留空間 */
 .fpmove .dchd span { font-size: calc(12px * var(--fs, 1)); color: #9A7A5A; font-weight: 700; }
 .fpmv { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 4px 12px; }
 .fpmv .fpnud { gap: 8px; } .fpmv .fpnud button { width: 48px; height: 44px; font-size: 18px; border-radius: 12px; }
