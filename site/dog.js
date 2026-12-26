@@ -167,8 +167,9 @@ function bhCss() { if (document.getElementById('bhcss')) return; const st = docu
 .bhchk .info { flex: 1; font-size: calc(13px * var(--fs, 1)); color: #4A3A2A; line-height: 1.5; } .bhchk .info b { font-size: calc(14.5px * var(--fs, 1)); color: #3A2A1A; }
 `; document.head.appendChild(st); }
 const bhTabs = B => { const left = B.lay.filter((p, i) => !B.sd.got[i]).length, baby = Object.keys(B.ch).filter(k => B.ch[k].fed >= 3 || B.ch[k].fd !== B.day).length, nest = B.inc.filter(e => !e.wn).length + (B.inc.length < B.slots ? B.bag.length : 0);
-  return [['roll', '名冊', 0], ['hill', '羽毛', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby], ['week', '班表', 0]]; };
-function bhHead(B) { const d = B.day.slice(5).replace('-', '/');
+  return [['roll', '名冊', 0], ['hill', '羽毛', left], ['nest', '孵蛋籃', nest], ['baby', '育雛', baby]].concat(bhHasCrew(B) ? [['week', '班表', 0]] : []); }; // 班表：第二隻鳥（白鶴經理以外）入會以後才出現
+const bhHasCrew = B => BIRD_ORDER.some(k => B.own[k] && k !== 'tsuru');
+function bhHead(B) { if (BH.tab === 'week' && !bhHasCrew(B)) BH.tab = 'roll'; const d = B.day.slice(5).replace('-', '/');
   return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${BH_WD[B.wd]}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div><div class="bhtabs">${bhTabs(B).map(([k, t, n]) => `<button class="${BH.tab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; }
 const bhBoss = txt => `<div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${txt}</p></div>`;
 const bhKnown = (k, B) => !!(B.own[k] || k === 'tsuru');
@@ -283,7 +284,7 @@ let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || docum
 const SY_FXI = { mini: ['🐭', '變成迷你狗狗'], giant: ['🦣', '變成巨大狗狗'], lant: ['🏮', '提著紅燈籠散步'], petal: ['🌸', '被櫻花瓣圍著轉'], fly: ['✨', '被螢火蟲圍著飛'], heart: ['💗', '一直冒出愛心'], note: ['🎵', '一邊走一邊哼歌'], chick: ['🐤', '後面跟著一隻小雞'], spark: ['⭐', '走過的地方留下星星'] };
 let syP = null;
 function syLoad() { if (window.syOpenReal) return Promise.resolve(); if (syP) return syP;
-  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=065312c364'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
+  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=eae50bed46'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
 // 深夜食堂的背景音樂：打開食堂（故事、買料理、食堂回憶）時播〈明け方の道〉，關掉回到廣場音樂；跟著廣場音樂開關，第一次打開才下載
 const syAudible = () => !!document.querySelector('.syov') && !document.hidden;
 function syTrack() { if (!SND_TRACKS.shokudo) SND_TRACKS.shokudo = { ...SND_TRACKS.night, file: 'bgm/shokudo.mp3', quiet: 1 }; }
@@ -291,7 +292,7 @@ let syMT = 0;
 function syMusic() { syTrack(); sceneMusic(); clearInterval(syMT); syMT = setInterval(() => { if (document.querySelector('.syov')) return; clearInterval(syMT); syMT = 0; if (SND.track && SND.track.name === 'shokudo') { bgmPauseAll(); SND.track = null; sceneMusic(); } }, 500); }
 // 營業時間：晚上 9 點半到早上 6 點（台灣時間），其他時間點不進去
 const syOpenHr = () => { const t = new Date((typeof srvNow === 'function' ? srvNow() : Date.now()) + 8 * 3600e3), m = t.getUTCHours() * 60 + t.getUTCMinutes(); return m >= 21 * 60 + 30 || m < 6 * 60; };
-function syOpen(ep) { if (!syOpenHr()) { sfx('tap'); return tToast('🏮 深夜食堂準備中：晚上 9 點半開門，早上 6 點打烊'); } if (!window.syOpenReal) tToast('🏮 深夜食堂開門中……'); syLoad().then(() => { syOpenReal(ep); syMusic(); }).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
+function syOpen(ep) { if (!syOpenHr()) { sfx('tap'); return tToast('深夜食堂準備中：晚上 9 點半開門，早上 6 點打烊'); } if (!window.syOpenReal) tToast('深夜食堂開門中……'); syLoad().then(() => { syOpenReal(ep); syMusic(); }).catch(() => tToast('網路不太好，深夜食堂還沒下載好，請再點一次')); }
 // ===== 廣場效果：吃了深夜食堂的料理以後（大家都看得到） =====
 const syScaleK = (fx, now) => fx.mini > now ? .62 : fx.giant > now ? 1.6 : 1;
 function syPost(g, d, sp, ts, fx, now, DK, pz) { const S = SC.S, dir = d.dir < 0 ? -1 : 1, W = sp.w * DK * (pz.long || 1), H = sp.h * DK, top = d.y + 1 - pz.lift - H, night = SC.ph === 'night' || SC.ph === 'dusk';
@@ -5997,7 +5998,7 @@ function lawnDraw(g, ts) {
     g.fillStyle = '#2A2A2A'; const an = ts / 380 + p.ts % 7; g.fillRect(Math.round((p.x + Math.cos(an) * 4) * S), Math.round((p.y - 8 + Math.sin(an * 1.3) * 1.5) * S), S, S);
     g.globalAlpha = 1; });
 }
-const FX_TXT = { mini: '變成迷你狗狗 1 小時 🐭', giant: '變成巨大狗狗 1 小時 🦣', lant: '提著紅燈籠散步 1 小時 🏮', petal: '身邊飄櫻花瓣 1 小時 🌸', fly: '螢火蟲圍著飛 1 小時 ✨', heart: '一直冒愛心 1 小時 💗', note: '一邊走一邊哼歌 1 小時 🎵', chick: '小雞跟在後面 1 小時 🐤', spark: '走過留下星星 1 小時 ⭐', wing: '長出精靈翅膀 30 分鐘 🧚', rb: '下一坨大便會變彩虹 🌈', gold: '1 小時內大便會變金黃色 ✨', fast: '走路變快 10 分鐘 💨', fire: '嘴巴噴火 10 分鐘 🔥', carpet: '坐上飛天座布團飛 10 分鐘 🪄', hot: '辣到臉紅冒煙、噴火暴走 5 分鐘 🌶️', long: '變成長條狗 10 分鐘 🌭', turban: '戴上和風頭巾 20 分鐘 🎌', party: '廣場放大煙火，大家都戴上和風頭巾 🎆', bubble: '被包進大泡泡 5 分鐘 🫧', paw: '走過的地方會留下小腳印 15 分鐘 🐾', round: '變成超胖狗狗 30 分鐘 🐷', life: '下一場小遊戲多一條命 🧃', glow: '全身發出金色光芒 30 分鐘 🌟' };
+const FX_TXT = { mini: '變成迷你狗狗 1 小時', giant: '變成巨大狗狗 1 小時', lant: '提著紅燈籠散步 1 小時', petal: '身邊飄櫻花瓣 1 小時', fly: '螢火蟲圍著飛 1 小時', heart: '一直冒愛心 1 小時', note: '一邊走一邊哼歌 1 小時', chick: '小雞跟在後面 1 小時', spark: '走過留下星星 1 小時', wing: '長出精靈翅膀 30 分鐘 🧚', rb: '下一坨大便會變彩虹 🌈', gold: '1 小時內大便會變金黃色 ✨', fast: '走路變快 10 分鐘 💨', fire: '嘴巴噴火 10 分鐘 🔥', carpet: '坐上飛天座布團飛 10 分鐘 🪄', hot: '辣到臉紅冒煙、噴火暴走 5 分鐘 🌶️', long: '變成長條狗 10 分鐘 🌭', turban: '戴上和風頭巾 20 分鐘 🎌', party: '廣場放大煙火，大家都戴上和風頭巾 🎆', bubble: '被包進大泡泡 5 分鐘 🫧', paw: '走過的地方會留下小腳印 15 分鐘 🐾', round: '變成超胖狗狗 30 分鐘 🐷', life: '下一場小遊戲多一條命 🧃', glow: '全身發出金色光芒 30 分鐘 🌟' };
 const fxMsg = fx => fx && fx.length ? '・' + fx.map(k => FX_TXT[k]).filter(Boolean).join('・') : '';
 // 吃了會變超胖：頭保持原樣，身體（不是頭的那幾欄）左右撐寬、肚子往下垂，腿變短短的
 function fatSprite(sp) { if (sp._fatD) return sp._fatD; const S = sp.cv.width / sp.w, w = sp.w, h = sp.h;
