@@ -178,8 +178,8 @@ const SY_DISH = ['tako', 'tamago', 'tonjiru', 'chazuke', 'jaga', 'karaage', 'nap
 const SY_FX = { tako: 'note', tamago: 'mini', tonjiru: 'fly', chazuke: 'petal', jaga: 'chick', karaage: 'giant', napo: 'heart', nikujaga: 'heart', oden: 'lant', ramen: 'lant', hotaru: 'fly', masu: 'petal', omu: 'heart', curry: 'giant', shoga: 'giant', yaki: 'mini', yakisoba: 'note', korokke: 'note', cabbage: 'petal', tkg: 'chick', buri: 'spark', udon: 'fly', saba: 'lant', pudding: 'mini', ebi: 'spark' };
 const syEp = d => { const n = Math.round((Date.parse(d) - Date.parse(SY_BASE)) / 864e5); return ((n % SY_EPS) + SY_EPS) % SY_EPS; };
 const syNorm = o => { o = o && typeof o === 'object' ? o : {}; return { d: o.d || '', b: o.b || 0, bag: Array.isArray(o.bag) ? o.bag.filter(k => SY_FX[k]).slice(0, 30) : [], seen: Array.isArray(o.seen) ? o.seen.filter(x => x >= 0 && x < SY_EPS) : [] }; };
-// 營業時間：晚上 10 點開門、早上 6 點打烊（台灣時間）；過了半夜還算同一晚
-const syNight = now => twDay(now - 6 * 3600e3), syIsOpen = now => { const h = new Date(now + 8 * 3600e3).getUTCHours(); return h >= 22 || h < 6; };
+// 營業時間：晚上 9 點半開門、早上 6 點打烊（台灣時間）；過了半夜還算同一晚
+const syNight = now => twDay(now - 6 * 3600e3), syIsOpen = now => { const t = new Date(now + 8 * 3600e3), m = t.getUTCHours() * 60 + t.getUTCMinutes(); return m >= 21 * 60 + 30 || m < 6 * 60; };
 const syView = (inv, now) => { const S = syNorm(inv.sy), d = syNight(now), ep = syEp(d); return { open: syIsOpen(now), d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
 
 // 庭院擺設＋和室：f_ 是農場上的擺設、r_ 是和室的家具、w_ 是和室的牆、m_ 是和室的地板；0 是免費（基本款），其他要用金幣買
