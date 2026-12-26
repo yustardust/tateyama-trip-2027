@@ -948,12 +948,12 @@ function rmOpen(who) { if (!who) return; document.querySelectorAll('.rmov').forE
   o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p><div class="rmpan" hidden></div>' : '<p class="rmtip">這是家人的和室，可以參觀但不能動喔</p>'}</div>`;
   document.body.appendChild(o); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_H * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } rmClick(e); });
-  if (own) rmInput(cv); cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
+  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit || !RM.dog) return; const [x, y] = rmXY(e); rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
-  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0);
+  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dg = !RM.edit && rmDogTick(ts);
   const order = st.L.map((it, i) => [it, i]); if (dg) order.push([['dog', dg.x, dg.y], -1]); order.sort((a, b) => zk(a[0]) - zk(b[0]));
@@ -1034,12 +1034,22 @@ document.head.insertAdjacentHTML('beforeend', `<style>.fpszr { display: flex; fl
 function rmDogTick(ts) { const who = RM.who; if (!who || !who.dog) return null; let d = RM.dog; const now = ts || performance.now();
   if (!d) d = RM.dog = { x: 40 + Math.random() * 160, y: RM_FLOOR + 30 + Math.random() * 40, wait: .6, dir: 1, ph: 0, t: now, tx: 0, ty: 0, moving: false };
   const dt = Math.min(.1, (now - d.t) / 1000); d.t = now;
-  if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = 1.6 + Math.random() * 3.4; } else { const st = Math.min(e, 13 * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
-  else if ((d.wait -= dt) <= 0) { d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * 110)); d.ty = RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; }
+  if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = 1.6 + Math.random() * 3.4; if (d.called) { d.called = 0; d.stay = now + 7000; } } else { const st = Math.min(e, (d.called ? 24 : 13) * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
+  else if ((d.wait -= dt) <= 0 && !(d.stay && now < d.stay)) { d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * 110)); d.ty = RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; }
   return d; }
-function rmDogPaint(g, ts, d) { const S = SC.S, sp = dogSprite(RM.who.dog, d.moving ? (Math.floor(d.ph / 2.6) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K; /* 狗狗跟家具差不多比例 */
+function rmDogGo(x, y) { const d = RM.dog; d.tx = Math.max(10, Math.min(RM_W - 10, x)); d.ty = Math.max(RM_FLOOR + 10, Math.min(RM_H - 3, y)); d.moving = true; d.called = 1; d.stay = 0; RM.mark = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); }
+function rmDogPaint(g, ts, d) { const S = SC.S;  const sp = dogSprite(RM.who.dog, d.moving ? (Math.floor(d.ph / 2.6) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K; /* 狗狗跟家具差不多比例 */
   g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(d.x * S, d.y * S, w * .4 * S, 1.6 * S, 0, 0, 7); g.fill();
   g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(d.x * 2) * S / 2, Math.round(d.y * 2) * S / 2); g.scale(d.dir < 0 ? -1 : 1, 1); g.drawImage(sp.cv, -w / 2 * S, -h * S, w * S, h * S); g.restore(); }
+// 跟農場一樣：點到的地方揚起一團灰塵，留一個一閃一閃的狗腳印，狗狗走到了才消失
+function rmMarkPaint(g, now) { const tp = RM.mark, d = RM.dog, S = SC.S; if (!tp || !d) return; const u = (now - tp.t) / 1000, there = Math.hypot(d.x - tp.x, d.y - tp.y) < 2 && !d.moving;
+  if (u > 25 || (there && u > 1)) { RM.mark = null; return; } g.save();
+  if (u < 1) { g.globalAlpha = .75 * (1 - u); g.strokeStyle = '#FFFFFF'; g.lineWidth = 1 * S; g.beginPath(); g.ellipse(tp.x * S, tp.y * S, (3 + u * 9) * S, (1.4 + u * 4) * S, 0, 0, 7); g.stroke();
+    for (let i = 0; i < 10; i++) { const a = (i / 9) * Math.PI, r = 2.4 + u * 8, px = tp.x + Math.cos(a) * r, py = tp.y - Math.sin(a) * r * .45 - u * 4, rr = (1.5 + u * 2) * (i % 3 ? 1 : 1.35); g.globalAlpha = .8 * (1 - u * u); g.fillStyle = i % 2 ? '#EEE6CC' : '#D8C8A0'; g.beginPath(); g.arc(px * S, py * S, rr * S, 0, 7); g.fill(); } }
+  if (!there) { const pa = Math.min(1, u / .3) * (.82 + .18 * Math.sin(now / 220)), sc = 1.2;
+    const paw = (c, k) => { g.fillStyle = c; g.beginPath(); g.ellipse(tp.x * S, (tp.y + .6) * S, (2 + k) * sc * S, (1.5 + k) * sc * S, 0, 0, 7); g.fill(); [[-2, -1.4], [-.7, -2.4], [.7, -2.4], [2, -1.4]].forEach(([dx, dy]) => { g.beginPath(); g.arc((tp.x + dx * sc) * S, (tp.y + dy * sc) * S, (.75 + k) * sc * S, 0, 7); g.fill(); }); };
+    g.globalAlpha = pa * .55; paw('#5A3A1E', .35); g.globalAlpha = pa; paw('#FFF6DC', 0); }
+  g.restore(); }
 function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return '';
   const open = TEAM.decoOpen === view, mvOk = view === 'all' || view === 'ranch';
   const btn = `<div class="dcrow"><button class="dcbtn${open ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${open ? ' ▲' : ''}</button><button class="dcbtn${TEAM.fpOpen ? ' on' : ''}" data-t="fpopen">🏮 擺設${TEAM.fpOpen ? ' ▲' : ''}</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}</div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
