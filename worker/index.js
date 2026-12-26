@@ -183,10 +183,10 @@ const syNight = now => twDay(now - 6 * 3600e3), syIsOpen = now => { const h = ne
 const syView = (inv, now) => { const S = syNorm(inv.sy), d = syNight(now), ep = syEp(d); return { open: syIsOpen(now), d, ep, dish: SY_DISH[ep % 25], b: S.d === d ? S.b : 0, bag: S.bag, seen: S.seen, price: SY_PRICE, max: SY_MAX }; };
 
 // 庭院擺設＋和室：f_ 是農場上的擺設、r_ 是和室的家具、w_ 是和室的牆、m_ 是和室的地板；0 是免費（基本款），其他要用金幣買
-const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200, f_shidare: 0, f_nodateset: 0, f_koke: 0, f_kenroku: 0, f_yukitsuri: 0, f_tsutsuji: 0, f_kuromatsu: 0, f_chikurin: 0, f_maki: 0, f_koinobori: 0,
+const FPC = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200, f_shidare: 0, f_nodateset: 0, f_koke: 0, f_kenroku: 0, f_yukitsuri: 0, f_tsutsuji: 0, f_kuromatsu: 0, f_chikurin: 0, f_maki: 0, f_koinobori: 0, f_sakura: 0, f_momiji: 0, f_yukidaruma: 0, f_kakashi: 0, f_taiko: 150, f_ema: 50, f_chochin: 70, f_kamakura: 90, f_ido: 70, f_tanabata: 80, r_maneki: 0, r_kokeshi: 0, r_sake: 0, r_chaki: 0, r_kyodai: 90, r_hina: 120, r_noren: 60, r_shamisen: 80, r_futon: 70, r_gaku: 60,
   r_zabuton: 0, r_chabudai: 0, r_andon: 0, r_ikebana: 0, r_kakejiku: 0, r_bonsai: 0, r_daruma: 40, r_hibachi: 60, r_kotatsu: 80, r_maru: 80, r_tansu: 100, r_byobu: 120, r_irori: 150, r_koto: 150, r_kabuto: 180,
   w_shoji: 0, w_tsuchi: 0, w_shikkui: 60, w_seigaiha: 80, w_sakura: 100, w_tsuru: 120, m_tatami: 0, m_wood: 0, m_aotatami: 60, m_doma: 40, m_shuin: 100 };
-const FP_MAX = { farm: 40, room: 24 };
+const FP_MAX = { farm: 40, room: 48 };
 const fpZone = k => k.startsWith('f_') ? 'farm' : k.startsWith('r_') ? 'room' : '';
 const fpNorm = o => { o = o && typeof o === 'object' ? o : {}; const own = {}; Object.entries(o.own || {}).forEach(([k, n]) => { if (FPC[k]) own[k] = Math.max(0, Math.min(9, n | 0)); });
   const L = (a, z) => (Array.isArray(a) ? a : []).filter(it => Array.isArray(it) && FPC[it[0]] !== undefined && fpZone(it[0]) === z).slice(0, FP_MAX[z]).map(([k, x, y, fl]) => [k, Math.round(+x * 10) / 10 || 0, Math.round(+y * 10) / 10 || 0, fl ? 1 : 0]);
@@ -1013,7 +1013,7 @@ async function onRequest(ctx) {
       return bad('act'); }
     if (path === 'fp' && req.method === 'POST') { // 庭院擺設、和室：買、擺、搬、收、換牆和地板
       const inv = parseInv(u.inv), F = inv.fp = fpNorm(inv.fp), act = body.act, k = String(body.k || ''), z = body.z === 'room' ? 'room' : 'farm', L = F[z];
-      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 596 && y >= 16 && y <= 314 : x >= 2 && x <= 118 && y >= 2 && y <= 78;
+      const ok = (x, y) => z === 'farm' ? x >= 4 && x <= 596 && y >= 16 && y <= 314 : x >= 2 && x <= 238 && y >= 2 && y <= 118;
       const spare = k => FPC[k] === 0 ? 99 : (F.own[k] || 0) - F.farm.concat(F.room).filter(it => it[0] === k).length;
       if (act === 'buy') { if (!FPC[k]) return bad('item'); if ((F.own[k] || 0) >= 9) return bad('max', 409); if ((u.coins || 0) < FPC[k]) return bad('nocoin', 409); F.own[k] = (F.own[k] || 0) + 1;
         await db.prepare('UPDATE members SET inv = ?, coins = coins - ? WHERE slot = ?').bind(JSON.stringify(inv), FPC[k], u.slot).run(); return json({ ok: true, fp: F, coins: (u.coins || 0) - FPC[k] }); }
