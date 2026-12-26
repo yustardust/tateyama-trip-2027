@@ -306,10 +306,10 @@ function syEnd(o, dish, today) { const V = TEAM.st.inv.sy, D = SY_DISHES[V.dish]
     `;
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function syBuy(o) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'buy' }); sfx('coin'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有買成功，等一下再試'); } SY.busy = false;
-  if (!r.free) { tToast(r.n < (TEAM.st.inv.sy.max || 3) ? '打包好了！放在「打包的料理」裡，想吃的時候再打開' : '打包好了！老闆說：這是最後一份，今天的食材用完了'); if (o.isConnected) syEnd(o, r.k, true); return; } // 用金幣買的直接打包保存
+  if (!r.free) { tToast(r.n < (TEAM.st.inv.sy.max || 3) ? '打包好了！放在「打包的料理」裡，背包也拿得到，想吃的時候再打開' : '打包好了！老闆說：這是最後一份，今天的食材用完了'); if (o.isConnected) syEnd(o, r.k, true); return; } // 用金幣買的直接打包保存
   const k = r.k, D = SY_DISHES[k], F = SY_FXI[SY_FXOF[k]], p = document.createElement('div'); p.className = 'syov'; p.style.zIndex = 9001;
   p.innerHTML = `<div class="sybox"><div class="syfood"><div style="font-size:13px;color:#C8A888;margin-bottom:8px">${syGift(TEAM.st.inv.sy) ? `${syGift(TEAM.st.inv.sy)}請你吃的，老闆端上來了` : '老闆請客，料理端上來了'}</div><div class="pic">${syFood(k, 400)}</div><h3>${D.nm}</h3><p>${D.d}</p><span class="syfx" style="background:#F7EEDC;color:#3A2618">吃了以後 1 小時：在廣場${F[1]}</span><div class="syrow" style="justify-content:center;margin-top:6px"><button class="sybtn" data-y="keep">先打包</button><button class="sybtn y" data-y="eat">開動！</button></div></div></div>`;
-  document.body.appendChild(p); p.addEventListener('click', ev => { const b = ev.target.closest('[data-y]'); if (!b) return; if (b.dataset.y === 'keep') { p.remove(); tToast('打包好了，想吃的時候到深夜食堂打開來吃'); if (o.isConnected) syEnd(o, k, true); return; } syEat(r.i, o, p); }); }
+  document.body.appendChild(p); p.addEventListener('click', ev => { const b = ev.target.closest('[data-y]'); if (!b) return; if (b.dataset.y === 'keep') { p.remove(); tToast('打包好了，想吃的時候到深夜食堂或背包打開來吃'); if (o.isConnected) syEnd(o, k, true); return; } syEat(r.i, o, p); }); }
 async function syEat(i, o, p) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'eat', i }); sfx('eat'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有成功，等一下再試'); } SY.busy = false;
   if (p) p.remove(); const F = SY_FXI[r.fx]; tToast(`好好吃！接下來 1 小時，狗狗在廣場${F[1]}`); if (o && o.isConnected) syEnd(o, r.k, true); if (!TEAM.fxOn) teamPaint(); }
 function syBook() { syCss(); const V = TEAM.st.inv.sy, o = document.createElement('div'); o.className = 'syov';

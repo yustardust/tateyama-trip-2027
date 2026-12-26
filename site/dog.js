@@ -284,7 +284,7 @@ let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || docum
 const SY_FXI = { mini: ['🐭', '變成迷你狗狗'], giant: ['🦣', '變成巨大狗狗'], lant: ['🏮', '提著紅燈籠散步'], petal: ['🌸', '被櫻花瓣圍著轉'], fly: ['✨', '被螢火蟲圍著飛'], heart: ['💗', '一直冒出愛心'], note: ['🎵', '一邊走一邊哼歌'], chick: ['🐤', '後面跟著一隻小雞'], spark: ['⭐', '走過的地方留下星星'] };
 let syP = null;
 function syLoad() { if (window.syOpenReal) return Promise.resolve(); if (syP) return syP;
-  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=eae50bed46'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
+  syP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'sy.js?v=3477f06024'; sc.onload = ok; sc.onerror = () => { syP = null; sc.remove(); no(); }; document.body.appendChild(sc); }); return syP; }
 // 深夜食堂的背景音樂：打開食堂（故事、買料理、食堂回憶）時播〈明け方の道〉，關掉回到廣場音樂；跟著廣場音樂開關，第一次打開才下載
 const syAudible = () => !!document.querySelector('.syov') && !document.hidden;
 function syTrack() { if (!SND_TRACKS.shokudo) SND_TRACKS.shokudo = { ...SND_TRACKS.night, file: 'bgm/shokudo.mp3', quiet: 1 }; }
@@ -316,6 +316,12 @@ function syPost(g, d, sp, ts, fx, now, DK, pz) { const S = SC.S, dir = d.dir < 0
     g.fillStyle = '#E88A1E'; g.beginPath(); g.moveTo((cx + cd * 3) * S, (cy - 4.8) * S); g.lineTo((cx + cd * 4.2) * S, (cy - 4.4) * S); g.lineTo((cx + cd * 3) * S, (cy - 4) * S); g.fill(); g.fillStyle = '#2A1A10'; g.fillRect((cx + cd * 2) * S, (cy - 5.2) * S, .5 * S, .5 * S); }
   if (fx.spark > now) { const T = d.sySp = d.sySp || []; if (d.moving && !d.ride && ts - (d.sySpT || 0) > 110) { d.sySpT = ts; T.push({ x: d.x - dir * W * .35 + (Math.random() - .5) * 2, y: d.y - .5 - Math.random() * 2, t: ts }); if (T.length > 24) T.shift(); }
     for (let i = T.length - 1; i >= 0; i--) { const p = T[i], u = (ts - p.t) / 1300; if (u >= 1) { T.splice(i, 1); continue; } const r = (1.8 - u) * S; g.globalAlpha = 1 - u; g.fillStyle = i % 3 ? '#FFE27A' : '#FFFFFF'; g.save(); g.translate(p.x * S, (p.y - u * 3) * S); g.rotate(u * 2); g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * .4 : r, aa = k * Math.PI / 4; g.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } g.fill(); g.restore(); } g.globalAlpha = 1; } }
+// 背包裡的「深夜食堂打包的料理」：打烊以後也能拿出來吃
+function syBagSec(inv) { const L = (inv && inv.sy && inv.sy.bag) || []; if (!L.length) return '';
+  if (!window.syOpenReal) { syLoad().then(() => document.querySelectorAll('.sybagsec').forEach(el => { el.outerHTML = syBagSec(TEAM.st.inv || {}); })); return `<section class="bgsec sybagsec"><div class="bgt">深夜食堂打包的料理</div><p class="bgtip">拿出來中……</p></section>`; }
+  return `<section class="bgsec sybagsec"><div class="bgt">深夜食堂打包的料理</div><div class="sybgl">${L.map((k, i) => `<div class="sybgi">${syFood(k, 56)}<span><b>${SY_DISHES[k].nm}</b><small>吃了以後 1 小時：${SY_FXI[SY_FXOF[k]][1]}</small></span><button type="button" data-sybeat="${i}">開動</button></div>`).join('')}</div></section>`; }
+document.addEventListener('click', async e => { const b = e.target.closest('[data-sybeat]'); if (!b || b.disabled) return; e.stopPropagation(); b.disabled = true; await syEat(+b.dataset.sybeat, null, null); document.querySelectorAll('.sybagsec').forEach(el => { el.outerHTML = syBagSec(TEAM.st.inv || {}); }); });
+document.head.insertAdjacentHTML('beforeend', `<style>.sybgl { display: flex; flex-direction: column; gap: 6px; } .sybgi { display: flex; align-items: center; gap: 10px; background: #FFF8EA; border: 1.5px solid #E6D6B8; border-radius: 12px; padding: 6px 8px; } .sybgi svg { width: 56px !important; height: auto !important; border-radius: 8px; flex: 0 0 56px; } .sybgi span { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: calc(13.5px * var(--fs, 1)); color: #3A2A1A; } .sybgi small { font-size: calc(12px * var(--fs, 1)); color: #8A6A44; } .sybgi button { border: 0; border-radius: 999px; padding: 8px 14px; background: #E8962A; color: #fff; font: inherit; font-weight: 900; } .sybgi button:disabled { opacity: .5; }</style>`);
 
 /* ================= 狗狗團員基地（聊天室・印度農場・排行榜） ================= */
 const TEAM_SLOTS = [['by', '博宇'], ['hy', '慧玉'], ['gp', '光平'], ['lx', '樂嫙'], ['th', '亭瀚'], ['yy', '毓茵']];
@@ -6326,6 +6332,7 @@ function bagHTML(page) {
     <div class="bgwallet"><div><span>🪙</span><b>${(me ? me.coins : 0).toLocaleString()}</b><small>金幣</small></div><div><span>🎟️</span><b>${(inv.pts || 0).toLocaleString()}</b><small>積分</small></div><div><span>🐾</span><b>${mg}/${mgAll}</b><small>瑪妮收藏</small></div></div>
     ${sec('做好的料理', grid(dishCells), '還沒有料理，用作物到廚房做做看', go('kitchen', '去廚房'))}
     ${gifts.length ? sec('別人送的料理', grid(giftCells), '', go('kitchen', '去享用')) : ''}
+    ${syBagSec(inv)}
     ${bagDexAll(inv)}
     ${bagStatus(inv)}
     <p class="bgtip">點種子、作物、料理或肥料就可以送給家人；料理可以自己吃，作物可以直接賣</p>
@@ -6352,7 +6359,7 @@ function bagStatus(inv) {
   if (b.rb > now) a.push('🌈 下一坨會是彩虹大便'); if (b.gold > now) a.push(`✨ 黃金大便 還有 ${m(b.gold)} 分`);
   Object.keys(SY_FXI).forEach(k => { if (b[k] > now) a.push(`${SY_FXI[k][0]} ${SY_FXI[k][1]} ${m(b[k])} 分`); });
   if (b.fast > now) a.push(`💨 走路變快 ${m(b.fast)} 分`); if (b.fire > now) a.push(`🔥 嘴巴噴火 ${m(b.fire)} 分`); if (b.carpet > now) a.push(`🪄 飛天座布團 ${m(b.carpet)} 分`); if (b.hot > now) a.push(`🌶️ 辣到暴走 ${m(b.hot)} 分`); if (b.long > now) a.push(`🌭 長條狗 ${m(b.long)} 分`); if (b.bubble > now) a.push(`🫧 大泡泡 ${m(b.bubble)} 分`); if (b.paw > now) a.push(`🐾 小腳印 ${m(b.paw)} 分`); if (b.round > now) a.push(`🍡 超胖狗狗 ${m(b.round)} 分`); if (b.wing > now) a.push(`🧚 精靈翅膀 ${m(b.wing)} 分`); if (b.glow > now) a.push(`🌟 金光閃閃 ${m(b.glow)} 分`); if (b.life > 0) a.push(`🧃 小遊戲多 ${b.life} 條命`);
-  return a.length ? `<section class="bgsec"><div class="bgt">現在的狀態</div><div class="bgfx">${a.map(x => `<span>${x}</span>`).join('')}</div></section>` : '';
+  return a.length ? `<section class="bgsec"><div class="bgt">現在的狀態</div><div class="bgfx">${a.map(x => `<span>${x.replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, '')}</span>`).join('')}</div></section>` : '';
 }
 function bagDex(inv) {
   const d = inv.pdex || {}, E = [['n', '普通大便', '每次大便都算'], ['gold', '黃金大便', '吃一般料理後 1 小時內'], ['rb', '彩虹大便', '吃特別作物做的料理後']];
