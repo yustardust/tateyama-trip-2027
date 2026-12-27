@@ -857,7 +857,7 @@ function fpArtAnim(k, ts, cv) { const M = FP_META[k], [ax, ay, fn] = RV_ANIM[k],
   fn(F, E, ts); return cv; }
 const fpArtNow = (k, ts) => typeof RV_ANIM !== 'undefined' && RV_ANIM[k] ? fpArtAnim(k, ts, FP_ACV[k] || (FP_ACV[k] = document.createElement('canvas'))) : fpArt(k);
 // ===== 庭院擺設：在田地、牧場的空地上自己擺石燈籠、鳥居、鯉魚旗……（像動物森友會那樣，按住可以拖） =====
-const FP_COST = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200, f_shidare: 0, f_nodateset: 0, f_koke: 0, f_kenroku: 0, f_yukitsuri: 0, f_tsutsuji: 0, f_kuromatsu: 0, f_chikurin: 0, f_maki: 0, f_koinobori: 0, f_sakura: 0, f_momiji: 0, f_yukidaruma: 0, f_kakashi: 0, f_taiko: 150, f_ema: 50, f_chochin: 70, f_kamakura: 90, f_ido: 70, f_tanabata: 80, r_maneki: 0, r_kokeshi: 0, r_sake: 0, r_chaki: 0, r_kyodai: 90, r_hina: 120, r_noren: 60, r_shamisen: 80, r_futon: 70, r_gaku: 60,
+const FP_COST = { f_toro: 0, f_bonsai: 0, f_bench: 0, f_tsukubai: 0, f_rock: 0, f_bamboo: 0, f_asagao: 0, f_tobiishi: 0, f_jizo: 50, f_yukimi: 60, f_tanuki: 60, f_shishi: 80, f_ume: 80, f_hokora: 90, f_nodate: 100, f_torii: 120, f_koi: 150, f_pagoda: 200, f_shidare: 150, f_nodateset: 180, f_koke: 0, f_kenroku: 160, f_yukitsuri: 0, f_tsutsuji: 0, f_kuromatsu: 0, f_chikurin: 0, f_maki: 0, f_koinobori: 120, f_sakura: 0, f_momiji: 0, f_yukidaruma: 0, f_kakashi: 0, f_taiko: 150, f_ema: 50, f_chochin: 70, f_kamakura: 90, f_ido: 70, f_tanabata: 80, r_maneki: 0, r_kokeshi: 0, r_sake: 0, r_chaki: 0, r_kyodai: 90, r_hina: 120, r_noren: 60, r_shamisen: 80, r_futon: 70, r_gaku: 60,
   r_zabuton: 0, r_chabudai: 0, r_andon: 0, r_ikebana: 0, r_kakejiku: 0, r_bonsai: 0, r_daruma: 40, r_hibachi: 60, r_kotatsu: 80, r_maru: 80, r_tansu: 100, r_byobu: 120, r_irori: 150, r_koto: 150, r_kabuto: 180,
   w_shoji: 0, w_tsuchi: 0, w_shikkui: 60, w_seigaiha: 80, w_sakura: 100, w_tsuru: 120, m_tatami: 0, m_wood: 0, m_aotatami: 60, m_doma: 40, m_shuin: 100 };
 const fpOf = who => { const p = (who && who.fp) || {}; return { farm: p.farm || [], room: p.room || [], wall: p.wall || 'w_shoji', floor: p.floor || 'm_tatami' }; };
@@ -903,8 +903,7 @@ function fpPanel() { { const L0 = fpOf(mine()).farm, s0 = TEAM.fpSel !== null &&
     : TEAM.fpHold ? `<div class="dcbar"><div class="t">拿著：${FP_META[TEAM.fpHold].nm}<small>點農場上想放的地方（田地、牧場、河邊都可以，只有種菜的田裡不能放）</small></div><button class="kbtn ghost" data-t="fpdrop">先不放</button></div>`
       : `<div class="dcbar idle"><small>點一個擺設，再點農場上的空地放下去；按住已經擺好的可以拖去別的地方，點一下可以翻面或收起來。家人來你的農場也看得到。</small></div>`;
   return `<div class="dcpan dcsheet fpsheet"><div class="dchd"><b>🏮 庭院擺設</b><span>🪙 ${me.coins || 0}・擺了 ${L.length}/40</span><button class="fbx" data-t="fpopen" aria-label="關閉">✕</button></div>
-    <p class="dchint">基本款（免費，想擺幾個都可以）</p><div class="dcopts2" data-sl="fp1">${ks.filter(k => !FP_COST[k] && !FP_META[k].rv).map(k => fpCard(k)).join('')}</div>
-    <p class="dchint">河邊的庭園景（免費，原本河邊的景搬來這裡，想放哪都可以）</p><div class="dcopts2" data-sl="fp3">${ks.filter(k => FP_META[k].rv).map(k => fpCard(k)).join('')}</div>
+    <p class="dchint">基本款（免費，想擺幾個都可以）</p><div class="dcopts2" data-sl="fp1">${ks.filter(k => !FP_COST[k]).map(k => fpCard(k)).join('')}</div>
     <p class="dchint">精選擺設（買一次可以一直擺，收起來也還在）</p><div class="dcopts2" data-sl="fp2">${ks.filter(k => FP_COST[k]).map(k => fpCard(k)).join('')}</div>${bar}</div>`; }
 function fpMovePanel(it) { return `<div class="dcpan dcsheet fpsheet fpmove"><div class="dchd"><b>移動：${FP_META[it[0]].nm}</b><span>按住它拖，拖到邊邊會換區</span><button class="fbx" data-t="fpdesel" aria-label="完成">✕</button></div>
     <div class="fpmv"><div class="fpnud"><button data-t="fpnudge" data-d="l" aria-label="往左">◀</button><button data-t="fpnudge" data-d="u" aria-label="往上">▲</button><button data-t="fpnudge" data-d="d" aria-label="往下">▼</button><button data-t="fpnudge" data-d="r" aria-label="往右">▶</button></div>
@@ -1073,9 +1072,80 @@ function rmMarkPaint(g, now) { const tp = RM.mark, d = rmMyDog(), S = SC.S; if (
     const paw = (c, k) => { g.fillStyle = c; g.beginPath(); g.ellipse(tp.x * S, (tp.y + .6) * S, (2 + k) * sc * S, (1.5 + k) * sc * S, 0, 0, 7); g.fill(); [[-2, -1.4], [-.7, -2.4], [.7, -2.4], [2, -1.4]].forEach(([dx, dy]) => { g.beginPath(); g.arc((tp.x + dx * sc) * S, (tp.y + dy * sc) * S, (.75 + k) * sc * S, 0, 7); g.fill(); }); };
     g.globalAlpha = pa * .55; paw('#5A3A1E', .35); g.globalAlpha = pa; paw('#FFF6DC', 0); }
   g.restore(); }
-function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return '';
+// ===== 偷動物：主人不在線上時，偷偷溜進牧場牽走一隻；被偷的人 6 小時內可以追回 =====
+const RS_HOT = 6 * 3600e3, RS_VAL = { chick: 60, duck: 90, goat: 180, sheep: 200 }, rsVal = k => RS_VAL[k] || 300;
+const rsName = k => ((TEAM.st.animals || {})[k] || { name: '動物' }).name;
+const rsLeft = t => { const m = Math.max(0, Math.ceil((t + RS_HOT - srvNow()) / 60e3)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+const rsLost = () => (((TEAM.st || {}).inv || {}).rl || []).map((e, i) => ({ ...e, i })).filter(e => e && !e.done && srvNow() - e.t < RS_HOT);
+function rsRow(who) { // 別人家：偷動物的按鈕；自己家：被偷走、還能追回的動物
+  if (!who || !TEAM.st || !TEAM.st.me) return '';
+  if (who.slot === TEAM.st.me) { const L = rsLost(); if (!L.length) return ''; return `<div class="rsbox"><b>被偷走的動物</b>${L.map(e => { const t = memberOf(e.by) || {}; return `<div class="rsl"><span>${esc(t.nick || '有人')}偷走了你的${rsName(e.k)}<small>還有 ${rsLeft(e.t)} 可以追回，過了就是對方的了</small></span><button data-t="rsransom" data-i="${e.i}">付 ${Math.ceil(rsVal(e.k) / 2)} 金幣贖回</button>${ownerOnline(t) ? '' : `<button class="ghost" data-t="visit" data-s="${e.by}">去偷回來</button>`}</div>`; }).join('')}</div>`; }
+  const R = ranchOf(who), ks = RK.filter(k => R[k] && R[k].n > 0); if (!ks.length) return '';
+  const on = ownerOnline(who); return `<div class="rsrow"><button class="rsbtn" data-t="rsopen"${on ? ' disabled' : ''}>${on ? `${esc(who.nick)}在線上，現在偷不了動物` : '偷偷牽走一隻動物'}</button></div>`; }
+function rsPick(who) { document.querySelectorAll('.papop').forEach(x => x.remove()); const R = ranchOf(who), me = mine(), rs = (TEAM.st.inv || {}).rs || {}, L = rsLost(), rec = k => L.some(e => e.by === who.slot && e.k === k);
+  const rev = (((TEAM.st.inv || {}).rl) || []).some(e => e && e.by === who.slot && srvNow() - e.t < 7 * 864e5), used = rs.d === twDayC() && rs.n >= 1, week = rs.last && rs.last[who.slot] && srvNow() - rs.last[who.slot] < 7 * 864e5;
+  const adults = RK.reduce((a, k) => a + ((R[k] && R[k].n) || 0), 0), ks = RK.filter(k => R[k] && R[k].n > 0);
+  const why = k => rec(k) ? '' : (!rev && used) ? '今天已經偷過了' : (!rev && week) ? '7 天內偷過這家了' : adults <= 2 ? '只剩 2 隻，留給主人吧' : '';
+  const o = document.createElement('div'); o.className = 'papop';
+  o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><div><b>偷偷溜進${esc(who.nick)}家的牧場</b><small>${rev ? '報仇不算次數！' : '每天能偷 1 次，同一家 7 天 1 次'}・看門狗轉頭的時候不要動</small></div></div>
+    <div class="papb rspl">${ks.map(k => { const w = why(k), F = cuteFrames(k); return `<button type="button" class="rspi" data-pa="${k}"${w ? ' disabled' : ''}><img src="${F.f[0].toDataURL()}" alt=""><span><b>${rsName(k)}${rec(k) ? '（偷回來）' : ''}</b><small>${w || `有 ${R[k].n} 隻・${rsVal(k) >= 300 ? '很難偷' : rsVal(k) >= 180 ? '有點難' : '比較好偷'}`}</small></span></button>`; }).join('')}</div></div>`;
+  o.addEventListener('click', async e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b || b.disabled) return; sfx('tap'); o.remove(); if (b.dataset.pa === 'x') return; const k = b.dataset.pa;
+    try { const r = await api('rustle', { act: 'start', to: who.slot, k }); rsGame(who, k, r); } catch (er) { tToast({ online: `${who.nick}剛好上線了，下次再來`, daily: '今天已經偷過了，明天再來', week: '7 天內偷過這家了', few: '只剩 2 隻，留給主人吧', none: '這種動物已經沒有了', full: '你的牧場這種動物住滿了' }[er.message] || '現在偷不了，等一下再試'); } });
+  document.body.appendChild(o); }
+const twDayC = () => { const d = new Date(srvNow() + 8 * 3600e3); return d.toISOString().slice(0, 10); };
+// 潛行小遊戲：按住前進；看門狗打瞌睡時可以走，冒出「？」就要放手，轉過來盯著看的時候在動就會被發現
+function rsGame(who, k, cfg) { const me = mine(), diff = cfg.diff || 1, W = 200, H = 128, o = document.createElement('div'); o.className = 'rsov';
+  o.innerHTML = `<div class="rsgb"><div class="rsgh"><b>${cfg.rec ? '把' + rsName(k) + '偷回來' : '偷偷牽走' + rsName(k)}</b><small>按住下面的按鈕前進，看門狗轉過來的時候放手</small></div><canvas class="rscv"></canvas><button class="rshold">按住前進</button><div class="rsend" hidden></div></div>`;
+  document.body.appendChild(o); document.body.classList.add('ttlock'); const cv = o.querySelector('canvas'), S = Math.min(4, Math.ceil((window.devicePixelRatio || 1) * 2)); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const G = { x: 18, ax: 172, phase: 0, hold: false, st: 'away', until: performance.now() + 2600, over: false, grace: 0, t: performance.now() };
+  window.RS_G = G; // 測試用
+  const nextAway = () => (1.4 + Math.random() * 2.2) / diff * 1000, warnT = 650 / Math.sqrt(diff), lookT = () => 1000 + Math.random() * 900;
+  const F = cuteFrames(k), dsp = p => dogSprite(me.dog, p), gsp = dogSprite(who.dog, 'a');
+  const hb = o.querySelector('.rshold'), on = v => e => { e.preventDefault(); G.hold = v; hb.classList.toggle('on', v); };
+  hb.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hb.addEventListener(ev, on(false))); cv.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cv.addEventListener(ev, on(false)));
+  const end = async ok => { if (G.over) return; G.over = true; G.hold = false; let msg = ''; sfx(ok ? 'win' : 'over'); buzz(ok ? [30, 30, 60] : [80]);
+    try { const r = await api('rustle', { act: 'done', ok: !!ok }); msg = !ok ? `被${esc(who.nick)}家的看門狗發現了！只好先溜回家` : cfg.rec ? `把${rsName(k)}偷回來了！` : `偷到一隻${rsName(k)}！${esc(who.nick)}有 6 小時可以追回，撐過去就是你的了`; }
+    catch (er) { msg = er.message === 'gone' ? `${rsName(k)}已經不在那裡了` : '沒有成功，等一下再試'; }
+    const d = o.querySelector('.rsend'); d.hidden = false; d.innerHTML = `<p>${msg}</p><button class="rsok">好</button>`; hb.hidden = true;
+    d.querySelector('button').onclick = () => { o.remove(); document.body.classList.remove('ttlock'); teamLoad().then(teamPaint); }; };
+  const frame = now => { if (!o.isConnected) return; const dt = Math.min(.05, (now - G.t) / 1000); G.t = now;
+    if (!G.over) { if (now > G.until) { if (G.st === 'away') { G.st = 'warn'; G.until = now + warnT; } else if (G.st === 'warn') { G.st = 'look'; G.until = now + lookT(); G.grace = now + 160; } else { G.st = 'away'; G.until = now + nextAway(); } }
+      if (G.hold) { const v = G.phase ? 26 : 34; G.x += (G.phase ? -v : v) * dt; if (G.st === 'look' && now > G.grace) return draw(now), end(false), requestAnimationFrame(frame); }
+      if (!G.phase && G.x >= G.ax - 14) { G.phase = 1; sfx('coin'); } if (G.phase && G.x <= 14) { draw(now); end(true); return requestAnimationFrame(frame); } }
+    draw(now); requestAnimationFrame(frame); };
+  const draw = now => { const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * S, y * S, w * S, h * S); };
+    P(0, 0, W, H, '#8CC46A'); for (let i = 0; i < 60; i++) P((i * 37) % W, (i * 53) % H, 1.2, .8, '#7AB45A'); P(0, 22, W, 2, '#7A5A3A'); for (let x = 2; x < W; x += 10) P(x, 14, 1.6, 10, '#8A6A44');
+    P(0, 62, 10, 50, '#C8A878'); P(0, 62, 10, 1.2, '#8A6A44'); g.fillStyle = '#5A3A1E'; g.font = `900 ${5.5 * S}px sans-serif`; g.fillText('出口', 1 * S, 59 * S);
+    // 看門狗（主人家的狗）在中間上面
+    const gx = 100, gy = 46, gw = gsp.w * 1.6, gh = gsp.h * 1.6, look = G.st === 'look';
+    if (look) { g.fillStyle = 'rgba(255,240,120,.28)'; g.beginPath(); g.moveTo(gx * S, gy * S); g.lineTo(0, H * S); g.lineTo(W * S, H * S); g.closePath(); g.fill(); }
+    g.save(); g.translate(gx * S, gy * S); g.scale(look ? 1 : -1, 1); g.drawImage(gsp.cv, -gw / 2 * S, -gh * S, gw * S, gh * S); g.restore();
+    g.font = `bold ${6 * S}px sans-serif`; g.textAlign = 'center'; if (G.st === 'away') { g.fillStyle = 'rgba(80,100,160,.8)'; g.fillText('z', (gx + 8 + Math.sin(now / 300) * 1.5) * S, (gy - gh - 1) * S); } else if (G.st === 'warn') { g.fillStyle = '#E8962A'; g.fillText('?', (gx + 6) * S, (gy - gh - 1) * S); } else { g.fillStyle = '#D83A2A'; g.fillText('!', (gx + 6) * S, (gy - gh - 1) * S); }
+    // 動物、我的狗
+    const ax = G.phase ? G.x + 12 : G.ax, ay = 104, aw = F.w * 1.5, ah = F.h * 1.5; g.save(); g.translate(ax * S, ay * S); g.scale(G.phase ? -1 : 1, 1); g.drawImage(F.f[G.phase && G.hold ? Math.floor(now / 160) % F.f.length : 0], -aw / 2 * S, -ah * S, aw * S, ah * S); g.restore();
+    const sp = dsp(G.hold && !G.over ? (Math.floor(now / 150) % 2 ? 'b' : 'a') : 'a'), dw = sp.w * 1.5, dh = sp.h * 1.5 * .86; g.save(); g.translate(G.x * S, 108 * S); g.scale(G.phase ? -1 : 1, 1); g.drawImage(sp.cv, -dw / 2 * S, -dh * S, dw * S, dh * S); g.restore();
+    if (G.phase) { g.strokeStyle = '#7A4A2A'; g.lineWidth = .5 * S; g.beginPath(); g.moveTo(G.x * S, 102 * S); g.lineTo((ax - 2) * S, (ay - ah * .6) * S); g.stroke(); } g.textAlign = 'left'; };
+  requestAnimationFrame(frame); }
+// 牧場裡偷來的動物：頭上掛「原本是誰家的」名牌（6 小時內寫「偷來的」）
+function rsTags(g, who, ts) { const L = who.rsg || []; if (!L.length || FMS.mode !== 'pasture') return; const S = SC.S, A = fsAnimals();
+  RK.forEach(k => { const E = L.filter(e => e.k === k).slice(-8); if (!E.length) return; const xs = A.filter(a => a.k === k && !a.baby && a.own).sort((a, b) => b.idx - a.idx).slice(0, E.length);
+    xs.forEach((a, i) => { const e = E[E.length - 1 - i], m = memberOf(e.from) || {}, hot = srvNow() - e.t < RS_HOT, F = cuteFrames(a.k), txt = hot ? `偷來的・${rsLeft(e.t)}` : `原本是${m.nick || ''}家的`; g.save(); g.font = `800 ${3.2 * S}px ${getComputedStyle(document.body).fontFamily}`; const tw = g.measureText(txt).width / S + 2.6, y = a.y + 3.6; /* 名牌掛在腳下，不會擋到頭上的愛心 */ g.fillStyle = hot ? 'rgba(160,60,40,.82)' : 'rgba(70,50,30,.7)'; g.beginPath(); g.roundRect((a.x - tw / 2) * S, (y - 2.3) * S, tw * S, 4.6 * S, 2 * S); g.fill(); g.fillStyle = '#FFF8EA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, a.x * S, y * S); g.restore(); }); }); }
+// 被偷的人：一上線就跳出來說
+setInterval(() => { try { if (!TEAM.st || !TEAM.st.me || document.querySelector('.papop, .rsov')) return; const L = rsLost(); let seen = {}; try { seen = JSON.parse(localStorage.getItem('tydog-rsack') || '{}'); } catch (e) { } const nw = L.filter(e => !seen[e.t]); if (!nw.length) return;
+  nw.forEach(e => seen[e.t] = 1); try { localStorage.setItem('tydog-rsack', JSON.stringify(seen)); } catch (e) { }
+  const o = document.createElement('div'); o.className = 'papop'; o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><div><b>你的動物被偷走了！</b><small>6 小時內可以追回，過了就是對方的了</small></div></div><div class="papb">${nw.map(e => { const t = memberOf(e.by) || {}; return `<p class="rspp">${esc(t.nick || '有人')}趁你不在，偷偷牽走了一隻${rsName(e.k)}（還有 ${rsLeft(e.t)}）</p>`; }).join('')}<button class="kbtn" data-pa="go">去牧場看看</button></div></div>`;
+  o.addEventListener('click', e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b) return; o.remove(); if (b.dataset.pa === 'go') { TEAM.tab = 'farm'; TEAM.visit = TEAM.st.me; teamPaint(); } }); document.body.appendChild(o); } catch (e) { } }, 4000);
+document.addEventListener('click', async e => { const b = e.target.closest('[data-t="rsopen"], [data-t="rsransom"]'); if (!b || b.disabled) return; e.stopPropagation(); sfx('tap');
+  if (b.dataset.t === 'rsopen') return rsPick(FMS.who || memberOf(TEAM.visit));
+  b.disabled = true; try { const r = await api('rustle', { act: 'ransom', i: +b.dataset.i }); tToast(`付了 ${r.price} 金幣，動物回家了`); await teamLoad(); teamPaint(); } catch (er) { b.disabled = false; tToast({ nocoin: '金幣不夠', late: '已經超過 6 小時了', gone: '對方那邊已經沒有這隻了' }[er.message] || '沒有成功，等一下再試'); } }, true);
+document.head.insertAdjacentHTML('beforeend', `<style>.rsrow { margin: 8px 0; } .rsbtn { width: 100%; padding: 12px; border-radius: 14px; border: 2px dashed #6A5A8A; background: #F2EEF8; color: #4A3A6A; font: inherit; font-weight: 900; font-size: calc(15px * var(--fs, 1)); } .rsbtn:disabled { opacity: .55; border-style: solid; }
+.rsbox { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: #FFF1EC; border: 2px solid #E8A08A; } .rsbox > b { display: block; color: #A83A2A; margin-bottom: 6px; } .rsl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px dashed #EBC2B2; } .rsl span { flex: 1 1 100%; font-weight: 800; color: #5A3A2A; } .rsl small { display: block; font-weight: 600; color: #8A6A5A; } .rsl button { flex: 1; padding: 9px 8px; border-radius: 12px; border: 0; background: #E8962A; color: #fff; font: inherit; font-weight: 900; } .rsl button.ghost { background: #fff; color: #8A5A3A; border: 1.5px solid #E2C2A2; }
+.rspl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rspi { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; border: 1.5px solid #E2D2B2; background: #FFFAF0; text-align: left; font: inherit; } .rspi:disabled { opacity: .5; } .rspi img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; } .rspi b { display: block; color: #4A3418; } .rspi small { font-size: calc(11.5px * var(--fs, 1)); color: #8A6A44; } .rspp { margin: 0 0 8px; font-weight: 800; color: #5A3A2A; }
+.rsov { position: fixed; inset: 0; z-index: 99; background: rgba(20,14,10,.72); display: flex; align-items: center; justify-content: center; padding: 14px; } .rsgb { width: min(440px, 100%); background: #FBF6EA; border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; } .rsgh b { display: block; font-size: calc(17px * var(--fs, 1)); color: #3A2A1A; } .rsgh small { color: #8A6A44; font-weight: 700; } .rscv { width: 100%; aspect-ratio: 200 / 128; border-radius: 12px; image-rendering: pixelated; touch-action: none; } .rshold { padding: 16px; border-radius: 16px; border: 0; background: #6A9A4A; color: #fff; font: inherit; font-weight: 900; font-size: calc(17px * var(--fs, 1)); box-shadow: 0 4px 0 #4A7A2E; touch-action: none; user-select: none; -webkit-user-select: none; } .rshold.on { transform: translateY(3px); box-shadow: 0 1px 0 #4A7A2E; background: #5A8A3A; } .rsend p { font-weight: 900; color: #3A2A1A; text-align: center; } .rsend .rsok { width: 100%; padding: 12px; border-radius: 14px; border: 0; background: #E8962A; color: #fff; font: inherit; font-weight: 900; }</style>`);
+
+function decoPanel(view, who) { const own = who.slot === TEAM.st.me; if (!own) return rsRow(who);
   const open = TEAM.decoOpen === view, mvOk = view === 'all' || view === 'ranch';
-  const btn = `<div class="dcrow"><button class="dcbtn${open ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${open ? ' ▲' : ''}</button><button class="dcbtn${TEAM.fpOpen ? ' on' : ''}" data-t="fpopen">🏮 擺設${TEAM.fpOpen ? ' ▲' : ''}</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}</div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
+  const btn = rsRow(who) + `<div class="dcrow"><button class="dcbtn${open ? ' on' : ''}" data-t="decoopen" data-v="${view}">農場改造${open ? ' ▲' : ''}</button><button class="dcbtn${TEAM.fpOpen ? ' on' : ''}" data-t="fpopen">🏮 擺設${TEAM.fpOpen ? ' ▲' : ''}</button>${mvOk ? `<button class="dcbtn mvbtn${TEAM.moveMode ? ' on' : ''}" data-t="mvmode">${TEAM.moveMode ? '換好了 ✓' : '動物換窩'}</button>` : ''}</div>${TEAM.moveMode ? '<p class="mvtip">按住動物直接拖到想去的地方再放開・拖到畫面左右邊邊停一下，會滑到隔壁的田地／牧場／河邊・水豚和鴨子要待在水邊，不能搬喔</p>' : ''}`;
   if (TEAM.fpOpen) { setTimeout(fpAfter, 0); return btn + fpPanel(); }
   if (!open) return btn;
   const me = mine() || {}, sel = decoSel(who), cur = decoBase(who), prev = TEAM.decoPrev || {};
@@ -1938,6 +2008,7 @@ function fsDraw(ts) { const cv = FMS.cv; if (!cv || !cv.isConnected) { FMS.raf =
     g.fillStyle = 'rgba(40,60,20,.22)'; g.beginPath(); g.ellipse(a.x * S, a.y * S, F.w * .4 * S, 1.2 * S, 0, 0, 7); g.fill();
     g.save(); g.translate(Math.round(a.x * 2) * S / 2, Math.round((a.y - hop - (a.drag ? 4 : 0)) * 2) * S / 2); g.scale(a.dir, a.zz && !sl ? .78 : 1); const z = (a.baby ? .72 : 1) * (a.drag ? 1.12 : 1); g.drawImage(im, -F.w * z / 2 * S, -F.h * z * S, F.w * z * S, F.h * z * S); g.restore();
     if (a.zz) { const k = (ts / 1400) % 1; g.font = `bold ${(3.6 + k * 2) * S}px sans-serif`; g.textAlign = 'center'; g.fillStyle = `rgba(90,110,170,${1 - k})`; const zx = sl ? a.x + a.dir * F.w * .22 + 3 : a.x + 5, zy = sl ? a.y - F.h - .5 : a.y - F.h * .7; g.fillText('Z', (zx + k * 4) * S, (zy - F.h * .1 - k * 7) * S); g.font = `bold ${3 * S}px sans-serif`; g.fillStyle = 'rgba(90,110,170,.8)'; g.fillText('z', (zx - 2) * S, zy * S); } });
+  rsTags(g, who, ts);
   // 拖動物時：標出可以放的地方（滑到的那塊會亮起來）
   if (TEAM.mvDrag && FMS.mode === 'pasture') { const D = TEAM.mvDrag; g.save(); g.lineWidth = .6 * S; g.setLineDash([2 * S, 1.6 * S]); g.font = `bold ${3.6 * S}px sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
     D.zones.forEach(Z => { const on = Z.k === D.zone; Z.rects.forEach(r => { g.fillStyle = on ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.15)'; g.strokeStyle = on ? '#FFF6C2' : 'rgba(255,255,255,.75)'; g.beginPath(); g.roundRect(r.x0 * S, r.y0 * S, (r.x1 - r.x0) * S, (r.y1 - r.y0) * S, 3 * S); g.fill(); g.stroke(); });
@@ -7448,9 +7519,10 @@ function guardHTML(who) { if (!who || !who.dog) return ''; const ph = guardPh(wh
 setInterval(() => { document.querySelectorAll('.tguard').forEach(el => { const ph = guardPh(el.dataset.slot, srvNow()), c = 'tguard ph-' + ph; if (el.className !== c) el.className = c; }); }, 250);
 /* ---- 信箱：動態改放在信箱裡，分成還沒看過、已經看過 ---- */
 function boardRows(who, me) { const own = who.slot === me.slot;
-  return (TEAM.st.log || []).filter(l => l.whom === who.slot && /^(water|steal|msteal|owl|pee|poop|dung|rhelp|catch|caught|wildstay|wildgo|gift|give)/.test(l.text)).slice(0, 40).map(l => {
+  return (TEAM.st.log || []).filter(l => l.whom === who.slot && /^(water|steal|msteal|owl|pee|poop|dung|rhelp|catch|caught|wildstay|wildgo|gift|give|rsok|rsfail|rsback|rsransom)/.test(l.text)).slice(0, 40).map(l => {
     const a = memberOf(l.who); if (!a) return null; const [kind, c, n, th] = l.text.split(':'), nm = `<b class="bdn">${esc(a.nick || a.name)}</b>`, crop = cInfo(c).name, pc = l.text.split(':')[2] || '';
     const row = (cls, who2, txt) => ({ ts: l.ts, html: `<li class="bd ${cls}">${who2}<span>${txt}</span><small>${ago(l.ts)}</small></li>` });
+    if (kind.startsWith('rs')) { const an = rsName(c); return row('steal', nm, kind === 'rsok' ? (own ? `趁你不在，偷偷牽走了你的${an}！` : `偷偷牽走了這裡的${an}`) : kind === 'rsfail' ? (own ? `想偷你的${an}，被看門狗發現了` : `想偷${an}，被看門狗發現了`) : kind === 'rsback' ? `把${an}偷回去了` : `付了 ${n} 金幣把${an}贖回去了`); }
     if (kind === 'owl') return row('steal', nm, `想來偷${crop}，被巡邏的長尾林鴞趕跑了 🦉`);
     if (kind === 'msteal') return row('steal mystery', `<b class="bdn myst">神秘的狗</b>`, own ? `偷吃了你 ${n} 個${crop}（看家狗沒看到是誰…）` : `偷吃了 ${n} 個${crop}`);
     if (kind === 'catch') { const t = memberOf(th); return row('catch', nm, `抓到 ${esc(t ? t.nick : '小偷')} 偷 ${crop}，搶回 ${n} 個！👮 警察獎勵 50 元`); }
