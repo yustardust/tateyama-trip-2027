@@ -109,7 +109,7 @@ const ANIMALS = {
   bear:  { name: '月之輪熊', e: '🐻', cap: 20, grow: 0, every: 7, prod: 'honey', eat: ['mango', 'pumpkin'], wild: 1 }, // 印度的懶熊：愛吃水果，會帶回野蜂蜜
 };
 const RANCH0 = () => ({});// ===== 偷動物：主人不在線上時偷偷溜進牧場牽走一隻成年動物；被偷的人 6 小時內可以追回（付贖金或偷回來），過了就永久是對方的 =====
-const RS_VAL = { chick: 60, duck: 90, goat: 180, sheep: 200 }, RS_HOT = 6 * 3600e3, RS_WEEK = 7 * 864e5, RS_OFF = 10 * 60e3;
+const RS_VAL = { chick: 60, duck: 90, goat: 180, sheep: 200 }, RS_HOT = 6 * 3600e3, RS_WEEK = 7 * 864e5, RS_GAP = 2 * 864e5, RS_OFF = 10 * 60e3;
 const rsVal = k => RS_VAL[k] || 300;
 const rsNorm = o => { const r = o && typeof o === 'object' ? o : {}; return { d: r.d || '', n: +r.n || 0, last: r.last && typeof r.last === 'object' ? r.last : {}, try: r.try || null, got: Array.isArray(r.got) ? r.got.slice(-30) : [] }; };
 const rsView = v => { const r = rsNorm(v.rs); return { d: r.d, n: r.n, last: r.last, got: r.got }; };
@@ -1045,7 +1045,7 @@ async function onRequest(ctx) {
         if (o.seen && now - o.seen < RS_OFF) return bad('online', 409);
         const oi = parseInv(o.inv), R2 = ranchNorm(oi.ranch, now), R1 = ranchNorm(inv.ranch, now);
         const rec = inv.rl.some(x => x.by === to && x.k === k && !x.done && now - x.t < RS_HOT), rev = inv.rl.some(x => x.by === to && now - x.t < RS_WEEK);
-        if (!rec && !rev) { if (rs.d === today && rs.n >= 1) return bad('daily', 409); if (rs.last[to] && now - rs.last[to] < RS_WEEK) return bad('week', 409); }
+        if (!rec && !rev) { if (rs.d === today && rs.n >= 1) return bad('daily', 409); if (rs.last[to] && now - rs.last[to] < RS_GAP) return bad('week', 409); }
         if (!R2[k] || R2[k].n < 1) return bad('none', 409); if (!rec && rsAdults(R2) <= 2) return bad('few', 409);
         const mine = R1[k] || { n: 0, b: [] }; if (mine.n + mine.b.length >= ANIMALS[k].cap) return bad('full', 409);
         rs.try = { to, k, t: now, rec: rec ? 1 : 0, rev: rev ? 1 : 0 }; inv.rs = rs; await saveInv(inv);
