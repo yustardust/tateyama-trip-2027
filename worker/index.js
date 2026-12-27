@@ -1044,7 +1044,7 @@ async function onRequest(ctx) {
         const o = await db.prepare('SELECT inv, claimed, seen FROM members WHERE slot = ?').bind(to).first(); if (!o || !o.claimed) return bad('who');
         if (o.seen && now - o.seen < RS_OFF) return bad('online', 409);
         const oi = parseInv(o.inv), R2 = ranchNorm(oi.ranch, now), R1 = ranchNorm(inv.ranch, now);
-        const rec = inv.rl.some(x => x.by === to && x.k === k && !x.done && now - x.t < RS_HOT), rev = inv.rl.some(x => x.by === to && now - x.t < RS_WEEK);
+        const rec = inv.rl.some(x => x.by === to && x.k === k && !x.done && now - x.t < RS_HOT), rev = false; /* 不再有報仇不算次數的規則 */
         if (!rec && !rev) { if (rs.d === today && rs.n >= 1) return bad('daily', 409); if (rs.last[to] && now - rs.last[to] < RS_GAP) return bad('week', 409); }
         if (!R2[k] || R2[k].n < 1) return bad('none', 409); if (!rec && rsAdults(R2) <= 2) return bad('few', 409);
         const mine = R1[k] || { n: 0, b: [] }; if (mine.n + mine.b.length >= ANIMALS[k].cap) return bad('full', 409);

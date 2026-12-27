@@ -1083,11 +1083,11 @@ function rsRow(who) { // 別人家：偷動物的按鈕；自己家：被偷走�
   const R = ranchOf(who), ks = RK.filter(k => R[k] && R[k].n > 0); if (!ks.length) return '';
   const on = ownerOnline(who); return `<div class="rsrow"><button class="rsbtn" data-t="rsopen"${on ? ' disabled' : ''}>${on ? `${esc(who.nick)}在線上，現在偷不了動物` : '偷偷牽走一隻動物'}</button></div>`; }
 function rsPick(who) { document.querySelectorAll('.papop').forEach(x => x.remove()); const R = ranchOf(who), me = mine(), rs = (TEAM.st.inv || {}).rs || {}, L = rsLost(), rec = k => L.some(e => e.by === who.slot && e.k === k);
-  const rev = (((TEAM.st.inv || {}).rl) || []).some(e => e && e.by === who.slot && srvNow() - e.t < 7 * 864e5), used = rs.d === twDayC() && rs.n >= 1, week = rs.last && rs.last[who.slot] && srvNow() - rs.last[who.slot] < 2 * 864e5;
+  const rev = false, used = rs.d === twDayC() && rs.n >= 1, week = rs.last && rs.last[who.slot] && srvNow() - rs.last[who.slot] < 2 * 864e5;
   const adults = RK.reduce((a, k) => a + ((R[k] && R[k].n) || 0), 0), ks = RK.filter(k => R[k] && R[k].n > 0);
   const why = k => rec(k) ? '' : (!rev && used) ? '今天已經偷過了' : (!rev && week) ? '2 天內偷過這家了' : adults <= 2 ? '只剩 2 隻，留給主人吧' : '';
   const o = document.createElement('div'); o.className = 'papop';
-  o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><div><b>偷偷溜進${esc(who.nick)}家的牧場</b><small>${rev ? '報仇不算次數！' : '每天能偷 1 次，同一家 2 天 1 次'}・看門狗轉頭的時候不要動</small></div></div>
+  o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><div><b>偷偷溜進${esc(who.nick)}家的牧場</b><small>每天能偷 1 次，同一家 2 天 1 次・看門狗轉頭的時候不要動</small></div></div>
     <div class="papb rspl">${ks.map(k => { const w = why(k), F = cuteFrames(k); return `<button type="button" class="rspi" data-pa="${k}"${w ? ' disabled' : ''}><img src="${F.f[0].toDataURL()}" alt=""><span><b>${rsName(k)}${rec(k) ? '（偷回來）' : ''}</b><small>${w || `有 ${R[k].n} 隻・${rsVal(k) >= 300 ? '很難偷' : rsVal(k) >= 180 ? '有點難' : '比較好偷'}`}</small></span></button>`; }).join('')}</div></div>`;
   o.addEventListener('click', async e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b || b.disabled) return; sfx('tap'); o.remove(); if (b.dataset.pa === 'x') return; const k = b.dataset.pa;
     try { const r = await api('rustle', { act: 'start', to: who.slot, k }); rsGame(who, k, r); } catch (er) { tToast({ online: `${who.nick}剛好上線了，下次再來`, daily: '今天已經偷過了，明天再來', week: '2 天內偷過這家了', few: '只剩 2 隻，留給主人吧', none: '這種動物已經沒有了', full: '你的牧場這種動物住滿了' }[er.message] || '現在偷不了，等一下再試'); } });
