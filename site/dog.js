@@ -582,6 +582,9 @@ function plantAskPop(k) { document.querySelectorAll('.papop').forEach(x => x.rem
   document.body.appendChild(o); }
 document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; inset: 0; z-index: 9500; background: rgba(40,24,10,.45); display: flex; align-items: center; justify-content: center; padding: 20px; animation: tfade .2s forwards; }
 .papc { position: relative; width: min(340px, 100%); background: #FFF8EC; border: 3px solid #E8C870; border-radius: 22px; padding: 22px 18px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.papc { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.papc .papx { position: sticky; float: right; top: 0; margin: -12px -8px 0 8px; z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.rsnone { margin: 4px 0 6px; font-size: calc(16px * var(--fs, 1)); color: #6A4A2E; line-height: 1.6; text-align: center; }
 .papx { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #F1E4CC; color: #6A4A2A; font-size: calc(16px * var(--fs, 1)); }
 .paph { display: flex; align-items: center; gap: 12px; margin: 0 26px 16px 0; } .paph b { display: block; font-size: calc(18px * var(--fs, 1)); color: #4A2E1A; } .paph small { color: #8A6A4A; font-size: calc(14px * var(--fs, 1)); }
 .papb { display: flex; flex-direction: column; gap: 9px; } .papb .kbtn { width: 100%; min-height: 46px; font-size: calc(16px * var(--fs, 1)); } .papb .papall { background: #3E7A3A; border-color: #3E7A3A; }
@@ -1088,7 +1091,7 @@ function rsPick(who) { document.querySelectorAll('.papop').forEach(x => x.remove
   const why = k => rec(k) ? '' : (!rev && used) ? '今天已經偷過了' : (!rev && week) ? '2 天內偷過這家了' : adults <= 2 ? '只剩 2 隻，留給主人吧' : '';
   const o = document.createElement('div'); o.className = 'papop';
   o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph"><div><b>偷偷溜進${esc(who.nick)}家的牧場</b><small>每天能偷 1 次，同一家 2 天 1 次・看門狗轉頭的時候不要動</small></div></div>
-    <div class="papb rspl">${ks.map(k => { const w = why(k), F = cuteFrames(k); return `<button type="button" class="rspi" data-pa="${k}"${w ? ' disabled' : ''}><img src="${F.f[0].toDataURL()}" alt=""><span><b>${rsName(k)}${rec(k) ? '（偷回來）' : ''}</b><small>${w || `有 ${R[k].n} 隻・${rsVal(k) >= 300 ? '很難偷' : rsVal(k) >= 180 ? '有點難' : '比較好偷'}`}</small></span></button>`; }).join('')}</div></div>`;
+    ${ks.every(k => why(k) && why(k) === why(ks[0])) ? `<div class="papb"><p class="rsnone">${why(ks[0]) === '2 天內偷過這家了' ? `2 天內已經偷過${esc(who.nick)}家了，過兩天再來吧` : why(ks[0]) === '今天已經偷過了' ? '今天已經偷過了，明天再來吧' : why(ks[0])}</p><button type="button" class="kbtn" data-pa="x">好</button></div>` : `<div class="papb rspl">${ks.map(k => { const w = why(k), F = cuteFrames(k); return `<button type="button" class="rspi" data-pa="${k}"${w ? ' disabled' : ''}><img src="${F.f[0].toDataURL()}" alt=""><span><b>${rsName(k)}${rec(k) ? '（偷回來）' : ''}</b><small>${w || `有 ${R[k].n} 隻・${rsVal(k) >= 300 ? '很難偷' : rsVal(k) >= 180 ? '有點難' : '比較好偷'}`}</small></span></button>`; }).join('')}</div>`}</div>`; // 全部都不能偷就只顯示一句話
   o.addEventListener('click', async e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b || b.disabled) return; sfx('tap'); o.remove(); if (b.dataset.pa === 'x') return; const k = b.dataset.pa;
     try { const r = await api('rustle', { act: 'start', to: who.slot, k }); rsGame(who, k, r); } catch (er) { tToast({ online: `${who.nick}剛好上線了，下次再來`, daily: '今天已經偷過了，明天再來', week: '2 天內偷過這家了', few: '只剩 2 隻，留給主人吧', none: '這種動物已經沒有了', full: '你的牧場這種動物住滿了' }[er.message] || '現在偷不了，等一下再試'); } });
   document.body.appendChild(o); }
@@ -1100,7 +1103,7 @@ function rsGame(who, k, cfg) { const me = mine(), diff = cfg.diff || 1, W = 200,
   const G = { x: 18, ax: 172, phase: 0, hold: false, st: 'away', until: performance.now() + 2600, over: false, grace: 0, t: performance.now() };
   window.RS_G = G; // 測試用
   const nextAway = () => (1.4 + Math.random() * 2.2) / diff * 1000, warnT = 650 / Math.sqrt(diff), lookT = () => 1000 + Math.random() * 900;
-  const F = cuteFrames(k), dsp = p => dogSprite(me.dog, p), gsp = dogSprite(who.dog, 'a');
+  const F = cuteFrames(k), dsp = p => dogSprite(me.dog, p), gb0 = decoSel(who).fdog, gb = CUTE_PX['fd_' + gb0] ? gb0 : 'black', GS = cuteFrames('fd_' + gb), GF = cuteFrames('fdf_' + gb); // 看門狗用對方家裡真的看家犬
   const hb = o.querySelector('.rshold'), on = v => e => { e.preventDefault(); G.hold = v; hb.classList.toggle('on', v); };
   hb.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hb.addEventListener(ev, on(false))); cv.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => cv.addEventListener(ev, on(false)));
   const end = async ok => { if (G.over) return; G.over = true; G.hold = false; let msg = ''; sfx(ok ? 'win' : 'over'); buzz(ok ? [30, 30, 60] : [80]);
@@ -1116,17 +1119,27 @@ function rsGame(who, k, cfg) { const me = mine(), diff = cfg.diff || 1, W = 200,
   const draw = now => { const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * S, y * S, w * S, h * S); };
     P(0, 0, W, H, '#8CC46A'); for (let i = 0; i < 60; i++) P((i * 37) % W, (i * 53) % H, 1.2, .8, '#7AB45A'); P(0, 22, W, 2, '#7A5A3A'); for (let x = 2; x < W; x += 10) P(x, 14, 1.6, 10, '#8A6A44');
     P(0, 62, 10, 50, '#C8A878'); P(0, 62, 10, 1.2, '#8A6A44'); g.fillStyle = '#5A3A1E'; g.font = `900 ${5.5 * S}px sans-serif`; g.fillText('出口', 1 * S, 59 * S);
-    // 看門狗（主人家的狗）在中間上面
-    const gx = 100, gy = 46, gw = gsp.w * 1.6, gh = gsp.h * 1.6, look = G.st === 'look';
+    // 看門狗（對方家的看家犬）在中間上面：打瞌睡時背對著、冒問號時轉頭、盯著看時正面看過來
+    const look = G.st === 'look', Fg = look ? GF : GS, fr = look ? Fg.f[0] : (Fg.stand || Fg.f[0]), gx = 100, gy = 46, gw = Fg.w * 1.35, gh = Fg.h * 1.35;
     if (look) { g.fillStyle = 'rgba(255,240,120,.28)'; g.beginPath(); g.moveTo(gx * S, gy * S); g.lineTo(0, H * S); g.lineTo(W * S, H * S); g.closePath(); g.fill(); }
-    g.save(); g.translate(gx * S, gy * S); g.scale(look ? 1 : -1, 1); g.drawImage(gsp.cv, -gw / 2 * S, -gh * S, gw * S, gh * S); g.restore();
-    g.font = `bold ${6 * S}px sans-serif`; g.textAlign = 'center'; if (G.st === 'away') { g.fillStyle = 'rgba(80,100,160,.8)'; g.fillText('z', (gx + 8 + Math.sin(now / 300) * 1.5) * S, (gy - gh - 1) * S); } else if (G.st === 'warn') { g.fillStyle = '#E8962A'; g.fillText('?', (gx + 6) * S, (gy - gh - 1) * S); } else { g.fillStyle = '#D83A2A'; g.fillText('!', (gx + 6) * S, (gy - gh - 1) * S); }
+    g.fillStyle = 'rgba(40,60,20,.25)'; g.beginPath(); g.ellipse(gx * S, gy * S, gw * .36 * S, 1.4 * S, 0, 0, 7); g.fill();
+    g.save(); g.translate(gx * S, gy * S); g.scale(G.st === 'warn' ? -1 : 1, 1); if (Fg.vec) { g.imageSmoothingEnabled = true; } g.drawImage(fr, -gw / 2 * S, -gh * S, gw * S, gh * S); g.restore(); g.imageSmoothingEnabled = false;
+    rsMark(g, S, gx + gw * .42 + 6, gy - gh + 13, G.st === 'away' ? 'z' : G.st === 'warn' ? '?' : '!', now); /* 放在頭的右邊，不會被畫面上緣切掉 */
     // 動物、我的狗
     const ax = G.phase ? G.x + 12 : G.ax, ay = 104, aw = F.w * 1.5, ah = F.h * 1.5; g.save(); g.translate(ax * S, ay * S); g.scale(G.phase ? -1 : 1, 1); g.drawImage(F.f[G.phase && G.hold ? Math.floor(now / 160) % F.f.length : 0], -aw / 2 * S, -ah * S, aw * S, ah * S); g.restore();
     const sp = dsp(G.hold && !G.over ? (Math.floor(now / 150) % 2 ? 'b' : 'a') : 'a'), dw = sp.w * 1.5, dh = sp.h * 1.5 * .86; g.save(); g.translate(G.x * S, 108 * S); g.scale(G.phase ? -1 : 1, 1); g.drawImage(sp.cv, -dw / 2 * S, -dh * S, dw * S, dh * S); g.restore();
     if (G.phase) { g.strokeStyle = '#7A4A2A'; g.lineWidth = .5 * S; g.beginPath(); g.moveTo(G.x * S, 102 * S); g.lineTo((ax - 2) * S, (ay - ah * .6) * S); g.stroke(); } g.textAlign = 'left'; };
   requestAnimationFrame(frame); }
 // 牧場裡偷來的動物：頭上掛「原本是誰家的」名牌（6 小時內寫「偷來的」）
+// 看門狗頭上的符號：用畫的（打瞌睡的 Z 一個個往上飄、問號和驚嘆號放在白色對話泡泡裡）
+const RS_GLYPH = { z: ['11111', '00011', '00110', '01100', '11111'], '?': ['01110', '11011', '00011', '00110', '00100', '00000', '00100'], '!': ['11', '11', '11', '11', '11', '00', '11'] };
+function rsMark(g, S, x, y, kind, now) { const px = (gx, gy, rows, p, col, out) => { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '1') return; if (out) { g.fillStyle = out; g.fillRect((gx + i * p - p * .35) * S, (gy + j * p - p * .35) * S, p * 1.7 * S, p * 1.7 * S); } })); rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '1') { g.fillStyle = col; g.fillRect((gx + i * p) * S, (gy + j * p) * S, p * S, p * S); } })); };
+  if (kind === 'z') { for (let n = 0; n < 3; n++) { const u = ((now / 1800) + n / 3) % 1, p = .7 + u * .6, zx = x - 1 + u * 7 + Math.sin(u * 6 + n) * .8, zy = y - 3 - u * 10; g.save(); g.globalAlpha = Math.min(1, u * 5) * (1 - u * .45); px(zx, zy, RS_GLYPH.z, p, '#3E5AB0', '#FFFFFF'); g.restore(); } return; }
+  const pop = Math.min(1, (now % 100000) / 1), bob = Math.sin(now / 140) * .5, bw = 9, bh = 10, bx = x - bw / 2, by = y - bh - 2 + bob;
+  g.fillStyle = '#3A2A20'; g.beginPath(); g.roundRect ? g.roundRect((bx - .5) * S, (by - .5) * S, (bw + 1) * S, (bh + 1) * S, 3 * S) : g.rect((bx - .5) * S, (by - .5) * S, (bw + 1) * S, (bh + 1) * S); g.fill();
+  g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect ? g.roundRect(bx * S, by * S, bw * S, bh * S, 2.6 * S) : g.rect(bx * S, by * S, bw * S, bh * S); g.fill();
+  g.fillStyle = '#3A2A20'; g.beginPath(); g.moveTo((x - 2) * S, (by + bh) * S); g.lineTo((x - 3.4) * S, (by + bh + 2.6) * S); g.lineTo((x + .6) * S, (by + bh) * S); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo((x - 1.4) * S, (by + bh - .3) * S); g.lineTo((x - 2.8) * S, (by + bh + 1.6) * S); g.lineTo((x + .1) * S, (by + bh - .3) * S); g.fill();
+  if (kind === '?') px(x - 2.5, by + 1.6, RS_GLYPH['?'], 1, '#E8862A'); else { const sh = Math.sin(now / 40) * .3; px(x - 1 + sh, by + 1.6, RS_GLYPH['!'], 1, '#D8302A'); } }
 function rsTags(g, who, ts) { const L = who.rsg || []; if (!L.length || FMS.mode !== 'pasture') return; const S = SC.S, A = fsAnimals();
   RK.forEach(k => { const E = L.filter(e => e.k === k).slice(-8); if (!E.length) return; const xs = A.filter(a => a.k === k && !a.baby && a.own).sort((a, b) => b.idx - a.idx).slice(0, E.length);
     xs.forEach((a, i) => { const e = E[E.length - 1 - i], m = memberOf(e.from) || {}, hot = srvNow() - e.t < RS_HOT, F = cuteFrames(a.k), txt = hot ? `偷來的・${rsLeft(e.t)}` : `原本是${m.nick || ''}家的`; g.save(); g.font = `800 ${3.2 * S}px ${getComputedStyle(document.body).fontFamily}`; const tw = g.measureText(txt).width / S + 2.6, y = a.y + 3.6; /* 名牌掛在腳下，不會擋到頭上的愛心 */ g.fillStyle = hot ? 'rgba(160,60,40,.82)' : 'rgba(70,50,30,.7)'; g.beginPath(); g.roundRect((a.x - tw / 2) * S, (y - 2.3) * S, tw * S, 4.6 * S, 2 * S); g.fill(); g.fillStyle = '#FFF8EA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, a.x * S, y * S); g.restore(); }); }); }
