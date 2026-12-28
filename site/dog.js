@@ -574,11 +574,27 @@ function plantAskPop(k) { document.querySelectorAll('.papop').forEach(x => x.rem
   const close = () => { o.remove(); TEAM.plantAsk = null; };
   o.addEventListener('click', async e => { if (e.target === o) { sfx('tap'); return close(); } const b = e.target.closest('[data-pa]'); if (!b) return; sfx('tap');
     if (b.dataset.pa === 'x') return close();
-    if (b.dataset.pa === 'one') { close(); const sb = document.querySelector(`.tseeds [data-t="plant"][data-c="${k}"]`); if (sb) sb.click(); return; }
+    if (b.dataset.pa === 'one') { close(); const sb = document.querySelector(`.tseeds [data-t="plant"][data-c="${k}"]`); if (sb) { sb.dataset.one = '1'; sb.click(); } return; }
     if (TEAM.busy) return; TEAM.busy = true; o.querySelectorAll('button').forEach(x => x.disabled = true); const first = TEAM.picking, L = plantFree(); if (first !== null && L.includes(first)) { L.splice(L.indexOf(first), 1); L.unshift(first); }
     let done = 0, err = null; for (const i of L.slice(0, Math.min((TEAM.st.inv.seeds || {})[k] || 0, L.length))) { try { await api('farm', { action: 'plant', idx: i, crop: k, tz: -new Date().getTimezoneOffset() }); done++; } catch (x) { err = x; break; } }
     TEAM.busy = false; close(); TEAM.picking = null; try { await teamLoad(); } catch (x) { } teamPaint(); try { sfx('plant'); } catch (x) { }
     tToast(done ? `種下 ${done} 塊${C[k].name}了 🌱${err ? '（有幾塊沒種成功）' : ''}` : (ERRMSG[err && err.message] || '沒種成功，再試一次')); });
+  document.body.appendChild(o); }
+/* 選既有的種子時：空地不只一塊就問要種幾塊（點的那塊先種，再種其他空地） */
+function plantCountPop(k, first) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, c = C[k] || cInfo(k), inv = TEAM.st.inv || {}, unl = !(c.r || c.buy), have = unl ? Infinity : ((inv.seeds || {})[k] || 0), free = plantFree(), max = Math.min(have, free.length); let n = 1;
+  const o = document.createElement('div'); o.className = 'papop';
+  const paint = () => { o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph">${c.r ? seedOrb(k, 48) : seedIco(k, 48)}<div><b>要種幾塊${esc(c.name)}？</b><small>${unl ? '免費種子不限數量' : `剩 ${have} 顆`}・空地 ${free.length} 塊</small></div></div>
+    <div class="papb"><div class="pcnt"><button type="button" data-pa="dec" ${n <= 1 ? 'disabled' : ''} aria-label="少一塊">－</button><b>${n} 塊</b><button type="button" data-pa="inc" ${n >= max ? 'disabled' : ''} aria-label="多一塊">＋</button></div>
+    <div class="pcntq"><button type="button" data-pa="n1" class="${n === 1 ? 'on' : ''}">1 塊</button>${max > 2 ? `<button type="button" data-pa="nh" class="${n === Math.ceil(max / 2) ? 'on' : ''}">${Math.ceil(max / 2)} 塊</button>` : ''}<button type="button" data-pa="nall" class="${n === max ? 'on' : ''}">全部 ${max} 塊</button></div>
+    <button type="button" class="kbtn papall" data-pa="go">種下 ${n} 塊</button><button type="button" class="kbtn ghost" data-pa="x">取消</button></div></div>`; };
+  paint();
+  o.addEventListener('click', async e => { if (e.target === o) { sfx('tap'); return o.remove(); } const b = e.target.closest('[data-pa]'); if (!b || b.disabled) return; sfx('tap'); const a = b.dataset.pa;
+    if (a === 'x') return o.remove();
+    if (a === 'dec' || a === 'inc' || a === 'n1' || a === 'nh' || a === 'nall') { n = a === 'dec' ? n - 1 : a === 'inc' ? n + 1 : a === 'n1' ? 1 : a === 'nh' ? Math.ceil(max / 2) : max; n = Math.max(1, Math.min(max, n)); return paint(); }
+    if (a !== 'go' || TEAM.busy) return; TEAM.busy = true; o.querySelectorAll('button').forEach(x => x.disabled = true); const L = plantFree(); if (first !== null && L.includes(first)) { L.splice(L.indexOf(first), 1); L.unshift(first); }
+    let done = 0, err = null; for (const i of L.slice(0, n)) { try { await api('farm', { action: 'plant', idx: i, crop: k, tz: -new Date().getTimezoneOffset() }); done++; } catch (x) { err = x; break; } }
+    TEAM.busy = false; o.remove(); TEAM.picking = null; TEAM.plantAsk = null; try { await teamLoad(); } catch (x) { } teamPaint(); try { sfx('plant'); } catch (x) { } if (first !== null) try { plotFocus(first); } catch (x) { }
+    tToast(done ? `種下 ${done} 塊${c.name}了 🌱${err ? '（有幾塊沒種成功）' : ''}` : (ERRMSG[err && err.message] || '沒種成功，再試一次')); });
   document.body.appendChild(o); }
 document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; inset: 0; z-index: 9500; background: rgba(40,24,10,.45); display: flex; align-items: center; justify-content: center; padding: 20px; animation: tfade .2s forwards; }
 .papc { position: relative; width: min(340px, 100%); background: #FFF8EC; border: 3px solid #E8C870; border-radius: 22px; padding: 22px 18px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
@@ -588,6 +604,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; 
 .papx { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #F1E4CC; color: #6A4A2A; font-size: calc(16px * var(--fs, 1)); }
 .paph { display: flex; align-items: center; gap: 12px; margin: 0 26px 16px 0; } .paph b { display: block; font-size: calc(18px * var(--fs, 1)); color: #4A2E1A; } .paph small { color: #8A6A4A; font-size: calc(14px * var(--fs, 1)); }
 .papb { display: flex; flex-direction: column; gap: 9px; } .papb .kbtn { width: 100%; min-height: 46px; font-size: calc(16px * var(--fs, 1)); } .papb .papall { background: #3E7A3A; border-color: #3E7A3A; }
+.pcnt { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0 4px; }
+.pcnt button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #D8B98A; background: #FFF8EA; font-size: 24px; font-weight: 900; color: #6A4A2E; }
+.pcnt button:disabled { opacity: .35; }
+.pcnt b { min-width: 92px; text-align: center; font-size: calc(24px * var(--fs, 1)); font-weight: 900; color: #4A2E1A; }
+.pcntq { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pcntq button { padding: 7px 14px; border-radius: 16px; border: 1.5px solid #E2D2B2; background: #FFFAF0; color: #6A4A2E; font-weight: 800; font-size: calc(14px * var(--fs, 1)); }
+.pcntq button.on { background: #F6E2B0; border-color: #D8B060; }
 </style>`);
 function plotHTML(p, own, owner, idx, now) {
   const crops = TEAM.st.crops, R = TEAM.st.rules || { WATER_GAP: 9e5 };
@@ -2296,6 +2319,7 @@ document.addEventListener('click', async e => {
   else if (t === 'seed') { TEAM.fertIdx = null; TEAM.picking = +b.dataset.i; teamPaint(); const s = $('.tseeds'); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   else if (t === 'seedno') { TEAM.picking = null; teamPaint(); }
   else if (t === 'plantaskno') { TEAM.plantAsk = null; sfx('tap'); teamPaint(); }
+  else if (t === 'plant' && !b.dataset.one && (() => { const c = cInfo(b.dataset.c) || {}, have = (c.r || c.buy) ? (((TEAM.st.inv || {}).seeds || {})[b.dataset.c] || 0) : 99; return plantFree().length > 1 && have > 1; })()) plantCountPop(b.dataset.c, TEAM.picking); // 空地不只一塊、種子不只一顆：先問要種幾塊
   else if (t === 'plant') { TEAM.plantAsk = null; const i = TEAM.picking, me0 = mine(), dg = me0 && me0.plots[i] && me0.plots[i].dung, dm = dg && memberOf(dg.by); TEAM.picking = null; await go(() => api('farm', { action: 'plant', idx: i, crop: b.dataset.c, tz: -new Date().getTimezoneOffset() }), dg ? `種下${cInfo(b.dataset.c).name}了，${dm ? dm.nick : '別人'}的${dg.pc === 'rb' ? '彩虹大便當肥料，長快 40%、多收 1 個 🌈' : dg.pc === 'gold' ? '黃金大便當肥料，長快 25% ✨' : '大便當肥料，長快 15% 💩'}` : `種下${cInfo(b.dataset.c).name}了`); plotFocus(i); }
   else if (t === 'till') { await go(() => api('farm', { action: 'till', idx: +b.dataset.i }), r => r.ms ? `開始翻土，約 ${Math.ceil(r.ms / 60000)} 分鐘後可以播種` : '翻好土了，可以播種！'); }
   else if (t === 'clear') { await go(() => api('farm', { action: 'clear', idx: +b.dataset.i }), '清掉了，翻土後就能再種'); }
