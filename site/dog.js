@@ -3132,7 +3132,7 @@ function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg *
 let CATN = [];
 function catObjs() { CATN = catState(Date.now()); return CATN; }
 const CAT_FACE = { walk: -1, pair_run: -1 }; // 原圖的方向：跑步的圖頭朝左
-const CAT_SC = 1.6; // 貓咪跟狗狗一起放大（以可可走路的大小對齊狗狗）
+const CAT_SC = 2.05; // 貓咪跟狗狗一樣放大：狗狗從 1.25 放大到 1.6 倍（×1.28），貓咪也從 1.6 再 ×1.28
 function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
   const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' ? Math.sin(t * 1.6) * .3 : 0;
   const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
