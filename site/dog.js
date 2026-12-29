@@ -196,8 +196,71 @@ setInterval(() => { const L = document.querySelectorAll('.bhov .bhc img, .bhov .
 
 const bhHrs = ms => { const h = ms / 3600e3; return h >= 1 ? ` ${Math.ceil(h)} 小時` : ` ${Math.max(1, Math.ceil(ms / 60e3))} 分鐘`; };
 const bhCrack = p => p >= .9 ? 3 : p >= .66 ? 2 : p >= .33 ? 1 : 0;
-function bhStatus(k, B) { const o = B.own[k]; if (!o) return ['no', '還沒入會']; if (k === 'tsuru') return ['', '經理']; if (B.wd === o.off[0]) return ['rei', '例假']; if (B.wd === o.off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
-function bhCss() { if (document.getElementById('bhcss')) return; const st = document.createElement('style'); st.id = 'bhcss'; st.textContent = `
+function bhStatus0(k, B) { const o = B.own[k]; if (!o) return ['no', '還沒入會']; if (k === 'tsuru') return ['', '經理']; if (B.wd === o.off[0]) return ['rei', '例假']; if (B.wd === o.off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
+function bhCss() { if (document.getElementById('bhcss')) return; const st = document.createElement('style'); st.id = 'bhcss'; st.textContent = `.bpc { position: absolute; right: 10px; bottom: 13px; width: 46px; height: 6px; border-radius: 3px; background: #EEE4D2; overflow: hidden; z-index: 1; }
+.bpc::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--m); background: var(--c); border-radius: 3px; }
+.bpc.q { outline: 1.5px solid #B8452E; outline-offset: 1px; }
+.bhc em.lazy { background: #F2E2E0; color: #9A3A2A; }
+.bpsum { margin: -2px 2px 8px; font-size: calc(12.5px * var(--fs, 1)); color: #7A6A58; }
+.bpsum b { color: #4A3220; }
+.bprep { display: flex; flex-direction: column; gap: 2px; background: #FFFBF2; border: 1.5px dashed #D9C49A; border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; font-size: calc(13px * var(--fs, 1)); color: #4A3A2A; }
+.bprep b { color: #5A3A22; font-size: calc(13.5px * var(--fs, 1)); }
+.bprep .w { color: #A8452E; font-weight: 700; }
+.bptrs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.bptrs.c { justify-content: center; margin: 0 0 8px; }
+.bptr { display: inline-flex; align-items: baseline; gap: 4px; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+.bptr small { font-weight: 400; font-size: calc(11px * var(--fs, 1)); opacity: .8; }
+.bptr.g { background: #E2F1DA; color: #2E6A2A; }
+.bptr.b { background: #F6E2DA; color: #9A3A22; }
+.bpmood { display: flex; align-items: center; gap: 8px; margin: 2px 6px 8px; font-size: calc(13px * var(--fs, 1)); color: #5A4A38; font-weight: 700; }
+.bpmood div { flex: 1; height: 10px; border-radius: 6px; background: #EEE4D2; overflow: hidden; }
+.bpmood i { display: block; height: 100%; border-radius: 6px; transition: width .4s; }
+.bpmood b { width: 26px; text-align: right; }
+.bppay { display: flex; flex-direction: column; gap: 3px; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 12px; margin: 0 0 8px; text-align: left; font-size: calc(13px * var(--fs, 1)); color: #5A4A38; }
+.bppay b { font-size: calc(17px * var(--fs, 1)); color: #4A3220; }
+.bpquit { background: #FBE6E0; color: #8A2E1E; border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; font-size: calc(13px * var(--fs, 1)); text-align: left; }
+.bpacts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px; }
+.bpacts .bhmini { margin: 0; }
+.bhmini.bpfire { background: #FBE6E0; color: #8A2E1E; border-color: #E8B8A8; }
+.bprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: #4A3220; text-align: left; }
+.bprow small { display: block; font-weight: 400; font-size: calc(11.5px * var(--fs, 1)); color: #8A7A68; }
+.bptog { background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; }
+.bptog input { position: absolute; opacity: 0; pointer-events: none; }
+.bptog i { flex: none; width: 42px; height: 24px; border-radius: 12px; background: #DDD2C0; position: relative; transition: background .2s; }
+.bptog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+.bptog input:checked + i { background: #5AA84A; }
+.bptog input:checked + i::after { left: 21px; }
+.bpgift, .bpcf { background: #FFFBF2; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 10px; margin: 0 0 8px; text-align: left; }
+.bpgift b, .bpcf b { color: #4A3220; }
+.bpgift > small { display: block; color: #8A7A68; font-size: calc(12px * var(--fs, 1)); margin: 2px 0 6px; }
+.bpgift div { display: flex; flex-wrap: wrap; gap: 6px; }
+.bpgift button { border: 1.5px solid #E6D6B8; background: #fff; border-radius: 10px; padding: 5px 9px; font: inherit; font-size: calc(13px * var(--fs, 1)); color: #3A2A1A; }
+.bpgift button small { margin-left: 3px; color: #9A8A78; }
+.bpgift button.fav { border-color: #E8A93A; background: #FFF4DC; font-weight: 800; }
+.bpcf p { margin: 6px 0 8px; font-size: calc(13px * var(--fs, 1)); color: #5A4A38; line-height: 1.55; }
+.bpcf div { display: flex; gap: 8px; justify-content: flex-end; }
+.bpiv { position: relative; }
+.bpback { margin: 0 0 8px; }
+.bpivh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.bpivh img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; flex: none; animation: bbidle 2.6s ease-in-out infinite; }
+.bpivh b { display: block; font-size: calc(19px * var(--fs, 1)); color: #4A3220; }
+.bpivh small { display: block; color: #7A6A58; font-size: calc(12.5px * var(--fs, 1)); }
+.bpsay { position: relative; background: #fff; border: 1.5px solid #E6D6B8; border-radius: 14px; padding: 9px 12px; margin: 0 0 10px; font-size: calc(14px * var(--fs, 1)); color: #3A2A1A; line-height: 1.55; animation: bpsw .3s ease; }
+@keyframes bpsw { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.bpsay em { display: block; font-style: normal; font-size: calc(12px * var(--fs, 1)); font-weight: 800; color: #9A7A4A; }
+.bpsay.boss { background: #F4F8FC; border-color: #C9D8E8; }
+.bpform { background: #fff; border: 1.5px solid #E6D6B8; border-radius: 16px; padding: 6px 12px 8px; margin-bottom: 10px; }
+.bpform .bptog { border: 0; padding: 8px 2px; margin: 0; border-top: 1px dashed #EADFCC; border-radius: 0; }
+.bpstep { display: flex; align-items: center; gap: 4px; }
+.bpstep .bhmini { margin: 0; padding: 4px 7px; min-width: 0; }
+.bpstep b { min-width: 52px; text-align: center; font-size: calc(19px * var(--fs, 1)); color: #4A3220; }
+.bpseg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.bpseg button { border: 1.5px solid #E6D6B8; background: #fff; border-radius: 10px; padding: 4px 8px; font: inherit; font-size: calc(12.5px * var(--fs, 1)); color: #5A4A38; }
+.bpseg button.on { background: #4A3220; border-color: #4A3220; color: #FBF0D8; font-weight: 800; }
+.bpfine { margin: 0 2px 6px; font-size: calc(12px * var(--fs, 1)); color: #8A7A68; line-height: 1.5; text-align: left; }
+.bptot { margin: 6px 2px 4px; padding-top: 8px; border-top: 1px dashed #EADFCC; font-size: calc(14px * var(--fs, 1)); color: #4A3220; font-weight: 800; text-align: left; }
+.bptot b { font-size: calc(18px * var(--fs, 1)); color: #7A2A2A; }
+
 .bhov { position: fixed; inset: 0; z-index: 9000; background: rgba(30,24,18,.55); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .2s; }
 .bhov.on { opacity: 1; }
 .bhbox { width: 100%; max-width: 560px; height: 92vh; display: flex; flex-direction: column; background: #FBF5E8; border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.25); overflow: hidden; }
@@ -287,8 +350,8 @@ function bhHead(B) { if (BH.tab === 'week' && !bhHasCrew(B)) BH.tab = 'roll'; co
   return `<div class="bhhd"><h3>飛羽派遣行會</h3><small>${d}（${BH_WD[B.wd]}）</small><button class="bhx" data-b="x" aria-label="關閉">✕</button></div><div class="bhtabs">${bhTabs(B).map(([k, t, n]) => `<button class="${BH.tab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</div>`; }
 const bhBoss = txt => `<div class="bhboss"><img src="${bhImg('tsuru')}" alt=""><p>白鶴經理：${txt}</p></div>`;
 const bhKnown = (k, B) => !!(B.own[k] || k === 'tsuru');
-function bhRoll(B) { const n = Object.keys(B.own).filter(k => k !== 'tsuru').length, offNow = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru' && !B.on.includes(k));
-  const boss = !n ? '歡迎來到飛羽派遣行會！鳥兒要自己找：在農場撿<b>羽毛</b>，集滿了換一顆蛋，蛋放進<b>孵蛋籃</b>孵出來，再到<b>育雛</b>餵三天，長大了我來幫牠面談入會。'
+function bhRoll0(B) { const n = Object.keys(B.own).filter(k => k !== 'tsuru').length, offNow = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru' && !B.on.includes(k));
+  const boss = !n ? '歡迎來到飛羽派遣行會！鳥兒要自己找：在農場撿<b>羽毛</b>，集滿了換一顆蛋，蛋放進<b>孵蛋籃</b>孵出來，再到<b>育雛</b>餵三天，長大了要<b>面談談薪水</b>，談好就入會上班。'
     : `已經有 <b>${n}</b> 隻鳥入會，今天 <b>${B.on.length}</b> 隻上班${offNow.length ? `，${offNow.map(k => BIRD_INFO[k].nm + (B.wd === B.own[k].off[0] ? '（例假）' : '（休息日）')).join('、')}放假` : ''}。`;
   return bhBoss(boss) + `<div class="bhgrid">${BIRD_ORDER.map(k => { const D = B.def[k], o = B.own[k], [c, t] = k === 'tsuru' && !o ? ['', '經理（常駐）'] : bhStatus(k, B);
     const sub = bhKnown(k, B) ? BIRD_INFO[k].job : `${BH_RARE[D.r][1]} 羽毛 ${bhFTot(B, k)}`;
@@ -318,26 +381,26 @@ function bhNest(B) { const slots = Array.from({ length: B.slots }, (_, j) => { c
   return bhBoss('蛋放進孵蛋籃以後，每隔幾小時來「翻蛋保溫」一次，保溫中孵得最快；忘了也不會壞，只是慢一點。') + `<div class="bhbask">${slots}</div><div class="bhsec">🥚 撿到的蛋</div><ul class="bhlist">${bag}</ul>`; }
 function bhBaby(B) { const ks = Object.keys(B.ch);
   const rows = ks.length ? ks.map(k => { const C = B.ch[k], foods = B.def[k].food.map(f => cInfo(f).name).join(' 或 '), grown = C.fed >= 3, today = C.fd === B.day;
-    return `<div class="bhchk">${bhChick(k, 64)}<div class="info"><b>${BIRD_INFO[k].nm}的雛鳥</b><br>${grown ? '長大了！可以請白鶴經理面談入會' : `愛吃：${foods}<br>已經餵了 ${C.fed}/3 天${today ? '（今天吃飽了）' : ''}`}</div>${grown ? `<button class="bhmini" data-sign="${k}">面談入會</button>` : `<button class="bhmini" data-feed="${k}"${today ? ' disabled' : ''}>餵食</button>`}</div>`; }).join('') : '<p class="bhnote" style="text-align:center;padding:20px 0">還沒有雛鳥，蛋孵出來以後會來這裡～</p>';
+    return `<div class="bhchk">${bhChick(k, 64)}<div class="info"><b>${BIRD_INFO[k].nm}的雛鳥</b><br>${grown ? '長大了！可以面談，談好薪水就入會' : `愛吃：${foods}<br>已經餵了 ${C.fed}/3 天${today ? '（今天吃飽了）' : ''}`}</div>${grown ? `<button class="bhmini" data-sign="${k}">面談談薪水</button>` : `<button class="bhmini" data-feed="${k}"${today ? ' disabled' : ''}>餵食</button>`}</div>`; }).join('') : '<p class="bhnote" style="text-align:center;padding:20px 0">還沒有雛鳥，蛋孵出來以後會來這裡～</p>';
   return bhBoss('雛鳥每天要餵一次牠愛吃的東西（從倉庫拿），餵滿三天就會長大。') + rows; }
 function bhWeek(B) { const ks = BIRD_ORDER.filter(k => B.own[k] && k !== 'tsuru');
   if (!ks.length) return bhBoss('還沒有鳥入會，班表是空的。');
-  return bhBoss('一例一休：每隻鳥一週有一天例假、一天休息日，是牠面談時自己選的。') + `<table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${ks.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.own[k].off; return `<td class="${i === B.wd ? 't' : ''}">${i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'}</td>`; }).join('')}</tr>`).join('')}</table>
+  return bhBoss('一例一休：每隻鳥一週有一天例假、一天休息日，是牠面談時自己選的。休息日請牠加班要給加班費，國定假日沒答應上工的也放假。') + `<table class="bhwk"><tr><th></th>${BH_WD.map((w, i) => `<th class="${i === B.wd ? 't' : ''}">${w}</th>`).join('')}</tr>${ks.map(k => `<tr><td>${BIRD_INFO[k].nm}</td>${BH_WD.map((w, i) => { const o = B.own[k].off; return `<td class="${i === B.wd ? 't' : ''}">${i === o[0] ? '<span class="r">例</span>' : i === o[1] ? '<span class="x">休</span>' : '<span class="w">●</span>'}</td>`; }).join('')}</tr>`).join('')}</table>
   <p class="bhnote">● 上班　例＝例假（不能加班）　休＝休息日（問過本人可以加班）</p>`; }
-function bhDetail(k, B) { const I = BIRD_INFO[k], D = B.def[k], o = B.own[k];
+function bhDetail0(k, B) { const I = BIRD_INFO[k], D = B.def[k], o = B.own[k];
   if (!bhKnown(k, B)) return `<div class="bhdet no"><img src="${bhImg(k)}" alt=""><h4>？？？</h4><div class="job">${BH_RARE[D.r][0]} ${BH_RARE[D.r][1]}</div><p class="eff">羽毛常掉在：${D.hab.map(h => BH_HAB[h][1]).join('、')}</p><p class="sch">${bhFRow(B, k)}</p><p class="sch">孵化大約 ${D.dur} 小時</p><div class="bhbtns"><button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`;
   const [c, t] = k === 'tsuru' && !o ? ['', '經理'] : bhStatus(k, B), say = I.say[new Date().getHours() % I.say.length];
   const ot = c === 'xiu' ? `<button class="tbtn" data-ot="${k}">🙏 請牠今天加班</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
   return `<div class="bhdet"><img src="${bhImg(k)}" alt=""><h4>${I.nm}${o && k !== 'tsuru' ? ` Lv${o.lv}` : ''}</h4><div class="job">${I.job}・${t}</div><p class="say">「${say}」</p><p class="eff">${I.eff}</p>${I.lv ? `<p class="sch">${I.lv}</p>` : ''}${o && k !== 'tsuru' ? `<p class="sch">例假：星期${BH_WD[o.off[0]]}　休息日：星期${BH_WD[o.off[1]]}</p>` : ''}<div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div></div>`; }
 function bhPaint() { const o = document.querySelector('.bhov'), B = bhSt(); if (!o || !B) return; const body = o.querySelector('.bhbody'), top = body.scrollTop;
   o.querySelector('.bhtop').innerHTML = bhHead(B);
-  body.innerHTML = BH.det ? bhDetail(BH.det, B) : ({ roll: bhRoll, hill: bhHill, nest: bhNest, baby: bhBaby, week: bhWeek }[BH.tab] || bhRoll)(B);
+  body.innerHTML = BH.iv ? bpIvHTML(B) : BH.det ? bhDetail(BH.det, B) : ({ roll: bhRoll, hill: bhHill, nest: bhNest, baby: bhBaby, week: bhWeek }[BH.tab] || bhRoll)(B);
   body.scrollTop = BH.keep ? top : 0; BH.keep = false; }
 async function bhDo(body, okMsg) { if (BH.busy) return null; BH.busy = true; try { const r = await api('bh', body); await teamLoad(); BH.keep = true; bhPaint(); if (okMsg) tToast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; } catch (err) { tToast(err.message === 'nofood' && body.act === 'feed' ? '倉庫裡沒有牠愛吃的東西，先去種田或釣魚吧' : ERRMSG[err.message] || '沒有成功，等一下再試'); return null; } finally { BH.busy = false; } }
 function bhPop(html, btn, after) { const p = document.createElement('div'); p.className = 'bhpop'; p.innerHTML = `<div class="bhpopc">${html}<button class="tbtn" data-pk>${btn || '好！'}</button></div>`; document.body.appendChild(p);
   p.addEventListener('click', e => { if (e.target.closest('[data-pk]')) { p.remove(); if (after) after(); } }); return p; }
 // 破殼、升級、新手蛋、白鶴蛋：打開行會時一則一則播出來
-function bhNews(list, done) { if (!list.length) return done && done(); const n = list[0], I = BIRD_INFO[n.k] || {}, rest = () => bhNews(list.slice(1), done);
+function bhNews0(list, done) { if (!list.length) return done && done(); const n = list[0], I = BIRD_INFO[n.k] || {}, rest = () => bhNews(list.slice(1), done);
   if (n.t === 'hatch') { const p = bhPop(`<div class="bhstage"><div class="shake">${bhEgg(n.k, 3, 90)}</div></div><h4>蛋要孵出來了！</h4><p>喀啦喀啦……</p>`, '好可愛！', rest), b = p.querySelector('[data-pk]'); b.style.visibility = 'hidden';
     setTimeout(() => { p.querySelector('.bhstage').innerHTML = `<div class="pop">${bhChick(n.k, 110)}</div>`; p.querySelector('h4').textContent = `${I.nm}的雛鳥誕生了！`; p.querySelector('p').textContent = '牠第一眼看到的就是你的狗狗，一直跟在後面啾啾叫。到「育雛」每天餵牠，三天就會長大。'; b.style.visibility = ''; sfx('coin'); }, 1600); return; }
   if (n.t === 'lv') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(n.k)}" alt=""></div><h4>${I.nm}升到 Lv${n.lv}！</h4><p>新孵出來的小鳥加入了牠的小隊，工作更厲害了。</p>`, '太好了', rest);
@@ -347,25 +410,141 @@ function bhNews(list, done) { if (!list.length) return done && done(); const n =
   if (n.t === 'tsurugift') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg('tsuru')}" alt=""></div><h4>全勤獎！</h4><p>白鶴經理發了兩包「${cInfo(n.s).name}」種子給你。</p>`, '謝謝經理', rest);
   rest(); }
 // 入會面談：白鶴說明一例一休，鳥自己選例假和休息日，簽約
-function bhSign(k) { const I = BIRD_INFO[k];
+function bhSign0(k) { const I = BIRD_INFO[k];
   bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(k)}" alt=""></div><h4>${I.nm}長大了！</h4><p>白鶴經理：「我們行會照<b>一例一休</b>：一週一天例假、一天休息日。例假不能加班，休息日要問過你才行。你想選哪兩天放假？」</p>`, '請牠選', async () => {
     const r = await bhDo({ act: 'sign', k }); if (!r) return; sfx('coin');
     bhPop(`<div class="bhct"><h5>入會契約</h5>姓名：${I.nm}<br>工作：${I.job}<br>例假：每週星期${BH_WD[r.off[0]]}<br>休息日：每週星期${BH_WD[r.off[1]]}<br>報酬：不用薪水（謝謝你把我養大）<div class="sig"><span>🐾</span><span>🪶</span></div></div><p>${I.nm}：「${I.say[0]}」</p>`, '歡迎入會！', () => { BH.tab = 'roll'; BH.det = null; bhPaint(); }); }); }
+
+/* ================= 飛羽派遣行會・薪水與心情（照印度恐龍工坊）：面談談條件、心情、抱怨、加薪、伙食、送吃的、有薪假、國定假日、解僱 ================= */
+const BP_INFO = {
+  niwatori: { ask: '我負責早上叫大家起床！月薪 {want} 金幣；每週有稻米吃的話，可以少一點。', low: '咕……這樣連買喉糖都不夠。至少 {ask} 金幣吧！', meh: '好吧，先這樣。不過叫起床的聲音可能會小一點喔。', yes: '咕咕咕——！成交！明天開始我第一個起床！', quit: '老闆，我想回神宮了……這裡的待遇讓我叫不出聲。',
+    comp: { food: '這週的稻米呢？我餓到叫不出來了。', pay: '神宮的同事都加薪了，我也想要……', ot: '這個月加班好多，嗓子都啞了。', owe: '薪水還沒發，我要在屋頂上大叫抗議喔！', mood: '今天心情不好，咕都懶得咕。' }, happy: ['今天的米特別香，叫起來特別有力！', '咕咕！農場一切正常，大家起床囉！'] },
+  tsubame: { ask: '我每天幫你送種子！月薪 {want} 金幣；每週有番茄吃更好，薪水可以少一點。', low: '郵資都漲了，這個價錢飛不遠啦。至少 {ask} 金幣。', meh: '好啦，先送送看。', yes: '成交！郵差包背好了，明天就出發！', quit: '我想飛回南方了……這裡的條件留不住我。',
+    comp: { food: '這週沒有番茄，飛起來都沒力氣。', pay: '郵差包越來越重，薪水卻沒變……', ot: '加班送信送到天黑，翅膀好痠。', owe: '薪水沒來，我連郵票都買不起了。', mood: '今天不想說話，信放這裡就走。' }, happy: ['今天順風，送信超快！', '春天回來囉，帶了好消息給你～'] },
+  sekirei: { ask: '廚房交給我！月薪 {want} 金幣；每週給我小麥，我可以算便宜一點。', low: '尾巴都翹不起來了……至少 {ask} 金幣。', meh: '嗯……先做做看吧。', yes: '太好了！尾巴翹起來了，明天就進廚房！', quit: '我要去別的廚房了，謝謝這段時間的照顧。',
+    comp: { food: '這週的小麥沒來，我拿什麼揉麵團？', pay: '多做的那一份料理，也算我一點嘛。', ot: '洗菜洗到半夜，手都泡皺了。', owe: '工錢還沒發，我的尾巴都垂下來了。', mood: '今天尾巴一點都不想翹。' }, happy: ['今天又多做了一份，嘿嘿！', '備料好了，隨時可以開火～'] },
+  kawagarasu: { ask: '澆水我最在行！月薪 {want} 金幣；每週有河蝦吃的話，可以少一點。', low: '梓川的水很清，這個價錢太淡了。至少 {ask} 金幣。', meh: '好，先澆看看。', yes: '成交！水壺裝滿，明天一塊一塊澆過去！', quit: '我想回梓川了……這裡的水，好像沒那麼甜了。',
+    comp: { food: '這週沒有河蝦，潛水都潛不深。', pay: '水越澆越多，薪水卻沒有漲……', ot: '加班澆到月亮出來，羽毛都濕透了。', owe: '欠薪的話，我就去河邊坐著不動囉。', mood: '今天不想下水……' }, happy: ['今天的水特別清，作物都在笑！', '嘩啦嘩啦，全部澆好了！'] },
+  kamome: { ask: '帳房的工作要算清楚：月薪 {want} 金幣，每週有香魚的話另外算。', low: '這筆帳算不攏喔。最少 {ask} 金幣。', meh: '這筆帳我先記著，之後再談。', yes: '帳目清楚，成交！明天開始幫你打算盤。', quit: '根據我的帳本，這份工作已經不划算了。我要離職。',
+    comp: { food: '這週的香魚沒有入帳。', pay: '我幫你多賺的錢，比我的薪水還多喔。', ot: '帳房不加班，這是原則。這個月已經破例好幾次了。', owe: '欠薪一筆，已經記在帳本上了。', mood: '今天帳本一打開就頭痛。' }, happy: ['今天的帳一分不差！', '算盤打得響，大家都安心。'] },
+  kitsutsuki: { ask: '叩叩！翻土交給我。月薪 {want} 金幣；每週給我玉米，可以少一點。', low: '叩……這價錢連安全帽都買不起。至少 {ask} 金幣。', meh: '好啦，先上工，叩。', yes: '成交！安全帽戴好，明天開工！叩叩叩！', quit: '我要去別的森林敲樹了。叩……',
+    comp: { food: '這週的玉米呢？肚子在叩叩叫。', pay: '翻了那麼多土，薪水也該翻一翻吧？', ot: '加班我喜歡，但這個月真的敲太多了。', owe: '薪水沒發，我要在你家門口叩一整晚！', mood: '今天敲不起勁……' }, happy: ['叩叩叩！今天的土翻得好鬆！', '加班費入帳，敲起來特別有力！'] },
+  tobi: { ask: '送貨找我就對了！月薪 {want} 金幣；每週有岩魚吃，薪水好商量。', low: '這個價錢，翅膀都拍不動。至少 {ask} 金幣。', meh: '行，先飛幾趟看看。', yes: '貨箱綁好了，成交！明天起飛！', quit: '我要轉去別家送貨了，這裡的條件飛不高。',
+    comp: { food: '這週沒有岩魚，飛到一半會餓。', pay: '市場行情漲了，我的運費也該漲吧？', ot: '加班載貨載到天黑，眼睛都花了。', owe: '運費還沒結，我先停飛喔。', mood: '今天風太大，心情也不好。' }, happy: ['今天的作物賣了好價錢！', '嗶——喲——！在天上看得好清楚！'] },
+  fukuro: { ask: '晚上交給我。月薪 {want} 金幣；每週有馬鈴薯當宵夜的話，可以少一點。', low: '夜班很辛苦的……至少 {ask} 金幣。', meh: '嗯……先值幾個晚上看看。', yes: '成交。今晚開始，小偷別想進來。', quit: '我要去別的森林值夜班了……晚安。',
+    comp: { food: '這週沒有宵夜，巡邏到半夜會餓。', pay: '夜班津貼……是不是忘了給？', ot: '白天是我睡覺的時間，別再叫我加班了……', owe: '薪水沒來，我晚上會睜一隻眼閉一隻眼喔。', mood: '今天的手電筒好像特別重。' }, happy: ['昨晚一個小偷都沒有，睡得好安穩。', '呼——呼——今晚月亮好亮。'] },
+  raicho: { ask: '我是立山的雷鳥，採收最拿手！月薪 {want} 金幣；每週有毛豆吃，可以少一點。', low: '山上的雷鳥很稀有的……至少 {ask} 金幣。', meh: '好吧，先收收看。', yes: '成交！作物熟了就交給我，一顆都不漏！', quit: '我想回立山了……那裡的雪比較懂我。',
+    comp: { food: '這週的毛豆沒有來……', pay: '我可是特別天然紀念物，薪水是不是……', ot: '這個月加班好多，羽毛都要換季了。', owe: '薪水還沒發，我要飛回室堂了喔。', mood: '今天好想躲進雪裡。' }, happy: ['今天收了好多，倉庫都快滿了！', '春天換新羽毛，心情也跟著亮起來！'] },
+};
+const BP_TRN = { dil: [['認真', '做事認真，很少偷懶'], ['懶散', '常常偷懶']], mood: [['隨和', '不容易不開心'], ['愛抱怨', '很容易不開心']], pay: [['不計較', '開價比較低'], ['愛計較', '開價比較高']], luck: [['幸運', '常叼回稀有的東西'], ['倒楣', '很少叼回稀有的東西']], grit: [['忠心', '心情不好也會撐久一點'], ['善變', '心情不好很快就想離職']] };
+const BP_OTN = { love: '喜歡加班', ok: '可以加班', no: '不太想加班' };
+const bpP = () => (bhSt() || {}).pay || { def: {}, minw: 309, cashMin: 265, fnMax: 3, foodMax: .3, otCap: 46, tries: 3, owe: 0, ind: {}, iv: {}, gone: {}, hol: {}, sl: [] };
+const bpWant = (k, tr) => { const A = bpP().def[k] || {}, pm = tr && tr.pay > 0 ? .9 : tr && tr.pay < 0 ? 1.15 : 1; return Math.ceil((A.want || 0) * pm / 5) * 5; };
+const bpFv = (k, fn) => { const P = bpP(), A = P.def[k], c = A && cInfo(A.food); return c && fn > 0 ? Math.min(A.want * P.foodMax, fn * 4.3 * (c.p || 5) * 1.5) : 0; };
+const bpFood = k => cInfo((bpP().def[k] || {}).food || 'rice');
+const bpHave = f => (((TEAM.st.inv || {}).items) || {})[f] || 0;
+const bpTrChips = tr => Object.keys(tr || {}).filter(d => BP_TRN[d] && tr[d]).map(d => { const [n, h] = BP_TRN[d][tr[d] > 0 ? 0 : 1]; return `<span class="bptr ${tr[d] > 0 ? 'g' : 'b'}" title="${h}">${n}<small>${h}</small></span>`; }).join('');
+const bpMcol = m => (m >= 65 ? '#5AA84A' : m >= 40 ? '#E8A93A' : '#B8452E');
+const bpMoodBar = m => `<div class="bpmood"><span>心情</span><div><i style="width:${m}%;background:${bpMcol(m)}"></i></div><b>${m}</b></div>`;
+const bpFmt = d => { const t = new Date(d + 'T00:00:00Z'); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}（${BH_WD[t.getUTCDay()]}）`; };
+const bpHash = n => { let h = (n ^ 0x9E3779B9) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+// 這隻鳥現在想說的話：欠薪、伙食沒來、加班太多、心情不好、薪水低……沒事就說平常的話（每 3 分鐘換一句）
+function bpGripe(k, B) { const s = B.own[k], P = bpP(), I = BP_INFO[k], C = I.comp, F = bpFood(k); if (!s || s.pay == null) return '';
+  if (s.quit) return I.quit; if ((s.pl || []).includes(B.day)) return '今天放有薪假！謝謝老闆～我會好好休息的。';
+  const ym = B.day.slice(0, 7), oth = s.mh && s.mh[0] === ym ? s.mh[1] : 0, slot = Math.floor(Date.now() / 18e4), h = bpHash(slot * 131 + k.charCodeAt(0) * 7919 + k.length), pick = a => a[(h >>> 5) % a.length];
+  const iss = []; if (P.owe > 0) iss.push(C.owe); if (s.short && (Date.parse(B.day) - Date.parse(s.short)) < 7 * 864e5) iss.push(C.food); if (oth >= 32) iss.push(C.ot); if (s.mood < 40) iss.push(C.mood);
+  if (!(s.fn > 0) && s.mood < 70) iss.push(`如果每週有${F.name}吃就好了……`); if (s.pay < bpWant(k, s.tr) && s.mood < 62) iss.push(C.pay); if ((P.sl || []).includes(k)) iss.push('今天提不起勁……先讓我發呆一下。');
+  if (iss.length && h % (P.owe > 0 ? 3 : 5) < 2) return pick(iss);
+  return pick(I.happy.concat(BIRD_INFO[k].say)); }
+function bpRepHTML(B) { const P = bpP(), r = P.rep; if (!r && !P.owe) return ''; const nm = ks => (ks || []).map(k => BIRD_INFO[k].nm).join('、'), fd = r ? Object.keys(r.food || {}).map(f => `${cInfo(f).name} ×${r.food[f]}`).join('、') : '', sl = r ? Object.keys(r.slack || {}) : [];
+  return `<div class="bprep">${r ? `<b>${r.days > 1 ? `${bpFmt(r.from)}～${bpFmt(r.to)}` : bpFmt(r.to)} 薪水結算</b><span>薪水 −${r.wage}${r.ot ? `・休息日加班費 −${r.ot}` : ''}${r.hol ? `・國定假日加倍 −${r.hol}` : ''}</span>${fd ? `<span>伙食：${fd}</span>` : ''}${r.short ? `<span class="w">倉庫的東西不夠，伙食少給了 ${r.short} 個</span>` : ''}${sl.length ? `<span class="w">${nm(sl)}心情不好，偷懶了${sl.map(k => r.slack[k]).reduce((a, b) => a + b, 0)} 天</span>` : ''}${r.stay && r.stay.length ? `<span>${nm(r.stay)}心情變好，決定留下來了</span>` : ''}${r.quit && r.quit.length ? `<span class="w">${nm(r.quit)}提出離職</span>` : ''}${r.left && r.left.length ? `<span class="w">${nm(r.left)}離職了</span>` : ''}` : ''}${P.owe > 0 ? `<span class="w">還欠薪 ${P.owe} 金幣，有金幣會先補發</span>` : ''}</div>`; }
+function bhStatus(k, B) { const o = B.own[k], P = bpP(); if (o && k !== 'tsuru' && o.pay != null) { if ((o.pl || []).includes(B.day)) return ['xiu', '有薪假']; if (B.wd !== o.off[0] && B.wd !== o.off[1]) { if (P.holToday && !o.hol) return ['xiu', '國定假日']; if ((P.sl || []).includes(k)) return ['lazy', '偷懶中']; } }
+  return bhStatus0(k, B); }
+function bhRoll(B) { let h = bhRoll0(B); const P = bpP(), n = BIRD_ORDER.filter(k => B.own[k] && B.own[k].pay != null).length;
+  h = h.replace(/(<button class="bhc[^"]*" data-b="(\w+)">)/g, (m, a, k) => { const o = B.own[k]; return o && o.pay != null ? `${a}<span class="bpc${o.quit ? ' q' : ''}" style="--m:${o.mood}%;--c:${bpMcol(o.mood)}"></span>` : a; });
+  const tot = BIRD_ORDER.reduce((t, k) => t + (B.own[k] && B.own[k].pay != null ? B.own[k].pay : 0), 0);
+  const i = h.indexOf('<div class="bhgrid">'); return n ? h.slice(0, i) + bpRepHTML(B) + `<p class="bpsum">每月薪水合計 <b>${tot}</b> 金幣・點鳥看心情、談加薪</p>` + h.slice(i) : h; }
+// ---- 入會面談：談月薪、伙食、國定假日 ----
+function bhSign(k) { const P = bpP(), tr = (P.ind[k] || {}).tr, w = bpWant(k, tr); BH.iv = { k, pay: Math.max(P.minw, w - 20), fn: 0, hol: 0, line: BP_INFO[k].ask.replace('{want}', w), who: k }; BH.det = null; sfx('tap'); bhPaint(); }
+function bpIvHTML(B) { const V = BH.iv, k = V.k, I = BIRD_INFO[k], P = bpP(), A = P.def[k], tr = (P.ind[k] || {}).tr, F = bpFood(k), fv = Math.round(bpFv(k, V.fn)), iv = P.iv[k], used = iv && iv[0] === B.day ? iv[1] : 0, left = P.tries - used, G = P.gone[k];
+  return `<div class="bpiv"><button class="bhmini g bpback" data-bp="ivback">‹ 回到育雛</button>
+    <div class="bpivh"><img src="${bhImg(k)}" alt=""><div><b>${I.nm}</b><small>${I.job}・${BP_OTN[A.ot]}</small>${G ? `<small>以前在這裡做過，回來會是 Lv${G.lv}</small>` : ''}<div class="bptrs">${bpTrChips(tr)}</div></div></div>
+    <p class="bpsay${V.who === 'tsuru' ? ' boss' : ''}"><em>${V.who === 'tsuru' ? '白鶴經理' : I.nm}</em>「${V.line}」</p>
+    <div class="bpform">
+      <div class="bprow"><span>月薪</span><div class="bpstep"><button class="bhmini g" data-bp="ivpay" data-v="-50">−50</button><button class="bhmini g" data-bp="ivpay" data-v="-10">−10</button><b>${V.pay}</b><button class="bhmini g" data-bp="ivpay" data-v="10">+10</button><button class="bhmini g" data-bp="ivpay" data-v="50">+50</button></div></div>
+      <div class="bprow"><span>伙食</span><div class="bpseg">${[0, 1, 2, 3].map(n => `<button class="${V.fn === n ? 'on' : ''}" data-bp="ivfn" data-v="${n}">${n ? `每週 ${n} 個` : '不給'}</button>`).join('')}</div></div>
+      <p class="bpfine">伙食是${F.name}，每週一從倉庫拿（倉庫現在有 ${bpHave(A.food)} 個）${fv ? `，牠覺得值大約 ${fv} 金幣` : ''}</p>
+      <label class="bprow bptog"><span>國定假日上工</span><input type="checkbox" data-bp="ivhol" ${V.hol ? 'checked' : ''}><i></i></label>
+      <p class="bpfine">上工那天工資加倍（勞基法第 39 條）；沒答應的話國定假日就放假。</p>
+      <p class="bptot">條件合計：每月 <b>${V.pay + fv}</b> 金幣</p>
+      <p class="bpfine">最低工資每月 ${P.minw} 金幣：月薪至少 ${P.cashMin}，不夠的用伙食補。例假和休息日由牠自己挑。</p>
+    </div>
+    <div class="bhbtns"><button class="tbtn" data-bp="ivgo" ${left > 0 ? '' : 'disabled'}>${left > 0 ? `提出條件（今天還能談 ${left} 次）` : '今天談不下去了，明天再來'}</button></div></div>`; }
+async function bpIvGo() { const V = BH.iv, k = V.k, I = BIRD_INFO[k]; if (BH.busy) return; BH.busy = true; let r;
+  try { r = await api('bpay', { act: 'offer', k, pay: V.pay, fn: V.fn, hol: V.hol }); } catch (err) { BH.busy = false; tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); return; }
+  await teamLoad(); BH.busy = false;
+  if (r.res === 'minw') { V.who = 'tsuru'; V.line = `這樣低於最低工資喔！月薪至少 ${bpP().cashMin} 金幣，加上伙食要滿 ${bpP().minw}。改成 ${r.ask} 試試看？`; V.pay = Math.max(V.pay, r.ask); BH.keep = true; return bhPaint(); }
+  if (r.res === 'low') { sfx('tap'); V.who = k; V.line = r.left > 0 ? BP_INFO[k].low.replace('{ask}', r.ask) : '今天先談到這裡吧，我明天再來。'; BH.keep = true; return bhPaint(); }
+  sfx('coin'); const A = bpP().def[k] || {}, F = bpFood(k), s = (bhSt().own || {})[k] || {}; BH.iv = null; BH.tab = 'roll'; BH.det = null; bhPaint();
+  bhPop(`<div class="bhct"><h5>入會契約</h5>姓名：${I.nm}${r.lv > 1 ? ` Lv${r.lv}` : ''}<br>工作：${I.job}<br>月薪：${V.pay} 金幣（每天結算）<br>伙食：${V.fn ? `每週 ${V.fn} 個${F.name}` : '沒有'}<br>例假：每週星期${BH_WD[r.off[0]]}<br>休息日：每週星期${BH_WD[r.off[1]]}（請牠加班要給加班費）<br>國定假日：${V.hol ? '上工，工資加倍' : '放假'}<div class="sig"><span>🐾</span><span>🪶</span></div></div><p>${I.nm}：「${BP_INFO[k][r.res === 'yes' ? 'yes' : 'meh']}」</p>`, '歡迎入會！'); }
+// ---- 名冊裡點一隻鳥：心情、抱怨、薪水、加薪、伙食、送吃的、有薪假、解僱 ----
+function bhDetail(k, B) { const o = B.own[k]; if (!o || k === 'tsuru' || o.pay == null) return bhDetail0(k, B);
+  const I = BIRD_INFO[k], P = bpP(), A = P.def[k], F = bpFood(k), [c, t] = bhStatus(k, B), ym = B.day.slice(0, 7), oth = o.mh && o.mh[0] === ym ? o.mh[1] : 0, pl = (o.pl || []).includes(B.day), work = B.wd !== o.off[0] && B.wd !== o.off[1];
+  const ot = c === 'xiu' && t === '休息日' ? `<button class="tbtn" data-ot="${k}">請牠今天加班（要給加班費）</button>` : c === 'rei' ? '<p class="bhnote">今天是牠的例假，照勞基法不能請牠加班喔。</p>' : '';
+  const nx = Object.keys(P.hol || {})[0];
+  return `<div class="bhdet bpdet"><img src="${bhImg(k)}" alt=""><h4>${I.nm} Lv${o.lv}</h4><div class="job">${I.job}・${t}</div><div class="bptrs c">${bpTrChips(o.tr)}</div>
+    ${o.quit ? `<p class="bpquit">已經提出離職，最後一天是 ${bpFmt(o.quit.until)}。加薪或多給伙食讓牠開心起來，也許能留住牠。</p>` : ''}
+    ${bpMoodBar(o.mood)}<p class="say">「${bpGripe(k, B)}」</p>
+    <div class="bppay"><span>月薪 <b>${o.pay}</b> 金幣</span><span>時薪 ${(o.pay / 240).toFixed(2)}・本月加班 ${oth}/${P.otCap} 小時</span><span>伙食：${o.fn > 0 ? `每週 ${o.fn} 個${F.name}（倉庫有 ${bpHave(A.food)} 個）` : '沒有'}</span><span>${BP_OTN[A.ot]}・例假星期${BH_WD[o.off[0]]}、休息日星期${BH_WD[o.off[1]]}</span></div>
+    <p class="eff">${I.eff}</p>${I.lv ? `<p class="sch">${I.lv}</p>` : ''}
+    <label class="bprow bptog"><span>國定假日上工<small>${nx ? `下一個：${bpFmt(nx)} ${P.hol[nx]}` : '工資加倍'}</small></span><input type="checkbox" data-bp="hol" data-k="${k}" ${o.hol ? 'checked' : ''}><i></i></label>
+    <div class="bpacts"><button class="bhmini" data-bp="raise" data-k="${k}">加薪 +10</button><button class="bhmini" data-bp="giftask" data-k="${k}">送吃的</button><button class="bhmini" data-bp="fn" data-k="${k}" data-v="-1" ${o.fn > 0 ? '' : 'disabled'}>伙食 −1</button><button class="bhmini" data-bp="fn" data-k="${k}" data-v="1" ${o.fn < P.fnMax ? '' : 'disabled'}>伙食 +1</button></div>
+    <div class="bpacts"><button class="bhmini g" data-bp="leave" data-k="${k}" ${pl || !work ? 'disabled' : ''}>${pl ? '今天放有薪假中' : '放一天有薪假'}</button><button class="bhmini g bpfire" data-bp="fireask" data-k="${k}">解僱</button></div>
+    ${BH.gift === k ? bpGiftHTML(k) : ''}${BH.fire === k ? bpFireHTML(k, o) : ''}
+    <div class="bhbtns">${ot}<button class="tbtn ghost" data-b="back">回到名冊</button></div>
+    <p class="bhnote">心情越好，越常叼回稀有的東西；心情太差會偷懶，太久還會提出離職。欠薪、伙食沒給、加班太多都會讓牠不開心。</p></div>`; }
+function bpGiftHTML(k) { const it = ((TEAM.st.inv || {}).items) || {}, CR = TEAM.st.crops || {}, fav = (bpP().def[k] || {}).food, ks = Object.keys(it).filter(x => CR[x] && !CR[x].junk && it[x] > 0).sort((a, b) => (b === fav) - (a === fav) || (CR[b].p || 0) - (CR[a].p || 0)).slice(0, 18);
+  return `<div class="bpgift"><b>送什麼給牠？</b><small>一天最多 3 次・愛吃的${cInfo(fav).name}最開心</small><div>${ks.length ? ks.map(x => `<button class="${x === fav ? 'fav' : ''}" data-bp="give" data-k="${k}" data-it="${x}">${CR[x].name}<small>×${it[x]}</small></button>`).join('') : '<p class="bhnote">倉庫是空的</p>'}</div></div>`; }
+function bpFireHTML(k, o) { const nd = (() => { const m = (Date.parse(bhSt().day) - Date.parse(o.since)) / 864e5 / 30.4; return m >= 12 ? 20 : m >= 3 ? 10 : 3; })(), cost = Math.round(o.pay / 30 * nd) + (bpP().owe || 0);
+  return `<div class="bpcf"><b>確定要解僱${BIRD_INFO[k].nm}嗎？</b><p>沒有預告就解僱，要付 ${nd} 天的預告期間工資${bpP().owe ? '，加上結清欠薪' : ''}，共 <b>${cost}</b> 金幣（勞基法第 16 條）。牠會離開行會，以後再孵到牠的蛋，可以重新面談（等級會保留）。</p><div><button class="bhmini g" data-bp="fireno">再想想</button><button class="bhmini bpfire" data-bp="fire" data-k="${k}">確定解僱</button></div></div>`; }
+async function bpDo(body, msg) { if (BH.busy) return null; BH.busy = true; try { const r = await api('bpay', body); await teamLoad(); BH.keep = true; bhPaint(); if (msg) tToast(typeof msg === 'function' ? msg(r) : msg); return r; } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); return null; } finally { BH.busy = false; } }
+async function bpClick(t, d) { const V = BH.iv, P = bpP(), k = d.k, nm = k && BIRD_INFO[k] ? BIRD_INFO[k].nm : '';
+  if (d.bp === 'ivback') { BH.iv = null; BH.tab = 'baby'; return bhPaint(); }
+  if (d.bp === 'ivpay') { V.pay = Math.max(0, Math.min(1500, V.pay + +d.v)); BH.keep = true; return bhPaint(); }
+  if (d.bp === 'ivfn') { V.fn = +d.v; BH.keep = true; return bhPaint(); }
+  if (d.bp === 'ivhol') { V.hol = t.checked ? 1 : 0; BH.keep = true; return bhPaint(); }
+  if (d.bp === 'ivgo') return bpIvGo();
+  if (d.bp === 'raise') return bpDo({ act: 'raise', k, v: 10 }, r => `${nm}加薪了！月薪 ${r.pay} 金幣${r.stay ? '' : ''}`);
+  if (d.bp === 'giftask') { BH.gift = BH.gift === k ? null : k; BH.fire = null; BH.keep = true; return bhPaint(); }
+  if (d.bp === 'give') return bpDo({ act: 'gift', k, it: d.it }, r => r.fav ? `${nm}最愛吃這個了！心情 +${r.up}` : `${nm}收下了，心情 +${r.up}`);
+  if (d.bp === 'fn') { const o = bhSt().own[k]; return bpDo({ act: 'food', k, fn: (o.fn || 0) + +d.v }, r => r.fn ? `伙食改成每週 ${r.fn} 個${bpFood(k).name}` : '不再給伙食了'); }
+  if (d.bp === 'hol') return bpDo({ act: 'hol', k, v: t.checked ? 1 : 0 }, r => r.hol ? `${nm}國定假日會上工，工資加倍` : `${nm}國定假日放假`);
+  if (d.bp === 'leave') return bpDo({ act: 'leave', k }, `${nm}今天放有薪假，開心地去玩了`);
+  if (d.bp === 'fireask') { BH.fire = BH.fire === k ? null : k; BH.gift = null; BH.keep = true; return bhPaint(); }
+  if (d.bp === 'fireno') { BH.fire = null; BH.keep = true; return bhPaint(); }
+  if (d.bp === 'fire') { BH.fire = null; const r = await bpDo({ act: 'fire', k }, r => `付了 ${r.cost} 金幣，${nm}離開行會了`); if (r) { BH.det = null; bhPaint(); } } }
+function bhNews(list, done) { if (!list.length) return done && done(); const n = list[0], I = BIRD_INFO[n.k] || {}, rest = () => bhNews(list.slice(1), done);
+  if (n.t === 'payst') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg('tsuru')}" alt=""></div><h4>行會開始發薪水了</h4><p>白鶴經理：「大家都是辛苦工作的夥伴，從今天起照每隻鳥的行情發<b>月薪</b>（每天結算，金幣不夠會先欠著）。心情好的鳥比較常叼回稀有的東西；心情太差會偷懶，太久還會想離職。可以到名冊點牠們，加薪、給伙食、送吃的。」</p>`, '知道了', rest);
+  if (n.t === 'quit') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(n.k)}" alt=""></div><h4>${I.nm}提出離職</h4><p>${I.nm}：「${(BP_INFO[n.k] || {}).quit || '我想離開了。'}」</p><p class="bhnote">最後一天是 ${bpFmt(n.u)}。在那之前讓牠心情變好（加薪、給伙食、送吃的），也許會留下來。</p>`, '去看看牠', rest);
+  if (n.t === 'left') return bhPop(`<div class="bhstage"><img class="pop" src="${bhImg(n.k)}" alt="" style="filter:grayscale(.5)"></div><h4>${I.nm}離開行會了</h4><p>以後再孵到牠的蛋，可以重新面談，等級會保留。</p>`, '好', rest);
+  return bhNews0(list, done); }
+
 function bhOpen() { const B = bhSt(); if (!B) { tToast('先認領身分才能進行會喔'); return; } bhCss(); document.querySelectorAll('.bhov').forEach(o => o.remove()); BH.det = null;
   const o = document.createElement('div'); o.className = 'bhov'; o.innerHTML = '<div class="bhbox"><div class="bhtop"></div><div class="bhbody"></div></div>'; document.body.appendChild(o); document.body.classList.add('ttlock'); requestAnimationFrame(() => o.classList.add('on')); bhPaint();
   const close = () => { o.classList.remove('on'); document.body.classList.remove('ttlock'); setTimeout(() => o.remove(), 200); };
   if (B.news && B.news.length) bhNews(B.news, () => { api('bh', { act: 'ack' }).then(() => teamLoad()).then(() => bhPaint()).catch(() => { }); });
-  o.addEventListener('click', async e => { if (e.target === o) return close(); const t = e.target.closest('[data-b],[data-tab],[data-find],[data-inc],[data-sell],[data-warm],[data-feed],[data-sign],[data-ot]'); if (!t || t.disabled) return; sfx('tap'); const d = t.dataset;
+  o.addEventListener('click', async e => { if (e.target === o) return close(); const t = e.target.closest('[data-b],[data-tab],[data-find],[data-inc],[data-sell],[data-warm],[data-feed],[data-sign],[data-ot],[data-bp]'); if (!t || t.disabled) return; sfx('tap'); const d = t.dataset;
     if (d.b === 'x') return close();
     if (d.b === 'back') { BH.det = null; return bhPaint(); }
-    if (d.tab) { BH.tab = d.tab; BH.det = null; return bhPaint(); }
-    if (d.b && BIRD_INFO[d.b]) { BH.det = d.b; return bhPaint(); }
+    if (d.tab) { BH.tab = d.tab; BH.det = null; BH.iv = null; return bhPaint(); }
+    if (d.b && BIRD_INFO[d.b]) { BH.det = d.b; BH.gift = null; BH.fire = null; return bhPaint(); }
+    if (d.bp) return bpClick(t, d);
     if (d.inc !== undefined) return bhDo({ act: 'inc', i: +d.inc }, '蛋放進孵蛋籃了，記得常來翻蛋保溫');
     if (d.sell !== undefined) return bhDo({ act: 'sell', i: +d.sell }, r => `賣掉了，得到 ${r.gain} 金幣`);
     if (d.warm !== undefined) return bhDo({ act: 'warm', j: +d.warm }, '翻好蛋了，暖呼呼的 🔥');
     if (d.feed) return bhDo({ act: 'feed', k: d.feed }, r => `餵了${cInfo(r.used).name}，雛鳥吃得好開心（${r.fed}/3）`);
     if (d.sign) return bhSign(d.sign);
-    if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
+    if (d.ot) { try { await api('birds', { act: 'ot', k: d.ot }); await teamLoad(); tToast(`${BIRD_INFO[d.ot].nm}答應今天加班了！加班費會在明天結算`); bhPaint(); } catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } } }); }
 // ---- 農場上的羽毛：今天 4 根，散在田地、牧場、河邊的空地上（大畫布座標：田地 0–200、牧場 200–400、河邊 400–600） ----
 const BH_POOL = { // 都放在地上的空地：田地、牧場最下面那排草地，河邊的屋前空地、河岸石頭邊，不放在屋頂、建築上
   snow: [[424, 24], [362, 300], [60, 302]], rock: [[570, 184], [424, 192], [214, 300], [128, 300]], tree: [[580, 214], [556, 262], [352, 302], [192, 298]],
@@ -2559,7 +2738,7 @@ document.addEventListener('click', async e => {
       clearTimeout(MNPET.tm); MNPET.tm = setTimeout(() => { const o2 = document.querySelector('#team .mnfarm'); if (o2 && MNPET.until <= Date.now()) o2.outerHTML = marnieFarmHTML(Date.now()); }, 3700); } } }
   else if (t === 'reset') { const m = memberOf(b.dataset.s); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定解除？'; return; } await go(() => api('reset', { slot: b.dataset.s }), `已解除 ${m ? m.name : ''} 的認領`); }
 });
-const ERRMSG = { timeout: '網路有點慢，沒有成功，請再按一次', net: '連不上網路，請確認網路後再按一次', closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', soldout: '老闆說：今天的食材用完了，明天再來吧', closed: '天亮了，深夜食堂打烊囉，晚上 9 點半再來', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', searched: '這裡今天翻過了，換個地方吧', tired: '今天找累了，明天再來吧', basket: '孵蛋籃滿了，等蛋孵出來再放', raising: '這種鳥的雛鳥還在養，等牠長大入會再孵', incsame: '同一種鳥的蛋已經在孵了', warmed: '剛翻過蛋，等一下再來', fedtoday: '雛鳥今天吃飽了，明天再餵', notgrown: '雛鳥還沒長大', grown: '牠已經長大了，可以面談入會', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
+const ERRMSG = { timeout: '網路有點慢，沒有成功，請再按一次', net: '連不上網路，請確認網路後再按一次', closed: '♨ 三溫暖下午和晚上才開，中午 12 點以後再來泡吧', caught: '剛剛被看家犬發現了！再等一下，看家犬不注意再偷', stallgone: '攤販已經離開了，下次再來', givemax: '今天送家人的次數用完了（一天 5 次），明天再送吧', give2: '一次最多送 2 個喔', notown: '這個還沒買喔', owned: '已經有了', nowool: '羊毛不夠，養綿羊剪羊毛吧', nocotton: '和棉不夠，去田裡種和棉吧', full: '這個圍欄滿了，養不下了', nofood: '倉庫裡的作物不夠，先去田裡種吧', fed: '已經餵過了，等產品出來再收', baby: '還是小動物，長大才會吃飼料', hungry: '還沒餵食喔', nocoin: '金幣不夠喔，可以種田、做料理賺，或用小遊戲積分換', nofw: '背包裡沒有這種煙火了', given: '這個禮物已經有人送過了', nopts: '積分不夠喔，多玩幾場小遊戲再來', nightwork: '短工晚上不上班，早上 8 點以後再來聘請', nocrop: '田裡現在沒有在長的作物，種了再請短工吧', hired: '短工今天已經在上班了，會做到晚上 10 點', taken: '這個名字剛剛被認領了', notyet: '還沒成熟喔', again: '這塊田你偷過了', guarded: '剩下的要留給主人，不能再偷了', soldout: '老闆說：今天的食材用完了，明天再來吧', closed: '天亮了，深夜食堂打烊囉，晚上 9 點半再來', owl: '🦉 被巡邏的長尾林鴞發現，趕快逃走了！', reiday: '今天是牠的例假，照勞基法不能請牠加班', working: '牠今天本來就在上班喔', searched: '這裡今天翻過了，換個地方吧', tired: '今天找累了，明天再來吧', basket: '孵蛋籃滿了，等蛋孵出來再放', raising: '這種鳥的雛鳥還在養，等牠長大入會再孵', incsame: '同一種鳥的蛋已經在孵了', warmed: '剛翻過蛋，等一下再來', fedtoday: '雛鳥今天吃飽了，明天再餵', notgrown: '雛鳥還沒長大', grown: '牠已經長大了，可以面談入會', needoffer: '入會要先談好薪水', ivtired: '今天談不下去了，明天再來吧', otcap: '這個月加班快滿 46 小時了（勞基法第 32 條），不能再加班', otmood: '牠心情太差，不想加班', otno: '牠不太想加班，心情好一點再問問看', giftfull: '今天已經送過 3 次了，明天再送吧', pldup: '牠今天已經在放有薪假了', offday: '今天本來就是牠的假日', noitem: '倉庫裡沒有這個了', busy: '這塊地已經種了', auth: '身分失效了，請重新認領', nick: '請先取個暱稱', dog: '請選一隻狗狗' };
 
 /* ================= 狗狗廣場（像素場景，大家的狗狗在北陸散步） ================= */
 const YORKIE = {

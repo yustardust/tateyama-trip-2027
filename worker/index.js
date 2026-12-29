@@ -135,7 +135,7 @@ const rsPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch 
 const rsAdults = R => Object.keys(ANIMALS).reduce((a, k) => a + ((R[k] && R[k].n) || 0), 0);
 const rsMove = (R, k, d) => { const a = R[k] || (R[k] = { n: 0, b: [], f: 0, fn: 0, left: 0, by: [] }); a.n = Math.max(0, a.n + d); if (a.fn > a.n) a.fn = a.n; if (a.left > a.n) a.left = a.n; };
 
-// ===== 飛羽派遣行會：鳥要自己找巢、集羽毛、孵蛋、育雛、入會面談後才會上班（不發薪水） =====
+// ===== 飛羽派遣行會：鳥要自己找巢、集羽毛、孵蛋、育雛、入會面談談好薪水後才會上班（薪水、心情在 birds_pay_worker.js） =====
 // r：稀有度（1 普通、2 少見、3 稀有、4 白鶴）；need：幾根羽毛換一顆蛋；hab：巢在哪裡；dur：孵化小時；food：雛鳥吃什麼
 const BIRD_DEF = {
   niwatori: { r: 1, need: 3, hab: ['grass', 'eave'], dur: 6, food: ['rice', 'corn'] },
@@ -163,10 +163,10 @@ const bhSeed = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 const bhLayout = (day, slot) => { const r = bhSeed(day + slot + 'f'), ks = Object.keys(BIRD_DEF).filter(k => k !== 'tsuru'), trip = day >= '2027-04-21' && day <= '2027-04-25', wt = k => BH_RW[BIRD_DEF[k].r] * (k === 'raicho' && trip ? 2 : 1), tot = ks.reduce((t, k) => t + wt(k), 0), out = [];
   for (let i = 0; i < BH_SPOTS; i++) { let x = r() * tot; const k = ks.find(q => (x -= wt(q)) < 0) || ks[0], D = BIRD_DEF[k], h = D.hab[Math.floor(r() * D.hab.length)], y = r(); out.push({ h, k, t: y < BH_EGGP[D.r] ? 'e' : y < .45 ? 'w' : y < .73 ? 't' : 'd' }); } return out; };
 const bhF = v => typeof v === 'number' ? { w: v, t: 0, d: 0 } : { w: (v && v.w) || 0, t: (v && v.t) || 0, d: (v && v.d) || 0 };
-const bhNorm = o => { o = o && typeof o === 'object' ? o : {}; const f = {}; Object.keys(o.f || {}).forEach(k => { f[k] = bhF(o.f[k]); }); return { f, bag: Array.isArray(o.bag) ? o.bag : [], inc: Array.isArray(o.inc) ? o.inc : [], ch: o.ch || {}, own: o.own || {}, sd: o.sd || { d: '', n: 0, got: {} }, news: Array.isArray(o.news) ? o.news : [], gift: o.gift || 0, te: o.te || 0, qd: o.qd || '' }; };
+const bhNorm = o => { o = o && typeof o === 'object' ? o : {}; const f = {}; Object.keys(o.f || {}).forEach(k => { f[k] = bhF(o.f[k]); }); return { f, bag: Array.isArray(o.bag) ? o.bag : [], inc: Array.isArray(o.inc) ? o.inc : [], ch: o.ch || {}, own: o.own || {}, sd: o.sd || { d: '', n: 0, got: {} }, news: Array.isArray(o.news) ? o.news : [], gift: o.gift || 0, te: o.te || 0, qd: o.qd || '', pay: o.pay || {}, ind: o.ind || {}, iv: o.iv || {}, gone: o.gone || {} }; };
 const bhLv = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; return B ? B.lv || 1 : 0; };
 // 這隻鳥現在有沒有在上班：入會了、不是例假、休息日要有請牠加班
-const birdOn = (inv, k, now) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || k === 'tsuru') return false; const w = twWd(now); if (w === B.off[0]) return false; if (w === B.off[1]) return !!(inv.bot && inv.bot.d === twDay(now) && (inv.bot.k || []).includes(k)); return true; };
+const birdOn = (inv, k, now) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || k === 'tsuru') return false; if (!bpOk(inv, k, B, now)) return false; const w = twWd(now); if (w === B.off[0]) return false; if (w === B.off[1]) return !!(inv.bot && inv.bot.d === twDay(now) && (inv.bot.k || []).includes(k)); return true; };
 const birdRep = (inv, now) => { const d = twDay(now); if (!inv.brep || inv.brep.d !== d) inv.brep = { d, h: 0, w: 0, t: 0, s: 0, g: 0, m: [], owl: 0, c: 0, tb: 0, b: [] }; if (!Array.isArray(inv.brep.b)) inv.brep.b = []; if (!Array.isArray(inv.brep.m)) inv.brep.m = inv.brep.m ? [inv.brep.m] : []; return inv.brep; };
 // 孵蛋：保溫中（翻蛋後 4 小時內）全速，冷掉了只用一半的速度孵（不會壞掉）
 function bhIncTick(H, now) { H.inc.forEach(e => { const from = e.c || e.t, warmEnd = Math.max(from, Math.min(now, (e.lw || 0) + BH_WARM)), warm = Math.max(0, warmEnd - from), cold = Math.max(0, now - from - warm); e.p = (e.p || 0) + warm + cold * .5; e.c = now; }); }
@@ -187,8 +187,8 @@ function bhTick(inv, now) { const H = inv.bh = bhNorm(inv.bh); let ch = false;
 const birdView = (inv, now, slot) => { const H = bhNorm(inv.bh), d = twDay(now), sd = H.sd.d === d ? H.sd : { d, n: 0, got: {} };
   return { wd: twWd(now), day: d, hr: twHr(now), on: Object.keys(BIRD_DEF).filter(k => birdOn(inv, k, now)), ot: inv.bot && inv.bot.d === d ? inv.bot.k || [] : [], rep: inv.brep && inv.brep.d === d ? inv.brep : null,
     f: H.f, bag: H.bag, inc: H.inc.map(e => ({ k: e.k, p: Math.min(1, e.p / (BIRD_DEF[e.k].dur * 3600e3)), warm: now < (e.lw || 0) + BH_WARM, wn: Math.max(0, (e.lw || 0) + BH_WARM_GAP - now), left: Math.max(0, BIRD_DEF[e.k].dur * 3600e3 - e.p) })),
-    ch: H.ch, own: H.own, news: H.news, sd: { got: sd.got }, lay: bhLayout(d, slot || ''), need: BH_NEED, def: BIRD_DEF, slots: BH_SLOTS, sell: BH_SELL, trip: bhTrip(now) }; };
-function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => birdOn(inv, k, now), lv = k => bhLv(inv, k); let ch = bhTick(inv, now), coins = 0; const was = JSON.stringify(R0);
+    ch: H.ch, own: H.own, news: H.news, sd: { got: sd.got }, lay: bhLayout(d, slot || ''), need: BH_NEED, def: BIRD_DEF, slots: BH_SLOTS, sell: BH_SELL, trip: bhTrip(now), pay: bpView(inv, now) }; };
+function birdTick(inv, plots, now, coins0) { let ch = bhTick(inv, now), coins = 0; { const pt = bpTick(inv, now, coins0 || 0); if (pt.ch) ch = true; coins += pt.dc; } const R0 = birdRep(inv, now), on = k => birdOn(inv, k, now), lv = k => bhLv(inv, k); const was = JSON.stringify(R0);
   if (inv.bhCoin) { coins += inv.bhCoin; inv.bhCoin = 0; ch = true; }
   if (on('raicho')) plots.forEach((p, i) => { if (p && p.c && now >= plotEnd(p) && !plotDead(p, now)) { const n = (p.left || 0) + (p.bonus || 0) + (lv('raicho') - 1); add(inv.items, p.c, n); R0.h += n; plots[i] = { till: 0 }; ch = true; } });
   if (on('kitsutsuki')) plots.forEach((p, i) => { if (p && p.till === 0 && !p.c) { plots[i] = p.dung ? { till: 1, dung: p.dung } : null; R0.t++; ch = true; } });
@@ -197,10 +197,82 @@ function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => bir
     const g = Math.round(c0 * (on('kamome') ? [1.1, 1.15, 1.2][lv('kamome') - 1] : 1)); coins += g; R0.g += g; }
   if (on('tsubame') && !R0.m.length) { for (let i = 0; i < lv('tsubame'); i++) { const sd = pickSeed(); add(inv.seeds, sd, 1); R0.m.push(sd); } ch = true; }
   // 上班的鳥每天叼回一樣東西（稀有的：Lv1 5%、Lv2 8%、Lv3 12%；Lv3 有一半機會叼兩份）
-  Object.keys(BB_ITEM).forEach(k => { if (k === 'tsuru' || !on(k) || R0.b.some(e => e[0] === k)) return; const L = lv(k), rare = Math.random() < [0, .05, .08, .12][L], it = BB_ITEM[k][rare ? 1 : 0], n = (k === 'niwatori' && !rare ? 2 : 1) * (L >= 3 && Math.random() < .5 ? 2 : 1); add(inv.items, it, n); R0.b.push([k, it, n]); ch = true; });
+  Object.keys(BB_ITEM).forEach(k => { if (k === 'tsuru' || !on(k) || R0.b.some(e => e[0] === k)) return; const L = lv(k), rare = Math.random() < [0, .05, .08, .12][L] * bpRare(inv, k), it = BB_ITEM[k][rare ? 1 : 0], n = (k === 'niwatori' && !rare ? 2 : 1) * (L >= 3 && Math.random() < .5 ? 2 : 1); add(inv.items, it, n); R0.b.push([k, it, n]); ch = true; });
   if (bhLv(inv, 'tsuru') && twWd(now) === 0 && inv.bh.qd !== twDay(now)) { inv.bh.qd = twDay(now); const sd = pickSeed(); add(inv.seeds, sd, 2); add(inv.items, 'b_kinpaku', 1); R0.b.push(['tsuru', 'b_kinpaku', 1]); inv.bh.news.push({ t: 'tsurugift', k: 'tsuru', s: sd, at: now }); ch = true; } // 白鶴入會後：每週日發全勤獎（兩包種子）
   if (JSON.stringify(R0) !== was) ch = true;
   return { ch, coins }; }
+
+// ===== 飛羽派遣行會・薪水與心情（照印度恐龍工坊的做法）：面談談月薪和伙食、心情、加班費、國定假日、有薪假、離職 =====
+// want：牠開的價；floor：最低肯接受（月薪＋伙食折算）；food：伙食愛吃的；ot：對休息日加班的態度（love 喜歡、ok 可以、no 不太想）
+const BW = {
+  niwatori: { want: 330, floor: 309, food: 'rice', ot: 'love' },
+  tsubame: { want: 340, floor: 315, food: 'tomato', ot: 'ok' },
+  sekirei: { want: 340, floor: 315, food: 'wheat', ot: 'ok' },
+  kawagarasu: { want: 350, floor: 320, food: 'prawn', ot: 'love' },
+  kamome: { want: 360, floor: 330, food: 'rohu', ot: 'no' },
+  kitsutsuki: { want: 390, floor: 350, food: 'corn', ot: 'love' },
+  tobi: { want: 400, floor: 360, food: 'catla', ot: 'ok' },
+  fukuro: { want: 410, floor: 370, food: 'potato', ot: 'no' },
+  raicho: { want: 480, floor: 430, food: 'cardam2', ot: 'ok' },
+};
+// 最低工資（最低工資法）：2027 年月薪 30,900 元 → 309 金幣；月薪最少要給到 85%，差的用伙食補
+const BP_MINW = 309, BP_CASHMIN = 265, BP_FN = 3, BP_FOODMAX = .3, BP_TRIES = 3, BP_OTCAP = 46;
+const BP_TR = ['dil', 'mood', 'pay', 'luck', 'grit']; // 認真／懶散、隨和／愛抱怨、不計較／愛計較、幸運／倒楣、忠心／善變
+const bpC5 = v => Math.ceil(v / 5) * 5;
+const bpWd = day => new Date(day + 'T00:00:00Z').getUTCDay();
+const bpNext = day => new Date(Date.parse(day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
+const bpPrev = day => new Date(Date.parse(day + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+const bpMkTr = () => { const ds = BP_TR.slice().sort(() => Math.random() - .5).slice(0, 2), tr = {}; ds.forEach(d => { tr[d] = Math.random() < .5 ? 1 : -1; }); return tr; };
+const bpAdj = (k, tr) => { tr = tr || {}; const A = BW[k], pm = tr.pay > 0 ? .9 : tr.pay < 0 ? 1.15 : 1; return { want: bpC5(A.want * pm), floor: Math.max(BP_MINW, bpC5(A.floor * pm)), mood: tr.mood > 0 ? 8 : tr.mood < 0 ? -8 : 0, dil: tr.dil || 0, luck: tr.luck || 0, grit: tr.grit || 0 }; };
+// 鳥心裡覺得伙食值多少（愛吃的東西用市集價 1.5 倍看，最多抵開價的三成）
+const bpFv = (k, fn) => { const A = BW[k], c = A && CROPS[A.food]; return c && fn > 0 ? Math.min(A.want * BP_FOODMAX, fn * 4.3 * (c.p || 5) * 1.5) : 0; };
+// 一例一休以外：國定假日（沒有答應上工的就放假，有上工的工資加倍）
+const bpHol = day => (typeof DINO_HOL !== 'undefined' && DINO_HOL[day]) || '';
+// 心情不好的日子會偷懶（同一天結果固定）
+const bpSlackP = s => { const m = s.mood == null ? 70 : s.mood; let p = m < 30 ? .45 : m < 45 ? .25 : m < 60 ? .08 : 0; const d = (s.tr || {}).dil || 0; if (d < 0 && p) p += .1; if (d > 0) p *= .5; return p; };
+const bpSlack = (k, s, day) => { const p = bpSlackP(s); return p > 0 && bhSeed(day + k + 'slack')() < p; };
+// birdOn 會先問這裡：有薪假、國定假日沒答應上工、心情不好偷懶，今天都不上班
+function bpOk(inv, k, B, now) { if (B.pay == null) return true; const d = twDay(now), w = twWd(now);
+  if ((B.pl || []).includes(d)) return false; if (w === B.off[0] || w === B.off[1]) return true;
+  if (bpHol(d) && !B.hol) return false; if (bpSlack(k, B, d)) return false; return true; }
+// 叼回稀有東西的機率：心情好、運氣好的比較常
+const bpRare = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || B.pay == null) return 1; const m = B.mood || 60, l = (B.tr || {}).luck || 0; return (m >= 80 ? 1.6 : m >= 65 ? 1.2 : m < 40 ? .6 : 1) * (l > 0 ? 1.4 : l < 0 ? .7 : 1); };
+const bpNotice = (since, day) => { const m = (Date.parse(day) - Date.parse(since)) / 864e5 / 30.4; return m >= 12 ? 20 : m >= 3 ? 10 : 3; }; // 勞基法第 15、16 條的預告期
+const bpTgt = (k, s, P, day) => { const T = bpAdj(k, s.tr), eff = s.pay + bpFv(k, s.fn); let t = 60 + T.mood + Math.max(-40, Math.min(30, (eff - T.want) / T.want * 100));
+  if (P.owe > 0) t -= 25; if (s.short && (Date.parse(day) - Date.parse(s.short)) < 7 * 864e5) t -= 10; if (s.mh && s.mh[1] >= 32) t -= 8; if (s.gd && (Date.parse(day) - Date.parse(s.gd)) < 3 * 864e5) t += 6; return Math.max(5, Math.min(100, t)); };
+// 以前入會、還沒有薪水的鳥：照牠原本的行情簽約，心情從 60 左右開始，以後可以加薪
+function bpInit(k, s, day) { s.pay = BW[k].want; s.fn = 0; s.hol = 0; s.tr = s.tr || bpMkTr(); s.since = day; s.mh = [day.slice(0, 7), 0]; s.low = 0; s.mood = Math.round(Math.max(58, Math.min(80, bpTgt(k, s, {}, day)))); }
+// 每次打開狗窩時結算薪水（從上次結算的隔天到昨天）；錢不夠就欠薪，有錢會先補發
+function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = bpPrev(today), P = H.pay = H.pay || {}; let ch = false, dc = 0;
+  Object.keys(H.ch).forEach(k => { if (H.ch[k].fed >= BH_FEED && BW[k] && !H.ind[k]) { H.ind[k] = { tr: bpMkTr() }; ch = true; } });
+  const ks = Object.keys(H.own).filter(k => BW[k]);
+  ks.forEach(k => { const s = H.own[k]; if (s.pay == null) { bpInit(k, s, today); if (!P.st) { P.st = 1; H.news.push({ t: 'payst', k: 'tsuru', at: now }); } ch = true; } });
+  if (!ks.length) { if (P.last !== yday) { P.last = yday; ch = true; } return { ch, dc }; }
+  let day = P.last ? bpNext(P.last) : today, n = 0; const rep = { from: '', to: '', days: 0, wage: 0, ot: 0, hol: 0, food: {}, short: 0, paid: 0, quit: [], left: [], stay: [], slack: {} };
+  while (day < today && n < 62) { n++; const wd = bpWd(day), ym = day.slice(0, 7); let cost = 0;
+    Object.keys(H.own).filter(k => BW[k]).forEach(k => { const s = H.own[k]; if (s.since > day) return;
+      if (!s.mh || s.mh[0] !== ym) s.mh = [ym, 0];
+      const wageD = s.pay / 30, hr = s.pay / 240; let extra = 0; cost += wageD; rep.wage += wageD;
+      if (wd === s.off[1] && (s.ot || []).includes(day)) { extra = hr * (2 * 4 / 3 + 6 * 5 / 3); s.mh[1] += 8; rep.ot += extra; } // 休息日加班：前 2 小時加 1/3、之後加 2/3（勞基法第 24 條）
+      else if (bpHol(day) && wd !== s.off[0] && wd !== s.off[1] && s.hol && !(s.pl || []).includes(day)) { extra = wageD; rep.hol += extra; } // 國定假日上工，工資加倍（第 39 條）
+      cost += extra;
+      if (wd === 1 && s.fn > 0) { const f = BW[k].food, got = Math.min(s.fn, inv.items[f] || 0); if (got) { add(inv.items, f, -got); rep.food[f] = (rep.food[f] || 0) + got; } if (got < s.fn) { rep.short += s.fn - got; s.short = day; } } // 每週一從倉庫拿伙食
+      if (wd !== s.off[0] && wd !== s.off[1] && !(s.pl || []).includes(day) && !(bpHol(day) && !s.hol) && bpSlack(k, s, day)) rep.slack[k] = (rep.slack[k] || 0) + 1;
+      const tgt = bpTgt(k, s, P, day); s.mood = Math.round(Math.max(5, Math.min(100, s.mood + (tgt - s.mood) * .25)));
+      if (s.mood < 30) s.low = (s.low || 0) + 1; else if (s.mood >= 45) s.low = 0;
+      const T = bpAdj(k, s.tr);
+      if (s.quit && s.mood >= 55) { delete s.quit; s.low = 0; rep.stay.push(k); }
+      else if (!s.quit && s.low >= (T.grit > 0 ? 5 : T.grit < 0 ? 2 : 3)) { let u = day; for (let i = 0; i < bpNotice(s.since, day); i++) u = bpNext(u); s.quit = { until: u, at: day }; rep.quit.push(k); H.news.push({ t: 'quit', k, u, at: now }); }
+      else if (s.quit && day >= s.quit.until) { H.gone[k] = { lv: s.lv || 1, day }; delete H.own[k]; rep.left.push(k); H.news.push({ t: 'left', k, at: now }); }
+      if (s.ot && s.ot.length > 12) s.ot = s.ot.slice(-12); if (s.pl && s.pl.length > 12) s.pl = s.pl.slice(-12); });
+    const due = (P.owe || 0) + Math.round(cost), paid = Math.max(0, Math.min(coins + dc, due)); dc -= paid; rep.paid += paid; P.owe = due - paid;
+    if (!rep.from) rep.from = day; rep.to = day; rep.days++; day = bpNext(day); ch = true; }
+  if (P.last !== yday) { P.last = yday; ch = true; }
+  if (rep.days) { ['wage', 'ot', 'hol'].forEach(x => { rep[x] = Math.round(rep[x]); }); rep.owe = P.owe || 0; P.rep = rep; }
+  return { ch, dc }; }
+const bpView = (inv, now) => { const H = bhNorm(inv.bh), P = H.pay || {}, d = twDay(now), H2 = {}; if (typeof DINO_HOL !== 'undefined') Object.keys(DINO_HOL).filter(x => x >= d).sort().slice(0, 4).forEach(x => { H2[x] = DINO_HOL[x]; });
+  return { def: BW, minw: BP_MINW, cashMin: BP_CASHMIN, fnMax: BP_FN, foodMax: BP_FOODMAX, otCap: BP_OTCAP, tries: BP_TRIES, owe: P.owe || 0, rep: P.rep || null, ind: H.ind, iv: H.iv, gone: H.gone, hol: H2, holToday: bpHol(d),
+    sl: Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null && bpWd(d) !== H.own[k].off[0] && bpWd(d) !== H.own[k].off[1] && !(H.own[k].pl || []).includes(d) && !(bpHol(d) && !H.own[k].hol) && bpSlack(k, H.own[k], d)) }; };
 // 深夜食堂：每天一位客人的故事，老闆每天只賣一道料理；吃了以後廣場上有效果
 const SY_BASE = '2026-12-25', SY_PRICE = 40, SY_MAX = 3, SY_MS = 60 * 60e3, SY_EPS = 50;
 const SY_DISH = ['tako', 'tamago', 'tonjiru', 'chazuke', 'jaga', 'karaage', 'napo', 'nikujaga', 'oden', 'ramen', 'hotaru', 'masu', 'omu', 'curry', 'shoga', 'yaki', 'yakisoba', 'korokke', 'cabbage', 'tkg', 'buri', 'udon', 'saba', 'pudding', 'ebi'];
@@ -724,7 +796,7 @@ async function onRequest(ctx) {
       if (u) { const inv0 = u.inv, wv = parseInv(inv0); let refund = 0; if (wv.deco.own.d_fdog_husky) { delete wv.deco.own.d_fdog_husky; if (wv.deco.sel.fdog === 'husky') wv.deco.sel.fdog = 'black'; refund = 800; } let rf = 0, rs = 0; Object.keys(wv.deco.own).forEach(key => { if (key.startsWith('d_rstone_')) { rf += (SHOP[key] || {}).cost || 0; delete wv.deco.own[key]; } }); if (rf || wv.deco.sel.rstone) { delete wv.deco.sel.rstone; rs = 1; }
         const dk = dinoTick(wv, now, (u.coins || 0) + refund + rf), wt = wildTick(wv, now, u.slot), dc = refund + rf + (dk.dc || 0);
         if (wt || refund || rs || dk.ch || dc) { const js = JSON.stringify(wv); if (await casInv(inv0, js, dc)) { u.inv = js; u.coins = Math.max(0, (u.coins || 0) + dc); const rr = rows.find(x => x.slot === u.slot); if (rr) { rr.inv = js; rr.coins = u.coins; } } } }
-      if (u) { const bi = parseInv(u.inv), bp = parsePlots(u.plots), bt = birdTick(bi, bp, now); if (bt.ch) { u.inv = JSON.stringify(bi); u.plots = JSON.stringify(bp); u.coins = (u.coins || 0) + bt.coins; await db.prepare('UPDATE members SET inv = ?, plots = ?, coins = ? WHERE slot = ?').bind(u.inv, u.plots, u.coins, u.slot).run(); const rr = rows.find(x => x.slot === u.slot); if (rr) { rr.inv = u.inv; rr.plots = u.plots; rr.coins = u.coins; } } }
+      if (u) { const bi = parseInv(u.inv), bp = parsePlots(u.plots), bt = birdTick(bi, bp, now, u.coins || 0); if (bt.ch) { u.inv = JSON.stringify(bi); u.plots = JSON.stringify(bp); u.coins = (u.coins || 0) + bt.coins; await db.prepare('UPDATE members SET inv = ?, plots = ?, coins = ? WHERE slot = ?').bind(u.inv, u.plots, u.coins, u.slot).run(); const rr = rows.find(x => x.slot === u.slot); if (rr) { rr.inv = u.inv; rr.plots = u.plots; rr.coins = u.coins; } } }
       const members = Object.keys(SLOTS).map(s => { const r = rows.find(x => x.slot === s); return r ? pub(r) : { slot: s, name: SLOTS[s], nick: '', dog: '', coins: 0, claimed: false, seen: 0, plots: emptyPlots(), ranch: {}, deco: {} }; });
       const log = ((await db.prepare('SELECT id, ts, text, who, whom FROM log ORDER BY id DESC LIMIT 80').all()).results) || [];
       const last = await db.prepare('SELECT MAX(id) AS m FROM chat').first();
@@ -1029,7 +1101,7 @@ async function onRequest(ctx) {
     const saveInv = inv => db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run();
     if (path === 'birds' && req.method === 'POST') { // 休息日請鳥加班（例假不行）
       const inv = parseInv(u.inv), k = body.k, B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || body.act !== 'ot' || k === 'tsuru') return bad('bird'); const w = twWd(now), d = twDay(now);
-      if (w === B.off[0]) return bad('reiday', 409); if (w !== B.off[1]) return bad('working', 409); if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
+      if (w === B.off[0]) return bad('reiday', 409); if (w !== B.off[1]) return bad('working', 409); if (B.pay != null) { const ym = d.slice(0, 7), mh = B.mh && B.mh[0] === ym ? B.mh[1] : 0; if (mh + 8 > BP_OTCAP) return bad('otcap', 409); if (B.mood < 35) return bad('otmood', 409); if (BW[k] && BW[k].ot === 'no' && B.mood < 70) return bad('otno', 409); B.ot = B.ot || []; if (!B.ot.includes(d)) B.ot.push(d); if (BW[k] && BW[k].ot === 'love') B.mood = Math.min(100, B.mood + 3); } if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
     if (path === 'bh' && req.method === 'POST') { // 飛羽派遣行會：找巢、孵蛋、翻蛋、賣蛋、餵雛鳥、入會
       const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = body.act, d = twDay(now);
       if (act === 'find') { const i = Math.floor(+body.i); if (!(i >= 0 && i < BH_SPOTS)) return bad('spot'); if (H.sd.d !== d || Object.keys(H.sd.got || {}).some(x => +x >= BH_SPOTS)) H.sd = { d, n: 0, got: {} };
@@ -1047,9 +1119,34 @@ async function onRequest(ctx) {
       if (act === 'feed') { const k = body.k, C = H.ch[k]; if (!C) return bad('none', 409); if (C.fed >= BH_FEED) return bad('grown', 409); if (C.fd === d) return bad('fedtoday', 409);
         const fk = BIRD_DEF[k].food.slice().sort((a, b) => (inv.items[b] || 0) - (inv.items[a] || 0))[0]; if (!(inv.items[fk] > 0)) return bad('nofood', 409);
         add(inv.items, fk, -1); C.fed++; C.fd = d; await saveInv(inv); return json({ ok: true, used: fk, fed: C.fed }); }
-      if (act === 'sign') { const k = body.k, C = H.ch[k]; if (!C || C.fed < BH_FEED) return bad('notgrown', 409); delete H.ch[k]; H.own[k] = { lv: 1, off: bhPickOff(H), at: now };
-        await saveInv(inv); return json({ ok: true, off: H.own[k].off }); }
+      if (act === 'sign') return bad('needoffer', 409); // 入會要先談好薪水（bpay offer）
       if (act === 'ack') { H.news = []; await saveInv(inv); return json({ ok: true }); }
+      return bad('act'); }
+    if (path === 'bpay' && req.method === 'POST') { // 飛羽派遣行會・薪水：面談談條件、加薪、伙食、送吃的、國定假日、有薪假、解僱
+      const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = String(body.act || ''), k = String(body.k || ''), A = BW[k], today = twDay(now); let coins = u.coins || 0;
+      { const pt = bpTick(inv, now, coins); coins += pt.dc; }
+      const save = async () => { await db.prepare('UPDATE members SET inv = ?, coins = ? WHERE slot = ?').bind(JSON.stringify(inv), coins, u.slot).run(); };
+      if (!A) return bad('bird');
+      if (act === 'offer') { const C = H.ch[k]; if (!C || C.fed < BH_FEED) return bad('notgrown', 409); if (!H.ind[k]) H.ind[k] = { tr: bpMkTr() };
+        const T = bpAdj(k, H.ind[k].tr), iv = H.iv[k] && H.iv[k][0] === today ? H.iv[k] : [today, 0]; if (iv[1] >= BP_TRIES) return bad('ivtired', 409);
+        const pay = Math.round(+body.pay || 0), fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))), hol = +body.hol ? 1 : 0, fv = bpFv(k, fn), eff = pay + fv;
+        if (!(pay >= 0 && pay <= 3000)) return bad('pay');
+        if (pay < BP_CASHMIN || eff < BP_MINW) { iv[1]++; H.iv[k] = iv; await save(); return json({ ok: true, res: 'minw', ask: Math.max(BP_CASHMIN, bpC5(BP_MINW - fv)), left: BP_TRIES - iv[1] }); }
+        if (eff < T.floor) { iv[1]++; H.iv[k] = iv; await save(); return json({ ok: true, res: 'low', ask: Math.max(BP_CASHMIN, bpC5(T.floor - fv)), left: BP_TRIES - iv[1] }); }
+        const res = eff >= T.want ? 'yes' : 'meh', mood = Math.round(res === 'yes' ? Math.min(92, 72 + T.mood + (eff - T.want) / T.want * 60) : Math.max(42, 50 + T.mood + (eff - T.floor) / Math.max(1, T.want - T.floor) * 16));
+        const G = H.gone[k]; delete H.ch[k]; delete H.iv[k];
+        H.own[k] = { lv: G ? G.lv || 1 : 1, off: bhPickOff(H), at: now, pay, fn, hol, mood, tr: H.ind[k].tr, since: today, mh: [today.slice(0, 7), 0], low: 0 }; delete H.ind[k]; delete H.gone[k];
+        if (!H.pay) H.pay = {}; if (!H.pay.last) H.pay.last = bpPrev(today);
+        await save(); return json({ ok: true, res, off: H.own[k].off, mood, lv: H.own[k].lv }); }
+      const s = H.own[k]; if (!s || s.pay == null) return bad('bird');
+      if (act === 'raise') { const v = Math.max(5, Math.min(100, Math.round(+body.v || 10))); s.pay += v; const T = bpAdj(k, s.tr); s.mood = Math.min(100, s.mood + (s.pay + bpFv(k, s.fn) <= T.want + 30 ? 8 : 4)); if (s.quit && s.pay + bpFv(k, s.fn) >= T.want) { delete s.quit; s.low = 0; s.mood = Math.max(s.mood, 58); } await save(); return json({ ok: true, pay: s.pay, mood: s.mood, stay: !s.quit }); }
+      if (act === 'food') { const fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))); if (fn > (s.fn || 0)) s.mood = Math.min(100, s.mood + 4 * (fn - (s.fn || 0))); s.fn = fn; delete s.short; const T = bpAdj(k, s.tr); if (s.quit && s.pay + bpFv(k, s.fn) >= T.want) { delete s.quit; s.low = 0; s.mood = Math.max(s.mood, 58); } await save(); return json({ ok: true, fn, mood: s.mood }); }
+      if (act === 'gift') { const it = String(body.it || ''), c = CROPS[it]; if (!c || c.junk || !(inv.items[it] > 0)) return bad('noitem', 409); const g = s.gf && s.gf[0] === today ? s.gf : [today, 0]; if (g[1] >= 3) return bad('giftfull', 409);
+        add(inv.items, it, -1); g[1]++; s.gf = g; const fav = it === A.food, up = fav ? 15 : (c.p || 5) >= 20 ? 9 : 5; s.mood = Math.min(100, s.mood + up); s.gd = today; await save(); return json({ ok: true, fav, up, mood: s.mood }); }
+      if (act === 'hol') { s.hol = +body.v ? 1 : 0; if (s.hol) s.mood = Math.max(5, s.mood - (A.ot === 'no' ? 4 : 0)); await save(); return json({ ok: true, hol: s.hol }); }
+      if (act === 'leave') { s.pl = s.pl || []; if (s.pl.includes(today)) return bad('pldup', 409); const w = twWd(now); if (w === s.off[0] || w === s.off[1]) return bad('offday', 409); s.pl.push(today); s.mood = Math.min(100, s.mood + 8); await save(); return json({ ok: true, mood: s.mood }); }
+      if (act === 'fire') { const nd = bpNotice(s.since, today), cost = Math.round(s.pay / 30 * nd) + (H.pay && H.pay.owe || 0); if (coins < cost) return bad('nocoin', 409); coins -= cost; if (H.pay) H.pay.owe = 0; // 解僱：沒有預告就給預告期間的工資（勞基法第 16 條），欠薪也要一起結清
+        H.gone[k] = { lv: s.lv || 1, day: today }; delete H.own[k]; if (inv.bot && inv.bot.k) inv.bot.k = inv.bot.k.filter(x => x !== k); await save(); return json({ ok: true, cost, nd }); }
       return bad('act'); }
     if (path === 'sy' && req.method === 'POST') { // 深夜食堂：看故事、買今天的料理、吃掉
       const inv = parseInv(u.inv), S = inv.sy = syNorm(inv.sy), d = syNight(now), ep = syEp(d), act = body.act; if ((act === 'buy' || act === 'seen') && !syIsOpen(now)) return bad('closed', 409); // 打烊了
