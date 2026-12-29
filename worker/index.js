@@ -4,6 +4,24 @@ const SLOTS = { by: '博宇', hy: '慧玉', gp: '光平', lx: '樂嫙', th: '亭
 const ADMIN = 'yy';
 const DOGS = ['shiba', 'corgi', 'gsd', 'collie', 'doberman', 'husky', 'golden', 'maltese', 'dachs', 'shihtzu', 'poodle', 'beagle', 'bulldog', 'pomeranian', 'chihuahua', 'samoyed', 'bernese'];
 const CROPS = {
+  b_rfeather: { name: '雷鳥的白羽毛', e: '✨', h: 0, n: 0, p: 30, r: 0, fish: 1, junk: 1, bird: 'raicho' },
+  b_kuroyuri: { name: '黑百合', e: '✨', h: 0, n: 0, p: 150, r: 0, fish: 1, junk: 1, bird: 'raicho' },
+  b_stone: { name: '梓川圓石', e: '✨', h: 0, n: 0, p: 15, r: 0, fish: 1, junk: 1, bird: 'kawagarasu' },
+  b_sakin: { name: '砂金', e: '✨', h: 0, n: 0, p: 120, r: 0, fish: 1, junk: 1, bird: 'kawagarasu' },
+  b_acorn: { name: '橡實', e: '✨', h: 0, n: 0, p: 20, r: 0, fish: 1, junk: 1, bird: 'kitsutsuki' },
+  b_amber: { name: '琥珀', e: '✨', h: 0, n: 0, p: 150, r: 0, fish: 1, junk: 1, bird: 'kitsutsuki' },
+  b_coins: { name: '小偷掉的零錢', e: '✨', h: 0, n: 0, p: 25, r: 0, fish: 1, junk: 1, bird: 'fukuro' },
+  b_watch: { name: '懷錶', e: '✨', h: 0, n: 0, p: 130, r: 0, fish: 1, junk: 1, bird: 'fukuro' },
+  b_aburaage: { name: '油豆皮', e: '✨', h: 0, n: 0, p: 25, r: 0, fish: 1, junk: 1, bird: 'tobi' },
+  b_taiyaki: { name: '鯛魚燒', e: '✨', h: 0, n: 0, p: 90, r: 0, fish: 1, junk: 1, bird: 'tobi' },
+  b_shiroebi: { name: '白蝦', e: '✨', h: 0, n: 0, p: 30, r: 0, fish: 1, junk: 1, bird: 'kamome' },
+  b_ukidama: { name: '玻璃浮球', e: '✨', h: 0, n: 0, p: 140, r: 0, fish: 1, junk: 1, bird: 'kamome' },
+  b_ramune: { name: '玻璃彈珠', e: '✨', h: 0, n: 0, p: 15, r: 0, fish: 1, junk: 1, bird: 'sekirei' },
+  b_hisui: { name: '翡翠原石', e: '✨', h: 0, n: 0, p: 160, r: 0, fish: 1, junk: 1, bird: 'sekirei' },
+  b_clover: { name: '白詰草', e: '✨', h: 0, n: 0, p: 15, r: 0, fish: 1, junk: 1, bird: 'tsubame' },
+  b_clover4: { name: '四葉幸運草', e: '✨', h: 0, n: 0, p: 120, r: 0, fish: 1, junk: 1, bird: 'tsubame' },
+  b_goldegg: { name: '金色的蛋', e: '✨', h: 0, n: 0, p: 200, r: 0, fish: 1, junk: 1, bird: 'niwatori' },
+  b_kinpaku: { name: '金澤金箔', e: '✨', h: 0, n: 0, p: 100, r: 0, fish: 1, junk: 1, bird: 'tsuru' },
   chili:  { name: '辣椒', e: '🌶️', h: 2, n: 8, p: 3, r: 0 },
   tea:    { name: '茶葉', e: '🍃', h: 3, n: 10, p: 3, r: 0 },
   banana: { name: '柿子', e: '🟠', h: 4, n: 8, p: 5, r: 0, tree: 1 }, // tree：只能靠果樹結果，田地不能種
@@ -131,6 +149,7 @@ const BIRD_DEF = {
   raicho: { r: 3, need: 6, hab: ['snow', 'rock'], dur: 30, food: ['cardam2', 'wheat'] },
   tsuru: { r: 4, need: 99, hab: [], dur: 36, food: ['rice', 'prawn'] },
 };
+const BB_ITEM = { raicho: ['b_rfeather', 'b_kuroyuri'], kawagarasu: ['b_stone', 'b_sakin'], kitsutsuki: ['b_acorn', 'b_amber'], fukuro: ['b_coins', 'b_watch'], tobi: ['b_aburaage', 'b_taiyaki'], kamome: ['b_shiroebi', 'b_ukidama'], sekirei: ['b_ramune', 'b_hisui'], tsubame: ['b_clover', 'b_clover4'], niwatori: ['egg', 'b_goldegg'] };
 const BH_HABS = ['snow', 'rock', 'rock', 'tree', 'tree', 'grass', 'grass', 'grass', 'eave', 'eave', 'river', 'river'];
 // 羽毛：每隻鳥有三種（w 飛羽、t 尾羽、d 絨羽），三種都集滿才會變成一顆蛋；每天農場上只會掉 4 根，撿到就是你的（不用花錢）
 const BH_SPOTS = 4, BH_NEED = { 1: { w: 3, t: 2, d: 2 }, 2: { w: 4, t: 3, d: 3 }, 3: { w: 5, t: 4, d: 4 } }, BH_EGGP = { 1: .05, 2: .03, 3: .02 };
@@ -148,7 +167,7 @@ const bhNorm = o => { o = o && typeof o === 'object' ? o : {}; const f = {}; Obj
 const bhLv = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; return B ? B.lv || 1 : 0; };
 // 這隻鳥現在有沒有在上班：入會了、不是例假、休息日要有請牠加班
 const birdOn = (inv, k, now) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || k === 'tsuru') return false; const w = twWd(now); if (w === B.off[0]) return false; if (w === B.off[1]) return !!(inv.bot && inv.bot.d === twDay(now) && (inv.bot.k || []).includes(k)); return true; };
-const birdRep = (inv, now) => { const d = twDay(now); if (!inv.brep || inv.brep.d !== d) inv.brep = { d, h: 0, w: 0, t: 0, s: 0, g: 0, m: [], owl: 0, c: 0, tb: 0 }; if (!Array.isArray(inv.brep.m)) inv.brep.m = inv.brep.m ? [inv.brep.m] : []; return inv.brep; };
+const birdRep = (inv, now) => { const d = twDay(now); if (!inv.brep || inv.brep.d !== d) inv.brep = { d, h: 0, w: 0, t: 0, s: 0, g: 0, m: [], owl: 0, c: 0, tb: 0, b: [] }; if (!Array.isArray(inv.brep.b)) inv.brep.b = []; if (!Array.isArray(inv.brep.m)) inv.brep.m = inv.brep.m ? [inv.brep.m] : []; return inv.brep; };
 // 孵蛋：保溫中（翻蛋後 4 小時內）全速，冷掉了只用一半的速度孵（不會壞掉）
 function bhIncTick(H, now) { H.inc.forEach(e => { const from = e.c || e.t, warmEnd = Math.max(from, Math.min(now, (e.lw || 0) + BH_WARM)), warm = Math.max(0, warmEnd - from), cold = Math.max(0, now - from - warm); e.p = (e.p || 0) + warm + cold * .5; e.c = now; }); }
 // 入會面談：這隻鳥自己挑例假、休息日（挑大家放假比較少的兩天，連在一起）
@@ -177,7 +196,9 @@ function birdTick(inv, plots, now) { const R0 = birdRep(inv, now), on = k => bir
   if (on('tobi') && !R0.tb) { R0.tb = 1; ch = true; let left = [30, 45, 60][lv('tobi') - 1], c0 = 0; Object.keys(inv.items).sort((a, b) => (inv.items[b] || 0) - (inv.items[a] || 0)).forEach(k => { const c = CROPS[k], have = inv.items[k] || 0; if (!c || c.junk || !c.p || have <= 20 || left <= 0) return; const n = Math.min(have - 20, left); left -= n; add(inv.items, k, -n); R0.s += n; c0 += n * c.p; });
     const g = Math.round(c0 * (on('kamome') ? [1.1, 1.15, 1.2][lv('kamome') - 1] : 1)); coins += g; R0.g += g; }
   if (on('tsubame') && !R0.m.length) { for (let i = 0; i < lv('tsubame'); i++) { const sd = pickSeed(); add(inv.seeds, sd, 1); R0.m.push(sd); } ch = true; }
-  if (bhLv(inv, 'tsuru') && twWd(now) === 0 && inv.bh.qd !== twDay(now)) { inv.bh.qd = twDay(now); const sd = pickSeed(); add(inv.seeds, sd, 2); inv.bh.news.push({ t: 'tsurugift', k: 'tsuru', s: sd, at: now }); ch = true; } // 白鶴入會後：每週日發全勤獎（兩包種子）
+  // 上班的鳥每天叼回一樣東西（稀有的：Lv1 5%、Lv2 8%、Lv3 12%；Lv3 有一半機會叼兩份）
+  Object.keys(BB_ITEM).forEach(k => { if (k === 'tsuru' || !on(k) || R0.b.some(e => e[0] === k)) return; const L = lv(k), rare = Math.random() < [0, .05, .08, .12][L], it = BB_ITEM[k][rare ? 1 : 0], n = (k === 'niwatori' && !rare ? 2 : 1) * (L >= 3 && Math.random() < .5 ? 2 : 1); add(inv.items, it, n); R0.b.push([k, it, n]); ch = true; });
+  if (bhLv(inv, 'tsuru') && twWd(now) === 0 && inv.bh.qd !== twDay(now)) { inv.bh.qd = twDay(now); const sd = pickSeed(); add(inv.seeds, sd, 2); add(inv.items, 'b_kinpaku', 1); R0.b.push(['tsuru', 'b_kinpaku', 1]); inv.bh.news.push({ t: 'tsurugift', k: 'tsuru', s: sd, at: now }); ch = true; } // 白鶴入會後：每週日發全勤獎（兩包種子）
   if (JSON.stringify(R0) !== was) ch = true;
   return { ch, coins }; }
 // 深夜食堂：每天一位客人的故事，老闆每天只賣一道料理；吃了以後廣場上有效果

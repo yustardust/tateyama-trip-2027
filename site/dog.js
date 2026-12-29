@@ -82,6 +82,118 @@ const bhFIco = (k, t, px = 40, dim) => `<img class="bhfi${dim ? ' dim' : ''}" sr
 
 const bhImg = k => IMG['bd_' + k] || '';
 const bhSt = () => (TEAM.st && TEAM.st.inv && TEAM.st.inv.birds) || null;
+/* ================= 飛羽派遣行會（加碼）：鳥兒叼回來的東西、農場上看得到上班的鳥、名冊裡的鳥會動 ================= */
+const BRB_ITEM = { raicho: ['b_rfeather', 'b_kuroyuri'], kawagarasu: ['b_stone', 'b_sakin'], kitsutsuki: ['b_acorn', 'b_amber'], fukuro: ['b_coins', 'b_watch'], tobi: ['b_aburaage', 'b_taiyaki'], kamome: ['b_shiroebi', 'b_ukidama'], sekirei: ['b_ramune', 'b_hisui'], tsubame: ['b_clover', 'b_clover4'], niwatori: ['egg', 'b_goldegg'], tsuru: ['b_kinpaku'] };
+const BRB_PH = { b_rfeather: '一根換羽掉下的白羽毛', b_kuroyuri: '一朵高山的黑百合', b_stone: '一顆梓川的圓石頭', b_sakin: '一小撮河底的砂金', b_acorn: '一顆樹洞裡的橡實', b_amber: '一塊樹脂變成的琥珀', b_coins: '小偷逃跑時掉的零錢', b_watch: '小偷掉的懷錶',
+  b_aburaage: '一片油豆皮', b_taiyaki: '一個鯛魚燒', b_shiroebi: '一隻富山灣的白蝦', b_ukidama: '一顆漂流的玻璃浮球', b_ramune: '一顆彈珠汽水的玻璃彈珠', b_hisui: '一塊河邊的翡翠原石', b_clover: '一小朵白詰草', b_clover4: '一片四葉幸運草', egg: '神雞蛋', b_goldegg: '一顆金色的蛋', b_kinpaku: '一片金澤金箔' };
+const BRB_RARE = new Set(Object.values(BRB_ITEM).map(v => v[1]).filter(Boolean));
+// ---- 叼回來的東西的小圖示（跟其他撿到的東西同一種像素畫法，16 格座標） ----
+const BRB_ICO = { b_rfeather: 1, b_kuroyuri: 1, b_stone: 1, b_sakin: 1, b_acorn: 1, b_amber: 1, b_coins: 1, b_watch: 1, b_aburaage: 1, b_taiyaki: 1, b_shiroebi: 1, b_ukidama: 1, b_ramune: 1, b_hisui: 1, b_clover: 1, b_clover4: 1, b_goldegg: 1, b_kinpaku: 1 };
+function brbGrid(k) { const T = icoKit(), { disc, line, dot, rect, poly } = T;
+  if (k === 'b_rfeather') { poly([[3, 13.6], [5.4, 8], [9.6, 3.6], [12.6, 2.2], [12, 5.6], [9, 10], [4.4, 14.2]], '#FBFAF6', '#C8C4BA', '#FFFFFF'); line([[3.2, 14.6], [12.2, 2.6]], .25, '#9A968C', '#7A766C'); [[6, 10.6], [8, 8], [10, 5.6]].forEach(([x, y]) => line([[x, y], [x + 2, y + .6]], .15, '#D8D4CA', '#D8D4CA')); dot(10.6, 4.2, '#B8A88A'); }
+  if (k === 'b_kuroyuri') { line([[8, 15], [8, 8]], .3, '#4E8A3A', '#2E5A2A'); poly([[8.4, 11.6], [11.6, 9.6], [9.6, 12.4]], '#5E9A4A', '#2E5A2A'); poly([[4.4, 4], [11.6, 4], [10.6, 8.6], [8, 9.6], [5.4, 8.6]], '#4A2430', '#2A1218', '#6A3A48'); [[5.6, 5], [8, 4.6], [10.4, 5]].forEach(([x, y]) => line([[x, y], [x + .2, y + 3.4]], .15, '#2A1218', '#2A1218')); dot(6.4, 5.6, '#8A5A68'); [[7, 9.8], [8, 10.2], [9, 9.8]].forEach(([x, y]) => dot(x, y, '#E8C040')); }
+  if (k === 'b_stone') { disc(8, 9.6, 5.6, 4, '#A8A49A', '#6E6A60', '#D8D4CA'); disc(6.2, 8.2, 1.6, .8, '#C8C4BA', '#A8A49A', '#F0ECE4'); line([[4, 11], [11, 11.6]], .12, '#8A867C', '#8A867C'); }
+  if (k === 'b_sakin') { disc(8, 11.6, 6, 2.4, '#5A4A3A', '#3A2E22', '#7A6A58'); [[5.4, 10.6, 1.3], [8.4, 10, 1.6], [10.8, 11, 1.1], [7, 12, .9]].forEach(([x, y, r]) => disc(x, y, r, r * .8, '#F2C430', '#A87A10', '#FFF0A0')); dot(12.6, 5, '#FFF0A0'); dot(13.2, 4.4, '#FFFFFF'); dot(3.4, 6, '#FFF0A0'); }
+  if (k === 'b_acorn') { disc(8, 10.4, 3.8, 4.4, '#B8742E', '#7A4A1A', '#E0A060'); disc(8, 6.4, 4.4, 2.2, '#8A6A3A', '#5A4020', '#A88A5A'); for (let x = 4.6; x < 11.6; x += 1.4) dot(x, 6.4, '#6A4A26'); line([[8, 4.4], [8.6, 2.6]], .3, '#5A4020', '#3A2810'); dot(6.4, 9.6, '#F4C88A'); }
+  if (k === 'b_amber') { poly([[5, 4.4], [10.6, 3.4], [13, 8], [11, 13], [5.4, 13.4], [3, 9]], '#E8902A', '#A8540E', '#F8C060'); poly([[6, 5.4], [9.6, 4.8], [8, 8], [5.4, 8.6]], '#F8C870', '#E8902A', '#FFE0A0'); disc(9, 10, 1, .6, '#5A3010', '#3A1E08', '#7A4A20'); line([[8.2, 9.2], [7.2, 8.4]], .1, '#5A3010', '#5A3010'); line([[9.8, 9.2], [10.8, 8.4]], .1, '#5A3010', '#5A3010'); }
+  if (k === 'b_coins') { [[5.4, 11.6, '#C8C8C8', '#8A8A8A'], [10.4, 12, '#D8A040', '#9A6A1A'], [8, 8.6, '#E8B840', '#A87A10']].forEach(([x, y, a, b]) => { disc(x, y, 3.4, 2.2, a, b, cLt(a, .4)); disc(x, y, .9, .6, cDk(a, .45), cDk(a, .45), cDk(a, .3)); }); dot(12.6, 5, '#FFF4C0'); }
+  if (k === 'b_watch') { line([[8, 3.4], [10, 1.6], [12.4, 2.4], [13.4, 4.6]], .2, '#C8A040', '#8A6A1A'); disc(8, 2.8, 1, .8, '#E8C050', '#9A7A20', '#FFF0A0'); disc(8, 9.4, 5.4, 5.4, '#E8C050', '#9A7A20', '#FFF0A0'); disc(8, 9.4, 4.2, 4.2, '#FBF6E8', '#C8BCA0', '#FFFFFF'); line([[8, 9.4], [8, 6.4]], .2, '#2A2420', '#2A2420'); line([[8, 9.4], [10.2, 10.4]], .2, '#2A2420', '#2A2420'); [[8, 5.6], [11.8, 9.4], [8, 13.2], [4.2, 9.4]].forEach(([x, y]) => dot(x, y, '#5A4A3A')); }
+  if (k === 'b_aburaage') { poly([[2.6, 6], [13.4, 5], [13.8, 11.4], [3, 12.4]], '#D89A3A', '#A8641A', '#F0C060'); for (let i = 0; i < 9; i++) dot(4 + (i * 3.3 % 9), 7 + (i * 1.7 % 4.4), '#B8782A'); line([[3, 6.4], [13.2, 5.4]], .15, '#F8D888', '#F8D888'); }
+  if (k === 'b_taiyaki') { disc(7, 9, 5, 3.8, '#C8843A', '#8A5218', '#E8B06A'); poly([[11, 9], [14.6, 5.6], [14.6, 12.4]], '#C8843A', '#8A5218', '#E8B06A'); dot(4.2, 7.8, '#3A2210'); line([[3, 10.4], [5, 10.6]], .15, '#8A5218', '#8A5218'); [[7, 7], [8.6, 8.4], [7.2, 10], [9, 10.6]].forEach(([x, y]) => line([[x, y], [x + .8, y + .6]], .15, '#9A6228', '#9A6228')); }
+  if (k === 'b_shiroebi') { [[11.6, 6.6, 1.8], [10.4, 9, 2], [8.4, 10.8, 2], [6, 11.6, 1.8], [3.8, 11.2, 1.4]].forEach(([x, y, r]) => disc(x, y, r, r * .8, '#F8E4E4', '#D8A8A8', '#FFFFFF')); poly([[2.4, 10.6], [1.2, 9], [3.4, 9.6]], '#F4C8C8', '#D8A0A0'); dot(12.4, 6, '#2A2420'); line([[13, 6.4], [15, 3]], .1, '#E8B8B8', '#E8B8B8'); line([[12.6, 5.8], [14, 2]], .1, '#E8B8B8', '#E8B8B8'); dot(9, 9.6, '#F4A8A8'); }
+  if (k === 'b_ukidama') { disc(8, 8.6, 5.6, 5.6, '#6AB8B0', '#2E7A74', '#B8F0E8'); disc(6, 6.6, 1.6, 1.2, '#D8FFF8', '#9AD8D0', '#FFFFFF'); [[2.6, 8.6], [13.4, 8.6]].forEach(() => 0); line([[2.6, 8.4], [13.4, 8.4]], .18, '#A8885A', '#6A4A2A'); line([[8, 3], [8, 14.2]], .18, '#A8885A', '#6A4A2A'); line([[4, 4.6], [12, 12.6]], .14, '#A8885A', '#6A4A2A'); line([[12, 4.6], [4, 12.6]], .14, '#A8885A', '#6A4A2A'); }
+  if (k === 'b_ramune') { disc(8, 8.6, 4.8, 4.8, '#C8E8F4', '#6AA8C8', '#FFFFFF'); disc(9, 9.6, 2.4, 1.6, '#3A9AD8', '#1E6AA8', '#8AD0F8'); disc(6.4, 6.8, 1.2, 1, '#FFFFFF', '#E0F4FA', '#FFFFFF'); }
+  if (k === 'b_hisui') { poly([[3.6, 9], [6, 4], [11, 3.6], [13.4, 8], [11.4, 13], [5.4, 13.2]], '#4EA878', '#2A6A48', '#8AD8A8'); poly([[6.4, 5.6], [10, 5], [9, 8.4], [6, 8.6]], '#9AE0B8', '#4EA878', '#D0F8E0'); dot(11, 10.6, '#2A6A48'); dot(5.6, 11, '#E8F0E8'); }
+  if (k === 'b_clover') { line([[8, 15], [8, 9]], .25, '#5E9A4A', '#3E7A3A'); disc(5.4, 12.4, 1.8, 1.2, '#5E9A4A', '#3E7A3A', '#8AC870'); disc(8, 6.6, 3.6, 3.4, '#F4F2EC', '#C8C4BA', '#FFFFFF'); [[6.4, 5.4], [8, 4.6], [9.6, 5.6], [7, 7.4], [9, 7.6], [8, 6.4]].forEach(([x, y]) => dot(x, y, '#E0DCD2')); dot(8, 9.8, '#F4C0C8'); }
+  if (k === 'b_clover4') { line([[8.4, 15], [8, 9.4]], .25, '#4E8A3A', '#2E5A2A'); [[5.6, 6.4], [10.4, 6.4], [5.6, 10.4], [10.4, 10.4]].forEach(([x, y]) => disc(x, y, 2.4, 2.2, '#4EA84A', '#2E6A2A', '#8AD870')); disc(8, 8.4, .8, .8, '#2E6A2A', '#2E6A2A', '#4EA84A'); dot(4.8, 5.6, '#C8F0B0'); dot(9.6, 5.6, '#C8F0B0'); }
+  if (k === 'b_goldegg') { disc(8, 9, 4.2, 5.4, '#F2C430', '#A87A10', '#FFF0A0'); dot(6.6, 6.6, '#FFFFFF'); dot(12.6, 3.6, '#FFF4B0'); dot(13.2, 3, '#FFFFFF'); dot(3, 5, '#FFF4B0'); dot(12, 13, '#FFF4B0'); }
+  if (k === 'b_kinpaku') { poly([[3, 4], [13, 3.4], [13.4, 13], [2.6, 13.4]], '#F4EEDC', '#C8BCA0', '#FFFFFF'); poly([[4.6, 5.4], [11.6, 5], [12, 11.6], [4.4, 12]], '#E8B830', '#A87A10', '#FFE890'); line([[5.4, 7.4], [10.6, 9.6]], .12, '#C8961A', '#C8961A'); line([[6, 10.6], [9, 6.4]], .12, '#FFF0A0', '#FFF0A0'); dot(12.6, 2.6, '#FFFFFF'); }
+  return T.G; }
+
+// ---- 鳥的圖（行會名冊那張），畫在畫布上用 ----
+const BRB_IMG = {};
+function brbImg(k, blink) { const key = k + (blink ? 'b' : ''); let o = BRB_IMG[key]; if (!o) { o = BRB_IMG[key] = new Image(); o.src = blink ? brbBlinkURL(k) : bhImg(k); } return o.complete && o.naturalWidth ? o : null; }
+const BRB_ICOIMG = {};
+function brbIcoImg(k) { let o = BRB_ICOIMG[k]; if (!o) { o = BRB_ICOIMG[k] = new Image(); o.src = icoURL('i', k); } return o.complete && o.naturalWidth ? o : null; }
+// 眨眼：閉眼的圖（照每隻鳥的眼睛位置畫好的）
+function brbBlinkURL(k) { return IMG['bd_' + k + '_b'] || ''; }
+
+// ---- 畫一隻鳥：腳底在 (x, y)，H 是高度（農場大畫布的座標） ----
+function brbBird(g, k, x, y, H, flip, rot, shadowY, blink) { const im = brbImg(k, blink) || brbImg(k); if (!im) return 0; H *= 1.35; const w = H * im.width / im.height;
+  if (shadowY !== undefined && shadowY !== null) { g.fillStyle = 'rgba(30,40,20,.26)'; g.beginPath(); g.ellipse(x, shadowY, w * .26, Math.max(.8, w * .07), 0, 0, 7); g.fill(); }
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.drawImage(im, -w / 2, -H, w, H); g.restore(); return w; }
+const brbTwHr = () => new Date(Date.now() + 8 * 3600e3).getUTCHours();
+const brbNight = () => { const h = brbTwHr(); return h >= 22 || h < 6; };
+const brbBlinkNow = (ts, i) => (ts / 1000 + i * 1.37) % 4.2 < .14;
+
+// ---- 農場上的上班鳥 ----
+function bhWorkDraw(g, ts) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me || !FMS.big) return;
+  const S = SC.S, t = ts / 1000, on = new Set(B.on || []), own = B.own || {}, plots = who.plots || [], now = srvNow();
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.scale(S, S);
+  const PC = i => { const R = PLOTB(i); return [R.x + R.w / 2, R.y + R.h - 3]; };
+  const crop = [], ripe = [], empty = [];
+  for (let i = 0; i < 8; i++) { const p = plots[i]; if (p && p.c) { crop.push(i); try { if (now >= pEnd(p)) ripe.push(i); } catch (e) { } } else empty.push(i); }
+  // 立山雷鳥：在田裡一塊一塊走，看到熟的就叼起來
+  if (on.has('raicho')) { const L = ripe.length ? ripe : crop.length ? crop : [6, 7], cyc = 4.5, n = Math.floor(t / cyc), ph = (t % cyc) / cyc, a = PC(L[(n + L.length - 1) % L.length]), b = PC(L[n % L.length]), m = Math.min(1, ph / .3), x = a[0] + (b[0] - a[0]) * m - 14, y = a[1] + (b[1] - a[1]) * m, hop = m < 1 ? Math.abs(Math.sin(m * Math.PI * 3)) * 2 : 0, peck = m >= 1 && ph % .25 < .1;
+    brbBird(g, 'raicho', x, y - hop, 15, b[0] < a[0], peck ? .28 : 0, y, brbBlinkNow(ts, 1));
+    if (peck && ripe.length) { g.fillStyle = '#FFF3A0'; g.globalAlpha = .8; g.fillRect(x + 7, y - 9, 1.2, 1.2); g.fillRect(x + 9, y - 11, .8, .8); g.globalAlpha = 1; } }
+  // 梓川河烏：提著水壺在田上飛，一路灑水
+  if (on.has('kawagarasu')) { const x = 100 + 72 * Math.sin(t * .42), y = 168 + 62 * Math.sin(t * .29) - 6, dir = Math.cos(t * .42) < 0, bob = Math.sin(t * 9) * 1.2;
+    g.fillStyle = 'rgba(30,40,20,.16)'; g.beginPath(); g.ellipse(x, y + 16, 5, 1.3, 0, 0, 7); g.fill();
+    brbBird(g, 'kawagarasu', x, y + bob, 15, dir, Math.sin(t * 9) * .05, null, brbBlinkNow(ts, 2));
+    const cx = x + (dir ? -8 : 8); g.fillStyle = '#9AD8F4'; for (let i = 0; i < 4; i++) { const u = (t * 2.2 + i / 4) % 1; g.globalAlpha = 1 - u; g.fillRect(cx + (i - 1.5) * .9, y - 3 + u * 16, .8, 1.4); } g.globalAlpha = 1; }
+  // 大斑啄木鳥：在空地（或田邊）叩叩叩翻土
+  if (on.has('kitsutsuki')) { const i = empty.length ? empty[0] : 1, R = PLOTB(i), x = empty.length ? R.x + R.w * .5 : 100, y = empty.length ? R.y + R.h - 4 : 272, pk = (t % 2.2) < .7 ? Math.max(0, Math.sin(t * 22)) : 0;
+    brbBird(g, 'kitsutsuki', x, y, 16, false, pk * .38, y, brbBlinkNow(ts, 3));
+    if (pk > .6) { g.fillStyle = '#7A5232'; for (let q = 0; q < 4; q++) g.fillRect(x + 7 + q * 1.4 - 2, y - 1.6 - ((q * 7 + Math.floor(t * 22)) % 4) * .8, 1, 1); } }
+  // 白鶺鴒：在農家門口洗菜，尾巴一翹一翹
+  if (on.has('sekirei')) { const x = 60, y = 64, bob = Math.max(0, Math.sin(t * 6)) * 1.2; brbBird(g, 'sekirei', x, y - bob * .4, 14, false, Math.sin(t * 6) * .05, y, brbBlinkNow(ts, 4)); }
+  // 神宮神雞：站在田上方的柵欄，偶爾大叫
+  if (on.has('niwatori')) { const x = 168, y = 66, crow = (t % 7) < 1.3, r = crow ? -.22 : 0; brbBird(g, 'niwatori', x, y, 16, true, r, y + .5, brbBlinkNow(ts, 5));
+    if (crow) { g.strokeStyle = 'rgba(255,240,180,.95)'; g.lineWidth = .7; for (let q = 1; q <= 3; q++) { const rr = q * 3 + (t % 1.3) * 3; g.beginPath(); g.arc(x - 9, y - 12, rr, Math.PI * .8, Math.PI * 1.2); g.stroke(); } } }
+  // 家燕：背著郵差包，在田和信箱之間來回飛
+  if (on.has('tsubame')) { const u = t * .38, x = 300 + 230 * Math.sin(u), y = 130 + 58 * Math.sin(u * 2), dir = Math.cos(u) < 0; brbBird(g, 'tsubame', x, y + Math.sin(t * 12) * .8, 13, dir, (dir ? 1 : -1) * Math.cos(u * 2) * .18, null, brbBlinkNow(ts, 6)); }
+  // 黑鳶：抓著貨箱在牧場上空繞圈
+  if (on.has('tobi')) { const u = t * .26, x = 300 + 130 * Math.cos(u), y = 64 + 26 * Math.sin(u), dir = Math.sin(u) > 0; brbBird(g, 'tobi', x, y + Math.sin(t * 5) * 1.2, 17, dir, Math.sin(t * 5) * .04, null, brbBlinkNow(ts, 7)); }
+  // 黑尾鷗：在河邊的碼頭打算盤
+  if (on.has('kamome')) { const x = 528, y = 206, b = (t % 3) < .5 ? Math.abs(Math.sin(t * 18)) * .8 : 0; brbBird(g, 'kamome', x, y - b, 15, true, 0, y, brbBlinkNow(ts, 8));
+    if ((t % 3) < .9) { g.fillStyle = '#F2D04A'; g.font = 'bold 5px sans-serif'; g.globalAlpha = 1 - (t % 3) / .9; g.fillText('+', x - 2, y - 17 - (t % 3) * 6); g.globalAlpha = 1; } }
+  // 長尾林鴞：晚上 10 點到早上 6 點，站在田邊的柵欄上拿手電筒巡邏
+  if (on.has('fukuro') && brbNight()) { const x = 190, y = 150, sw = Math.sin(t * .7) * .6 + Math.PI * .95;
+    g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x - 4, y - 9, 2, x - 4, y - 9, 80); gr.addColorStop(0, 'rgba(255,240,170,.35)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x - 4, y - 9); g.arc(x - 4, y - 9, 80, sw - .22, sw + .22); g.closePath(); g.fill(); g.restore();
+    brbBird(g, 'fukuro', x, y, 16, true, 0, y, brbBlinkNow(ts, 9)); }
+  // 日本白鶴：入會以後站在行會門口拿板子點名
+  if (own.tsuru) { const x = 548, y = 86; brbBird(g, 'tsuru', x, y, 20, true, Math.sin(t * 1.1) * .02, y, brbBlinkNow(ts, 10)); }
+  brbDropsDraw(g, ts, B);
+  g.restore(); }
+
+// ---- 今天叼回來的東西：鳥從畫面外飛進來，把東西丟在井旁邊的空地，點一下就收好 ----
+const BRBF = { t0: 0, day: "" };
+const brbSeenKey = () => 'tydog-bbseen-' + TEAM.st.me;
+function brbSeen(day) { try { const o = JSON.parse(localStorage.getItem(brbSeenKey()) || '{}'); return o.d === day ? o.n || 0 : 0; } catch (e) { return 0; } }
+function brbSetSeen(day, n) { try { localStorage.setItem(brbSeenKey(), JSON.stringify({ d: day, n })); } catch (e) { } }
+const brbSpot = i => [58 + (i % 8) * 16, 288 + Math.floor(i / 8) * 10];
+function brbList(B) { const R = B.rep || {}; return Array.isArray(R.b) ? R.b : []; }
+function brbDropsDraw(g, ts, B) { const L = brbList(B), seen = brbSeen(B.day); if (L.length <= seen) return; if (BRBF.day !== B.day || !BRBF.t0) { BRBF.day = B.day; BRBF.t0 = ts; } const t = (ts - BRBF.t0) / 1000;
+  for (let i = seen; i < L.length; i++) { const [k, it] = L[i], j = i - seen, st = t - j * 1.3, [sx, sy] = brbSpot(j), ico = brbIcoImg(it);
+    if (st < 0) continue;
+    const fly = 1.7, drop = .35, leave = 1.4;
+    if (st < fly + drop + leave) { // 飛進來、丟下、飛走
+      let x, y, flip = true; if (st < fly) { const u = st / fly, e = 1 - Math.pow(1 - u, 2); x = sx + 150 * (1 - e) + 6; y = sy - 34 - 70 * (1 - e) * (1 - e) + Math.sin(st * 14) * 1.2; }
+      else if (st < fly + drop) { x = sx + 6; y = sy - 34 + Math.sin(st * 14) * 1.2; } else { const u = (st - fly - drop) / leave; x = sx + 6 - 160 * u * u; y = sy - 34 - 90 * u; }
+      brbBird(g, k, x, y, k === 'tsuru' ? 18 : 14, flip, Math.sin(st * 14) * .06);
+      if (ico && st < fly) g.drawImage(ico, x - 12, y - 9, 7, 7); // 叼在嘴上
+      if (ico && st >= fly) { const u = Math.min(1, (st - fly) / drop); g.drawImage(ico, sx - 4.5, (sy - 30) + (30 - 9) * u * u, 9, 9); } }
+    if (st >= fly + drop && ico) { const b = Math.abs(Math.sin(ts / 300 + i)) * .8; g.fillStyle = 'rgba(30,40,20,.22)'; g.beginPath(); g.ellipse(sx, sy, 4, 1.1, 0, 0, 7); g.fill(); g.drawImage(ico, sx - 4.5, sy - 9 - b, 9, 9);
+      const tw = (Math.sin(ts / 240 + i * 1.7) + 1) / 2, r = .8 + tw * .8, px = sx + 4, py = sy - 10; g.globalAlpha = .4 + .6 * tw; g.fillStyle = BRB_RARE.has(it) ? '#FFE070' : '#FFFFFF'; g.beginPath(); g.moveTo(px, py - r * 1.6); g.lineTo(px + r * .4, py - r * .4); g.lineTo(px + r * 1.6, py); g.lineTo(px + r * .4, py + r * .4); g.lineTo(px, py + r * 1.6); g.lineTo(px - r * .4, py + r * .4); g.lineTo(px - r * 1.6, py); g.lineTo(px - r * .4, py - r * .4); g.fill(); g.globalAlpha = 1; } } }
+function brbHit(x, y) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me) return -1; const L = brbList(B), seen = brbSeen(B.day); if (L.length <= seen) return -1; const t = (performance.now() - BRBF.t0) / 1000;
+  for (let i = seen; i < L.length; i++) { const j = i - seen, [sx, sy] = brbSpot(j); if (t - j * 1.3 < 2.1) continue; if (Math.hypot(x - sx, y - (sy - 4)) < 8) return i; } return -1; }
+function brbTake(i) { const B = bhSt(); if (!B) return; const L = brbList(B), seen = brbSeen(B.day); if (i !== seen) { /* 照順序收：先收最前面那個 */ i = seen; } const [k, it, n] = L[i]; brbSetSeen(B.day, i + 1); BRBF.t0 = performance.now() - 6000;
+  try { sfx(BRB_RARE.has(it) ? 'win' : 'tap'); } catch (e) { } const c = cInfo(it) || {}; tToast(`${BIRD_INFO[k].nm}叼回${BRB_PH[it] || c.name}${n > 1 ? ` ×${n}` : ''}！已經放進背包${c.p ? `（一個 ${c.p} 金幣）` : ''}`); }
+
+// ---- 名冊的鳥偶爾眨眼 ----
+setInterval(() => { const L = document.querySelectorAll('.bhov .bhc img, .bhov .bhpop img.bhbig'); if (!L.length) return; const im = L[Math.floor(Math.random() * L.length)], k = im.dataset.bk || (Object.keys(BIRD_INFO).find(q => im.src === bhImg(q)) || ''); if (!k) return; im.dataset.bk = k; const u = brbBlinkURL(k); if (!u || u === bhImg(k)) return; im.src = u; setTimeout(() => { im.src = bhImg(k); }, 150); }, 1400);
+
 const bhHrs = ms => { const h = ms / 3600e3; return h >= 1 ? ` ${Math.ceil(h)} 小時` : ` ${Math.max(1, Math.ceil(ms / 60e3))} 分鐘`; };
 const bhCrack = p => p >= .9 ? 3 : p >= .66 ? 2 : p >= .33 ? 1 : 0;
 function bhStatus(k, B) { const o = B.own[k]; if (!o) return ['no', '還沒入會']; if (k === 'tsuru') return ['', '經理']; if (B.wd === o.off[0]) return ['rei', '例假']; if (B.wd === o.off[1]) return B.on.includes(k) ? ['ot', '加班中'] : ['xiu', '休息日']; return ['', '上班中']; }
@@ -136,6 +248,8 @@ function bhCss() { if (document.getElementById('bhcss')) return; const st = docu
 .bhslot { background: radial-gradient(ellipse at 50% 70%, #F0D9A8, #E2C48A 60%, #C8A066); border-radius: 18px; padding: 10px 8px; text-align: center; min-height: 168px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #4A3220; box-shadow: inset 0 -6px 0 rgba(120,80,30,.25); }
 .bhslot b { font-size: calc(13.5px * var(--fs, 1)); } .bhslot small { font-size: calc(11.5px * var(--fs, 1)); color: #6A4A2A; }
 .bhslot.empty { justify-content: center; color: #8A6A3A; font-weight: 800; font-size: calc(12.5px * var(--fs, 1)); }
+.bhc img { animation: bbidle 3.4s ease-in-out infinite; transform-origin: 50% 92%; } .bhc:nth-child(2n) img { animation-delay: -1.1s; } .bhc:nth-child(3n) img { animation-delay: -2.3s; animation-duration: 4.1s; } .bhc.off img, .bhc.no img { animation: none; }
+@keyframes bbidle { 0%, 100% { transform: translateY(0) rotate(0); } 18% { transform: translateY(-1.5px) rotate(-2deg); } 30% { transform: translateY(0) rotate(0); } 62% { transform: translateY(0) rotate(4deg) scaleY(.98); } 74% { transform: translateY(-3px) rotate(0); } 80% { transform: translateY(0); } }
 .bhslot .warm .bhegg { animation: bhwob 2.4s ease-in-out infinite; } @keyframes bhwob { 0%,100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 .bhbar { width: 86%; height: 7px; border-radius: 4px; background: rgba(255,255,255,.55); overflow: hidden; } .bhbar i { display: block; height: 100%; background: #E8862A; }
 .bhfe { display: flex; gap: 2px; flex: 0 0 auto; }
@@ -188,6 +302,7 @@ function bhRepRows(B) { const R = B.rep || {}, rows = [], row = (k, txt) => rows
   if (R.m && R.m.length) row('tsubame', `家燕送來${R.m.map(s => `「${cInfo(s).name}」`).join('、')}種子`);
   if (R.owl) row('fukuro', `長尾林鴞趕跑了 <b>${R.owl}</b> 個小偷`);
   if (R.c) row('sekirei', `白鶺鴒多做了 <b>${R.c}</b> 份料理`);
+  (Array.isArray(R.b) ? R.b : []).forEach(([k, it, n]) => row(k, `${BIRD_INFO[k].nm}叼回${BRB_PH[it] || cInfo(it).name}${n > 1 ? ` ×${n}` : ''}${BRB_RARE.has(it) ? '（稀有！）' : ''}`));
   return rows.length ? rows.join('') : '<li class="no">今天還沒有工作紀錄～</li>'; }
 const bhFTot = (B, k) => { const F = B.f[k] || {}, N = B.need[B.def[k].r]; return `${Math.min(F.w || 0, N.w) + Math.min(F.t || 0, N.t) + Math.min(F.d || 0, N.d)}/${N.w + N.t + N.d}`; };
 const bhFRow = (B, k) => { const F = B.f[k] || {}, N = B.need[B.def[k].r]; return `<span class="bhfr">${['w', 't', 'd'].map(t => `<span class="${(F[t] || 0) >= N[t] ? 'full' : ''}">${bhFIco(k, t, 34, !(F[t] > 0))}${BH_FT[t]} ${F[t] || 0}/${N[t]}</span>`).join('')}</span>`; };
@@ -2177,13 +2292,13 @@ function fsDraw(ts) { const cv = FMS.cv; if (!cv || !cv.isConnected) { FMS.raf =
     if (rState(R.chick, 'chick', now)?.st === 'ready') { g.fillStyle = '#FFF8EA'; (([ex, ey]) => [[ex, ey + .5], [ex + 3, ey], [ex + 6, ey + .5]])(rlayOf().eggs).forEach(([x, y]) => { g.beginPath(); g.ellipse(x * S, y * S, 1.3 * S, 1.7 * S, 0, 0, 7); g.fill(); }); } }
   else if (FMS.mode === 'ranch') { fsBubble(g, 50, 66, '🥛', ts); fsBubble(g, 150, 66, '🍼', ts + 300); fsBubble(g, 40, 148, '🥚', ts + 600); }
   else { fsBubble(g, 48, 64, '🥛', ts); fsBubble(g, 40, 148, '🥚', ts + 500); }
-  if (FMS.big) { farmDogDraw(g, ts); mailDraw(g, ts); g.save(); g.translate((BIG_WX - BIG_RX) * S, 0); riverDraw(g, ts, now, who); g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); farmTint(g, PH, 1); farmLights(g, ts, PH); g.restore(); bhSpotsDraw(g, ts); }
+  if (FMS.big) { farmDogDraw(g, ts); mailDraw(g, ts); g.save(); g.translate((BIG_WX - BIG_RX) * S, 0); riverDraw(g, ts, now, who); g.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); farmTint(g, PH, 1); farmLights(g, ts, PH); g.restore(); bhSpotsDraw(g, ts); bhWorkDraw(g, ts); }
   // 雞窩裡的蛋
   if (FMS.mode !== 'pasture') g.fillStyle = '#FFF8EA'; if (FMS.mode !== 'pasture') [[37, 154], [40, 153.5], [43, 154]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x * S, y * S, 1.3 * S, 1.7 * S, 0, 0, 7); g.fill(); }); }
 function fsMount() { const box = document.querySelector('.fscw'); if (!box) return; if (!FMS.cv) { FMS.cv = document.createElement('canvas'); FMS.cv.width = FMS.W * SC.S; FMS.cv.height = FMS.H * SC.S; FMS.cv.className = 'fscv';
     mvBind(FMS.cv);
     FMS.cv.addEventListener('click', e => { const r = FMS.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * FMS.H; let x = (e.clientX - r.left) / r.width * FMS.W;
-      if (FMS.big && !TEAM.decoOpen && !TEAM.moveMode) { const bi = bhSpotHit(x, y); if (bi >= 0) return bhFind(bi); }
+      if (FMS.big && !TEAM.decoOpen && !TEAM.moveMode) { const bb = brbHit(x, y); if (bb >= 0) return brbTake(bb); const bi = bhSpotHit(x, y); if (bi >= 0) return bhFind(bi); }
       if (TEAM.moveMode && FMS.big && FMS.who && FMS.who.slot === TEAM.st.me) { if (Date.now() - (FMS.dragEnd || 0) > 400) tToast('按住動物拖到想去的地方，再放開；拖到田裡會施肥'); return; }
       const anHit = FMS.big && FMS.mode === 'pasture' && !TEAM.decoOpen && (() => { const rx = x - BIG_RX; return (FMS.bubs || []).some(b => Math.abs(rx - b.x) < 9 && y > b.y - 19 && y < b.y + 2) || fsAnimals().some(a => Math.hypot(a.x - rx, (a.y - 5) - y) < 11); })(); // 動物走到田地、河邊：點動物或牠的泡泡一樣有反應，不會叫狗狗走過去
       if (FMS.big && x >= BIG_WX && !TEAM.decoOpen && !anHit) return riverClick(x - BIG_WX, y);
@@ -3449,6 +3564,7 @@ function itemHow(k) { const C = TEAM.st.crops, c = C[k], AN = TEAM.st.animals ||
     else if (k === 'rose_blue') L.push(`到廣場的花圃大便，<b>偶爾</b>會開出少見的寶藍玫瑰（什麼時間都有機會），${min} 分鐘後可以摘`);
     else if (k === 'rose_gold') L.push(`先在廚房做一道料理吃掉，1 小時內的大便會變<b>黃金大便</b>，大在廣場花圃就會長出黃金玫瑰`);
     else if (k === 'rose_rb') L.push(`吃一道用<b>特別作物</b>做的料理，下一坨會變<b>彩虹大便</b>，大在廣場花圃就會長出彩虹玫瑰`); }
+  else if (c.bird) L.push(`入會的<b>${(BIRD_INFO[c.bird] || {}).nm || '鳥'}</b>上班的日子偶爾會叼回來，只能拿去估價所賣錢`);
   else if (c.junk) L.push('從<b>河邊浴場</b>釣魚時撈上來的垃圾，不能煮，只能拿去賣錢');
   else if (c.fish) L.push(`到農場最右邊的<b>河邊浴場</b>，讓狗狗走到沙洲，點旁邊的小魚乾開始釣魚`, `浮標沉下去、狗狗頭上跳出「!」時快點水花；不用等、次數不限，想釣就釣${['mahseer', 'hilsa'].includes(k) ? '，這種魚很稀有，要多釣幾次' : ['karimeen', 'catfish'].includes(k) ? '，這種魚比較少見' : ''}`);
   else if (c.an) { const A = Object.entries(AN).find(([, a]) => a.prod === k);
@@ -6516,7 +6632,8 @@ function bagHTML(page) {
   const sec = (title, body, empty, go) => `<section class="bgsec"><div class="bgt">${title}${go || ''}</div>${body || `<p class="bgnone">${empty}</p>`}</section>`;
   const grid = a => a.length ? `<div class="bggrid">${a.join('')}</div>` : '';
   const seedCells = sk.map(k => cell(cIcon(k, 34), `${C[k].r ? `<em class="bgr r${C[k].r}">${RARE[C[k].r]}</em>` : ''}${C[k].name}`, seeds[k], C[k].r ? ' sp' : '', ['seed', k]));
-  const itemCells = Object.keys(items).filter(k => items[k] > 0 && C[k]).map(k => cell(itemIco(k, 30), C[k].name, items[k], '', ['item', k]));
+  const itemCells = Object.keys(items).filter(k => items[k] > 0 && C[k] && !C[k].bird).map(k => cell(itemIco(k, 30), C[k].name, items[k], '', ['item', k]));
+  const bbCells = Object.keys(items).filter(k => items[k] > 0 && C[k] && C[k].bird).map(k => cell(itemIco(k, 30), C[k].name, items[k], '', ['item', k]));
   const dishCells = Object.keys(dishes).filter(k => dishes[k] > 0 && RC[k]).map(k => cell(dIco(k, RC[k].e), `${RC[k].name}`, dishes[k], '', ['dish', k]));
   const giftCells = gifts.map((g, gi) => ({ g, gi })).reverse().map(({ g, gi }) => { const r = RC[g.d] || { e: '🎁', name: '禮物' }, f = memberOf(g.from); return cell(dIco(g.d, r.e), r.name, `<span class="bgfrom">${f ? esc(f.nick || f.name) : ''} 送的</span>`, '', ['gift', gi + ':' + g.ts]); });
   const fertCells = Object.entries(SH).filter(([, s]) => s.kind === 'fert' && fert[s.k] > 0).map(([, s]) => cell(`${sIco(s.k, s.e)}`, s.name, fert[s.k], '', ['fert', s.k]));
@@ -6555,6 +6672,7 @@ function bagHTML(page) {
     ${got ? `<section class="bgsec"><div class="bgt">最近收到</div><ul class="bggot">${got}</ul></section>` : ''}
     ${sec('種子', grid(seedCells), '沒有種子，到農場點空地買或在各頁面撿特別種子', go('farm', '去種'))}
     ${sec('收成的作物', grid(itemCells), '還沒有收成，熟了記得去農場收', go('shop', '去估價所'))}
+    ${bbCells.length ? sec('鳥兒叼回來的東西', grid(bbCells), '', go('shop', '去估價所')) : ''}
     ${fwCells.length ? sec('煙火', grid(fwCells), '') : ''}
     ${sec('肥料', grid(fertCells), '沒有肥料', go('farm', '去農場買'))}
     ${sec('大便圖鑑', bagDex(inv), '')}
@@ -10882,7 +11000,7 @@ function dishGrid(k) { const D = DPX[k]; if (!D) return null; const T = icoKit()
   if (ty === 'sake') { poly([[3.6, 8], [8, 8], [7.6, 14], [4, 14]], '#F4F0E6', '#D8D0C0', '#FFFFFF'); disc(5.8, 8.2, 2.2, .7, a, cDk(a, .1), cLt(a, .3)); poly([[9.4, 4], [12.4, 4], [13, 7], [13, 14.4], [8.8, 14.4], [8.8, 7]], '#E8E2D4', '#C8C0B0', '#FFFFFF'); rect(9.8, 2.6, 12, 4, '#8A5A34'); line([[9, 9.6], [12.8, 9.6]], .4, '#3A5A9A', '#3A5A9A'); }
   return T.G; }
 // 牧場產品、魚、撿到的東西：直接放進 CPX，格子圖照種類畫
-function itemGrid(k) { const D = IPX[k]; if (!D) return null; const T = icoKit(), [ty, a, b, c] = D, { disc, line, dot, rect, poly } = T;
+function itemGrid(k) { if (typeof BRB_ICO !== 'undefined' && BRB_ICO[k]) return brbGrid(k); const D = IPX[k]; if (!D) return null; const T = icoKit(), [ty, a, b, c] = D, { disc, line, dot, rect, poly } = T;
   if (ty === 'egg') { disc(8, 9, 4.2, 5.4, a, b, c); dot(6.6, 6.6, '#FFFFFF'); if (D[4]) [[9, 10], [7, 11.6], [9.6, 7.4]].forEach(([x, y]) => dot(x, y, D[4])); }
   if (ty === 'bottle') { poly([[5, 7], [11, 7], [11, 14.6], [5, 14.6]], a, cDk(a, .12), cLt(a, .3)); poly([[6.4, 2.6], [9.6, 2.6], [9.6, 5], [11, 7.2], [5, 7.2], [6.4, 5]], a, cDk(a, .12), cLt(a, .3)); rect(6.2, 1.6, 9.8, 2.8, b); rect(5, 9.4, 11, 12, b); line([[6, 10.6], [10, 10.6]], .2, '#FFFFFF', '#FFFFFF'); }
   if (ty === 'jar') { disc(8, 10.4, 5, 4.4, a, cDk(a, .2), cLt(a, .35)); rect(4.6, 3.8, 11.4, 6.2, b); line([[4.6, 3.8], [11.4, 3.8]], .3, cLt(b, .3), cLt(b, .3)); if (c) { rect(5.4, 9.4, 10.6, 12.4, c); } dot(5.4, 8.4, '#FFFFFF'); }
