@@ -202,7 +202,7 @@ function birdTick(inv, plots, now, coins0) { let ch = bhTick(inv, now), coins = 
   if (JSON.stringify(R0) !== was) ch = true;
   return { ch, coins }; }
 
-// ===== 飛羽派遣行會・薪水與心情（照印度恐龍工坊的做法）：面談談月薪和伙食、心情、加班費、國定假日、有薪假、離職 =====
+// ===== 飛羽派遣行會・薪水與心情（照印度恐龍工坊的做法）：面談談月薪和伙食、心情、加班費、國定假日、有薪假、離職、解僱 =====
 // want：牠開的價；floor：最低肯接受（月薪＋伙食折算）；food：伙食愛吃的；ot：對休息日加班的態度（love 喜歡、ok 可以、no 不太想）
 const BW = {
   niwatori: { want: 330, floor: 309, food: 'rice', ot: 'love' },
@@ -217,53 +217,94 @@ const BW = {
 };
 // 最低工資（最低工資法）：2027 年月薪 30,900 元 → 309 金幣；月薪最少要給到 85%，差的用伙食補
 const BP_MINW = 309, BP_CASHMIN = 265, BP_FN = 3, BP_FOODMAX = .3, BP_TRIES = 3, BP_OTCAP = 46;
-const BP_TR = ['dil', 'mood', 'pay', 'luck', 'grit']; // 認真／懶散、隨和／愛抱怨、不計較／愛計較、幸運／倒楣、忠心／善變
+const BP_TR = ['dil', 'mood', 'pay', 'luck', 'grit']; // 小個性（挑兩個）：認真／懶散、隨和／愛抱怨、不計較／愛計較、幸運／倒楣、忠心／善變
+// 性格（每隻一種）：在乎的事情不一樣，規則也不一樣
+//   shoku 職人：被稱讚最開心、稀有的東西叼得多、不喜歡加班；很難談離職
+//   kui 吃貨：伙食最重要（價值兩倍）、送吃的效果兩倍、伙食沒給很生氣；給吃的也能談離職
+//   kane 精打細算：只看錢；加薪、獎金效果兩倍，送吃的只有一半，欠薪會大怒；給夠錢就肯走
+//   jiyu 自由：愛放假（有薪假效果兩倍），加班會不開心；好談離職
+//   hata 工作狂：加班反而開心、幾乎不偷懶，放假太多會無聊；很難談離職
+//   naka 重感情：心情會跟著大家走，聚餐效果兩倍，有夥伴被解僱會很難過
+const BP_TY = ['shoku', 'kui', 'kane', 'jiyu', 'hata', 'naka'];
+const BP_MUT = { shoku: 3, kui: 1.5, kane: 1, jiyu: .5, hata: 4, naka: 2 }; // 協商離職：牠心裡要幾個月薪水才肯走
 const bpC5 = v => Math.ceil(v / 5) * 5;
 const bpWd = day => new Date(day + 'T00:00:00Z').getUTCDay();
 const bpNext = day => new Date(Date.parse(day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
 const bpPrev = day => new Date(Date.parse(day + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+const bpDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const bpMkTr = () => { const ds = BP_TR.slice().sort(() => Math.random() - .5).slice(0, 2), tr = {}; ds.forEach(d => { tr[d] = Math.random() < .5 ? 1 : -1; }); return tr; };
-const bpAdj = (k, tr) => { tr = tr || {}; const A = BW[k], pm = tr.pay > 0 ? .9 : tr.pay < 0 ? 1.15 : 1; return { want: bpC5(A.want * pm), floor: Math.max(BP_MINW, bpC5(A.floor * pm)), mood: tr.mood > 0 ? 8 : tr.mood < 0 ? -8 : 0, dil: tr.dil || 0, luck: tr.luck || 0, grit: tr.grit || 0 }; };
-// 鳥心裡覺得伙食值多少（愛吃的東西用市集價 1.5 倍看，最多抵開價的三成）
-const bpFv = (k, fn) => { const A = BW[k], c = A && CROPS[A.food]; return c && fn > 0 ? Math.min(A.want * BP_FOODMAX, fn * 4.3 * (c.p || 5) * 1.5) : 0; };
+const bpMkTy = () => BP_TY[Math.floor(Math.random() * BP_TY.length)];
+const bpTy = s => (s && s.ty) || 'shoku';
+// 被懲戒解僱過的鳥回來面談，會記得，開價多 15%
+const bpAdj = (k, tr, back) => { tr = tr || {}; const A = BW[k], pm = (tr.pay > 0 ? .9 : tr.pay < 0 ? 1.15 : 1) * (back === 'fire' ? 1.15 : 1); return { want: bpC5(A.want * pm), floor: Math.max(BP_MINW, bpC5(A.floor * pm)), mood: tr.mood > 0 ? 8 : tr.mood < 0 ? -8 : 0, dil: tr.dil || 0, luck: tr.luck || 0, grit: tr.grit || 0 }; };
+// 鳥心裡覺得伙食值多少（愛吃的東西用市集價 1.5 倍看，最多抵開價的三成；吃貨看成兩倍、最多抵五成）
+const bpFv = (k, fn, ty) => { const A = BW[k], c = A && CROPS[A.food], kui = ty === 'kui'; return c && fn > 0 ? Math.min(A.want * (kui ? .5 : BP_FOODMAX), fn * 4.3 * (c.p || 5) * 1.5 * (kui ? 2 : 1)) : 0; };
 // 一例一休以外：國定假日（沒有答應上工的就放假，有上工的工資加倍）
 const bpHol = day => (typeof DINO_HOL !== 'undefined' && DINO_HOL[day]) || '';
-// 心情不好的日子會偷懶（同一天結果固定）
-const bpSlackP = s => { const m = s.mood == null ? 70 : s.mood; let p = m < 30 ? .45 : m < 45 ? .25 : m < 60 ? .08 : 0; const d = (s.tr || {}).dil || 0; if (d < 0 && p) p += .1; if (d > 0) p *= .5; return p; };
+// 心情不好的日子會偷懶（同一天結果固定）；偷懶沒請假就是曠工
+const bpSlackP = s => { const m = s.mood == null ? 70 : s.mood; let p = m < 30 ? .45 : m < 45 ? .25 : m < 60 ? .08 : 0; const d = (s.tr || {}).dil || 0; if (d < 0 && p) p += .1; if (d > 0) p *= .5; if (bpTy(s) === 'hata') p *= .3; return p; };
 const bpSlack = (k, s, day) => { const p = bpSlackP(s); return p > 0 && bhSeed(day + k + 'slack')() < p; };
-// birdOn 會先問這裡：有薪假、國定假日沒答應上工、心情不好偷懶，今天都不上班
+const bpJobHunt = (k, s, day) => !!(s.lay && bhSeed(day + k + 'job')() < .4); // 資遣預告期間：每週大約兩天請謀職假（勞基法第 16 條第 2 項，工資照給）
+// birdOn 會先問這裡：有薪假、謀職假、國定假日沒答應上工、心情不好偷懶，今天都不上班
 function bpOk(inv, k, B, now) { if (B.pay == null) return true; const d = twDay(now), w = twWd(now);
   if ((B.pl || []).includes(d)) return false; if (w === B.off[0] || w === B.off[1]) return true;
-  if (bpHol(d) && !B.hol) return false; if (bpSlack(k, B, d)) return false; return true; }
-// 叼回稀有東西的機率：心情好、運氣好的比較常
-const bpRare = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || B.pay == null) return 1; const m = B.mood || 60, l = (B.tr || {}).luck || 0; return (m >= 80 ? 1.6 : m >= 65 ? 1.2 : m < 40 ? .6 : 1) * (l > 0 ? 1.4 : l < 0 ? .7 : 1); };
-const bpNotice = (since, day) => { const m = (Date.parse(day) - Date.parse(since)) / 864e5 / 30.4; return m >= 12 ? 20 : m >= 3 ? 10 : 3; }; // 勞基法第 15、16 條的預告期
-const bpTgt = (k, s, P, day) => { const T = bpAdj(k, s.tr), eff = s.pay + bpFv(k, s.fn); let t = 60 + T.mood + Math.max(-40, Math.min(30, (eff - T.want) / T.want * 100));
-  if (P.owe > 0) t -= 25; if (s.short && (Date.parse(day) - Date.parse(s.short)) < 7 * 864e5) t -= 10; if (s.mh && s.mh[1] >= 32) t -= 8; if (s.gd && (Date.parse(day) - Date.parse(s.gd)) < 3 * 864e5) t += 6; return Math.max(5, Math.min(100, t)); };
+  if (bpJobHunt(k, B, d)) return false; if (bpHol(d) && !B.hol) return false; if (bpSlack(k, B, d)) return false; return true; }
+// 叼回稀有東西的機率：心情好、運氣好、職人比較常
+const bpRare = (inv, k) => { const B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || B.pay == null) return 1; const m = B.mood || 60, l = (B.tr || {}).luck || 0; return (m >= 80 ? 1.6 : m >= 65 ? 1.2 : m < 40 ? .6 : 1) * (l > 0 ? 1.4 : l < 0 ? .7 : 1) * (bpTy(B) === 'shoku' ? 1.3 : 1); };
+const bpNotice = (since, day) => { const m = bpDays(since, day) / 30.4; return m >= 12 ? 20 : m >= 3 ? 10 : 3; }; // 自請離職的預告（第 15 條；未滿 3 個月也留 3 天交接）
+const bpFireNotice = (since, day) => { const d = bpDays(since, day); return d >= 365 * 3 ? 30 : d >= 365 ? 20 : d >= 91 ? 10 : 0; }; // 資遣的預告期（第 16 條）
+const bpSev = (s, day) => Math.round(Math.min(6, .5 * Math.max(0, bpDays(s.since, day)) / 365) * s.pay); // 資遣費：每滿一年半個月，未滿一年照比例，最多 6 個月（勞工退休金條例第 12 條）
+const bpRecent = (d, day, n) => !!(d && bpDays(d, day) < n);
+const bpTgt = (k, s, P, day, avg) => { const ty = bpTy(s), T = bpAdj(k, s.tr), eff = s.pay + bpFv(k, s.fn, ty), oth = s.mh && s.mh[0] === day.slice(0, 7) ? s.mh[1] : 0;
+  let t = 60 + T.mood + Math.max(-40, Math.min(30, (eff - T.want) / T.want * 100 * (ty === 'kane' ? 1.5 : 1)));
+  if (P.owe > 0) t -= ty === 'kane' ? 40 : 25;
+  if (s.short && bpDays(s.short, day) < 7) t -= ty === 'kui' ? 20 : 10;
+  if (ty === 'hata') t += oth >= 8 ? 6 : -4; else if (ty === 'jiyu') t -= oth / 8 * 5; else if (oth >= 32) t -= 8;
+  if (ty === 'shoku' && oth >= 8) t -= 4;
+  if (bpRecent(s.gd, day, 3)) t += 6;
+  if (bpRecent(s.pr, day, 3)) t += ty === 'shoku' ? 8 : 2;
+  if (bpRecent(s.bn, day, 7)) t += ty === 'kane' ? 10 : 4;
+  if (bpRecent(s.pt, day, 7)) t += ty === 'naka' ? 10 : ty === 'kui' ? 6 : 3;
+  if (ty === 'jiyu' && (s.pl || []).some(x => bpDays(x, day) >= 0 && bpDays(x, day) < 14)) t += 8;
+  if (ty === 'hata' && (s.pl || []).filter(x => bpDays(x, day) >= 0 && bpDays(x, day) < 14).length >= 2) t -= 4;
+  if (s.lay) t = Math.min(t, 30);
+  if (ty === 'naka' && avg != null) t = t * .7 + avg * .3;
+  return Math.max(5, Math.min(100, t)); };
 // 以前入會、還沒有薪水的鳥：照牠原本的行情簽約，心情從 60 左右開始，以後可以加薪
-function bpInit(k, s, day) { s.pay = BW[k].want; s.fn = 0; s.hol = 0; s.tr = s.tr || bpMkTr(); s.since = day; s.mh = [day.slice(0, 7), 0]; s.low = 0; s.mood = Math.round(Math.max(58, Math.min(80, bpTgt(k, s, {}, day)))); }
+function bpInit(k, s, day) { s.pay = BW[k].want; s.fn = 0; s.hol = 0; s.tr = s.tr || bpMkTr(); s.ty = s.ty || bpMkTy(); s.since = day; s.mh = [day.slice(0, 7), 0]; s.low = 0; s.mood = Math.round(Math.max(58, Math.min(80, bpTgt(k, s, {}, day)))); }
+// 曠工紀錄（偷懶沒請假）：最近 30 天幾天、有沒有「連續 3 天」或「同一個月 6 天」（勞基法第 12 條第 1 項第 6 款）
+function bpAbs(s, today) { const sk = (s.sk || []).filter(d => bpDays(d, today) <= 60).sort(), last30 = sk.filter(d => bpDays(d, today) <= 30).length; let hit = '', run = 1;
+  for (let i = 0; i < sk.length; i++) { if (i && bpDays(sk[i - 1], sk[i]) === 1) run++; else run = 1; const ym = sk[i].slice(0, 7), inM = sk.filter(d => d.slice(0, 7) === ym && d <= sk[i]).length; if ((run >= 3 || inM >= 6) && bpDays(sk[i], today) <= 30) hit = sk[i]; }
+  return { n30: last30, hit, list: sk }; }
+// 有鳥離開：其他鳥心情受影響（重感情的最難過）
+function bpOthers(H, k, base, naka) { Object.keys(H.own).forEach(x => { const o = H.own[x]; if (x === k || !o || o.pay == null) return; o.mood = Math.max(5, o.mood - (bpTy(o) === 'naka' ? naka : base)); }); }
+function bpLeave(H, k, how, day, extra) { const s = H.own[k]; H.gone[k] = Object.assign({ lv: s.lv || 1, day, how, tr: s.tr, ty: s.ty }, extra || {}); delete H.own[k]; }
 // 每次打開狗窩時結算薪水（從上次結算的隔天到昨天）；錢不夠就欠薪，有錢會先補發
 function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = bpPrev(today), P = H.pay = H.pay || {}; let ch = false, dc = 0;
-  Object.keys(H.ch).forEach(k => { if (H.ch[k].fed >= BH_FEED && BW[k] && !H.ind[k]) { H.ind[k] = { tr: bpMkTr() }; ch = true; } });
+  Object.keys(H.ch).forEach(k => { if (H.ch[k].fed >= BH_FEED && BW[k] && !H.ind[k]) { const G = H.gone[k]; H.ind[k] = G && G.tr ? { tr: G.tr, ty: G.ty || bpMkTy(), back: G.how } : { tr: bpMkTr(), ty: bpMkTy() }; ch = true; } });
+  Object.keys(H.ind).forEach(k => { if (!H.ind[k].ty) { H.ind[k].ty = bpMkTy(); ch = true; } });
   const ks = Object.keys(H.own).filter(k => BW[k]);
-  ks.forEach(k => { const s = H.own[k]; if (s.pay == null) { bpInit(k, s, today); if (!P.st) { P.st = 1; H.news.push({ t: 'payst', k: 'tsuru', at: now }); } ch = true; } });
+  ks.forEach(k => { const s = H.own[k]; if (s.pay == null) { bpInit(k, s, today); if (!P.st) { P.st = 1; H.news.push({ t: 'payst', k: 'tsuru', at: now }); } ch = true; } if (!s.ty) { s.ty = bpMkTy(); ch = true; } });
   if (!ks.length) { if (P.last !== yday) { P.last = yday; ch = true; } return { ch, dc }; }
-  let day = P.last ? bpNext(P.last) : today, n = 0; const rep = { from: '', to: '', days: 0, wage: 0, ot: 0, hol: 0, food: {}, short: 0, paid: 0, quit: [], left: [], stay: [], slack: {} };
+  let day = P.last ? bpNext(P.last) : today, n = 0; const rep = { from: '', to: '', days: 0, wage: 0, ot: 0, hol: 0, sev: 0, food: {}, short: 0, paid: 0, quit: [], left: [], laid: [], stay: [], slack: {} };
   while (day < today && n < 62) { n++; const wd = bpWd(day), ym = day.slice(0, 7); let cost = 0;
-    Object.keys(H.own).filter(k => BW[k]).forEach(k => { const s = H.own[k]; if (s.since > day) return;
+    const live = Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null), avg = live.length ? live.reduce((t, k) => t + H.own[k].mood, 0) / live.length : 60;
+    live.forEach(k => { const s = H.own[k]; if (s.since > day) return; const ty = bpTy(s);
       if (!s.mh || s.mh[0] !== ym) s.mh = [ym, 0];
       const wageD = s.pay / 30, hr = s.pay / 240; let extra = 0; cost += wageD; rep.wage += wageD;
+      const off = wd === s.off[0] || wd === s.off[1], pl = (s.pl || []).includes(day);
       if (wd === s.off[1] && (s.ot || []).includes(day)) { extra = hr * (2 * 4 / 3 + 6 * 5 / 3); s.mh[1] += 8; rep.ot += extra; } // 休息日加班：前 2 小時加 1/3、之後加 2/3（勞基法第 24 條）
-      else if (bpHol(day) && wd !== s.off[0] && wd !== s.off[1] && s.hol && !(s.pl || []).includes(day)) { extra = wageD; rep.hol += extra; } // 國定假日上工，工資加倍（第 39 條）
+      else if (bpHol(day) && !off && s.hol && !pl) { extra = wageD; rep.hol += extra; } // 國定假日上工，工資加倍（第 39 條）
       cost += extra;
       if (wd === 1 && s.fn > 0) { const f = BW[k].food, got = Math.min(s.fn, inv.items[f] || 0); if (got) { add(inv.items, f, -got); rep.food[f] = (rep.food[f] || 0) + got; } if (got < s.fn) { rep.short += s.fn - got; s.short = day; } } // 每週一從倉庫拿伙食
-      if (wd !== s.off[0] && wd !== s.off[1] && !(s.pl || []).includes(day) && !(bpHol(day) && !s.hol) && bpSlack(k, s, day)) rep.slack[k] = (rep.slack[k] || 0) + 1;
-      const tgt = bpTgt(k, s, P, day); s.mood = Math.round(Math.max(5, Math.min(100, s.mood + (tgt - s.mood) * .25)));
+      if (!off && !pl && !bpJobHunt(k, s, day) && !(bpHol(day) && !s.hol) && bpSlack(k, s, day)) { rep.slack[k] = (rep.slack[k] || 0) + 1; s.sk = (s.sk || []).concat(day).slice(-40); }
+      const tgt = bpTgt(k, s, P, day, avg); s.mood = Math.round(Math.max(5, Math.min(100, s.mood + (tgt - s.mood) * .25)));
       if (s.mood < 30) s.low = (s.low || 0) + 1; else if (s.mood >= 45) s.low = 0;
       const T = bpAdj(k, s.tr);
-      if (s.quit && s.mood >= 55) { delete s.quit; s.low = 0; rep.stay.push(k); }
+      if (s.lay) { if (day >= s.lay.until) { cost += s.lay.sev; rep.sev += s.lay.sev; bpLeave(H, k, 'layoff', day, { reason: s.lay.reason }); rep.laid.push(k); H.news.push({ t: 'laid', k, at: now }); } }
+      else if (s.quit && s.mood >= 55) { delete s.quit; s.low = 0; rep.stay.push(k); }
       else if (!s.quit && s.low >= (T.grit > 0 ? 5 : T.grit < 0 ? 2 : 3)) { let u = day; for (let i = 0; i < bpNotice(s.since, day); i++) u = bpNext(u); s.quit = { until: u, at: day }; rep.quit.push(k); H.news.push({ t: 'quit', k, u, at: now }); }
-      else if (s.quit && day >= s.quit.until) { H.gone[k] = { lv: s.lv || 1, day }; delete H.own[k]; rep.left.push(k); H.news.push({ t: 'left', k, at: now }); }
+      else if (s.quit && day >= s.quit.until) { bpLeave(H, k, 'quit', day); rep.left.push(k); H.news.push({ t: 'left', k, at: now }); }
       if (s.ot && s.ot.length > 12) s.ot = s.ot.slice(-12); if (s.pl && s.pl.length > 12) s.pl = s.pl.slice(-12); });
     const due = (P.owe || 0) + Math.round(cost), paid = Math.max(0, Math.min(coins + dc, due)); dc -= paid; rep.paid += paid; P.owe = due - paid;
     if (!rep.from) rep.from = day; rep.to = day; rep.days++; day = bpNext(day); ch = true; }
@@ -271,8 +312,10 @@ function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = 
   if (rep.days) { ['wage', 'ot', 'hol'].forEach(x => { rep[x] = Math.round(rep[x]); }); rep.owe = P.owe || 0; P.rep = rep; }
   return { ch, dc }; }
 const bpView = (inv, now) => { const H = bhNorm(inv.bh), P = H.pay || {}, d = twDay(now), H2 = {}; if (typeof DINO_HOL !== 'undefined') Object.keys(DINO_HOL).filter(x => x >= d).sort().slice(0, 4).forEach(x => { H2[x] = DINO_HOL[x]; });
-  return { def: BW, minw: BP_MINW, cashMin: BP_CASHMIN, fnMax: BP_FN, foodMax: BP_FOODMAX, otCap: BP_OTCAP, tries: BP_TRIES, owe: P.owe || 0, rep: P.rep || null, ind: H.ind, iv: H.iv, gone: H.gone, hol: H2, holToday: bpHol(d),
-    sl: Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null && bpWd(d) !== H.own[k].off[0] && bpWd(d) !== H.own[k].off[1] && !(H.own[k].pl || []).includes(d) && !(bpHol(d) && !H.own[k].hol) && bpSlack(k, H.own[k], d)) }; };
+  const abs = {}; Object.keys(H.own).forEach(k => { if (BW[k] && H.own[k].pay != null) abs[k] = bpAbs(H.own[k], d); });
+  return { def: BW, minw: BP_MINW, cashMin: BP_CASHMIN, fnMax: BP_FN, foodMax: BP_FOODMAX, otCap: BP_OTCAP, tries: BP_TRIES, owe: P.owe || 0, rep: P.rep || null, ind: H.ind, iv: H.iv, gone: H.gone, hol: H2, holToday: bpHol(d), party: P.pt || '', abs,
+    sl: Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null && bpWd(d) !== H.own[k].off[0] && bpWd(d) !== H.own[k].off[1] && !(H.own[k].pl || []).includes(d) && !(bpHol(d) && !H.own[k].hol) && (bpJobHunt(k, H.own[k], d) || bpSlack(k, H.own[k], d))),
+    jh: Object.keys(H.own).filter(k => H.own[k].lay && bpJobHunt(k, H.own[k], d)) }; };
 // 深夜食堂：每天一位客人的故事，老闆每天只賣一道料理；吃了以後廣場上有效果
 const SY_BASE = '2026-12-25', SY_PRICE = 40, SY_MAX = 3, SY_MS = 60 * 60e3, SY_EPS = 50;
 const SY_DISH = ['tako', 'tamago', 'tonjiru', 'chazuke', 'jaga', 'karaage', 'napo', 'nikujaga', 'oden', 'ramen', 'hotaru', 'masu', 'omu', 'curry', 'shoga', 'yaki', 'yakisoba', 'korokke', 'cabbage', 'tkg', 'buri', 'udon', 'saba', 'pudding', 'ebi'];
@@ -1101,7 +1144,7 @@ async function onRequest(ctx) {
     const saveInv = inv => db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run();
     if (path === 'birds' && req.method === 'POST') { // 休息日請鳥加班（例假不行）
       const inv = parseInv(u.inv), k = body.k, B = inv.bh && inv.bh.own && inv.bh.own[k]; if (!B || body.act !== 'ot' || k === 'tsuru') return bad('bird'); const w = twWd(now), d = twDay(now);
-      if (w === B.off[0]) return bad('reiday', 409); if (w !== B.off[1]) return bad('working', 409); if (B.pay != null) { const ym = d.slice(0, 7), mh = B.mh && B.mh[0] === ym ? B.mh[1] : 0; if (mh + 8 > BP_OTCAP) return bad('otcap', 409); if (B.mood < 35) return bad('otmood', 409); if (BW[k] && BW[k].ot === 'no' && B.mood < 70) return bad('otno', 409); B.ot = B.ot || []; if (!B.ot.includes(d)) B.ot.push(d); if (BW[k] && BW[k].ot === 'love') B.mood = Math.min(100, B.mood + 3); } if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
+      if (w === B.off[0]) return bad('reiday', 409); if (w !== B.off[1]) return bad('working', 409); if (B.pay != null) { const ym = d.slice(0, 7), mh = B.mh && B.mh[0] === ym ? B.mh[1] : 0; if (mh + 8 > BP_OTCAP) return bad('otcap', 409); if (B.mood < 35) return bad('otmood', 409); if (BW[k] && BW[k].ot === 'no' && B.mood < 70) return bad('otno', 409); B.ot = B.ot || []; if (!B.ot.includes(d)) B.ot.push(d); if (B.lay) return bad('laying', 409); const bt = B.ty || 'shoku', dm = (BW[k] && BW[k].ot === 'love' ? 3 : 0) + (bt === 'hata' ? 5 : bt === 'jiyu' ? -6 : bt === 'shoku' ? -3 : 0); B.mood = Math.max(5, Math.min(100, B.mood + dm)); } if (!inv.bot || inv.bot.d !== d) inv.bot = { d, k: [] }; if (!inv.bot.k.includes(k)) inv.bot.k.push(k); await saveInv(inv); return json({ ok: true, ot: inv.bot.k }); }
     if (path === 'bh' && req.method === 'POST') { // 飛羽派遣行會：找巢、孵蛋、翻蛋、賣蛋、餵雛鳥、入會
       const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = body.act, d = twDay(now);
       if (act === 'find') { const i = Math.floor(+body.i); if (!(i >= 0 && i < BH_SPOTS)) return bad('spot'); if (H.sd.d !== d || Object.keys(H.sd.got || {}).some(x => +x >= BH_SPOTS)) H.sd = { d, n: 0, got: {} };
@@ -1122,31 +1165,55 @@ async function onRequest(ctx) {
       if (act === 'sign') return bad('needoffer', 409); // 入會要先談好薪水（bpay offer）
       if (act === 'ack') { H.news = []; await saveInv(inv); return json({ ok: true }); }
       return bad('act'); }
-    if (path === 'bpay' && req.method === 'POST') { // 飛羽派遣行會・薪水：面談談條件、加薪、伙食、送吃的、國定假日、有薪假、解僱
+    if (path === 'bpay' && req.method === 'POST') { // 飛羽派遣行會・薪水：面談、加薪、伙食、送吃的、稱讚、獎金、聚餐、國定假日、有薪假、協商離職、資遣、懲戒解僱
       const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = String(body.act || ''), k = String(body.k || ''), A = BW[k], today = twDay(now); let coins = u.coins || 0;
       { const pt = bpTick(inv, now, coins); coins += pt.dc; }
-      const save = async () => { await db.prepare('UPDATE members SET inv = ?, coins = ? WHERE slot = ?').bind(JSON.stringify(inv), coins, u.slot).run(); };
+      const P = H.pay = H.pay || {}, save = async () => { await db.prepare('UPDATE members SET inv = ?, coins = ? WHERE slot = ?').bind(JSON.stringify(inv), coins, u.slot).run(); };
+      const staff = () => Object.keys(H.own).filter(x => BW[x] && H.own[x].pay != null);
+      if (act === 'party') { const ks = staff(); if (!ks.length) return bad('bird'); if (bpRecent(P.pt, today, 7)) return bad('partywk', 409); const cost = 15 * ks.length; if (coins < cost) return bad('nocoin', 409); // 聚餐：一週一次，每隻 15 金幣
+        coins -= cost; P.pt = today; const up = {}; ks.forEach(x => { const o = H.own[x], ty = bpTy(o), d = ty === 'naka' ? 12 : ty === 'kui' ? 8 : 5; o.mood = Math.min(100, o.mood + d); o.pt = today; up[x] = d; }); await save(); return json({ ok: true, cost, up }); }
       if (!A) return bad('bird');
-      if (act === 'offer') { const C = H.ch[k]; if (!C || C.fed < BH_FEED) return bad('notgrown', 409); if (!H.ind[k]) H.ind[k] = { tr: bpMkTr() };
-        const T = bpAdj(k, H.ind[k].tr), iv = H.iv[k] && H.iv[k][0] === today ? H.iv[k] : [today, 0]; if (iv[1] >= BP_TRIES) return bad('ivtired', 409);
-        const pay = Math.round(+body.pay || 0), fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))), hol = +body.hol ? 1 : 0, fv = bpFv(k, fn), eff = pay + fv;
+      if (act === 'offer') { const C = H.ch[k]; if (!C || C.fed < BH_FEED) return bad('notgrown', 409); if (!H.ind[k]) H.ind[k] = { tr: bpMkTr(), ty: bpMkTy() };
+        const I = H.ind[k], ty = I.ty || bpMkTy(), T = bpAdj(k, I.tr, I.back), iv = H.iv[k] && H.iv[k][0] === today ? H.iv[k] : [today, 0]; if (iv[1] >= BP_TRIES) return bad('ivtired', 409);
+        const pay = Math.round(+body.pay || 0), fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))), hol = +body.hol ? 1 : 0, fv = bpFv(k, fn, ty), eff = pay + fv;
         if (!(pay >= 0 && pay <= 3000)) return bad('pay');
         if (pay < BP_CASHMIN || eff < BP_MINW) { iv[1]++; H.iv[k] = iv; await save(); return json({ ok: true, res: 'minw', ask: Math.max(BP_CASHMIN, bpC5(BP_MINW - fv)), left: BP_TRIES - iv[1] }); }
         if (eff < T.floor) { iv[1]++; H.iv[k] = iv; await save(); return json({ ok: true, res: 'low', ask: Math.max(BP_CASHMIN, bpC5(T.floor - fv)), left: BP_TRIES - iv[1] }); }
         const res = eff >= T.want ? 'yes' : 'meh', mood = Math.round(res === 'yes' ? Math.min(92, 72 + T.mood + (eff - T.want) / T.want * 60) : Math.max(42, 50 + T.mood + (eff - T.floor) / Math.max(1, T.want - T.floor) * 16));
         const G = H.gone[k]; delete H.ch[k]; delete H.iv[k];
-        H.own[k] = { lv: G ? G.lv || 1 : 1, off: bhPickOff(H), at: now, pay, fn, hol, mood, tr: H.ind[k].tr, since: today, mh: [today.slice(0, 7), 0], low: 0 }; delete H.ind[k]; delete H.gone[k];
-        if (!H.pay) H.pay = {}; if (!H.pay.last) H.pay.last = bpPrev(today);
+        H.own[k] = { lv: G ? G.lv || 1 : 1, off: bhPickOff(H), at: now, pay, fn, hol, mood, tr: I.tr, ty, since: today, mh: [today.slice(0, 7), 0], low: 0 }; delete H.ind[k]; delete H.gone[k];
+        if (!P.last) P.last = bpPrev(today);
         await save(); return json({ ok: true, res, off: H.own[k].off, mood, lv: H.own[k].lv }); }
-      const s = H.own[k]; if (!s || s.pay == null) return bad('bird');
-      if (act === 'raise') { const v = Math.max(5, Math.min(100, Math.round(+body.v || 10))); s.pay += v; const T = bpAdj(k, s.tr); s.mood = Math.min(100, s.mood + (s.pay + bpFv(k, s.fn) <= T.want + 30 ? 8 : 4)); if (s.quit && s.pay + bpFv(k, s.fn) >= T.want) { delete s.quit; s.low = 0; s.mood = Math.max(s.mood, 58); } await save(); return json({ ok: true, pay: s.pay, mood: s.mood, stay: !s.quit }); }
-      if (act === 'food') { const fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))); if (fn > (s.fn || 0)) s.mood = Math.min(100, s.mood + 4 * (fn - (s.fn || 0))); s.fn = fn; delete s.short; const T = bpAdj(k, s.tr); if (s.quit && s.pay + bpFv(k, s.fn) >= T.want) { delete s.quit; s.low = 0; s.mood = Math.max(s.mood, 58); } await save(); return json({ ok: true, fn, mood: s.mood }); }
+      const s = H.own[k]; if (!s || s.pay == null) return bad('bird'); const ty = bpTy(s), up = d => { s.mood = Math.max(5, Math.min(100, s.mood + d)); return d; };
+      const keep = () => { const T = bpAdj(k, s.tr); if (s.quit && s.pay + bpFv(k, s.fn, ty) >= T.want) { delete s.quit; s.low = 0; s.mood = Math.max(s.mood, 58); } };
+      if (s.lay && !['gift', 'praise', 'leave'].includes(act)) return bad('laying', 409); // 資遣預告中：只能送吃的、稱讚、放假
+      if (act === 'raise') { const v = Math.max(5, Math.min(100, Math.round(+body.v || 10))); s.pay += v; const T = bpAdj(k, s.tr), d = (s.pay + bpFv(k, s.fn, ty) <= T.want + 30 ? 8 : 4) * (ty === 'kane' ? 2 : 1); up(d); keep(); await save(); return json({ ok: true, pay: s.pay, mood: s.mood, d, stay: !s.quit }); }
+      if (act === 'food') { const fn = Math.max(0, Math.min(BP_FN, Math.floor(+body.fn || 0))); if (fn > (s.fn || 0)) up(4 * (fn - (s.fn || 0)) * (ty === 'kui' ? 2 : 1)); s.fn = fn; delete s.short; keep(); await save(); return json({ ok: true, fn, mood: s.mood }); }
       if (act === 'gift') { const it = String(body.it || ''), c = CROPS[it]; if (!c || c.junk || !(inv.items[it] > 0)) return bad('noitem', 409); const g = s.gf && s.gf[0] === today ? s.gf : [today, 0]; if (g[1] >= 3) return bad('giftfull', 409);
-        add(inv.items, it, -1); g[1]++; s.gf = g; const fav = it === A.food, up = fav ? 15 : (c.p || 5) >= 20 ? 9 : 5; s.mood = Math.min(100, s.mood + up); s.gd = today; await save(); return json({ ok: true, fav, up, mood: s.mood }); }
-      if (act === 'hol') { s.hol = +body.v ? 1 : 0; if (s.hol) s.mood = Math.max(5, s.mood - (A.ot === 'no' ? 4 : 0)); await save(); return json({ ok: true, hol: s.hol }); }
-      if (act === 'leave') { s.pl = s.pl || []; if (s.pl.includes(today)) return bad('pldup', 409); const w = twWd(now); if (w === s.off[0] || w === s.off[1]) return bad('offday', 409); s.pl.push(today); s.mood = Math.min(100, s.mood + 8); await save(); return json({ ok: true, mood: s.mood }); }
-      if (act === 'fire') { const nd = bpNotice(s.since, today), cost = Math.round(s.pay / 30 * nd) + (H.pay && H.pay.owe || 0); if (coins < cost) return bad('nocoin', 409); coins -= cost; if (H.pay) H.pay.owe = 0; // 解僱：沒有預告就給預告期間的工資（勞基法第 16 條），欠薪也要一起結清
-        H.gone[k] = { lv: s.lv || 1, day: today }; delete H.own[k]; if (inv.bot && inv.bot.k) inv.bot.k = inv.bot.k.filter(x => x !== k); await save(); return json({ ok: true, cost, nd }); }
+        add(inv.items, it, -1); g[1]++; s.gf = g; const fav = it === A.food, d = Math.round((fav ? 15 : (c.p || 5) >= 20 ? 9 : 5) * (ty === 'kui' ? 2 : ty === 'kane' ? .5 : 1)); up(d); s.gd = today; await save(); return json({ ok: true, fav, up: d, mood: s.mood }); }
+      if (act === 'praise') { if (s.pr === today) return bad('praised', 409); s.pr = today; const d = up(ty === 'shoku' ? 10 : ty === 'naka' ? 6 : ty === 'jiyu' ? 3 : 4); await save(); return json({ ok: true, up: d, mood: s.mood }); } // 稱讚：一天一次，不用錢
+      if (act === 'bonus') { const v = [50, 100, 200].includes(+body.v) ? +body.v : 50; if (bpRecent(s.bn, today, 7)) return bad('bonuswk', 409); if (coins < v) return bad('nocoin', 409); coins -= v; s.bn = today; const d = up(Math.round(v / (ty === 'kane' ? 8 : 20))); keep(); await save(); return json({ ok: true, v, up: d, mood: s.mood }); } // 獎金：一週一次
+      if (act === 'hol') { s.hol = +body.v ? 1 : 0; if (s.hol && (A.ot === 'no' || ty === 'jiyu')) up(-4); if (s.hol && ty === 'hata') up(3); await save(); return json({ ok: true, hol: s.hol }); }
+      if (act === 'leave') { s.pl = s.pl || []; if (s.pl.includes(today)) return bad('pldup', 409); const w = twWd(now); if (w === s.off[0] || w === s.off[1]) return bad('offday', 409); s.pl.push(today); const d = up(ty === 'jiyu' ? 16 : ty === 'hata' ? -3 : 8); await save(); return json({ ok: true, up: d, mood: s.mood }); }
+      // ---- 離職處理 ----
+      if (act === 'mutual') { // 協商離職（合意終止）：開一個離職金，牠覺得夠就簽；一天談一次
+        if (s.mt === today) return bad('mutday', 409); const amt = Math.max(0, Math.round(+body.amt || 0)), fd = ty === 'kui' ? Math.max(0, Math.min(inv.items[A.food] || 0, Math.floor(+body.fd || 0))) : 0, c = CROPS[A.food];
+        if (coins < amt) return bad('nocoin', 409); const live = staff(), avg = live.reduce((t, x) => t + H.own[x].mood, 0) / Math.max(1, live.length);
+        const thr = BP_MUT[ty] * s.pay * (s.mood < 40 ? .5 : s.mood < 60 ? .8 : 1) * (ty === 'naka' && avg >= 60 ? 1.5 : 1) * (s.quit ? .5 : 1), val = amt + fd * (c ? c.p * 3 : 10);
+        s.mt = today;
+        if (val >= thr) { coins -= amt; if (fd) add(inv.items, A.food, -fd); bpLeave(H, k, 'mutual', today); bpOthers(H, k, 2, 6); await save(); return json({ ok: true, res: 'yes', amt, fd }); }
+        up(ty === 'shoku' ? -12 : ty === 'kane' ? -4 : -8); await save(); return json({ ok: true, res: 'no', near: val >= thr * .75 ? 2 : val >= thr * .5 ? 1 : 0, ask: ty === 'kane' ? bpC5(thr) : 0, mood: s.mood }); }
+      if (act === 'layoff') { // 資遣（勞基法第 11 條）：要有法定事由；可以預告（期間照常上班、每週約兩天謀職假），或不預告直接付預告期間工資；都要付資遣費
+        const reason = body.reason === 'unfit' ? 'unfit' : 'loss', ab = bpAbs(s, today), payroll = staff().reduce((t, x) => t + H.own[x].pay, 0);
+        if (reason === 'loss' && !((P.owe || 0) > 0 || coins < payroll)) return bad('noloss', 409);
+        if (reason === 'unfit' && ab.n30 < 5) return bad('nounfit', 409);
+        const nd = bpFireNotice(s.since, today), sev = bpSev(s, today);
+        if (+body.notice && nd > 0) { let u = today; for (let i = 0; i < nd; i++) u = bpNext(u); s.lay = { until: u, sev, reason, at: today }; delete s.quit; s.mood = Math.min(s.mood - 20, 30); bpOthers(H, k, 5, 15); await save(); return json({ ok: true, res: 'notice', until: u, sev, nd }); }
+        const cost = Math.round(s.pay / 30 * nd) + sev + (P.owe || 0); if (coins < cost) return bad('nocoin', 409); coins -= cost; P.owe = 0;
+        bpLeave(H, k, 'layoff', today, { reason }); bpOthers(H, k, 8, 15); if (inv.bot && inv.bot.k) inv.bot.k = inv.bot.k.filter(x => x !== k); await save(); return json({ ok: true, res: 'now', cost, nd, sev }); }
+      if (act === 'dismiss') { // 懲戒解僱（勞基法第 12 條第 1 項第 6 款）：連續曠工 3 天或一個月曠工 6 天，知道後 30 天內可以不預告、不付資遣費；欠的薪水還是要結清
+        const ab = bpAbs(s, today); if (!ab.hit) return bad('noabs', 409); const owe = P.owe || 0; if (coins < owe) return bad('nocoin', 409); coins -= owe; P.owe = 0;
+        bpLeave(H, k, 'fire', today); bpOthers(H, k, 3, 10); if (inv.bot && inv.bot.k) inv.bot.k = inv.bot.k.filter(x => x !== k); await save(); return json({ ok: true, owe }); }
       return bad('act'); }
     if (path === 'sy' && req.method === 'POST') { // 深夜食堂：看故事、買今天的料理、吃掉
       const inv = parseInv(u.inv), S = inv.sy = syNorm(inv.sy), d = syNight(now), ep = syEp(d), act = body.act; if ((act === 'buy' || act === 'seen') && !syIsOpen(now)) return bad('closed', 409); // 打烊了
