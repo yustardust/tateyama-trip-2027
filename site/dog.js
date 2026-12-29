@@ -568,7 +568,8 @@ const poopSrc = seed => POOP_SVG;
 const poopIco = (seed, cls = '') => `<img class="pimg${cls ? ' ' + cls : ''}" src="${/pc-rb/.test(cls) ? POOP_RB_SVG : poopSrc(seed)}" alt="大便">`;
 /* 買完種子跳出來的小視窗：直接種（這塊地）、全部種（所有空地）、取消；關掉後回到原本的買種子視窗 */
 function plantFree(now = srvNow()) { const m = mine(); if (!m) return []; const L = []; for (let i = 0; i < 8; i++) { const p = m.plots[i]; if (!p || (p.till > 0 && p.till <= now)) L.push(i); } return L; }
-function plantAskPop(k) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, inv = TEAM.st.inv; if (!C[k]) return; const have = (inv.seeds || {})[k] || 0, free = plantFree(), n = Math.min(have, free.length);
+function plantAskPop(k) { return plantCountPop(k, TEAM.picking, true); }
+function plantAskPop0(k) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, inv = TEAM.st.inv; if (!C[k]) return; const have = (inv.seeds || {})[k] || 0, free = plantFree(), n = Math.min(have, free.length);
   const o = document.createElement('div'); o.className = 'papop'; o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph">${seedIco(k, 48)}<div><b>買好了：${esc(C[k].name)}種子</b><small>現在有 ${have} 顆${free.length ? `・空地 ${free.length} 塊` : ''}</small></div></div>
     <div class="papb"><button type="button" class="kbtn" data-pa="one">直接種在這塊地</button>${n > 1 ? `<button type="button" class="kbtn papall" data-pa="all">全部種（${n} 塊地）</button>` : ''}<button type="button" class="kbtn ghost" data-pa="x">取消</button></div></div>`;
   const close = () => { o.remove(); TEAM.plantAsk = null; };
@@ -581,7 +582,40 @@ function plantAskPop(k) { document.querySelectorAll('.papop').forEach(x => x.rem
     tToast(done ? `種下 ${done} 塊${C[k].name}了 🌱${err ? '（有幾塊沒種成功）' : ''}` : (ERRMSG[err && err.message] || '沒種成功，再試一次')); });
   document.body.appendChild(o); }
 /* 選既有的種子時：空地不只一塊就問要種幾塊（點的那塊先種，再種其他空地） */
-function plantCountPop(k, first) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, c = C[k] || cInfo(k), inv = TEAM.st.inv || {}, unl = !(c.r || c.buy), have = unl ? Infinity : ((inv.seeds || {})[k] || 0), free = plantFree(), max = Math.min(have, free.length); let n = 1;
+function plantCountPop(k, first, bought) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, c = C[k] || cInfo(k), inv = TEAM.st.inv || {}, unl = !(c.r || c.buy), have = unl ? Infinity : ((inv.seeds || {})[k] || 0), free0 = plantFree(), max = Math.min(have, free0.length);
+  if (!max) return; const me = mine(), ico = (cc, sz) => ((C[cc] || cInfo(cc) || {}).r ? seedOrb(cc, sz) : seedIco(cc, sz)), okFirst = first !== null && first !== undefined && free0.includes(first);
+  let n = 1, step = 1, sel = [];
+  const o = document.createElement('div'); o.className = 'papop';
+  const preset = () => { const L = plantFree(), out = []; if (okFirst && L.includes(first)) out.push(first); for (const i of L) { if (out.length >= n) break; if (!out.includes(i)) out.push(i); } sel = out; };
+  const tile = i => { const now = srvNow(), free = plantFree(now), p = me && me.plots[i];
+    if (free.includes(i)) { const on = sel.indexOf(i); return `<button type="button" class="ppt${on >= 0 ? ' on' : ''}" data-pa="p" data-i="${i}">${on >= 0 ? `${ico(k, 30)}<em>${on + 1}</em>` : '<span class="ppe">＋</span>'}<small>第 ${i + 1} 塊</small></button>`; }
+    const lab = !p ? '' : p.till === 0 ? '荒地' : p.till > 0 ? '翻土中' : pDead(p, now) ? '枯掉了' : cInfo(p.c).name;
+    return `<div class="ppt busy">${p && p.c ? ico(p.c, 26) : '<span class="ppe">·</span>'}<small>${esc(lab)}</small></div>`; };
+  const paint = () => {
+    const head = (t, sub) => `<div class="paph">${c.r ? seedOrb(k, 48) : seedIco(k, 48)}<div><b>${t}</b><small>${sub}</small></div></div>`;
+    if (step === 1) o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button>${head(bought ? `買好了：${esc(c.name)}種子` : `要種幾塊${esc(c.name)}？`, `${unl ? '免費種子不限數量' : (bought ? `現在有 ${have} 顆` : `剩 ${have} 顆`)}・空地 ${free0.length} 塊`)}
+    <div class="papb">${bought ? '<p class="pcntl">要種幾塊？</p>' : ''}<div class="pcnt"><button type="button" data-pa="dec" ${n <= 1 ? 'disabled' : ''} aria-label="少一塊">－</button><b>${n} 塊</b><button type="button" data-pa="inc" ${n >= max ? 'disabled' : ''} aria-label="多一塊">＋</button></div>
+    <div class="pcntq"><button type="button" data-pa="n1" class="${n === 1 ? 'on' : ''}">1 塊</button>${max > 2 ? `<button type="button" data-pa="nh" class="${n === Math.ceil(max / 2) ? 'on' : ''}">${Math.ceil(max / 2)} 塊</button>` : ''}${max > 1 ? `<button type="button" data-pa="nall" class="${n === max ? 'on' : ''}">全部 ${max} 塊</button>` : ''}</div>
+    ${n === 1 && okFirst ? `<button type="button" class="kbtn papall" data-pa="here">種在剛剛點的那塊地</button><button type="button" class="kbtn" data-pa="next">改種在別塊</button>` : `<button type="button" class="kbtn papall" data-pa="next">下一步：選擇種在哪裡</button>`}<button type="button" class="kbtn ghost" data-pa="x">取消</button></div></div>`;
+    else o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button>${head(`選 ${n} 塊地種${esc(c.name)}`, `已選 ${sel.length} / ${n}・點空地可以換`)}
+    <div class="papb"><div class="ppick">${Array.from({ length: 8 }, (_, i) => tile(i)).join('')}</div>
+    <button type="button" class="kbtn papall" data-pa="go" ${sel.length ? '' : 'disabled'}>種下 ${sel.length} 塊</button><div class="pprow"><button type="button" class="kbtn ghost" data-pa="back">‹ 改數量</button><button type="button" class="kbtn ghost" data-pa="x">取消</button></div></div></div>`; };
+  paint();
+  const close = () => { o.remove(); TEAM.plantAsk = null; };
+  const plant = async L => { if (TEAM.busy || !L.length) return; TEAM.busy = true; o.querySelectorAll('button').forEach(x => x.disabled = true);
+    let done = 0, err = null; for (const i of L) { try { await api('farm', { action: 'plant', idx: i, crop: k, tz: -new Date().getTimezoneOffset() }); done++; } catch (x) { err = x; break; } }
+    TEAM.busy = false; close(); TEAM.picking = null; try { await teamLoad(); } catch (x) { } teamPaint(); try { sfx('plant'); } catch (x) { } try { plotFocus(L[0]); } catch (x) { }
+    tToast(done ? `種下 ${done} 塊${c.name}了 🌱${err ? '（有幾塊沒種成功）' : ''}` : (ERRMSG[err && err.message] || '沒種成功，再試一次')); };
+  o.addEventListener('click', async e => { if (e.target === o) { sfx('tap'); return close(); } const b = e.target.closest('[data-pa]'); if (!b || b.disabled) return; sfx('tap'); const a = b.dataset.pa;
+    if (a === 'x') return close();
+    if (a === 'dec' || a === 'inc' || a === 'n1' || a === 'nh' || a === 'nall') { n = a === 'dec' ? n - 1 : a === 'inc' ? n + 1 : a === 'n1' ? 1 : a === 'nh' ? Math.ceil(max / 2) : max; n = Math.max(1, Math.min(max, n)); return paint(); }
+    if (a === 'here') return plant([first]);
+    if (a === 'next') { step = 2; preset(); return paint(); }
+    if (a === 'back') { step = 1; return paint(); }
+    if (a === 'p') { const i = +b.dataset.i, j = sel.indexOf(i); if (j >= 0) sel.splice(j, 1); else { if (sel.length >= n) sel.shift(); sel.push(i); } return paint(); }
+    if (a === 'go') return plant(sel.slice()); });
+  document.body.appendChild(o); }
+function plantCountPop0(k, first) { document.querySelectorAll('.papop').forEach(x => x.remove()); const C = TEAM.st.crops, c = C[k] || cInfo(k), inv = TEAM.st.inv || {}, unl = !(c.r || c.buy), have = unl ? Infinity : ((inv.seeds || {})[k] || 0), free = plantFree(), max = Math.min(have, free.length); let n = 1;
   const o = document.createElement('div'); o.className = 'papop';
   const paint = () => { o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="paph">${c.r ? seedOrb(k, 48) : seedIco(k, 48)}<div><b>要種幾塊${esc(c.name)}？</b><small>${unl ? '免費種子不限數量' : `剩 ${have} 顆`}・空地 ${free.length} 塊</small></div></div>
     <div class="papb"><div class="pcnt"><button type="button" data-pa="dec" ${n <= 1 ? 'disabled' : ''} aria-label="少一塊">－</button><b>${n} 塊</b><button type="button" data-pa="inc" ${n >= max ? 'disabled' : ''} aria-label="多一塊">＋</button></div>
@@ -611,6 +645,16 @@ document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; 
 .pcntq { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .pcntq button { padding: 7px 14px; border-radius: 16px; border: 1.5px solid #E2D2B2; background: #FFFAF0; color: #6A4A2E; font-weight: 800; font-size: calc(14px * var(--fs, 1)); }
 .pcntq button.on { background: #F6E2B0; border-color: #D8B060; }
+.pcntl { margin: 0 0 -2px; text-align: center; font-weight: 800; color: #6A4A2E; font-size: calc(15px * var(--fs, 1)); }
+.ppick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 4px; }
+.ppt { position: relative; min-height: 64px; border-radius: 14px; border: 2px dashed #CDB48C; background: #EEDCBC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #6A4A2E; font: inherit; padding: 4px; }
+.ppt small { font-size: calc(12.5px * var(--fs, 1)); color: #8A6A4A; font-weight: 700; }
+.ppt.on { border: 2.5px solid #3E7A3A; background: #E4F0D8; box-shadow: 0 0 0 3px rgba(62,122,58,.16); }
+.ppt.on small { color: #2E5A2A; }
+.ppt em { position: absolute; top: 5px; right: 6px; min-width: 20px; height: 20px; border-radius: 10px; background: #3E7A3A; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; line-height: 20px; text-align: center; }
+.ppt.busy { border-style: solid; border-color: #E2D2B2; background: #F4EBDC; opacity: .72; }
+.ppe { font-size: 22px; font-weight: 900; color: #A8865A; line-height: 1; }
+.pprow { display: flex; gap: 8px; } .pprow .kbtn { flex: 1; }
 </style>`);
 function plotHTML(p, own, owner, idx, now) {
   const crops = TEAM.st.crops, R = TEAM.st.rules || { WATER_GAP: 9e5 };
