@@ -442,6 +442,15 @@ const SHOP = {
   fw_s: { kind: 'fw', k: 's', cost: 50, name: '小煙火', e: '🎇', desc: '一發煙火在花園上空炸開' },
   fw_m: { kind: 'fw', k: 'm', cost: 150, name: '彩色煙火', e: '🎆', desc: '三發連放，五顏六色' },
   fw_l: { kind: 'fw', k: 'l', cost: 500, name: '大煙火秀', e: '🎉', desc: '十幾發連續施放，最後炸出一顆大愛心' },
+  fw_sk: { kind: 'fw', k: 'sk', cost: 80, name: '櫻花煙火', e: '🎆', desc: '炸開成一朵粉紅色的五瓣櫻花' },
+  fw_paw: { kind: 'fw', k: 'paw', cost: 100, name: '狗掌印煙火', e: '🎆', desc: '天空炸出一個大大的狗掌印' },
+  fw_star: { kind: 'fw', k: 'star', cost: 80, name: '星星煙火', e: '🎆', desc: '炸出一顆金色的五角星' },
+  fw_smile: { kind: 'fw', k: 'smile', cost: 80, name: '笑臉煙火', e: '🎆', desc: '黃色的大笑臉在天上對你笑' },
+  fw_saturn: { kind: 'fw', k: 'saturn', cost: 120, name: '土星煙火', e: '🎆', desc: '一顆星球加一圈斜斜的光環' },
+  fw_kamuro: { kind: 'fw', k: 'kamuro', cost: 120, name: '金色冠菊', e: '🎆', desc: '金色的長尾巴慢慢垂下來，像金色的瀑布' },
+  fw_senrin: { kind: 'fw', k: 'senrin', cost: 150, name: '千輪菊', e: '🎆', desc: '先炸開，再變成好多小花噼啪噼啪' },
+  fw_cross: { kind: 'fw', k: 'cross', cost: 120, name: '分裂煙火', e: '🎆', desc: '炸開後每一顆再分成四顆' },
+  fw_fes: { kind: 'fw', k: 'fes', cost: 800, name: '夏日花火大會', e: '🎆', desc: '二十多發輪流施放，最後狗掌印、櫻花和金色冠菊一起收尾' },
   mg_bed: { kind: 'mgift', k: 'bed', cost: 2400, name: '舒適睡墊', g: 'prop' },
   mg_tent: { kind: 'mgift', k: 'tent', cost: 2400, name: '小帳篷', g: 'prop' },
   mg_frisbee: { kind: 'mgift', k: 'frisbee', cost: 1800, name: '遊玩飛盤', g: 'prop' },
@@ -840,7 +849,7 @@ async function onRequest(ctx) {
       inv.buff.life--; await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run(); return json({ ok: true, left: inv.buff.life });
     }
     if (path === 'fw' && req.method === 'POST') { // 在花園放煙火：記在動態裡，大家打開都會看到
-      const k = String(body.k || ''); if (!['s', 'm', 'l'].includes(k)) return bad('fw');
+      const k = String(body.k || ''); if (!['s', 'm', 'l', 'sk', 'paw', 'star', 'smile', 'saturn', 'kamuro', 'senrin', 'cross', 'fes'].includes(k)) return bad('fw');
       const inv = parseInv(u.inv); if (!(inv.fw[k] > 0)) return bad('nofw', 409);
       inv.fw[k]--; await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run();
       await addLog(db, 'fw:' + k, u.slot, ''); const l = await db.prepare("SELECT id, ts FROM log WHERE who = ? AND text = ? ORDER BY id DESC LIMIT 1").bind(u.slot, 'fw:' + k).first();

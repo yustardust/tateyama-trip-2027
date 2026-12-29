@@ -6919,59 +6919,100 @@ function fwSeen(id) { if (id > fwSeenId()) try { localStorage.setItem('tydog-fws
 function fwPull(list) { const seen = fwSeenId(); list.filter(l => l.id > seen).forEach(l => { fwSeen(l.id); fwQueue({ k: l.text.split(':')[1], who: l.who, id: l.id, mine: l.who === (TEAM.st && TEAM.st.me) }); }); }
 // 自己資料卡上的小煙火圖示：點了就可以施放
 function fwChips() { const fw = ((TEAM.st && TEAM.st.inv) || {}).fw || {}, SH = TEAM.st.shop || {};
-  return Object.values(SH).filter(s => s.kind === 'fw' && fw[s.k] > 0).map(s => `<button class="tfwc" data-t="fwgo" data-k="${s.k}" aria-label="施放${s.name}">${s.e}<b>${fw[s.k]}</b></button>`).join(''); }
+  return Object.values(SH).filter(s => s.kind === 'fw' && fw[s.k] > 0).map(s => { const u = icoURL('s', 'fw_' + s.k); return `<button class="tfwc" data-t="fwgo" data-k="${s.k}" aria-label="施放${s.name}">${u ? `<img src="${u}" alt="" style="width:18px;height:18px;image-rendering:pixelated;vertical-align:-4px">` : s.e}<b>${fw[s.k]}</b></button>`; }).join(''); }
 async function fwLaunch(k) { if (FW.busy) return; FW.busy = true;
   try { const r = await api('fw', { k }); fwSeen(r.id); fwQueue({ k, who: TEAM.st.me, id: r.id, mine: 1 }); const sc = $('.tscene'); if (sc) sc.scrollIntoView({ block: 'start', behavior: 'smooth' }); await teamLoad(); teamPaint(); }
   catch (err) { tToast(ERRMSG[err.message] || '放不出來，請再試一次'); await teamLoad(); teamPaint(); } FW.busy = false; }
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="fwgo"]'); if (!b) return; const s = Object.values(TEAM.st.shop || {}).find(x => x.kind === 'fw' && x.k === b.dataset.k); if (!s) return;
   const o = document.createElement('div'); o.className = 'mngift wask';
-  o.innerHTML = `<div class="mgcard"><div class="waskart" style="font-size:56px">${s.e}</div><b class="mgt">要施放「${s.name}」嗎？</b><p class="mgsay">${s.desc}・全家都看得到</p>
+  const fu = icoURL('s', 'fw_' + s.k); o.innerHTML = `<div class="mgcard"><div class="waskart" style="font-size:56px">${fu ? `<img src="${fu}" alt="" style="width:64px;height:64px;image-rendering:pixelated">` : s.e}</div><b class="mgt">要施放「${s.name}」嗎？</b><p class="mgsay">${s.desc}・全家都看得到</p>
     <div class="waskb"><button class="tbtn" data-w="go">🎆 施放</button><button class="tbtn ghost" data-w="no">等一下</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250); };
   o.addEventListener('click', ev => { const w = ev.target.closest('[data-w]'); if (ev.target === o) return close(); if (!w) return; close(); if (w.dataset.w === 'go') fwLaunch(s.k); }); });
 function fwQueue(o) { if (FW.q.some(x => x.id && x.id === o.id)) return; FW.q.push(o); }
 // 一場煙火：幾發、從哪裡升空、在哪裡炸開
-function fwPlan(k, seed) { let h = seed >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+function fwPlan(k, seed) { return fwPlanX(k, seed); }
+function fwPlan0(k, seed) { let h = seed >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
   const n = k === 'l' ? 13 : k === 'm' ? 3 : 1, L = [];
   for (let i = 0; i < n; i++) { const at = k === 'l' ? i * .55 + (i > 8 ? (i - 8) * .1 : 0) : i * .75, x = 30 + rnd() * 140, py = 30 + rnd() * 30, pal = FW_PAL[Math.floor(rnd() * FW_PAL.length)], pal2 = FW_PAL[Math.floor(rnd() * FW_PAL.length)];
     L.push({ at, x0: x + (rnd() - .5) * 20, x, py, pal, pal2, type: ['peony', 'peony', 'ring', 'willow', 'dual'][Math.floor(rnd() * 5)], n: k === 'l' ? 110 : 130, seed: Math.floor(rnd() * 1e9) }); }
   if (k === 'l') { L.push({ at: n * .55 + 1.2, x0: 100, x: 100, py: 52, pal: ['#FF5A8A', '#FFD0E0'], pal2: ['#FFD34A', '#FFF3B0'], type: 'heart', n: 160, seed: Math.floor(rnd() * 1e9) }); }
   return L; }
+const FW_SP = { sk: ['sakura', ['#FF8FB8', '#FFE0EC'], ['#FFFFFF', '#FFF6D8'], 150], paw: ['paw', ['#FFB347', '#FFE6B8'], ['#FFFFFF', '#FFF6D8'], 170], star: ['star', ['#FFD34A', '#FFF3B0'], ['#FFFFFF', '#FFF6D8'], 140], smile: ['smile', ['#FFD34A', '#FFF3B0'], ['#FF9A3A', '#FFE0B8'], 150],
+  saturn: ['saturn', ['#5AD0FF', '#D2F2FF'], ['#FFD34A', '#FFF3B0'], 160], kamuro: ['kamuro', ['#FFC24A', '#FFF2C0'], ['#FFC24A', '#FFF2C0'], 140], senrin: ['senrin', ['#C88CFF', '#EBD6FF'], ['#7CFF8A', '#DFFFE2'], 16], cross: ['crossette', ['#7CFF8A', '#DFFFE2'], ['#FFFFFF', '#FFF6D8'], 12] };
+const FW_LIFE_T = { kamuro: 3.3, senrin: 2.6, crossette: 2.4, sakura: 2.2, paw: 2.3, star: 2.1, smile: 2.2, saturn: 2.1 };
+function fwPlanX(k, seed) { if (!FW_SP[k] && k !== 'fes') return fwPlan0(k, seed);
+  let h = seed >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; }, pick = () => FW_PAL[Math.floor(rnd() * FW_PAL.length)];
+  const one = (kk, at, x, py) => { const d = FW_SP[kk]; return { at, x0: x + (rnd() - .5) * 16, x, py, pal: kk === 'saturn' || kk === 'senrin' || kk === 'cross' ? pick() : d[1], pal2: kk === 'saturn' || kk === 'senrin' ? pick() : d[2], type: d[0], n: d[3], seed: Math.floor(rnd() * 1e9), life: FW_LIFE_T[d[0]] }; };
+  if (k !== 'fes') return [one(k, 0, 78 + rnd() * 44, 46 + rnd() * 8)];
+  // 夏日花火大會：原本的花樣和新花樣輪流放，最後一起收尾
+  const L = [], seq = ['p', 'ring', 'sk', 'dual', 'star', 'willow', 'smile', 'saturn', 'senrin', 'p', 'cross', 'sk', 'ring', 'kamuro', 'star', 'dual', 'paw', 'senrin', 'smile', 'cross', 'saturn', 'willow'];
+  let at = 0; seq.forEach((s, i) => { const x = 30 + rnd() * 140, py = 30 + rnd() * 28;
+    if (FW_SP[s]) L.push(one(s, at, Math.max(55, Math.min(145, x)), Math.max(42, py)));
+    else L.push({ at, x0: x + (rnd() - .5) * 20, x, py, pal: pick(), pal2: pick(), type: s === 'p' ? 'peony' : s, n: 110, seed: Math.floor(rnd() * 1e9) });
+    at += i % 5 === 4 ? .35 : .62; });
+  at += .9; L.push(one('paw', at, 100, 50)); L.push(one('sk', at + .15, 42, 42)); L.push(one('sk', at + .3, 158, 42));
+  at += 1.6; [36, 100, 164].forEach((x, j) => L.push(one('kamuro', at + j * .12, x, 34 + (j === 1 ? -4 : 2))));
+  return L; }
 function fwStart(o) { const m = memberOf(o.who), seed = (o.id || 1) * 7919 + (o.k === 'l' ? 3 : o.k === 'm' ? 2 : 1);
   FW.shows.push({ t0: performance.now(), L: fwPlan(o.k, seed), done: {} });
   tToast(o.mine ? '你放了煙火！🎆' : `${m ? m.nick || m.name : '家人'} 放了煙火！🎆`); }
 const FW_RISE = .85, FW_LIFE = 1.9;
+// 新花樣的形狀：每一顆火花往哪個方向飛（單位跟愛心一樣）
+const FW_SP_T = t => ['sakura', 'paw', 'star', 'smile'].includes(t); // 形狀煙火：掉得慢一點，形狀才看得清楚
+function fwShape(f, p, rnd) { const u = p / f.n, t = f.type;
+  if (t === 'sakura') { if (p % 7 === 0) { const a = rnd() * 6.283, r = 6 + rnd() * 8; return [Math.cos(a) * r, Math.sin(a) * r, 1]; } const a = u * 6.283, r = 18 + 38 * Math.pow(Math.abs(Math.cos(2.5 * a)), .7) * (1 - .16 * Math.pow(Math.abs(Math.sin(5 * a)), 6)), b = a - Math.PI / 2; return [Math.cos(b) * r, Math.sin(b) * r, 0]; }
+  if (t === 'paw') { const g = p % 10; if (g < 4) { const a = u * 6.283 * 2.5; return [Math.cos(a) * 24, 14 + Math.sin(a) * 18, 0]; } const T = [[-28, -12], [-10, -30], [10, -30], [28, -12]][g % 4], a = u * 6.283 * 3 + g; return [T[0] + Math.cos(a) * 9, T[1] + Math.sin(a) * 9, 0]; }
+  if (t === 'star') { const e = Math.floor(u * 10), q = u * 10 - e, A = i => (i * Math.PI / 5) - Math.PI / 2, R = i => i % 2 ? 22 : 54, x0 = Math.cos(A(e)) * R(e), y0 = Math.sin(A(e)) * R(e), x1 = Math.cos(A(e + 1)) * R(e + 1), y1 = Math.sin(A(e + 1)) * R(e + 1); return [x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, 0]; }
+  if (t === 'smile') { const g = p % 10; if (g < 6) { const a = u * 6.283; return [Math.cos(a) * 50, Math.sin(a) * 50, 0]; } if (g < 8) { const a = u * 6.283 * 4; return [(g === 6 ? -17 : 17) + Math.cos(a) * 4, -14 + Math.sin(a) * 5, 1]; } const a = .35 + (u * 7 % 1) * 2.44; return [Math.cos(a) * 30, Math.sin(a) * 30 - 2, 1]; }
+  if (t === 'saturn') { if (p % 2) { const a = u * 6.283 + rnd() * .1, r = 18 + rnd() * 10; return [Math.cos(a) * r, Math.sin(a) * r, 0]; } const a = u * 6.283, x = Math.cos(a) * 62, y = Math.sin(a) * 15, c = Math.cos(-.35), s = Math.sin(-.35); return [x * c - y * s, x * s + y * c, 1]; }
+  return null; }
+// 千輪菊、分裂煙火：先炸開，過一下每一顆再炸成小朵
+function fwSplit(g, f, bt, ts, S, night) { const life = f.life || 2.4, fade = Math.max(0, 1 - bt / life), T0 = f.type === 'senrin' ? .55 : .5, gr = 9, dkf = (t, d) => (1 - Math.exp(-d * t)) / d;
+  let h = f.seed >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+  for (let c = 0; c < f.n; c++) { const a = c / f.n * 6.283 + rnd() * .2, v = f.type === 'senrin' ? 44 : 52, cvx = Math.cos(a) * v, cvy = Math.sin(a) * v, tc = Math.min(bt, T0), cx = f.x + cvx * dkf(tc, 1.6), cy = f.py + cvy * dkf(tc, 1.6) + .5 * gr * tc * tc;
+    const pal = f.type === 'senrin' ? FW_PAL[(c * 3 + (f.seed % 7)) % FW_PAL.length] : f.pal;
+    if (bt < T0) { g.globalAlpha = night ? 1 : .85; g.fillStyle = pal[1]; g.fillRect(Math.round(cx - 1) * S, Math.round(cy - 1) * S, 2 * S, 2 * S); g.globalAlpha = .4; g.fillStyle = pal[0]; g.fillRect(Math.round(cx - cvx * .02) * S, Math.round(cy - cvy * .02) * S, S, S); continue; }
+    const st = bt - T0, kids = f.type === 'senrin' ? 9 : 4;
+    for (let j = 0; j < kids; j++) { const b = f.type === 'senrin' ? j / kids * 6.283 + c : a + Math.PI / 4 + j * Math.PI / 2, kv = f.type === 'senrin' ? 15 : 26, x = cx + Math.cos(b) * kv * dkf(st, 2), y = cy + Math.sin(b) * kv * dkf(st, 2) + .5 * gr * st * st * .6;
+      const tw = f.type === 'senrin' ? (Math.sin(ts / 30 + c * 5 + j * 2.3) > -.2 ? 1 : .25) : 1;
+      g.globalAlpha = fade * tw * .25; g.fillStyle = pal[0]; g.fillRect(Math.round(x - 1) * S, Math.round(y - 1) * S, 3 * S, 3 * S);
+      g.globalAlpha = fade * tw * (night ? 1 : .85); g.fillStyle = st < .2 ? pal[1] : pal[0]; g.fillRect(Math.round(x) * S, Math.round(y) * S, S * 2, S * 2);
+      if (f.type === 'crossette') { g.globalAlpha = fade * .35; g.fillRect(Math.round(x - Math.cos(b) * 3) * S, Math.round(y - Math.sin(b) * 3) * S, S, S); } } } }
 function fwDraw(g, ts) {
   if (FW.q.length && !FW.shows.length && !SC.off) fwStart(FW.q.shift());
   if (!FW.shows.length) return;
   const S = SC.S, night = SC.ph === 'night', dusk = SC.ph === 'dusk';
   g.save(); g.globalCompositeOperation = 'lighter';
   FW.shows = FW.shows.filter(sh => { const t = (ts - sh.t0) / 1000; let alive = false;
-    sh.L.forEach((f, i) => { const lt = t - f.at; if (lt < 0) { alive = true; return; } if (lt > FW_RISE + FW_LIFE + .2) return; alive = true;
+    sh.L.forEach((f, i) => { const lt = t - f.at; if (lt < 0) { alive = true; return; } if (lt > FW_RISE + (f.life || FW_LIFE) + .2) return; alive = true;
       if (lt < FW_RISE) { // 升空：一條小火花往上
         if (!sh.done['u' + i]) { sh.done['u' + i] = 1; sfx('fwup'); }
         const k = lt / FW_RISE;
         for (let j = 0; j < 6; j++) { const kk = Math.max(0, k - j * .025), ee = 1 - Math.pow(1 - kk, 2.2), xx = f.x0 + (f.x - f.x0) * ee + (Math.random() - .5) * .6, yy = 244 + (f.py - 244) * ee;
           g.globalAlpha = (1 - j / 6) * .95; g.fillStyle = j ? '#FFB860' : '#FFF4D0'; const zz = j < 2 ? 2 : 1; g.fillRect(Math.round(xx - (zz - 1) / 2) * S, Math.round(yy) * S, S * zz, S * zz); }
         return; }
-      const bt = lt - FW_RISE; if (!sh.done['b' + i]) { sh.done['b' + i] = 1; sfx('fwboom', f.type === 'heart' ? 1 : 0); if (f.type === 'willow' || f.type === 'heart') sfx('fwcrack'); }
+      const bt = lt - FW_RISE; if (!sh.done['b' + i]) { sh.done['b' + i] = 1; sfx('fwboom', f.type === 'heart' || f.type === 'paw' || f.type === 'sakura' ? 1 : 0); if (f.type === 'willow' || f.type === 'heart' || f.type === 'kamuro') sfx('fwcrack'); }
+      if ((f.type === 'senrin' || f.type === 'crossette') && bt > .55 && !sh.done['c' + i]) { sh.done['c' + i] = 1; sfx('fwcrack'); }
       if (bt < .12 && (night || dusk)) { g.globalAlpha = (1 - bt / .12) * (night ? .12 : .07); g.fillStyle = '#FFF0D0'; g.fillRect(0, 0, SC.W * S, SC.H * S); }
       if (bt < .35) { const k = 1 - bt / .35, R = (10 + bt * 40) * S, rg = g.createRadialGradient(f.x * S, f.py * S, 0, f.x * S, f.py * S, R); rg.addColorStop(0, f.pal[1]); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = k * (night ? .7 : .45); g.fillStyle = rg; g.beginPath(); g.arc(f.x * S, f.py * S, R, 0, 7); g.fill(); }
-      const fade = Math.max(0, 1 - bt / FW_LIFE), gr = f.type === 'willow' ? 14 : 9, drag = f.type === 'willow' ? 2.2 : 1.6, dk = (1 - Math.exp(-drag * bt)) / drag;
+      if (f.type === 'senrin' || f.type === 'crossette') { fwSplit(g, f, bt, ts, S, night); return; }
+      const LF = f.life || FW_LIFE, gold = f.type === 'kamuro', fade = Math.max(0, 1 - bt / LF), gr = f.type === 'willow' ? 14 : gold ? 11 : FW_SP_T(f.type) ? 4 : 9, drag = f.type === 'willow' ? 2.2 : gold ? 1.9 : 1.6, dk = (1 - Math.exp(-drag * bt)) / drag;
       let h = f.seed >>> 0; const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
       for (let p = 0; p < f.n; p++) { const a = p / f.n * Math.PI * 2 + rnd() * .12; let vx, vy; const v = 46 + rnd() * 16;
         if (f.type === 'ring') { vx = Math.cos(a) * 52; vy = Math.sin(a) * 52; }
+        else if (fwShape(f, p, rnd)) { const q = fwShape(f, p, rnd); vx = q[0] * 1.1; vy = q[1] * 1.1; }
         else if (f.type === 'heart') { const q = a, hx = 16 * Math.pow(Math.sin(q), 3), hy = -(13 * Math.cos(q) - 5 * Math.cos(2 * q) - 2 * Math.cos(3 * q) - Math.cos(4 * q)); vx = hx * 3.6; vy = hy * 3.6; }
         else { const r = f.type === 'willow' ? v * .8 : v * (.55 + rnd() * .45); vx = Math.cos(a) * r; vy = Math.sin(a) * r; }
-        const x = f.x + vx * dk, y = f.py + vy * dk + .5 * gr * bt * bt, pal = f.type === 'dual' && p % 2 ? f.pal2 : f.type === 'heart' && p % 3 === 0 ? f.pal2 : f.pal;
-        const tw = f.type === 'willow' ? 1 : (bt > FW_LIFE * .55 ? (Math.sin(ts / 40 + p * 2.1) > 0 ? 1 : .35) : 1), col = f.type === 'willow' ? (bt < .5 ? '#FFF2C0' : '#FFC24A') : bt < .25 ? pal[1] : pal[0];
-        const z = bt < FW_LIFE * .5 ? 2 : 1.5, px = Math.round(x - z / 2) * S, py = Math.round(y - z / 2) * S;
+        const x = f.x + vx * dk, y = f.py + vy * dk + .5 * gr * bt * bt, pal = (f.type === 'dual' || f.type === 'saturn') && p % 2 ? f.pal2 : (f.type === 'heart' && p % 3 === 0) || ((f.type === 'sakura' || f.type === 'smile') && p % 7 === 0) ? f.pal2 : f.pal;
+        const tw = f.type === 'willow' || gold ? 1 : (bt > LF * .55 ? (Math.sin(ts / 40 + p * 2.1) > 0 ? 1 : .35) : 1), col = f.type === 'willow' || gold ? (bt < .5 ? '#FFF2C0' : gold && bt > 1.6 ? '#E8902A' : '#FFC24A') : bt < .25 ? pal[1] : pal[0];
+        const z = bt < LF * .5 ? 2 : 1.5, px = Math.round(x - z / 2) * S, py = Math.round(y - z / 2) * S;
         g.globalAlpha = fade * tw * .22 * (night ? 1 : .7); g.fillStyle = pal[0]; g.fillRect(px - S, py - S, (z + 2) * S, (z + 2) * S); // 外圈光暈
         g.globalAlpha = fade * tw * (night ? 1 : .85); g.fillStyle = col; g.fillRect(px, py, S * z, S * z);
         for (let k = 1; k <= 3; k++) { const m = 1 - k * .07, tx = f.x + vx * dk * m, ty = f.py + vy * dk * m + .5 * gr * bt * bt * (1 - k * .1); g.globalAlpha = fade * (.45 - k * .11) * (night ? 1 : .75); g.fillStyle = pal[0]; g.fillRect(Math.round(tx) * S, Math.round(ty) * S, S * (k < 2 ? 1.5 : 1), S * (k < 2 ? 1.5 : 1)); }
-        if (bt > .5 && f.type !== 'willow' && Math.sin(ts / 23 + p * 7.3) > .82) { g.globalAlpha = fade; g.fillStyle = '#FFFFFF'; g.fillRect(Math.round(x + Math.sin(p * 3.1) * 2) * S, Math.round(y + Math.cos(p * 1.7) * 2) * S, S, S); } // 閃爍的亮片
-        if (f.type === 'willow' && bt > .3) { g.globalAlpha = fade * .25; g.fillRect(Math.round(x) * S, Math.round(y - 2) * S, S, S); } } });
+        if (bt > .5 && f.type !== 'willow' && !gold && Math.sin(ts / 23 + p * 7.3) > .82) { g.globalAlpha = fade; g.fillStyle = '#FFFFFF'; g.fillRect(Math.round(x + Math.sin(p * 3.1) * 2) * S, Math.round(y + Math.cos(p * 1.7) * 2) * S, S, S); } // 閃爍的亮片
+        if ((f.type === 'willow' || gold) && bt > .3) { if (gold) for (let q = 2; q <= 6; q += 2) { g.globalAlpha = fade * (.3 - q * .03); g.fillStyle = '#FFB030'; g.fillRect(Math.round(x) * S, Math.round(y - q) * S, S, S); }  g.globalAlpha = fade * .25; g.fillRect(Math.round(x) * S, Math.round(y - 2) * S, S, S); } } });
     return alive; });
   g.restore(); }
 // 噴水池是障礙物：大家走路會繞過去，不會從水池上跨過
@@ -10837,6 +10878,16 @@ const IPX = { egg: ['egg', '#FBF6EC', '#D8CCB4', '#FFFFFF'], duckegg: ['egg', '#
   honey: ['jar', '#F2A82A', '#8A5A34', '#F8E0A0'], mushroom: ['mushroomi', '#A8622E', '#6E3A16', '#D08A4E'], berry: ['berries', '#6A4AA8', '#3E2A70', '#9A80D8'], fig: ['figi', '#7A3A6A', '#4E2044', '#A86A98'], catseed: ['seedi', '#A87A4A', '#6E4A26', '#D0A070'] };
 const SPX = { compost: ['bag', '#7A5A34', '#4E3A20'], spice: ['bag', '#E8D2A0', '#B89A5A', '#F2E4C0'], peafert: ['bag', '#4E8A4A', '#2E5A2A', '#C8302A'], fw_s: ['rocket', '#E8402E', '#F2C430'], fw_m: ['rocket', '#3A7AC8', '#E8402E', '#F2C430'], fw_l: ['rocket', '#9A4AC8', '#F2C430', '#E8402E'] };
 SPX.s = SPX.fw_s; SPX.m = SPX.fw_m; SPX.l = SPX.fw_l;
+SPX.fw_sk = SPX['sk'] = ['rocket', '#F28AB0', '#FFFFFF', '#FFFFFF'];
+SPX.fw_paw = SPX['paw'] = ['rocket', '#F2A43A', '#FFE6B8', '#FFE6B8'];
+SPX.fw_star = SPX['star'] = ['rocket', '#F2C430', '#3A7AC8', '#3A7AC8'];
+SPX.fw_smile = SPX['smile'] = ['rocket', '#F2D04A', '#E8402E', '#E8402E'];
+SPX.fw_saturn = SPX['saturn'] = ['rocket', '#5AA8E8', '#F2C430', '#F2C430'];
+SPX.fw_kamuro = SPX['kamuro'] = ['rocket', '#C8902A', '#FFE070', '#FFE070'];
+SPX.fw_senrin = SPX['senrin'] = ['rocket', '#9A4AC8', '#7CFF8A', '#7CFF8A'];
+SPX.fw_cross = SPX['cross'] = ['rocket', '#3AA88A', '#FFFFFF', '#FFFFFF'];
+SPX.fw_fes = SPX['fes'] = ['rocket', '#2A3A8A', '#F28AB0', '#F28AB0'];
+
 function shopGrid(k) { const D = SPX[k]; if (!D) return null; const T = icoKit(), [ty, a, b, c] = D, { disc, line, dot, rect, poly } = T;
   if (ty === 'bag') { poly([[3.6, 4.4], [12.4, 4.4], [13.4, 14.6], [2.6, 14.6]], a, b, cLt(a, .25)); for (let x = 3.6; x < 12.6; x += 1.2) dot(x, 4, b); line([[3.6, 5.6], [12.4, 5.6]], .3, b, b); rect(5, 8, 11, 12, c || cLt(a, .45)); if (D === SPX.spice) [[6, 9], [8, 10.4], [10, 9.4], [7, 11.2]].forEach(([x, y]) => dot(x, y, '#C8A060')); if (D === SPX.compost) [[6, 9.4], [9, 10], [7.6, 11]].forEach(([x, y]) => dot(x, y, '#3A2A14')); if (D === SPX.peafert) line([[6, 11.6], [10, 8.6]], .4, '#3E8A4A', '#C8302A'); }
   if (ty === 'rocket') { line([[8, 15], [8, 9]], .25, '#C8A86A', '#8A6A3A'); poly([[6.4, 9.4], [9.6, 9.4], [9.6, 4.4], [6.4, 4.4]], a, cDk(a, .25), cLt(a, .3)); poly([[6, 4.6], [10, 4.6], [8, 1.6]], b, cDk(b, .25), cLt(b, .3)); rect(6.4, 6.4, 9.6, 7.4, b); [[3, 3], [13, 4.6], [12, 1.4], [3.6, 7]].forEach(([x, y], i) => { const col = [b, c || b, a, b][i]; dot(x, y, col); dot(x + .7, y, col); dot(x - .7, y, col); dot(x, y + .7, col); dot(x, y - .7, col); }); }
