@@ -3712,7 +3712,48 @@ a.map.gm:active { transform: scale(.95); }
 svg.routemap .lb { font-size: 17px; stroke-width: 4.2px; } svg.routemap .lb2 { font-size: 15px; stroke-width: 4px; } svg.routemap .htl { font-size: 15.5px; stroke-width: 4px; }
 svg.routemap .ct { font-size: 20px; } svg.routemap .ce { font-size: 10.5px; } svg.routemap .mt { font-size: 13.5px; } svg.routemap .mt2 { font-size: 12px; } svg.routemap .pf { font-size: 17px; } svg.routemap .sea { font-size: 15px; } svg.routemap .rv { font-size: 12px; } svg.routemap .cr { font-size: 11.5px; }
 svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big .lb2 { font-size: 17px; } svg.routemap.big .htl { font-size: 17px; } svg.routemap.big .ct { font-size: 23px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
-</style><link rel="stylesheet" href="font.css?v=ffec180aae"></head><body>
+
+/* 行程導覽動畫 */
+.tourcard { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px 10px 10px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(135deg, #FFF8F6, #F7E6EC); box-shadow:0 3px 10px rgba(120,70,30,.10); font:inherit; color:inherit; text-align:left; cursor:pointer; transition:transform .18s; }
+.tourcard.tc-press { transform:scale(.97); }
+.tc-map { flex:none; width:104px; height:73px; border-radius:12px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(120,80,40,.12); }
+.tc-map svg { width:100%; height:100%; display:block; font-family:inherit; }
+.tc-rt { animation:tcdash 1.6s linear infinite; }
+@keyframes tcdash { to { stroke-dashoffset:-16; } }
+.tc-bus { offset-path:path("M78 70 C 76 60, 70 54, 70 46 C 80 40, 90 32, 90 24 C 72 14, 50 18, 34 28"); offset-rotate:0deg; animation:tcbus 7s linear infinite; }
+@keyframes tcbus { from { offset-distance:0%; } to { offset-distance:100%; } }
+.tc-tx { flex:1; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.tc-tx b { font-size:16px; color:var(--brand-d); line-height:1.3; }
+.tc-tx small { font-size:12.5px; color:var(--muted); line-height:1.35; }
+.tc-go { flex:none; width:42px; height:42px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(184,50,94,.3); animation:tcgo 2.2s ease-in-out infinite; }
+.tc-go svg { width:22px; height:22px; margin-left:2px; }
+@keyframes tcgo { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+html.tour-on, html.tour-on body { overflow:hidden; }
+.tourov { position:fixed; inset:0; z-index:9999; background:#F6ECD8; transition:clip-path .55s cubic-bezier(.2,.8,.2,1); will-change:clip-path; }
+.tourov.closing { transition:clip-path .45s cubic-bezier(.5,0,.75,0); }
+.tourov iframe { position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; transition:opacity .5s; background:#F6ECD8; }
+.tourov.ready iframe { opacity:1; }
+.to-intro { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:radial-gradient(circle at 50% 40%, #FFF8EA, #F2E2C0 70%); transition:opacity .4s; }
+.tourov.ready .to-intro, .tourov.closing .to-intro { opacity:0; }
+.to-fly { width:min(86vw, 380px); height:auto; }
+.to-arc { stroke-dashoffset:0; stroke-dasharray:4 8; opacity:0; }
+.tourov.open .to-arc { animation:toarc 1.3s .25s ease-out forwards; }
+@keyframes toarc { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+.to-plane { offset-path:path("M30 200 Q 170 40 330 70"); offset-rotate:auto; offset-distance:0%; opacity:0; }
+.tourov.open .to-plane { animation:toplane 1.3s .25s cubic-bezier(.45,.05,.4,1) forwards; }
+@keyframes toplane { 0% { offset-distance:0%; opacity:0; } 12% { opacity:1; } 100% { offset-distance:100%; opacity:1; } }
+.to-t { display:flex; flex-direction:column; align-items:center; gap:4px; opacity:0; transform:translateY(10px); }
+.tourov.open .to-t { animation:tot .6s .55s ease-out forwards; }
+@keyframes tot { to { opacity:1; transform:none; } }
+.to-t span { font-size:13px; color:#fff; background:var(--brand); padding:3px 12px; border-radius:12px; font-weight:700; letter-spacing:1px; }
+.to-t b { font-family:var(--serif); font-size:28px; color:var(--brand-d); letter-spacing:2px; }
+.to-t small { font-size:14px; color:var(--muted); }
+.to-load { display:flex; gap:6px; height:10px; }
+.to-load i { width:8px; height:8px; border-radius:50%; background:#C9A877; animation:told 1s ease-in-out infinite; }
+.to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
+@keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
+</style><link rel="stylesheet" href="font.css?v=5aa37d777c"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -4165,6 +4206,47 @@ const DOUFANG = (ch, cls = '') => `<svg class="doufang ${cls}" viewBox="0 0 40 4
 const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
+/* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
+const TOUR_V = '02038dea';
+const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
+  <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
+    <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
+    <path class="tc-rt" d="M78 70 C 76 60, 70 54, 70 46 C 80 40, 90 32, 90 24 C 72 14, 50 18, 34 28" fill="none" stroke="#B8325E" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <circle cx="78" cy="70" r="4.2" fill="#fff" stroke="#B8325E" stroke-width="2"/><circle cx="70" cy="46" r="4.2" fill="#fff" stroke="#3E7CB1" stroke-width="2"/><circle cx="90" cy="24" r="4.2" fill="#fff" stroke="#1E4A86" stroke-width="2"/><circle cx="34" cy="28" r="4.2" fill="#fff" stroke="#8E6E24" stroke-width="2"/>
+    <text x="44" y="78" font-size="9.5" font-weight="700" fill="#6B4A3A">名古屋</text><text x="42" y="50" font-size="9.5" font-weight="700" fill="#6B4A3A">高山</text><text x="96" y="22" font-size="9.5" font-weight="700" fill="#6B4A3A">立山</text><text x="20" y="44" font-size="9.5" font-weight="700" fill="#6B4A3A">金澤</text>
+    <g class="tc-bus"><rect x="-8" y="-6" width="16" height="9" rx="2.5" fill="#FBF6EC" stroke="#3A2E24" stroke-width="1.2"/><rect x="-7" y="-1" width="14" height="1.6" fill="#B8325E"/><circle cx="-4" cy="3.5" r="1.8" fill="#2B2420"/><circle cx="4" cy="3.5" r="1.8" fill="#2B2420"/></g></svg></span>
+  <span class="tc-tx"><b>跟著狗狗走五天行程</b><small>地圖、交通、景點照片和簡介，約 4 分鐘</small></span>
+  <span class="tc-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></button>`;
+function tourOpen(btn) {
+  if (document.querySelector('.tourov')) return;
+  const r = btn.getBoundingClientRect(), W = innerWidth, H = innerHeight, ins = `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px round 18px)`;
+  const ov = document.createElement('div'); ov.className = 'tourov';
+  ov.innerHTML = `<div class="to-intro"><svg class="to-fly" viewBox="0 0 360 240" aria-hidden="true"><path class="to-arc" d="M30 200 Q 170 40 330 70" fill="none" stroke="#B8325E" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 8"/>
+    <g class="to-plane"><path d="M-14 0 L10 -3 Q16 0 10 3 Z" fill="#fff" stroke="#3A2E24" stroke-width="1.4"/><path d="M-2 -2 L-8 -13 L-4 -13 L4 -2 Z M-2 2 L-8 13 L-4 13 L4 2 Z" fill="#fff" stroke="#3A2E24" stroke-width="1.2"/><path d="M-12 -1 L-15 -6 L-12 -6 L-9 -1 Z" fill="#B8325E" stroke="#3A2E24" stroke-width="1"/></g></svg>
+    <div class="to-t"><span>2027/4/21–4/25・北陸</span><b>立山黑部・雪之大谷</b><small>行程導覽動畫</small></div><div class="to-load"><i></i><i></i><i></i></div></div>
+    <iframe title="行程導覽動畫" src="tour.html?v=${TOUR_V}" allow="autoplay"></iframe>`;
+  ov.style.clipPath = ins; document.body.appendChild(ov); document.documentElement.classList.add('tour-on');
+  btn.classList.add('tc-press'); setTimeout(() => btn.classList.remove('tc-press'), 300);
+  requestAnimationFrame(() => requestAnimationFrame(() => { ov.classList.add('open'); ov.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'; }));
+  const fr = ov.querySelector('iframe'), t0 = Date.now(); let ready = false;
+  const reveal = () => { if (!ready) return; setTimeout(() => ov.classList.add('ready'), Math.max(0, 1500 - (Date.now() - t0))); }; /* 開場動畫至少播 1.5 秒，導覽也載好了才換過去 */
+  const onMsg = e => { if (e.source !== fr.contentWindow) return; const m = e.data || {};
+    if (m.type === 'tour-ready') { ready = true; reveal(); tourDogs(fr); }
+    if (m.type === 'tour-close') close(); };
+  addEventListener('message', onMsg);
+  const close = () => { if (ov.dataset.closing) return; ov.dataset.closing = '1'; removeEventListener('message', onMsg); removeEventListener('popstate', onPop);
+    const r2 = btn.isConnected ? btn.getBoundingClientRect() : r; ov.classList.remove('ready'); ov.classList.add('closing'); ov.style.clipPath = `inset(${r2.top}px ${W - r2.right}px ${H - r2.bottom}px ${r2.left}px round 18px)`;
+    setTimeout(() => { ov.remove(); document.documentElement.classList.remove('tour-on'); }, 480);
+    if (history.state && history.state.tour) history.back(); };
+  const onPop = () => { if (!ov.dataset.closing) { history.replaceState(null, ''); ov.dataset.popped = '1'; close(); } }; /* 手機按返回鍵也會關起來 */
+  try { history.pushState({ tour:1 }, ''); } catch (e) { } addEventListener('popstate', onPop);
+}
+async function tourDogs(fr) { /* 換成家人各自選的狗：照狗窩的順序，用每個人自己的狗畫 */
+  try { await dogLoad(); const j = await (await fetch('/api/state', { cache:'no-store' })).json(); const ms = (j.members || []).filter(m => m.dog);
+    if (!ms.length || typeof dogSprite !== 'function') return;
+    const list = ms.slice(0, 6).map(m => ({ a:dogSprite(m.dog, 'a').cv.toDataURL(), b:dogSprite(m.dog, 'b').cv.toDataURL(), nm:m.nick || m.name || '' }));
+    fr.contentWindow.postMessage({ type:'tour-dogs', list }, '*'); } catch (e) { } }
+
 function home() {
   const list = DAYS.map((d, i) => `<a class="drow${LIVE.inTrip && LIVE.i === i ? ' now' : ''}" href="#d${d.n}" style="${vars(d.c)}"><span class="dnum">${d.n}</span><span class="dtx"><b>${d.date}（${d.wd}）${esc(d.route)}${d.tag ? `<em class="hol cny">${d.tag}</em>` : ''}</b><small>${d.stay[1] ? '住 ' + esc(d.stay[0]) : esc(d.stay[0])}</small></span></a>`).join('');
   return `<section class="hero2 heroimg"><img class="heroimg-i" src="hero3.webp" width="1400" height="774" alt="2027 春・北陸　立山黑部・上高地・合掌村・金澤 5 日行　圓仔窩出遊去日本　4/21（三）至 4/25（日）5 天 4 夜">${fsCtl()}<h1 class="vh">立山黑部・上高地・合掌村・金澤 5 日行</h1>${window.teamHeroLink ? teamHeroLink() : ''}</section>
@@ -4173,6 +4255,8 @@ function home() {
   <section class="nbhome" id="c-notice"><div id="noticebox" class="nbox"><div class="nbbar"><span class="nbtag">公告</span><span class="nbempty">載入中…</span></div></div></section>
   <div class="seclabel">整體路線圖${MI('lantern', -6)}${MI('sakura', 10)}</div>
   <div class="mapbox bigm">${MAPS.big[0].replace('<svg ', `<svg data-sel="${BMSEL}" `)}${bmChips()}<p class="bmcap">${bmCap()}</p></div>
+  <div class="seclabel">行程導覽動畫${MI('sakura', 6)}</div>
+  ${TOURCARD}
   <div class="seclabel">每日行程${MI('neko', 8)}</div>
   <div class="dlist">${list}</div>
   <p class="foot">行程依燦星旅遊行程頁整理，順序與時間以領隊當天安排為準；虛線框「補充」是自己整理的，不是旅行社寫的。<br>打勾、房號等資料只存在你自己的手機。</p>`;
