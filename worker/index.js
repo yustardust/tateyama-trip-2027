@@ -1551,6 +1551,7 @@ async function onRequest(ctx) {
         const w = inv.wild, WL = inv.wildLast; if ((!w || w.k !== k) && WL && WL.k === k && now - WL.t < 300e3) return json({ ok: true, stay: WL.stay, done: 1, fed: WL.need, need: WL.need, used: WL.used }); // 連點兩下：已經決定了，回同樣的結果
         if (!w || w.k !== k || now > w.until) return bad('gone', 409);
         const eat = A.eat.slice().sort((x, y) => (inv.items[y] || 0) - (inv.items[x] || 0)); if (!(inv.items[eat[0]] > 0)) return bad('nofood', 409);
+        if (w.fed + 1 >= w.need && (body.quiz === undefined || body.quiz === null)) return bad('needquiz', 409);
         add(inv.items, eat[0], -1); w.fed += 1; let stay = null;
         if (w.fed >= w.need) { const qz = body.quiz === undefined || body.quiz === null ? null : Math.max(0, Math.min(3, Math.floor(+body.quiz || 0))); stay = Math.random() < (qz === null ? WILD_PCT : [0, .4, .6, .8][qz]) && (((r[k] && r[k].n) || 0) < A.cap); if (stay) { r[k] = r[k] || { n: 0, b: [], f: 0, fn: 0, left: 0, by: [] }; r[k].n += 1; inv.ranch = r; moodSet(k, 70); } inv.wild = null; inv.wildLast = { k, stay, t: now, need: w.need, used: eat[0] }; await addLog(db, `${stay ? 'wildstay' : 'wildgo'}:${k}`, u.slot, u.slot); }
         await saveInv(inv); return json({ ok: true, fed: w.fed, need: w.need, stay, used: eat[0] }); }
