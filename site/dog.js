@@ -4163,11 +4163,11 @@ const CAT_LINES = {
   pair: ['（兩隻蹭來蹭去）', '最喜歡你們了！', '喵喵～我們是好朋友', '一起玩！', '紙箱最棒！', '抓抓抓！', '幫你洗臉～']
 };
 const CATIMG = {};
-function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const src = IMG['ct_' + k]; if (!src) return null;
-  o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); o.cv = k === 'kk_sleep' ? catLieFlat(c) : c; }; im.src = src; return null; }
-function catLieFlat(c) { c.getContext('2d').clearRect(42, 44, c.width - 42, c.height - 44); const a = 38 * Math.PI / 180, W = Math.ceil(c.width * Math.cos(a) + c.height * Math.sin(a)) + 2, H = Math.ceil(c.width * Math.sin(a) + c.height * Math.cos(a)) + 2, r = document.createElement('canvas'); r.width = W; r.height = H; const g = r.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(W / 2, H / 2); g.rotate(a); g.drawImage(c, -c.width / 2, -c.height / 2);
+function catImg(k) { let o = CATIMG[k]; if (o) return o.cv; const hd = IMG['cth_' + k], src = hd || IMG['ct_' + k]; if (!src) return null; // 有高解析度的（cth_）就用它：畫的時候 1:1，不會霧霧的
+  o = CATIMG[k] = { cv: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); if (hd) c._r = CAT_SC; o.cv = k === 'kk_sleep' ? catLieFlat(c, c._r || 1) : c; }; im.src = src; return null; }
+function catLieFlat(c, s = 1) { c.getContext('2d').clearRect(42 * s, 44 * s, c.width - 42 * s, c.height - 44 * s); const a = 38 * Math.PI / 180, W = Math.ceil(c.width * Math.cos(a) + c.height * Math.sin(a)) + 2, H = Math.ceil(c.width * Math.sin(a) + c.height * Math.cos(a)) + 2, r = document.createElement('canvas'); r.width = W; r.height = H; const g = r.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(W / 2, H / 2); g.rotate(a); g.drawImage(c, -c.width / 2, -c.height / 2);
   const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < x0) return c; const o2 = document.createElement('canvas'); o2.width = x1 - x0 + 1; o2.height = y1 - y0 + 1; o2.getContext('2d').drawImage(r, -x0, -y0); return o2; }
+  if (x1 < x0) return c; const o2 = document.createElement('canvas'); o2.width = x1 - x0 + 1; o2.height = y1 - y0 + 1; o2.getContext('2d').drawImage(r, -x0, -y0); if (c._r) o2._r = c._r; return o2; }
 // 不要停在狗狗身上：每一段開始時看狗狗站在哪裡，把太近的點拿掉（記住結果，同一段裡不會換地方）
 const CAT_AV = {};
 function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Object.values(SC.dogs || {}).filter(d => d && d.m && !d.npc).map(d => [d.tx !== undefined ? d.tx : d.x, d.ty !== undefined ? d.ty : d.y]);
@@ -4205,13 +4205,13 @@ const CAT_FACE = { walk: -1, pair_run: -1, kk_flop: -1, kk_roll: -1 }; // 原圖
 const CAT_SC = 2.05; // 貓咪跟狗狗一樣放大：狗狗從 1.25 放大到 1.6 倍（×1.28），貓咪也從 1.6 再 ×1.28
 function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
   const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' || o.pose === 'flop' || o.pose === 'bed' ? Math.sin(t * 1.6) * .3 : o.pose === 'roll' ? Math.sin(t * 3) * .5 : 0;
-  const fl = (CAT_FACE[o.pose] || CAT_FACE[o.catk + '_' + o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
+  const r = img._r || 1, fl = (CAT_FACE[o.pose] || CAT_FACE[o.catk + '_' + o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC / r), h = Math.round(cv.height * CAT_SC / r), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
   g.save(); g.fillStyle = 'rgba(30,50,20,.28)'; g.beginPath(); g.ellipse(X, Math.round(o.y * S), w * .34, Math.max(2, S * .9), 0, 0, 7); g.fill();
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
-  if (o.pose === 'pair_wand') catPaws(g, X - w / 2, Y - h, w, h, w / cv.width, t);
+  if (o.pose === 'pair_wand') catPaws(g, X - w / 2, Y - h, w, h, w / (cv.width / r), t);
   o.box = [o.x - w / 2 / S, o.y - h / S, o.x + w / 2 / S, o.y];
-  if (o.pose === 'pair_wand') catWand(g, X - w / 2, Y - h, w / cv.width, t); // 逗貓棒：程式畫的，會甩來甩去
+  if (o.pose === 'pair_wand') catWand(g, X - w / 2, Y - h, w / (cv.width / r), t); // 逗貓棒：程式畫的，會甩來甩去
   const sy = CATSAY[o.catk]; if (sy && sy.until > Date.now()) { g.save(); const fs = Math.round(S * 3.1); g.font = `bold ${fs}px "jf-openhuninn", sans-serif`; const tw = g.measureText(sy.text).width, bx = Math.round(X - tw / 2 - S * 1.5), by = Math.round(o.y * S - h - fs - S * 3);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.strokeStyle = '#8A7A68'; g.lineWidth = Math.max(1, S / 3); g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw + S * 3, fs + S * 2, S * 1.5) : g.rect(bx, by, tw + S * 3, fs + S * 2); g.fill(); g.stroke();
     g.fillStyle = '#4A3A2E'; g.textBaseline = 'middle'; g.fillText(sy.text, bx + S * 1.5, by + (fs + S * 2) / 2); g.restore(); } }
