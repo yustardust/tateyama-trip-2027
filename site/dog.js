@@ -4178,11 +4178,11 @@ function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(se
   const r = h % 100, M = r < 8 ? 'hug' : r < 15 ? 'chase' : r < 19 ? 'eat' : r < 24 ? 'box' : r < 30 ? 'wand' : r < 35 ? 'lick' : 'solo';
   const L0 = M === 'chase' && CAT_CHASE.length ? CAT_CHASE : CAT_PAIR.length ? CAT_PAIR : CAT_WP, L = catAvoid(L0, 'p' + seg + M), p = L[(h >>> 7) % L.length];
   return M === 'solo' ? { mode: 'solo' } : { mode: M, x: p[0], y: p[1] }; }
-const CAT_IDLE = { kk: ['sit', 'stretch', 'toy', 'knead', 'drink', 'box'], mm: ['sit', 'scratch', 'ball', 'groom', 'yawn', 'bag'] }; // 各自的小動作：伸懶腰、玩玩具、踩踩、喝水、躲紙箱…
-function catSolo(i, seg) { catInit(); const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % 6];
+const CAT_IDLE = { kk: ['sit', 'stretch', 'toy', 'knead', 'drink', 'box', 'slipper', 'roll', 'pretty'], mm: ['sit', 'scratch', 'ball', 'groom', 'yawn', 'bag'] }; // 各自的小動作：伸懶腰、玩玩具、踩踩、喝水、躲紙箱…
+function catSolo(i, seg) { catInit(); const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % CAT_IDLE[CATS[i].k].length];
   const L = catAvoid(CAT_WP, 's' + seg), tp = L[(h >>> 6) % L.length];
   if (r < 34) return { move: 1, act: idle, p: tp }; if (r < 52) return { move: 1, act: 'walk', p: tp };
-  if (r < 70) return { move: 0, act: 'sleep' }; if (r < 80) return { move: 0, act: 'eat' }; return { move: 0, act: idle }; }
+  if (r < 70) return { move: 0, act: CATS[i].k === 'kk' ? ['sleep', 'flop', 'bed'][(h >>> 9) % 3] : 'sleep' }; if (r < 80) return { move: 0, act: 'eat' }; return { move: 0, act: idle }; } // 可可睡覺有三種：縮成一團、睡翻了、窩在貓窩
 function catEnd(i, seg, depth = 0) { const pl = catPlan(seg);
   if (pl.mode !== 'solo') return [pl.x + (i ? 6 : -6), pl.y];
   const so = catSolo(i, seg); if (so.move) return so.p; if (depth > 8) return catWp(mHash(seg + i * 7)); return catEnd(i, seg - 1, depth + 1); }
@@ -4201,11 +4201,11 @@ function catState(now) { const seg = Math.floor(now / CAT_SEG), t = (now - seg *
   return [{ catk: 'pair', pair: 1, x: meet[0], y: meet[1], pose, dir: 1, moving: false }]; }
 let CATN = [];
 function catObjs() { CATN = catState(Date.now()); return CATN; }
-const CAT_FACE = { walk: -1, pair_run: -1 }; // 原圖的方向：跑步的圖頭朝左
+const CAT_FACE = { walk: -1, pair_run: -1, kk_flop: -1, kk_roll: -1 }; // 原圖的方向：跑步的圖頭朝左
 const CAT_SC = 2.05; // 貓咪跟狗狗一樣放大：狗狗從 1.25 放大到 1.6 倍（×1.28），貓咪也從 1.6 再 ×1.28
 function catDraw(g, o) { const k = o.pair ? o.pose : o.catk + '_' + o.pose, img = catImg(k); if (!img) return; const S = SC.S, cv = SC.ph === 'night' ? nightCv(img) : img, t = performance.now() / 1000;
-  const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' ? Math.sin(t * 1.6) * .3 : 0;
-  const fl = (CAT_FACE[o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
+  const bob = o.moving ? Math.abs(Math.sin(t * 11 + (o.i || 0))) * 1.4 : o.pose === 'sleep' || o.pose === 'pair_nap' || o.pose === 'flop' || o.pose === 'bed' ? Math.sin(t * 1.6) * .3 : o.pose === 'roll' ? Math.sin(t * 3) * .5 : 0;
+  const fl = (CAT_FACE[o.pose] || CAT_FACE[o.catk + '_' + o.pose] || 1) * (o.dir || 1) < 0, w = Math.round(cv.width * CAT_SC), h = Math.round(cv.height * CAT_SC), X = Math.round(o.x * S), Y = Math.round(o.y * S - bob * S / 2);
   g.save(); g.fillStyle = 'rgba(30,50,20,.28)'; g.beginPath(); g.ellipse(X, Math.round(o.y * S), w * .34, Math.max(2, S * .9), 0, 0, 7); g.fill();
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (fl) { g.translate(X, 0); g.scale(-1, 1); g.drawImage(cv, -Math.round(w / 2), Y - h, w, h); } else g.drawImage(cv, X - Math.round(w / 2), Y - h, w, h); g.restore();
@@ -4231,8 +4231,8 @@ function catWand(g, ox, oy, k, t) { const P = (x, y) => [ox + x * k, oy + y * k]
   g.fillStyle = '#C8302A'; g.beginPath(); g.arc(0, 0, 1.2 * k, 0, 7); g.fill(); g.restore(); }
 const CATSAY = {};
 function catHit(wx, wy) { for (let j = CATN.length - 1; j >= 0; j--) { const o = CATN[j], b = o.box; if (b && wx >= b[0] - 1 && wx <= b[2] + 1 && wy >= b[1] && wy <= b[3] + 2) return o; } return null; }
-function catTap(o) { const L = o.pair ? CAT_LINES.pair : CAT_LINES[o.catk], sleepy = o.pose === 'sleep' || o.pose === 'pair_nap';
-  const text = sleepy ? ['（呼嚕…呼嚕…）', '（翻身）', '（夢到小魚乾）'][Math.floor(Math.random() * 3)] : L[Math.floor(Math.random() * L.length)];
+function catTap(o) { const L = o.pair ? CAT_LINES.pair : CAT_LINES[o.catk], sleepy = o.pose === 'sleep' || o.pose === 'pair_nap' || o.pose === 'flop' || o.pose === 'bed', POSE_L = { slipper: ['咬拖鞋！', '這隻拖鞋是我的！', '（咬咬咬）'], flop: ['睡翻了…', '（四腳朝天）', '（打呼）'], bed: ['伸懶腰…', '貓窩最舒服了', '（翻肚肚）'], roll: ['地上滾滾～', '摸我肚子！', '（滾過來滾過去）'], pretty: ['乖乖坐好', '我很乖喔', '有點心嗎？'] }[o.pose];
+  const text = POSE_L ? POSE_L[Math.floor(Math.random() * POSE_L.length)] : sleepy ? ['（呼嚕…呼嚕…）', '（翻身）', '（夢到小魚乾）'][Math.floor(Math.random() * 3)] : L[Math.floor(Math.random() * L.length)];
   CATSAY[o.catk] = { text, until: Date.now() + 3200 }; try { sfx('tap'); } catch (e) { } return true; }
 function sceneLoop(ts) {
   const cv = SC.cv; if (!cv || !document.contains(cv)) { SC.raf = 0; return; }
