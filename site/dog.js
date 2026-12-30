@@ -643,7 +643,7 @@ const BK_SIGN = { niwatori: '加薪！', tsubame: '要休假', sekirei: '罷工�
 const BK_TALK = { _: ['條件沒改善，我們就不出門工作！', '舉牌舉到翅膀好痠，老闆快來談！', '罷工期間不上工，薪水也不用發，看誰撐得久。'],
   niwatori: ['不加薪，明天早上我就不叫了！'], raicho: ['雷鳥也是有脾氣的。'], fukuro: ['晚上我也不值班了，條件談好再說。'], tobi: ['我在天上繞一圈，讓大家都知道我們在罷工！'], kawagarasu: ['河邊的蝦我先不叼了。'] };
 const BK_SKX0 = 152, BK_SKDX = 8.5, BK_SKY = 101; /* 河邊座標：右岸行會門口一排 */
-const BK_SKP = [[158, 101], [169, 97], [180, 101], [191, 97], [62, 80], [73, 73], [84, 80], [95, 73], [102, 82]]; /* 舉牌的位置：前四隻在行會門口，其他散到河的左岸 */
+const BK_SKP = [[62, 46], [75, 44], [88, 46], [101, 44], [68, 67], [81, 66], [94, 67], [66, 84], [100, 84]]; /* 舉牌的位置：全部在河的左岸草地，排三排、前後錯開，避開兩邊的房子 */
 const BK_IMG = {}; const bkImg = k => { const src = bhImg(k); if (!BK_IMG[k] && src) { const im = new Image(); im.src = src; BK_IMG[k] = im; } return BK_IMG[k]; };
 const BK_SKCOL = [['#FFF3D6', '#E8A23A'], ['#FFE1E4', '#E06A80'], ['#DFF3E6', '#4E9A6A'], ['#DDEBFA', '#4E7AB8'], ['#FFF0C2', '#D89A1E'], ['#EFE2F8', '#8A5AB8']];
 /* 牛皮紙箱板：手撕的不規則邊、瓦楞紋、麥克筆寫的字（紅、藍輪流）、底下一條波浪底線和小驚嘆號，四角用圖釘釘在木把上 */
@@ -688,8 +688,23 @@ function bkBarricade(g, S, ts) { const X0 = 170, X1 = 196, GY = 74.5, TY = 65, u
   g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(bx, by + .35 * u, bw, .5 * u); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(bx, by + bh - .7 * u, bw, .7 * u); g.restore();
   g.lineWidth = Math.max(1, .45 * u); g.strokeStyle = '#5A3A1E'; rr(bx, by, bw, bh, br); g.stroke();
   [X0 + 2.2, X1 - 2.2].forEach((lx, i) => { const on = Math.floor(ts / 600 + i) % 2 === 0; g.fillStyle = '#3A2A1E'; g.fillRect((lx - .9) * u, (TY - 1.2) * u, 1.8 * u, 1.3 * u); g.fillStyle = on ? '#FFC23A' : '#B8862A'; g.beginPath(); g.arc(lx * u, (TY - 1.9) * u, 1.15 * u, Math.PI, 0); g.fill(); if (on) { const q = g.createRadialGradient(lx * u, (TY - 1.9) * u, 0, lx * u, (TY - 1.9) * u, 4 * u); q.addColorStop(0, 'rgba(255,200,80,.55)'); q.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = q; g.fillRect((lx - 4) * u, (TY - 6) * u, 8 * u, 8 * u); } });
-  const cx = (X0 + X1) / 2; g.strokeStyle = '#6A4A2A'; g.lineWidth = Math.max(1, .35 * u); g.beginPath(); g.moveTo((cx - 3.4) * u, (TY + 3.6) * u); g.lineTo((cx - 3.4) * u, (TY + 4.6) * u); g.moveTo((cx + 3.4) * u, (TY + 3.6) * u); g.lineTo((cx + 3.4) * u, (TY + 4.6) * u); g.stroke();
-  bkSignBoard(g, cx * u, (TY + 4.2) * u, 13.5 * u, 5.4 * u, '罷工中', 1, Math.sin(ts / 1100) * .04, 'round'); g.restore(); }
+  bkSignWood(g, (X0 + X1) / 2 * u, (TY + 3.6) * u, 15 * u, 5.6 * u, '罷工中', Math.sin(ts / 1100) * .05); g.restore(); }
+/* 拒馬中間吊的木牌：麻繩吊著的杉木板，木紋、釘子、白漆手寫字，角落綁一條紅布條；cx 是吊點中間、top 是拒馬下緣 */
+function bkSignWood(g, cx, top, sw, sh, txt, tilt) { bkFontLoad(); const u = sh / 5.6, y0 = top + 1.6 * u, rr = (X, Y, W, H, R) => { g.beginPath(); g.moveTo(X + R, Y); g.arcTo(X + W, Y, X + W, Y + H, R); g.arcTo(X + W, Y + H, X, Y + H, R); g.arcTo(X, Y + H, X, Y, R); g.arcTo(X, Y, X + W, Y, R); g.closePath(); };
+  g.save(); g.translate(cx, top); g.rotate(tilt); g.translate(-cx, -top);
+  g.strokeStyle = '#C9A56A'; g.lineWidth = Math.max(1, .45 * u); g.beginPath(); g.moveTo(cx - sw * .3, top); g.lineTo(cx - sw * .3, y0 + .9 * u); g.moveTo(cx + sw * .3, top); g.lineTo(cx + sw * .3, y0 + .9 * u); g.stroke();
+  g.fillStyle = '#9C7A48'; [-1, 1].forEach(d => { g.beginPath(); g.arc(cx + d * sw * .3, top + .1 * u, .55 * u, 0, 7); g.fill(); });
+  const x0 = cx - sw / 2; g.fillStyle = 'rgba(40,24,10,.28)'; rr(x0 + .5 * u, y0 + .7 * u, sw, sh, .7 * u); g.fill();
+  g.save(); rr(x0, y0, sw, sh, .7 * u); g.clip(); const gr = g.createLinearGradient(0, y0, 0, y0 + sh); gr.addColorStop(0, '#C98F55'); gr.addColorStop(.5, '#B57A43'); gr.addColorStop(1, '#9A6233'); g.fillStyle = gr; g.fillRect(x0, y0, sw, sh);
+  g.strokeStyle = 'rgba(90,50,20,.28)'; g.lineWidth = Math.max(1, .25 * u); for (let i = 0; i < 5; i++) { const yy = y0 + sh * (.15 + i * .18); g.beginPath(); g.moveTo(x0, yy); for (let x = 0; x <= sw; x += sw / 12) g.lineTo(x0 + x, yy + Math.sin(x / sw * 6.3 + i * 1.7) * .35 * u); g.stroke(); }
+  g.strokeStyle = 'rgba(90,50,20,.35)'; g.beginPath(); g.ellipse(x0 + sw * .82, y0 + sh * .62, 1.1 * u, .55 * u, 0, 0, 7); g.stroke();
+  g.fillStyle = 'rgba(255,235,200,.28)'; g.fillRect(x0, y0, sw, .55 * u); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x0, y0 + sh - .6 * u, sw, .6 * u); g.restore();
+  g.lineWidth = Math.max(1, .4 * u); g.strokeStyle = '#5E3A1A'; rr(x0, y0, sw, sh, .7 * u); g.stroke();
+  [-1, 1].forEach(d => { const nx = cx + d * sw * .3, ny = y0 + .9 * u; g.fillStyle = '#4A3424'; g.beginPath(); g.arc(nx, ny, .42 * u, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(nx - .2 * u, ny - .25 * u, .18 * u, .18 * u); });
+  g.font = `${(sh * .62).toFixed(1)}px "SignHand", "Klee One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const ty = y0 + sh * .58;
+  g.lineJoin = 'round'; g.lineWidth = Math.max(1.5, .7 * u); g.strokeStyle = 'rgba(70,36,12,.55)'; g.strokeText(txt, cx, ty + .2 * u); g.fillStyle = '#FFF4DC'; g.fillText(txt, cx, ty);
+  const rx = x0 + sw - .6 * u, ry = y0 + .5 * u; g.fillStyle = '#C8453A'; g.beginPath(); g.moveTo(rx - 1.2 * u, ry - .4 * u); g.lineTo(rx + .5 * u, ry - .9 * u); g.lineTo(rx + .9 * u, ry + 2.6 * u); g.lineTo(rx + .2 * u, ry + 2.1 * u); g.lineTo(rx - .3 * u, ry + 2.8 * u); g.closePath(); g.fill(); g.fillStyle = '#A8342C'; g.beginPath(); g.arc(rx - .1 * u, ry - .3 * u, .55 * u, 0, 7); g.fill();
+  g.restore(); }
 /* 一隻舉牌的鳥：牌子在頭上，跟著走路上下晃、輕輕左右擺；x、y 是腳底，h 是鳥的高度（畫布座標） */
 function bkPicket(g, k, x, y, h, t, flip, txt, lift = 0) { bkFontLoad(); const im = bkImg(k), bob = Math.round(Math.abs(Math.sin(t * 3.2)) * h * .08), ci = Object.keys(BK_SIGN).indexOf(k);
   if (im && im.complete && im.naturalWidth) { const w = h * im.naturalWidth / im.naturalHeight; g.save(); g.translate(x, y - bob); if (flip) g.scale(-1, 1); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
@@ -9638,7 +9653,7 @@ function mkObjects(g, ts, now, who) { const S = SC.S, ph = farmPhase(), own = wh
   items.push({ y: JETTY.y0 - 1, d: () => { const k = 'j' + S, sp = JETTY_SPR[k] || (JETTY_SPR[k] = jettySpr(S / 4)); blit(sp, 136, 214); } }); // 棧道是地板：一律畫在狗狗後面
   const open = stallsOpen(who.slot, srvNow()), at = FMS.stallAt = STALL_POS; FMS.stalls = open; ['fw', 'food', 'cloth', 'gem'].forEach(k => { const [x, y] = at[k]; items.push({ y, d: () => stallDraw1(g, k, x, y, ts, ph, open.includes(k)) }); });
   { const SK = who && who.bsk; if (SK && SK.ks && SK.ks.length) { /* 飛羽工會罷工：鳥兒們在行會門口排成兩排舉牌，門口擺一座拒馬 */
-      SK.ks.forEach((k, i) => { const P0 = BK_SKP[i % BK_SKP.length], x = P0[0] + Math.sin(ts / 1300 + i) * 1.5, y = P0[1]; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .45 : 0) }); });
+      SK.ks.forEach((k, i) => { const P0 = BK_SKP[i % BK_SKP.length], x = P0[0] + Math.sin(ts / 1300 + i) * 1.5, y = P0[1]; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .3 : 0) }); });
       items.push({ y: 75, d: () => bkBarricade(g, S, ts) }); } }
   const T = treesOf(who); FT_SPOT.forEach(([x, y], i) => { const t = T[i], z = t && ftState(t, srvNow()); items.push({ y, d: () => treeDraw1(g, i, x, y, t, z, ts, now, own) }); });
   const od = FMS.od; if (od && od.x >= BIG_WX - 4 && !(od.boat && RV.boat)) items.push({ y: od.node === 17 ? JETTY.y1 + 5 : od.y, d: () => { g.save(); g.translate(-BIG_WX * S, 0); odPaint(g, ts, od, who); g.restore(); } });
