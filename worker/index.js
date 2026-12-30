@@ -313,7 +313,7 @@ function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = 
   if (bpStrikeTick(inv, H, P, now, today)) ch = true;
   return { ch, dc }; }
 /* 飛羽工會與罷工（照印度恐龍工坊）：九隻鳥都入會領薪水以後成立工會；之後在職的鳥（至少 2 隻）心情全部跌到谷底（低於 15）就一起舉牌罷工，
-   平均心情回到 35 就復工。罷工滿 2 天沒處理好，心情最差的那隻會氣到飛走、羽毛散掉，要重新集羽毛、孵蛋、育雛、面談；之後每再拖 2 天就再一隻。 */
+   平均心情回到 35 就復工。罷工滿 2 天沒處理好，心情最差的那隻會直接飛走，要重新孵育；之後每再拖 2 天就再一隻。 */
 const BP_SK_LOW = 15, BP_SK_OK = 35, BP_SK_MS = 2 * 864e5;
 function bpStrikeTick(inv, H, P, now, today) { const all = Object.keys(BW), live = all.filter(k => H.own[k] && H.own[k].pay != null && !H.own[k].quit && !H.own[k].lay), ms = live.map(k => H.own[k].mood == null ? 60 : H.own[k].mood); let ch = false;
   if (!P.un && all.every(k => H.own[k] && H.own[k].pay != null)) { P.un = { t: now }; H.news.push({ t: 'union', k: 'tsuru', at: now }); ch = true; }

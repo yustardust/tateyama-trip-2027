@@ -642,7 +642,8 @@ function bkFontLoad() { if (bkFontLoad.d) return; bkFontLoad.d = 1; try { const 
 const BK_SIGN = { niwatori: '加薪！', tsubame: '要休假', sekirei: '罷工！', kawagarasu: '還我心情', kamome: '同工同酬', kitsutsuki: '不加薪', tobi: '要吃飯', fukuro: '罷工中', raicho: '要談判' };
 const BK_TALK = { _: ['條件沒改善，我們就不出門工作！', '舉牌舉到翅膀好痠，老闆快來談！', '罷工期間不上工，薪水也不用發，看誰撐得久。'],
   niwatori: ['不加薪，明天早上我就不叫了！'], raicho: ['雷鳥也是有脾氣的。'], fukuro: ['晚上我也不值班了，條件談好再說。'], tobi: ['我在天上繞一圈，讓大家都知道我們在罷工！'], kawagarasu: ['河邊的蝦我先不叼了。'] };
-const BK_SKX0 = 160, BK_SKDX = 8.5, BK_SKY = 101; /* 河邊座標：行會前面的草地，排兩排 */
+const BK_SKX0 = 152, BK_SKDX = 8.5, BK_SKY = 101; /* 河邊座標：右岸行會門口一排 */
+const BK_SKP = [[158, 101], [169, 97], [180, 101], [191, 97], [62, 80], [73, 73], [84, 80], [95, 73], [102, 82]]; /* 舉牌的位置：前四隻在行會門口，其他散到河的左岸 */
 const BK_IMG = {}; const bkImg = k => { const src = bhImg(k); if (!BK_IMG[k] && src) { const im = new Image(); im.src = src; BK_IMG[k] = im; } return BK_IMG[k]; };
 const BK_SKCOL = [['#FFF3D6', '#E8A23A'], ['#FFE1E4', '#E06A80'], ['#DFF3E6', '#4E9A6A'], ['#DDEBFA', '#4E7AB8'], ['#FFF0C2', '#D89A1E'], ['#EFE2F8', '#8A5AB8']];
 /* 牛皮紙箱板：手撕的不規則邊、瓦楞紋、麥克筆寫的字（紅、藍輪流）、底下一條波浪底線和小驚嘆號，四角用圖釘釘在木把上 */
@@ -701,8 +702,8 @@ function bkStrikeHTML(B) { const P = bpP(), S = P.sk; if (!S) return ''; bkCss()
   return `<div class="bksk"><canvas class="bkskcv" width="640" height="190"></canvas><div class="bkskhd"><b>飛羽工會罷工中</b><span>第 ${Math.floor((srvNow() - S.t) / 864e5) + 1} 天</span></div>
     <p>全體鳥兒的心情跌到谷底，一起在行會門口舉牌罷工。罷工期間不出門工作，那幾天的薪水也不用發。</p>
     <div class="bkskbar"><span>大家平均心情</span><i><b style="width:${Math.min(100, avg / ok * 100)}%"></b></i><em>${avg} / ${ok}</em></div>
-    <p class="bkskwarn">再過 <b>${bkSkLeft(S)}</b> 還沒談好，心情最差的那隻會氣到<strong>飛走</strong>，羽毛散掉，要重新集羽毛、孵蛋、育雛、面談才請得回來。</p>
-    ${gone.length ? `<p class="bkskgone">已經氣到飛走：${gone.map(esc).join('、')}</p>` : ''}
+    <p class="bkskwarn">再過 <b>${bkSkLeft(S)}</b> 還沒談好，心情最差的那隻會直接<strong>飛走</strong>，要重新孵育、重新聘請。</p>
+    ${gone.length ? `<p class="bkskgone">已經飛走：${gone.map(esc).join('、')}</p>` : ''}
     <button type="button" class="kbtn bkskgo" data-bk="strike">答應訴求：全體月薪 +8%<small>心情 +30，馬上復工</small></button>
     <p class="tfine">也可以自己一隻一隻加薪、送吃的、稱讚、放有薪假，大家平均心情回到 ${ok} 就會復工。</p></div>`; }
 function bkSkPaint(root) { const cv = root && root.querySelector('.bkskcv'), B = bhSt(); if (!cv || !B) return; const ks = bkLive(B), g = cv.getContext('2d');
@@ -714,8 +715,8 @@ async function bkStrikeYes() { if (BH.busy) return; if (!confirm('答應罷工�
 /* 成立工會、罷工開始、有鳥飛走、復工：跳出提示（每件事只跳一次） */
 function bkStrikeNotify() { const B = bhSt(); if (!B || document.querySelector('.bkskn')) return; const P = bpP(), S = P.sk, seen = k => { try { return localStorage.getItem(k); } catch (e) { return 1; } }, mark = k => { try { localStorage.setItem(k, '1'); } catch (e) { } };
   let html = '', key = '';
-  if (S && S.last && !seen('bkskf' + S.last.t)) { key = 'bkskf' + S.last.t; const nm = esc((BIRD_INFO[S.last.k] || {}).nm || '鳥兒'); html = `<h3>${nm}氣到飛走了</h3><div class="bkskfx"><img src="${bhImg(S.last.k)}" alt=""></div><p>罷工拖了 2 天都沒人理，${nm}氣得飛走了，羽毛散了一地。要重新集羽毛、孵蛋、育雛、面談，才請得回來。</p><p class="tfine">其他鳥兒還在罷工。再拖 2 天，下一隻也會飛走。</p>`; }
-  else if (S && !seen('bksk' + S.t)) { key = 'bksk' + S.t; html = `<h3>飛羽工會罷工了！</h3><canvas class="bkskcv" width="640" height="190"></canvas><p>全體鳥兒的心情跌到谷底，一起在行會門口舉牌罷工。罷工期間不出門工作。</p><p class="bkskwarn">2 天內沒處理好，心情最差的那隻會氣到<strong>飛走</strong>，要重新孵。</p>`; }
+  if (S && S.last && !seen('bkskf' + S.last.t)) { key = 'bkskf' + S.last.t; const nm = esc((BIRD_INFO[S.last.k] || {}).nm || '鳥兒'); html = `<h3>${nm}飛走了</h3><div class="bkskfx"><img src="${bhImg(S.last.k)}" alt=""></div><p>罷工拖了 2 天都沒人理，${nm}直接飛走了，要重新孵育、重新聘請。</p><p class="tfine">其他鳥兒還在罷工。再拖 2 天，下一隻也會飛走。</p>`; }
+  else if (S && !seen('bksk' + S.t)) { key = 'bksk' + S.t; html = `<h3>飛羽工會罷工了！</h3><canvas class="bkskcv" width="640" height="190"></canvas><p>全體鳥兒的心情跌到谷底，一起在行會門口舉牌罷工。罷工期間不出門工作。</p><p class="bkskwarn">2 天內沒處理好，心情最差的那隻會直接<strong>飛走</strong>，要重新孵育。</p>`; }
   else if (!S && P.slog && P.slog.end && P.slog.res !== 'yes' && !seen('bkskok' + P.slog.end) && Date.now() - P.slog.end < 3 * 864e5) { key = 'bkskok' + P.slog.end; html = `<h3>鳥兒們復工了</h3><p>大家的心情回來了，牌子收一收，又出門工作囉。</p>`; }
   else if (P.un && !seen('bkun' + P.un.t)) { key = 'bkun' + P.un.t; html = `<h3>飛羽工會成立了</h3><p>九隻鳥兒都入會了，大家一起成立了「飛羽工會」。</p><p class="bkskwarn">之後如果大家的心情都跌到谷底，就會舉牌<strong>罷工</strong>。記得常常關心牠們。</p>`; }
   if (!html) return; bkCss(); mark(key); const o = document.createElement('div'); o.className = 'dnrp bkskn';
@@ -9637,7 +9638,7 @@ function mkObjects(g, ts, now, who) { const S = SC.S, ph = farmPhase(), own = wh
   items.push({ y: JETTY.y0 - 1, d: () => { const k = 'j' + S, sp = JETTY_SPR[k] || (JETTY_SPR[k] = jettySpr(S / 4)); blit(sp, 136, 214); } }); // 棧道是地板：一律畫在狗狗後面
   const open = stallsOpen(who.slot, srvNow()), at = FMS.stallAt = STALL_POS; FMS.stalls = open; ['fw', 'food', 'cloth', 'gem'].forEach(k => { const [x, y] = at[k]; items.push({ y, d: () => stallDraw1(g, k, x, y, ts, ph, open.includes(k)) }); });
   { const SK = who && who.bsk; if (SK && SK.ks && SK.ks.length) { /* 飛羽工會罷工：鳥兒們在行會門口排成兩排舉牌，門口擺一座拒馬 */
-      SK.ks.forEach((k, i) => { const r = Math.floor(i / 5), x = BK_SKX0 + (i % 5) * BK_SKDX + (r % 2 ? BK_SKDX / 2 : 0) + Math.sin(ts / 1300 + i) * 1.5, y = BK_SKY + r * 8; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .45 : 0) }); });
+      SK.ks.forEach((k, i) => { const P0 = BK_SKP[i % BK_SKP.length], x = P0[0] + Math.sin(ts / 1300 + i) * 1.5, y = P0[1]; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .45 : 0) }); });
       items.push({ y: 75, d: () => bkBarricade(g, S, ts) }); } }
   const T = treesOf(who); FT_SPOT.forEach(([x, y], i) => { const t = T[i], z = t && ftState(t, srvNow()); items.push({ y, d: () => treeDraw1(g, i, x, y, t, z, ts, now, own) }); });
   const od = FMS.od; if (od && od.x >= BIG_WX - 4 && !(od.boat && RV.boat)) items.push({ y: od.node === 17 ? JETTY.y1 + 5 : od.y, d: () => { g.save(); g.translate(-BIG_WX * S, 0); odPaint(g, ts, od, who); g.restore(); } });
@@ -9808,7 +9809,7 @@ function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => 
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「主人限定です！」\n（日文：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); }
     const ck = Object.keys(STALL_POS).find(k => { const [sx, sy] = STALL_POS[k], [hw, h] = STALL_HIT[k]; return Math.abs(x - sx) < hw && y > sy - h && y < sy + 3; }); if (ck) { sfx('tap'); return tToast(`${STALL_INFO[ck][0]} ${STALL_INFO[ck][1]}：準備中\n商人早上 7 點到晚上 7 點不定期會來開店`); } }
-  { const SK = FMS.who && FMS.who.bsk; if (SK && x > BK_SKX0 - 8 && y > BK_SKY - 22 && y < BK_SKY + 16) { sfx('tap'); if (!own) return tToast('這家的鳥兒正在舉牌罷工……'); return bhOpen(); } } /* 點罷工的鳥：進行會處理 */
+  { const SK = FMS.who && FMS.who.bsk; if (SK && SK.ks && SK.ks.some((k, i) => { const P0 = BK_SKP[i % BK_SKP.length]; return Math.abs(x - P0[0]) < 7 && y > P0[1] - 20 && y < P0[1] + 5; })) { sfx('tap'); if (!own) return tToast('這家的鳥兒正在舉牌罷工……'); return bhOpen(); } } /* 點罷工的鳥：進行會處理 */
   if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return tToast(`🐦 ${FMS.who.nick || FMS.who.name}家的飛羽派遣行會\n鳥兒們今天也在幫忙顧農場`); return bhOpen(); } // 右上角的飛羽派遣行會
   if (x > 167 && x < 195 && y > 83 && y < 112 && !(RV.boat && RV.boat.mode === 'ride')) return syOpen(); // 深夜食堂
   if (!(RV.boat && RV.boat.mode === 'ride')) { const ti = treeHit(x, y); if (ti >= 0 && (treesOf(FMS.who)[ti] || own)) return treeTap(ti); }
