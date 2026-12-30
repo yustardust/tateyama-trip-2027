@@ -1585,12 +1585,12 @@ function fpArt(k) { if (FP_CV[k]) return FP_CV[k]; if (typeof RV_IT !== 'undefin
   };
   (D[k] || (() => F(-3, -6, 6, 6, '#888')))(); fpPolish(cv, S); return FP_CV[k] = cv; }
 // 畫好以後統一加工：外框描一圈深色邊（用旁邊顏色加深，不是死黑），上緣、左緣亮一點，右緣、下緣暗一點，看起來比較立體、精緻
-function fpPolish(cv, S) { const W = cv.width, H = cv.height, g = cv.getContext('2d'), im = g.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d), solid = i => src[i * 4 + 3] > 200, t = Math.max(1, S / 4 | 0);
+function fpPolish(cv, S, ow = 0, dk = 0) { const W = cv.width, H = cv.height, g = cv.getContext('2d'), im = g.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d), solid = i => src[i * 4 + 3] > 200, t = Math.max(1, S / 4 | 0);
   const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && solid(y * W + x);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = i * 4;
     if (solid(i)) { let f = 1; if (!at(x, y - t)) f = 1.22; else if (!at(x - t, y)) f = 1.1; else if (!at(x, y + t)) f = .8; else if (!at(x + t, y)) f = .86; if (f !== 1) for (let c = 0; c < 3; c++) d[o + c] = Math.min(255, src[o + c] * f + (f > 1 ? 10 : 0)); continue; }
-    let nb = -1; for (let r = 1; r <= 2 * t && nb < 0; r++) for (const [dx, dy] of [[0, -r], [0, r], [-r, 0], [r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) if (at(x + dx, y + dy)) { nb = ((y + dy) * W + x + dx) * 4; break; }
-    if (nb >= 0) { d[o] = src[nb] * .42; d[o + 1] = src[nb + 1] * .38; d[o + 2] = src[nb + 2] * .36; d[o + 3] = 235; } }
+    let nb = -1; for (let r = 1; r <= (ow || 2 * t) && nb < 0; r++) for (const [dx, dy] of [[0, -r], [0, r], [-r, 0], [r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) if (at(x + dx, y + dy)) { nb = ((y + dy) * W + x + dx) * 4; break; }
+    if (nb >= 0) { const m = dk || 1; d[o] = src[nb] * (1 - .58 * m); d[o + 1] = src[nb + 1] * (1 - .62 * m); d[o + 2] = src[nb + 2] * (1 - .64 * m); d[o + 3] = dk ? 200 : 235; } }
   g.putImageData(im, 0, 0); }
 const fpURL = k => { const c = fpArt(k); return c._u || (c._u = c.toDataURL()); };
 
@@ -1598,7 +1598,7 @@ const fpURL = k => { const c = fpArt(k); return c._u || (c._u = c.toDataURL()); 
 function fpArtRV(k) { const M = FP_META[k], [ax, ay, fn] = RV_IT[k], S = SC.S, W = M.w + 10, H = M.h + 8, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'), ox = W / 2 - ax, oy = H - 3 - ay;
   const f = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round((x + ox) * S), Y = Math.round((y + oy) * S); g.fillRect(X, Y, Math.max(1, Math.round((x + ox + w) * S) - X), Math.max(1, Math.round((y + oy + h) * S) - Y)); };
   const ell = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); f(cx - w, cy + dy, w * 2, .25, c); } };
-  let q = 7 + k.length * 131; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; fn(f, ell, rnd); return cv; }
+  let q = 7 + k.length * 131; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647; fn(f, ell, rnd); fpPolish(cv, S, 1, .7); return cv; } // 河邊這幾樣本來就畫得比較細：描邊只描一格、淡一點
 // 會動的擺設：同一張畫布每一格清掉重畫（鯉魚旗會隨風擺）
 const FP_ACV = {};
 function fpArtAnim(k, ts, cv) { const M = FP_META[k], [ax, ay, fn] = RV_ANIM[k], S = SC.S, W = M.w + 10, H = M.h + 8; if (cv.width !== W * S) { cv.width = W * S; cv.height = H * S; } const g = cv.getContext('2d'), ox = W / 2 - ax, oy = H - 3 - ay; g.clearRect(0, 0, cv.width, cv.height);
