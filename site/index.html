@@ -3753,7 +3753,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
-</style><link rel="stylesheet" href="font.css?v=250b87abb3"></head><body>
+</style><link rel="stylesheet" href="font.css?v=143ec78660"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -4207,7 +4207,7 @@ const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
 /* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
-const TOUR_V = '36e00e45';
+const TOUR_V = '6f922cba';
 const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
   <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
     <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
@@ -4365,7 +4365,7 @@ function carryView() {
     `<p class="fine">團體經濟艙機票，開票後不能改名、改期或退票，座位由航空公司排定。托運 1 件 20 公斤、手提 2 件合計 10 公斤；去回程機上都有餐。班機時間是參考，以說明會資料或行程確認書為準。</p>`) +
   sec('c-agency', 'flag', '旅行社', '燦星旅遊・團號 <span class="num">NGO05270421A</span> ' + copyBtn('NGO05270421A'), OFFLINK) +
   sec('c-hotel', 'bed', '飯店與房號', '說明會後把確定的飯店寫在下面；拍一張飯店名片，走散時給計程車司機看',
-    hotels.map(([k, n, w, intro, c]) => `<div class="hotel" style="${vars(c)}"><span class="hbar"></span><div class="hb"><button type="button" class="spot" data-intro="${intro}">${esc(n)}<span class="ii">i</span></button><div class="hd2">${w}</div><label class="field" style="margin:6px 0 0"><span>實際入住飯店</span>${inp('hotel-' + k, '說明會後填寫')}</label></div><label class="room"><span>房號</span>${inp('room-' + k, '—')}</label></div>`).join('')) +
+    hotels.map(([k, n, w, intro, c]) => `<div class="hotel" style="${vars(c)}"><span class="hbar"></span><div class="hb"><button type="button" class="spot" data-intro="${intro}">${esc(n)}<span class="ii">i</span></button><div class="hd2">${w}</div><label class="field" style="margin:6px 0 0"><span>實際入住飯店</span>${inp('hotel-' + k, '說明會後填寫')}</label></div><label class="room"><span>房號</span>${inp('room-' + k, '—').replace('<input ', '<input inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')" ')}</label></div>`).join('')) +
   sec('c-meal', 'meal', '每天吃什麼', '吃到飽有時間限制，生食看自己的腸胃',
     STK('food', 'sec', 4) + meals + `<ul class="bul"><li>日本的自來水可以生飲，飯店房間的水龍頭水也能喝</li><li>吃到飽通常有用餐時間（約 60～90 分鐘），想吃的先拿；拿多少吃多少，剩太多不禮貌</li><li>甜蝦、海鮮丼是生食，腸胃比較敏感的人斟酌</li><li>吃素、不吃牛或海鮮過敏，報名時就要告訴業務；吃到飽通常不會另外準備特殊餐</li><li>山上（立山）那天的午餐比較簡單，可以帶點小點心</li></ul>`) +
   sec('c-wx', 'sun', '天氣與穿著', '4 月下旬的大約氣溫（圓仔窩整理，不是旅行社資料），出發前一週再看預報',
