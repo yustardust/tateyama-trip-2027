@@ -4125,10 +4125,11 @@ function catFree(x, y, m = 7) { if (x < 14 || x > 186 || y < 76 || y > 238) retu
   return true; }
 const catClear = (a, b, m = 6) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let i = 0; i <= n; i++) if (!catFree(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, m)) return false; return true; };
 let CAT_WP, CAT_NODES, CAT_PAIR, CAT_CHASE, CAT_NAP, CAT_G;
-function catInit() { if (CAT_WP) return; const ck = typeof DOG_SRC !== 'undefined' ? DOG_SRC.join() : '';
+function catInit() { if (CAT_WP) return; const ck = (typeof DOG_SRC !== 'undefined' ? DOG_SRC.join() : '') + '|cow2';
   try { const o = JSON.parse(localStorage.getItem('tydog-cat') || 'null'); if (o && o.k === ck && o.wp && o.wp.length) { ({ wp: CAT_WP, nodes: CAT_NODES, pair: CAT_PAIR, chase: CAT_CHASE, nap: CAT_NAP, g: CAT_G } = o); return; } } catch (e) { }
   catInit0(); try { localStorage.setItem('tydog-cat', JSON.stringify({ k: ck, wp: CAT_WP, nodes: CAT_NODES, pair: CAT_PAIR, chase: CAT_CHASE, nap: CAT_NAP, g: CAT_G })); } catch (e) { } }
-function catInit0() { if (CAT_WP) return; // 第一次用到才算（障礙物在後面才定義）
+function catInit0() { if (CAT_WP) return; const eo = [ELEO.x, ELEO.y, ELEO.noLeft]; ELEO.x = ELEM.hx + 4; ELEO.y = ELEM.hy - 29.5; ELEO.noLeft = 1; try { catInit1(); } finally { [ELEO.x, ELEO.y, ELEO.noLeft] = eo; } }
+function catInit1() { // 第一次用到才算（障礙物在後面才定義）
 let NODES = []; for (let y = 76; y <= 236; y += 6) for (let x = 16; x <= 184; x += 6) if (catFree(x, y, 4)) NODES.push([x, y]);
 // 只留下彼此走得到的那一大片（被建築物隔開、走不出來的角落不要）；能停下來的點要比較寬敞
 { const n = NODES.length, adj = NODES.map((a, i) => NODES.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 9 && catClear(a, b, 4) ? j : -1).filter(j => j >= 0)), comp = new Array(n).fill(-1); let best = -1, bestN = 0;
@@ -4171,7 +4172,7 @@ function catLieFlat(c, s = 1) { c.getContext('2d').clearRect(42 * s, 44 * s, c.w
 // 不要停在狗狗身上：每一段開始時看狗狗站在哪裡，把太近的點拿掉（記住結果，同一段裡不會換地方）
 const CAT_AV = {};
 function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Object.values(SC.dogs || {}).filter(d => d && d.m && !d.npc).map(d => [d.tx !== undefined ? d.tx : d.x, d.ty !== undefined ? d.ty : d.y]);
-  const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 26 && Math.abs(dy - y) < 20)); const r = ok.length ? ok : L;
+  const cws = typeof COWS !== 'undefined' ? COWS.flatMap(c => [[c.x, c.y], [c.tx, c.ty]]) : []; const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 26 && Math.abs(dy - y) < 20) && !cws.some(([cx, cy]) => Math.abs(cx - x) < 24 && y > cy - 20 && y < cy + 12)); /* 也不要停在飛驒牛旁邊 */ const r = ok.length ? ok : L;
   const ks = Object.keys(CAT_AV); if (ks.length > 400) ks.slice(0, 200).forEach(k => delete CAT_AV[k]); return CAT_AV[key] = r; }
 const catWp = h => { catInit(); return CAT_WP[h % CAT_WP.length]; };
 function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: CAT_NAP[0], y: CAT_NAP[1] };
@@ -4284,7 +4285,7 @@ function sceneLoop(ts) {
       g.globalAlpha = .6 * (1 - u); g.fillStyle = '#C8B48A'; g.beginPath(); g.arc(px, py + S * .4, r * S, 0, 7); g.fill(); g.fillStyle = '#EADBB8'; g.beginPath(); g.arc(px - r * .25 * S, py - r * .2 * S, r * .72 * S, 0, 7); g.fill(); }); g.globalAlpha = 1; }
   eleTick(dt);
   ds.filter(d => !(d.ride === 1 && !d.hop)).concat(TUKS.filter(t => !tukRider(t)), [ELEM], PLZT, catObjs()).sort((a, b) => a.y - b.y).forEach(d => {
-    if (d.catk) return catDraw(g, d);
+    if (d.catk) { catDraw(g, d); try { cowOver(g, d); } catch (e) { } return; }
     if (d.tp) return plztDraw(g, d);
     if (d.ele) return eleDraw(g, ts);
     if (d.npc && d.onEle) return;
@@ -4676,6 +4677,8 @@ function cowsDraw(g, dt) { const now = Date.now(), win = Math.floor(now / 600e3)
     if (c.moving && active) { if (!c.prog || dist < c.prog.d - 1.5 || c.prog.tx !== c.tx) c.prog = { t: now, d: dist, tx: c.tx }; else if (now - c.prog.t > 3000) { let sp, n = 0; do { sp = cowSpots()[Math.floor(Math.random() * cowSpots().length)]; n++; } while (n < 8 && (ftnIn(sp[0], sp[1], 1.25) || Math.hypot(sp[0] - c.x, sp[1] - c.y) < 20)); c.tx = sp[0]; c.ty = sp[1]; c.orb = null; c.prog = { t: now, d: Math.hypot(c.tx - c.x, c.ty - c.y), tx: c.tx }; } }
     if (c.moving) { const st = Math.min(dist, v * Math.max(0, Math.min(.2, dt || 0))); const [nx, ny] = ftnStep(c.x, c.y, c.tx, c.ty, st, 1.05, c), mx = nx - c.x; c.x = nx; c.y = ny; c.ph += st * .35; if (Math.abs(dx) > .5 && Math.abs(mx) > .01) c.dir = mx > 0 ? 1 : -1; }
     const fr = c.moving ? (Math.abs(Math.floor(c.ph)) % 2) : (Math.floor(now / 2500 + i) % 3 === 0 ? 0 : 2), im = SC.ph === 'night' ? nightCv(spr[fr]) : spr[fr], w = 23, h = 18;
+    c.dr = [im, w, h]; g.save(); g.translate(Math.round(c.x * S), 0); g.scale(c.dir, 1); g.drawImage(im, Math.round(-w / 2 * S), Math.round((c.y - h + 1) * S), w * S, h * S); g.restore(); }); }
+function cowOver(g, o) { const S = SC.S; COWS.forEach(c => { if (!c.dr || c.x < -25 || c.x > 225 || !(o.y < c.y) || !o.box) return; const [im, w, h] = c.dr; if (o.box[2] < c.x - w / 2 || o.box[0] > c.x + w / 2 || o.box[3] < c.y - h || o.box[1] > c.y) return;
     g.save(); g.translate(Math.round(c.x * S), 0); g.scale(c.dir, 1); g.drawImage(im, Math.round(-w / 2 * S), Math.round((c.y - h + 1) * S), w * S, h * S); g.restore(); }); }
 function marnieTick(d) {
   const now = Date.now(), seg = Math.floor(now / 12000);
