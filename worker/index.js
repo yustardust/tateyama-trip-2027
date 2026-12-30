@@ -246,7 +246,7 @@ const bpSlackP = s => { const m = s.mood == null ? 70 : s.mood; let p = m < 30 ?
 const bpSlack = (k, s, day) => { const p = bpSlackP(s); return p > 0 && bhSeed(day + k + 'slack')() < p; };
 const bpJobHunt = (k, s, day) => !!(s.lay && bhSeed(day + k + 'job')() < .4); // 資遣預告期間：每週大約兩天請謀職假（勞基法第 16 條第 2 項，工資照給）
 // birdOn 會先問這裡：有薪假、謀職假、國定假日沒答應上工、心情不好偷懶，今天都不上班
-function bpOk(inv, k, B, now) { if (B.pay == null) return true; const d = twDay(now), w = twWd(now);
+function bpOk(inv, k, B, now) { if (B.pay == null) return true; if (inv.bh && inv.bh.pay && inv.bh.pay.sk) return false; /* 罷工中：大家都不上工 */ const d = twDay(now), w = twWd(now);
   if ((B.pl || []).includes(d)) return false; if (w === B.off[0] || w === B.off[1]) return true;
   if (bpJobHunt(k, B, d)) return false; if (bpHol(d) && !B.hol) return false; if (bpSlack(k, B, d)) return false; return true; }
 // 叼回稀有東西的機率：心情好、運氣好、職人比較常
@@ -291,9 +291,9 @@ function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = 
     const live = Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null), avg = live.length ? live.reduce((t, k) => t + H.own[k].mood, 0) / live.length : 60;
     live.forEach(k => { const s = H.own[k]; if (s.since > day) return; const ty = bpTy(s);
       if (!s.mh || s.mh[0] !== ym) s.mh = [ym, 0];
-      const wageD = s.pay / 30, hr = s.pay / 240; let extra = 0; cost += wageD; rep.wage += wageD;
+      const onSk = P.sk && day >= P.sk.day, wageD = onSk ? 0 : s.pay / 30, hr = s.pay / 240; let extra = 0; cost += wageD; rep.wage += wageD; if (onSk) rep.sk = (rep.sk || 0) + 1; /* 罷工的日子不上工，也不發薪水 */
       const off = wd === s.off[0] || wd === s.off[1], pl = (s.pl || []).includes(day);
-      if (wd === s.off[1] && (s.ot || []).includes(day)) { extra = hr * (2 * 4 / 3 + 6 * 5 / 3); s.mh[1] += 8; rep.ot += extra; } // 休息日加班：前 2 小時加 1/3、之後加 2/3（勞基法第 24 條）
+      if (onSk) { } else if (wd === s.off[1] && (s.ot || []).includes(day)) { extra = hr * (2 * 4 / 3 + 6 * 5 / 3); s.mh[1] += 8; rep.ot += extra; } // 休息日加班：前 2 小時加 1/3、之後加 2/3（勞基法第 24 條）
       else if (bpHol(day) && !off && s.hol && !pl) { extra = wageD; rep.hol += extra; } // 國定假日上工，工資加倍（第 39 條）
       cost += extra;
       if (wd === 1 && s.fn > 0) { const f = BW[k].food, got = Math.min(s.fn, inv.items[f] || 0); if (got) { add(inv.items, f, -got); rep.food[f] = (rep.food[f] || 0) + got; } if (got < s.fn) { rep.short += s.fn - got; s.short = day; } } // 每週一從倉庫拿伙食
@@ -310,10 +310,23 @@ function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = 
     if (!rep.from) rep.from = day; rep.to = day; rep.days++; day = bpNext(day); ch = true; }
   if (P.last !== yday) { P.last = yday; ch = true; }
   if (rep.days) { ['wage', 'ot', 'hol'].forEach(x => { rep[x] = Math.round(rep[x]); }); rep.owe = P.owe || 0; P.rep = rep; }
+  if (bpStrikeTick(inv, H, P, now, today)) ch = true;
   return { ch, dc }; }
+/* 飛羽工會與罷工（照印度恐龍工坊）：九隻鳥都入會領薪水以後成立工會；之後在職的鳥（至少 2 隻）心情全部跌到谷底（低於 15）就一起舉牌罷工，
+   平均心情回到 35 就復工。罷工滿 2 天沒處理好，心情最差的那隻會氣到飛走、羽毛散掉，要重新集羽毛、孵蛋、育雛、面談；之後每再拖 2 天就再一隻。 */
+const BP_SK_LOW = 15, BP_SK_OK = 35, BP_SK_MS = 2 * 864e5;
+function bpStrikeTick(inv, H, P, now, today) { const all = Object.keys(BW), live = all.filter(k => H.own[k] && H.own[k].pay != null && !H.own[k].quit && !H.own[k].lay), ms = live.map(k => H.own[k].mood == null ? 60 : H.own[k].mood); let ch = false;
+  if (!P.un && all.every(k => H.own[k] && H.own[k].pay != null)) { P.un = { t: now }; H.news.push({ t: 'union', k: 'tsuru', at: now }); ch = true; }
+  if (!P.sk) { if (P.un && live.length >= 2 && ms.every(m => m < BP_SK_LOW)) { P.sk = { t: now, day: today, ks: live, gone: [] }; ch = true; } return ch; }
+  const S = P.sk, avg = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
+  if (live.length < 2 || avg >= BP_SK_OK) { P.slog = { t: S.t, end: now, res: live.length < 2 ? 'few' : 'calm', gone: S.gone || [] }; delete P.sk; return true; }
+  if (now - (S.ft || S.t) >= BP_SK_MS) { const k = live.slice().sort((a, b) => (H.own[a].mood || 0) - (H.own[b].mood || 0))[0];
+    bpLeave(H, k, 'strike', today); if (H.f[k]) H.f[k] = bhF(0); delete H.ch[k]; delete H.ind[k]; if (H.iv) delete H.iv[k]; (H.inc || []).forEach((e, i) => { if (e && e.k === k) H.inc[i] = null; });
+    S.gone = (S.gone || []).concat(k); S.ft = now; S.last = { k, t: now }; return true; }
+  return ch; }
 const bpView = (inv, now) => { const H = bhNorm(inv.bh), P = H.pay || {}, d = twDay(now), H2 = {}; if (typeof DINO_HOL !== 'undefined') Object.keys(DINO_HOL).filter(x => x >= d).sort().slice(0, 4).forEach(x => { H2[x] = DINO_HOL[x]; });
   const abs = {}; Object.keys(H.own).forEach(k => { if (BW[k] && H.own[k].pay != null) abs[k] = bpAbs(H.own[k], d); });
-  return { def: BW, minw: BP_MINW, cashMin: BP_CASHMIN, fnMax: BP_FN, foodMax: BP_FOODMAX, otCap: BP_OTCAP, tries: BP_TRIES, owe: P.owe || 0, rep: P.rep || null, ind: H.ind, iv: H.iv, gone: H.gone, hol: H2, holToday: bpHol(d), party: P.pt || '', abs,
+  return { def: BW, minw: BP_MINW, cashMin: BP_CASHMIN, fnMax: BP_FN, foodMax: BP_FOODMAX, otCap: BP_OTCAP, tries: BP_TRIES, owe: P.owe || 0, rep: P.rep || null, ind: H.ind, iv: H.iv, gone: H.gone, hol: H2, holToday: bpHol(d), party: P.pt || '', abs, un: P.un || null, sk: P.sk ? Object.assign({}, P.sk, { ms: BP_SK_MS, ok: BP_SK_OK }) : null, slog: P.slog || null,
     sl: Object.keys(H.own).filter(k => BW[k] && H.own[k].pay != null && bpWd(d) !== H.own[k].off[0] && bpWd(d) !== H.own[k].off[1] && !(H.own[k].pl || []).includes(d) && !(bpHol(d) && !H.own[k].hol) && (bpJobHunt(k, H.own[k], d) || bpSlack(k, H.own[k], d))),
     jh: Object.keys(H.own).filter(k => H.own[k].lay && bpJobHunt(k, H.own[k], d)) }; };
 // 深夜食堂：每天一位客人的故事，老闆每天只賣一道料理；吃了以後廣場上有效果
@@ -771,7 +784,8 @@ const dinoPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catc
 const ranchPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } return ranchNorm(o.ranch || RANCH0(), Date.now()); };
 const decoPub = s => { try { return ((JSON.parse(s || '{}') || {}).deco || {}).sel || {}; } catch (e) { return {}; } };
 const statPub = s => { try { const o = JSON.parse(s || '{}') || {}; return { trees: Array.isArray(o.trees) ? o.trees.slice(0, 4) : [], wearTb: o.wear && Number.isFinite(o.wear.tb) ? o.wear.tb : -1, hire: o.hire > Date.now() ? o.hire : 0, stat: o.stat || {}, wild: o.wild && o.wild.until > Date.now() ? o.wild : null, pens: o.pens || {}, sauna: o.sauna && o.sauna.an ? { an: o.sauna.an, at: o.sauna.at, until: o.sauna.until } : null, lamps: (Array.isArray(o.lamps) ? o.lamps : o.lamp ? [o.lamp] : []).filter(L => L && Date.now() - L.t < 13 * 3600e3) }; } catch (e) { return { stat: {}, wild: null }; } };
-const pub = r => ({ ...statPub(r.inv), deco: decoPub(r.inv), fp: fpPub(r.inv), rsg: rsPub(r.inv), ranch: ranchPub(r.inv), dino: dinoPub(r.inv), fx: pubFx(r.inv), pos: parsePos(r.pos), slot: r.slot, name: SLOTS[r.slot], nick: r.nick || '', dog: r.dog || '', coins: r.coins || 0, claimed: !!r.claimed, seen: r.seen || 0, plots: parsePlots(r.plots) });
+const bskPub = s => { try { const H = bhNorm((JSON.parse(s || '{}') || {}).bh), P = H.pay || {}; return P.sk ? { t: P.sk.t, ks: Object.keys(BW).filter(k => H.own[k] && H.own[k].pay != null && !H.own[k].quit && !H.own[k].lay) } : null; } catch (e) { return null; } }; /* 別人家的鳥在罷工：河邊看得到舉牌 */
+const pub = r => ({ ...statPub(r.inv), deco: decoPub(r.inv), bsk: bskPub(r.inv), fp: fpPub(r.inv), rsg: rsPub(r.inv), ranch: ranchPub(r.inv), dino: dinoPub(r.inv), fx: pubFx(r.inv), pos: parsePos(r.pos), slot: r.slot, name: SLOTS[r.slot], nick: r.nick || '', dog: r.dog || '', coins: r.coins || 0, claimed: !!r.claimed, seen: r.seen || 0, plots: parsePlots(r.plots) });
 // 廣場上的小事件（跑輪連點、派對、孔雀開屏、偷菜被抓等），大家下次拉資料時都會收到
 // 看家狗：慢慢左看、看中間、右看（大家手機算出來的都一樣）。看中間的時候偷東西會被看到
 const guardPh = (slot, t) => { const off = ((slot.charCodeAt(0) * 977 + slot.charCodeAt(1) * 131) % 14) * 1000, c = (t + off) % 14000; return c < 4000 ? 'l' : c < 7000 ? 'c' : c < 11000 ? 'r' : 'c'; };
@@ -1170,6 +1184,8 @@ async function onRequest(ctx) {
       const inv = parseInv(u.inv); bhTick(inv, now); const H = inv.bh, act = String(body.act || ''), k = String(body.k || ''), A = BW[k], today = twDay(now); let coins = u.coins || 0;
       { const pt = bpTick(inv, now, coins); coins += pt.dc; }
       const P = H.pay = H.pay || {}, save = async () => { await db.prepare('UPDATE members SET inv = ?, coins = ? WHERE slot = ?').bind(JSON.stringify(inv), coins, u.slot).run(); };
+      if (act === 'strike') { const S = P.sk; if (!S) return bad('nostrike', 409); Object.keys(BW).forEach(x => { const s = H.own[x]; if (!s || s.pay == null || s.quit || s.lay) return; s.pay = Math.max(BP_MINW, bpC5(s.pay * 1.08)); s.mood = Math.min(100, (s.mood || 0) + 30); s.low = 0; }); /* 答應罷工訴求：全體月薪 +8%、心情 +30，馬上復工 */
+        P.slog = { t: S.t, end: now, res: 'yes', gone: S.gone || [] }; delete P.sk; await save(); return json({ ok: true }); }
       const staff = () => Object.keys(H.own).filter(x => BW[x] && H.own[x].pay != null);
       if (act === 'party') { const ks = staff(); if (!ks.length) return bad('bird'); if (bpRecent(P.pt, today, 7)) return bad('partywk', 409); const cost = 15 * ks.length; if (coins < cost) return bad('nocoin', 409); // 聚餐：一週一次，每隻 15 金幣
         coins -= cost; P.pt = today; const up = {}; ks.forEach(x => { const o = H.own[x], ty = bpTy(o), d = ty === 'naka' ? 12 : ty === 'kui' ? 8 : 5; o.mood = Math.min(100, o.mood + d); o.pt = today; up[x] = d; }); await save(); return json({ ok: true, cost, up }); }
