@@ -3639,9 +3639,23 @@ function sceneSync() {
   marnieSync();
   Object.keys(SC.dogs).forEach(s => { if (s !== '_marnie' && !TEAM.st.members.find(m => m.slot === s && m.claimed && m.nick)) { SC.dogs[s].el.remove(); delete SC.dogs[s]; } });
 }
+/* 廣場背景（白天、傍晚、晚上各一張）畫一次要花不少時間：畫好就存進手機（Cache Storage），同一版 dog.js 下次打開直接拿來用 */
+const PLZBG = { pre: {}, wait: {}, tried: {} };
+const plzBgVer = () => { try { return (DOG_SRC.find(u => u.startsWith('dog.js')) || '').split('v=')[1] || ''; } catch (e) { return ''; } };
+const plzBgKey = ph => '/__plzbg/' + plzBgVer() + '/' + ph;
+async function plzBgLoad(ph) { try { if (!plzBgVer()) return; const c = await caches.open('tydog-plz'), r = await c.match(plzBgKey(ph)); if (!r) return;
+  const bm = await createImageBitmap(await r.blob()); if (bm.width === SC.W * SC.S && bm.height === SC.H * SC.S) PLZBG.pre[ph] = bm; } catch (e) { } }
+function plzBgSave(ph, cv) { if (!window.caches || !plzBgVer() || !cv.toBlob) return; const v = plzBgVer();
+  setTimeout(() => { try { cv.toBlob(b => { if (!b) return; caches.open('tydog-plz').then(async c => { for (const k of await c.keys()) if (!k.url.includes('/__plzbg/' + v + '/')) c.delete(k);
+    await c.put(plzBgKey(ph), new Response(b, { headers: { 'content-type': 'image/png' } })); }).catch(() => { }); }, 'image/png'); } catch (e) { } }, 2500); }
 function sceneStart() {
   const cv = $('#tsc'); if (!cv) return;
-  const ph = scenePhase(); if (!SC.bg || SC.ph !== ph) { SC.ph = ph; SC.bg = sceneBG(ph); }
+  const ph = scenePhase(); if (!SC.bg || SC.ph !== ph) {
+    if (PLZBG.pre[ph]) { SC.ph = ph; SC.bg = PLZBG.pre[ph]; }
+    else if (PLZBG.wait[ph]) return; // 正在從手機裡拿存好的背景，拿到就會再進來
+    else if (!PLZBG.tried[ph] && window.caches && typeof createImageBitmap === 'function') { PLZBG.tried[ph] = 1;
+      PLZBG.wait[ph] = Promise.race([plzBgLoad(ph), new Promise(r => setTimeout(r, 900))]).then(() => { PLZBG.wait[ph] = null; sceneStart(); }); return; }
+    else { SC.ph = ph; SC.bg = sceneBG(ph); plzBgSave(ph, SC.bg); } }
   SC.cv = cv; sceneSync(); sceneMusic();
   if (!SC.raf) { SC.last = performance.now(); SC.raf = requestAnimationFrame(sceneLoop); }
 }
@@ -3804,7 +3818,10 @@ function catFree(x, y, m = 7) { if (x < 14 || x > 186 || y < 76 || y > 238) retu
   return true; }
 const catClear = (a, b, m = 6) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let i = 0; i <= n; i++) if (!catFree(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, m)) return false; return true; };
 let CAT_WP, CAT_NODES, CAT_PAIR, CAT_CHASE, CAT_NAP, CAT_G;
-function catInit() { if (CAT_WP) return; // 第一次用到才算（障礙物在後面才定義）
+function catInit() { if (CAT_WP) return; const ck = typeof DOG_SRC !== 'undefined' ? DOG_SRC.join() : '';
+  try { const o = JSON.parse(localStorage.getItem('tydog-cat') || 'null'); if (o && o.k === ck && o.wp && o.wp.length) { ({ wp: CAT_WP, nodes: CAT_NODES, pair: CAT_PAIR, chase: CAT_CHASE, nap: CAT_NAP, g: CAT_G } = o); return; } } catch (e) { }
+  catInit0(); try { localStorage.setItem('tydog-cat', JSON.stringify({ k: ck, wp: CAT_WP, nodes: CAT_NODES, pair: CAT_PAIR, chase: CAT_CHASE, nap: CAT_NAP, g: CAT_G })); } catch (e) { } }
+function catInit0() { if (CAT_WP) return; // 第一次用到才算（障礙物在後面才定義）
 let NODES = []; for (let y = 76; y <= 236; y += 6) for (let x = 16; x <= 184; x += 6) if (catFree(x, y, 4)) NODES.push([x, y]);
 // 只留下彼此走得到的那一大片（被建築物隔開、走不出來的角落不要）；能停下來的點要比較寬敞
 { const n = NODES.length, adj = NODES.map((a, i) => NODES.map((b, j) => j !== i && Math.hypot(a[0] - b[0], a[1] - b[1]) < 9 && catClear(a, b, 4) ? j : -1).filter(j => j >= 0)), comp = new Array(n).fill(-1); let best = -1, bestN = 0;
