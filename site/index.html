@@ -3712,6 +3712,15 @@ a.map.gm:active { transform: scale(.95); }
 svg.routemap .lb { font-size: 17px; stroke-width: 4.2px; } svg.routemap .lb2 { font-size: 15px; stroke-width: 4px; } svg.routemap .htl { font-size: 15.5px; stroke-width: 4px; }
 svg.routemap .ct { font-size: 20px; } svg.routemap .ce { font-size: 10.5px; } svg.routemap .mt { font-size: 13.5px; } svg.routemap .mt2 { font-size: 12px; } svg.routemap .pf { font-size: 17px; } svg.routemap .sea { font-size: 15px; } svg.routemap .rv { font-size: 12px; } svg.routemap .cr { font-size: 11.5px; }
 svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big .lb2 { font-size: 17px; } svg.routemap.big .htl { font-size: 17px; } svg.routemap.big .ct { font-size: 23px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
+.sixst { margin: 12px 0 4px; padding: 12px 12px 6px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.sixst h4 { margin: 0 0 8px; font-size: calc(15px * var(--fs, 1)); color: var(--ink); line-height: 1.45; }
+.sixb { padding: 8px 0 6px; border-top: 1px dashed var(--line); }
+.sixb > b { display: block; font-size: calc(13.5px * var(--fs, 1)); color: #2E4A6A; line-height: 1.5; margin-bottom: 6px; }
+.sixph { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.sixph button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #EEE; aspect-ratio: 3 / 2; }
+.sixph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sixb p { margin: 0 0 5px; font-size: calc(13px * var(--fs, 1)); color: #4A4038; line-height: 1.6; }
+.sixsrc { margin: 4px 0 2px; font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); text-align: center; }
 
 /* 行程導覽動畫 */
 .tourcard { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px 10px 10px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(135deg, #FFF8F6, #F7E6EC); box-shadow:0 3px 10px rgba(120,70,30,.10); font:inherit; color:inherit; text-align:left; cursor:pointer; transition:transform .18s; }
@@ -3753,7 +3762,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
-</style><link rel="stylesheet" href="font.css?v=b97fd9cc13"></head><body>
+</style><link rel="stylesheet" href="font.css?v=65720dc156"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3888,7 +3897,7 @@ const DAYS = [
    { "t": "", "lt": "07:00", "k": "meal", "m": "飯店內早餐" },
    { "t": "", "lt": "08:00", "k": "shop", "m": "免稅店", "spot": "dutyfree" },
    { "t": "", "lt": "10:30", "k": "spot", "m": "米其林三星～飛驒高山小京都（古之町並・上三之町散策）", "tag": [ "散策", "in" ], "spot": "sanmachi", "q": "高山 上三之町" },
-   { "t": "", "lt": "12:00", "k": "meal", "m": "午餐：高山飛驒牛（豚）風味御膳" },
+   { "t": "", "lt": "12:00", "k": "meal", "ix": "m_hida", "m": "午餐：高山飛驒牛（豚）風味御膳" },
    { "t": "", "lt": "13:00", "k": "bus", "m": "前往上高地" },
    { "t": "", "lt": "14:30", "k": "spot", "m": "上高地：途經大正池～河童橋散策", "tag": [ "散策", "in" ], "spot": "kamikochi", "q": "河童橋 上高地" },
    { "t": "", "lt": "16:30", "k": "bus", "m": "前往長野溫泉" },
@@ -3908,7 +3917,7 @@ const DAYS = [
    { "t": "", "lt": "13:30", "k": "bus", "m": "立山高原巴士：室堂 → 美女平", "spot": "bijodaira", "ride": { "frm": "室堂", "to": "美女平", "dur": "約 50 分鐘" }, "s": [ "路過彌陀高原" ] },
    { "t": "", "lt": "14:30", "k": "rope", "m": "立山纜車：美女平 → 立山站", "spot": "cablecar", "ride": { "frm": "美女平", "to": "立山站", "dur": "約 7 分鐘" }, "s": [ "立山車站～美女平車站之間索道如欲停駛或客滿時，將可能以巴士取代" ] },
    { "t": "", "lt": "15:00", "k": "bus", "m": "前往富山" },
-   { "t": "", "lt": "18:00", "k": "meal", "m": "晚餐：日式燒肉吃到飽＋飲料喝到飽", "tag": [ "特別升等", "sp" ] },
+   { "t": "", "lt": "18:00", "k": "meal", "ix": "m_yakiniku", "m": "晚餐：日式燒肉吃到飽＋飲料喝到飽", "tag": [ "特別升等", "sp" ] },
    { "t": "入住", "lt": "20:00", "k": "bed", "m": "富山市區飯店", "s": [ "富山東急 或 Hotel JAL City 富山 或 富山 Terrace 或 Dormy Inn 富山 或 富山大和 ROYNET 飯店 或同級" ], "spot": "h_toyama" }
  ] },
  { "n": 4, "jw": "土曜日", "date": "4/24", "wd": "六", "c": "d4", "route": "富山 → 新湊 → 白川鄉 → 金澤", "city": "富山、白川鄉、金澤", "stay": [ "金澤市區飯店", "金澤", "kanazawa" ], "meals": [ "飯店內早餐", "北陸風味御膳 或 白川鄉朴葉燒風味餐", "方便逛街，敬請自理" ], "wx": [ "富山→白川鄉→金澤", 19, 6 ], "map": "d4", "notes": [] , "rows": [
@@ -3927,7 +3936,7 @@ const DAYS = [
    { "t": "", "lt": "07:30", "k": "meal", "m": "飯店內早餐" },
    { "t": "", "lt": "08:30", "k": "spot", "m": "金澤兼六園（日本三大名園）", "spot": "kenrokuen", "q": "兼六園" },
    { "t": "", "lt": "10:00", "k": "spot", "m": "國家指定文化財～東茶屋街", "spot": "higashi", "q": "ひがし茶屋街" },
-   { "t": "", "lt": "11:30", "k": "meal", "m": "午餐：加賀風味餐＋甜蝦吃到飽", "tag": [ "特別升等", "sp" ] },
+   { "t": "", "lt": "11:30", "k": "meal", "ix": "m_amaebi", "m": "午餐：加賀風味餐＋甜蝦吃到飽", "tag": [ "特別升等", "sp" ] },
    { "t": "", "lt": "12:30", "k": "shop", "m": "新小松 AEON MALL 永旺夢樂城（北陸最大商場）", "spot": "aeon", "q": "イオンモール新小松" },
    { "t": "", "lt": "14:30", "k": "bus", "m": "前往小松空港", "spot": "kmq", "q": "小松空港" },
    { "t": "16:55", "lt": "16:55", "k": "fly", "m": "台灣虎航 IT253 小松 → 桃園", "ride": { "name": "台灣虎航 IT253", "frm": "小松", "to": "桃園", "dep": "16:55", "arr": "19:10", "depz": "日本時間", "arrz": "台灣時間", "dur": "3 小時 15 分" }, "s": [ "晚餐：機上精緻套餐" ] },
@@ -3937,6 +3946,9 @@ const DAYS = [
 
 /* spot intros (bottom sheet) */
 const INTRO = {
+ m_hida: { "n": "高山飛驒牛（豚）風味御膳", "en": "", "tags": [], "p": [], "q": "" },
+ m_yakiniku: { "n": "日式燒肉吃到飽＋飲料喝到飽", "en": "", "tags": [], "p": [], "q": "" },
+ m_amaebi: { "n": "加賀風味餐＋甜蝦吃到飽", "en": "", "tags": [], "p": [], "q": "" },
  ngo: { "n": "中部國際機場（Centrair）", "en": "Chubu Centrair International Airport", "tags": [ "愛知縣常滑", "入境" ], "p": [ "2005 年啟用的國際機場，蓋在伊勢灣裡的人工島上，是名古屋的空中玄關。" ], "q": "中部国際空港 セントレア" },
  ebisen: { "n": "巨大蝦餅製作體驗", "en": "Ebi-senbei", "tags": [ "愛知縣", "特別安排" ], "p": [ "愛知縣三河灣一帶是日本蝦仙貝的主要產地。工廠會示範用鐵板把蝦漿壓成一大片薄脆的蝦餅，大家可以親手試做，旁邊還有試吃區。" ] },
  atsuta: { "n": "熱田神宮", "en": "Atsuta Jingu", "tags": [ "名古屋", "入內參觀", "日本三大神宮" ], "p": [ "熱田神宮位於名古屋市熱田區，是名古屋人最親近的神社，被暱稱為「熱田さん」。相傳創建於約 1900 年前，供奉代表武力與皇權的「草薙神劍」，是日本皇室三神器之一，因此自古就是僅次於伊勢神宮的重要神宮。", "境內綠蔭茂密，參道兩旁是巨大的樟樹，其中一棵大楠樹相傳樹齡超過千年。本殿旁的「信長塀」是織田信長在桶狹間之戰前來祈求勝利，戰勝後奉納的土牆，和京都三十三間堂的太閤塀、西宮神社的大練塀並稱日本三大土塀。" ], "q": "熱田神宮" },
@@ -4007,14 +4019,17 @@ const CHECK_PACK = [
 
 /* 景點介紹：燦星旅遊行程頁原文（只修正明顯錯字） */
 const DOCX = {
+ m_hida: { "sub": "季節美食", "t": [ "溫泉飯店精選當地食材御膳料理&朴葉味噌燒&飛驒牛風味料理。" ], "img": [ "hida.webp" ] },
+ m_yakiniku: { "sub": "季節美食", "t": [ "日式燒肉&甜蝦吃到飽&朴葉味噌燒風味。" ], "img": [ "yakiniku.webp" ] },
+ m_amaebi: { "sub": "季節美食", "t": [ "日式燒肉&甜蝦吃到飽&朴葉味噌燒風味。" ], "img": [ "amaebi.webp" ] },
  ngo: { "sub": "名古屋中部國際機場", "t": [ "今日帶著輕鬆的心情集合於台灣桃園國際機場，辦理出境手續後，搭乘豪華客機直接飛往日本中部第一大城【名古屋】；名古屋市由於位於東京和大阪之間、因此又有『中京』之稱。憑著地理位置的優勢加上水力發電，市內的重工業得到重要的發展，計有飛機工業、機械製造業及造船業。名古屋氣候宜人、水源充足、故此是日本的商業運輸中心。" ], "img": [] },
  ebisen: { "sub": "名古屋名物", "t": [ "名古屋以「蝦餅」而聞名，可以親自體驗製作蝦仙貝，還設有大人小孩都可以享受的試吃角落。吃過各種蝦片後，您也可以購買美味的蝦片作為紀念品。" ], "img": [], "note": "若遇工廠定休或不可抗力因素無法前往體驗，改贈每人一包蝦仙貝。" },
- atsuta: { "sub": "參天古木～日本三大神宮", "t": [ "除了可欣賞著名的景點之外，其起源與日本神話有著深遠的關係，是一間充滿奇幻神話色彩的廟宇。熱田神宮祭拜日本三神器之一、也代表著武力的「草薙劍」，神宮裏更是供奉著代表權威和武力的神祗，因此自古以來，對日本皇室而言，熱田神宮是繼伊勢神宮的重要神宮，也是日本最重要的神宮之一。", "名古屋市區中的熱田神宮規模僅次於伊勢神宮，並與「京都市平安神宮」及「三重縣伊勢神宮」，分別列為日本三大神宮。", "日本三大神社之一，是名古屋有名的神社，最初起源於1900年前，歷史相當悠久。" ], "img": [] },
+ atsuta: { "sub": "參天古木～日本三大神宮", "t": [ "除了可欣賞著名的景點之外，其起源與日本神話有著深遠的關係，是一間充滿奇幻神話色彩的廟宇。熱田神宮祭拜日本三神器之一、也代表著武力的「草薙劍」，神宮裏更是供奉著代表權威和武力的神祗，因此自古以來，對日本皇室而言，熱田神宮是繼伊勢神宮的重要神宮，也是日本最重要的神宮之一。", "名古屋市區中的熱田神宮規模僅次於伊勢神宮，並與「京都市平安神宮」及「三重縣伊勢神宮」，分別列為日本三大神宮。", "日本三大神社之一，是名古屋有名的神社，最初起源於1900年前，歷史相當悠久。" ], "img": [ "atsuta.webp" ] },
  sakae: { "sub": "自由前往", "t": [ "榮町是著名的購物天堂，周邊還有大型地下街，是中部地區最大的購物商城，有高島屋百貨，三省堂書店，東急手創館，著名餐廳街等；到了晚上，這裡的夜色就像是一幅360度的廣角圖，讓人彷彿置身於散發著寶石光芒，多彩絢麗的海洋中，極具魅力。" ], "img": [] },
  dutyfree: { "sub": "", "t": [ "店內有馳名豐富的物產任您選購，不妨於此為自己及親朋好友添購伴手禮、帶回屬於這次旅行的特別回憶。" ], "img": [] },
  sanmachi: { "sub": "米其林三星～飛驒高山小京都", "t": [ "米其林評鑑三星景點 昔時商家聚集的城下町中心之三町，街上的所有屋舍都是由江戶時代及明治時代所遺留下來的古老建築物，也是高山地區最古老的街道，有小京都之美稱；一長排細方格屋簷下，小水溝流水潺潺，造酒屋前掛著杉葉球的酒林，百年老店比比皆是，您可充份感受淳淳古風典雅情懷，發思古之幽情，想像江戶時代人們的生活景況，一旁商店也販賣充滿當地風情的小吃如串燒、味增湯等，漫步於街道當中，不難感受到日本特有的生活藝術及建築風格。漫步在充滿古都風味的街道上，細細體會悠閒時光的小京都..【中橋】穿過朱紅色的中橋宮川川堤櫻花（約4月上旬~下旬），橋的兩旁樹夾道迎客。漫步至三之町古街道尋幽，彷彿回到百年前時光倒流。" ], "img": [ "sanmachi.webp" ] },
  kamikochi: { "sub": "日本天皇最愛造訪的祕境、神所賜予的禮物", "t": [ "被日本人視作神的故鄉，上高地是標高約1500公尺的小盆地，四周被燒岳、常念山脈、穗高連峰等高山環抱，屬於中部山嶽國立公園。古時被稱為 \"神鄉地\"，相傳是神居住的地方。經19世紀之英國傳教士兼登山家沃思特•威斯頓的介紹而廣被全世界的登山家所知，成為日本著名的風景勝地。這一帶被白樺、落葉松等的原始森林環繞，大正池、田代池、明神池等分佈在其間，與高聳的各山群的雄姿一起構成了極美的景色。大正池是20世紀初由於燒嶽的噴火、梓川受堵所形成的池。其藍色的水面上突顯的枯樹與周圍構成一種獨特的風景。而搭建在梓川上的河童橋現已成為上高地的標誌；河童橋長36.6M、寬3.1M，為木制的吊橋。站在橋上看著眼前聳立的穗高連峰，遠眺南面燒岳嫋嫋上升的白煙，被稱為上高地最好的風景勝地，真是宛如人間仙境。" ], "img": [], "note": "上高地預定開放期間為4月17日～11月15日。若逢上高地開放前或封山期間，或因天候或路況等不可抗力因素之影響，而無法前往時，行程將改為大王山葵農場及贈送每人一支山葵冰淇淋。" },
- h_nagano: { "sub": "北陸名湯饗宴", "t": [ "長野雪國中的溫泉鄉總是煙霧瀰漫，蒸氣與雪花，譽爲日本人最想照訪之溫泉鄉，一泊二食可以品嘗到飯店內總匯自助餐或長野迎賓會席料理。" ], "img": [] },
+ h_nagano: { "sub": "北陸名湯饗宴", "t": [ "長野雪國中的溫泉鄉總是煙霧瀰漫，蒸氣與雪花，譽爲日本人最想照訪之溫泉鄉，一泊二食可以品嘗到飯店內總匯自助餐或長野迎賓會席料理。" ], "img": [ "nagano1.webp", "nagano2.webp", "nagano3.webp" ] },
  ogizawa: { "sub": "六段式登山工具", "t": [ "首先從扇澤搭乘【關電隧道電氣巴士】經過全長6.1公里，東洋第一的山洞隧道到達黑部水壩（高186公尺、長492公尺的日本最大級水庫）於此您可徒步觀賞日本最高的黑部水壩，其建構之宏偉，令人瞠目結舌；6月至10月之間，不時還有水庫洩洪，水勢非常壯觀。", "關電隧道無軌電車：關電隧道電氣巴士是途中將經過富山和長野縣的境界，還將經過於艱難施工後突破成功的岩石破碎帶。(所需時間16分鐘)" ], "img": [] },
  kurobedam: { "sub": "日本最高的黑部水壩", "t": [ "黑部水壩周圍環繞著壯闊的北阿爾卑斯山，其雄偉的規模堪稱世界一絕。從展望台上能一覽整面水壩洩洪時的壯觀景色，時而自陽光折射出的彩虹美麗不已。" ], "img": [ "kurobedam.webp", "kurobedam2.webp" ] },
  kurobeko: { "sub": "六段式登山工具", "t": [ "隨後改搭【黑部地下纜車】至黑部平，黑部峽谷與黑部湖之間用全線地下式的黑部電車相聯結，約5分鐘可達。", "黑部地下纜車：為了保護自然景觀和防止雪崩，所有線路都從地下通過的日本唯一的電纜車。(所需時間5分鐘)" ], "img": [ "kurobeko.webp" ] },
@@ -4023,8 +4038,8 @@ const DOCX = {
  otani: { "sub": "漫步雪之大谷 04月15日～06月22日 期間限定", "t": [ "每年入冬之後，國立公園因為積雪過深在十一月底的時候封山，到了翌年四月底五月初才開山，讓民眾再度重遊這片淨土。轉換六種不同的交通工具，方完成遊歷立山黑部的阿爾卑斯之路。而初春的立山，有超過二十公尺高的「雪壁」景觀，漫步其中，感受大自然的壯闊雄大，一趟行程走下來，只有不斷的驚訝聲與讚嘆聲。", "今日展開跨越日本屋脊立山黑部阿爾卑斯路線之旅，這裡是國際級的山區渡假勝地，有雲上的樂園之稱，也是日本最著名的山岳觀光區。因位於海拔二千多公尺，冬季積雪太深無法通車，每年四月下旬至十一月中下旬才可全線行車。四月開始通車之前，雪車在積雪中挖出一條雪道，穿越兩旁二十公尺高十分壯觀的雪壁，震懾之餘也感受到另一種自然之美，特別是室堂平之間的道路開放給遊客，在此期間漫步於雪壁之中，走在其間感受冬盡春來的暖意和雪壁的震撼，讓您終生難忘。", "接著乘坐【隧道無軌電車】穿越海拔三千公尺的立山連峰至室堂瞭望山谷美景，抵達室堂後，立山三山的雄山、淨土山、別山將聳立於眼前，室堂平也是立山黑部阿爾卑斯山脈路線觀光的中心地，因眾多慕名而來的遊客或登山客而生機蓬勃，在室堂還可品嚐日本名水之一的立山水，此處也是照相留影的最佳之處。" ], "img": [ "otani.webp" ] },
  bijodaira: { "sub": "六段式登山工具", "t": [ "接著乘坐【高原巴士～電力車】隨後到美女平，在這裡有被稱之為美女杉的杉樹，傳說在女人不得進入立山的時代，有位尼姑因破壞規定強行登山觸怒了神明，後被降罪懲罰變成了杉樹，在高原巴士行駛的五十分鐘間，您可沿途欣賞原始森林與高原廣大景色。", "立山高原巴士：能夠觀賞約海拔1500公尺高的大自然景色，車窗外的旖旎風光，美不勝收，讓您百看不厭。(所需時間50分鐘)" ], "img": [ "bijodaira.webp" ] },
  cablecar: { "sub": "六段式登山工具", "t": [ "最後由美女平搭乘【電動纜車】到立山驛，標高差502公尺約七分鐘即可到達，完成這一趟精彩的立山黑部之旅。", "立山登山纜車：一口氣登上海拔高度差500公尺、平均斜度24度的山坡，在爬坡途中可觀覽珍貴的才木石。(所需時間7分鐘)" ], "img": [ "cablecar.webp" ] },
- kansui: { "sub": "日本最美星巴克", "t": [ "不但周圍擁有廣大的青草地以及運河風光，更是野鳥群集的鳥類保護區，恬淡閒適的愜意氛圍，吸引眾多遊客到訪。而坐落在公園內河畔的星巴克富山環水公園店，被整片綠油油大樹及草地包圍、更有情人浪漫的「天門橋」為點綴，無論日與夜都能吸引眾多人在這裡造訪，成為都市裡一片綠洲，讓民眾感受此處的優閒氣息。在全球數萬間的店面當中，因擁有無敵河景與浪漫氣氛，被譽為是日本及全球最美的星巴克。曾被日本網友票選為《日本最美星巴克》，甚至日人自豪稱作《世界最美星巴克》" ], "img": [ "kansui.webp" ] },
- kittokito: { "sub": "贈送現烤新鮮扇貝", "t": [ "特別帶您前來富山人最推薦的新湊海鮮市場，一進入館內會發現相當明亮寬敞，除了蘊有大量在新湊漁港捕撈的新鮮漁獲之外，亦有多家土特產與伴手禮商店可讓您開心選購。富山最知名的漁產就是被稱「富山灣寶石」的白蝦，建議可品嚐香濃又好吃的白蝦冰淇淋！" ], "img": [ "kittokito.webp" ] },
+ kansui: { "sub": "日本最美星巴克", "t": [ "不但周圍擁有廣大的青草地以及運河風光，更是野鳥群集的鳥類保護區，恬淡閒適的愜意氛圍，吸引眾多遊客到訪。而坐落在公園內河畔的星巴克富山環水公園店，被整片綠油油大樹及草地包圍、更有情人浪漫的「天門橋」為點綴，無論日與夜都能吸引眾多人在這裡造訪，成為都市裡一片綠洲，讓民眾感受此處的優閒氣息。在全球數萬間的店面當中，因擁有無敵河景與浪漫氣氛，被譽為是日本及全球最美的星巴克。曾被日本網友票選為《日本最美星巴克》，甚至日人自豪稱作《世界最美星巴克》" ], "img": [ "kansui.webp", "kansui2.webp" ] },
+ kittokito: { "sub": "贈送現烤新鮮扇貝", "t": [ "特別帶您前來富山人最推薦的新湊海鮮市場，一進入館內會發現相當明亮寬敞，除了蘊有大量在新湊漁港捕撈的新鮮漁獲之外，亦有多家土特產與伴手禮商店可讓您開心選購。富山最知名的漁產就是被稱「富山灣寶石」的白蝦，建議可品嚐香濃又好吃的白蝦冰淇淋！" ], "img": [ "kittokito.webp", "kittokito2.webp" ] },
  shirakawa: { "sub": "世界文化遺產", "t": [ "合掌屋是日本最著名的傳統建築之一，古樸的造形，對外國人而言有如童話中的薑餅屋，對日本人而言，則是日本人對抗大自然的精神象徵。", "米其林評鑑三星景點1995年底，聯合國教科文組織把白川鄉的荻町合掌集落、鄰近的神山全登錄為世界文化遺產。外型酷似童話薑餅屋的合掌屋，是當地居民為了抵抗嚴寒的天氣而建造出來的民居建築，因德國建築學家的一本《日本美的再發現》開始聲名大噪。合掌屋的起源來自於日本飛驒地區因冬季氣候嚴寒，古時多為穴居，在出口處以茅草和篙等當地特有植物，建成有如兩手合成的三角形狀的合掌遮頂，脫離穴居後，仍延用這種建築方式，逐漸形成了飛驒地區特有的合掌屋民居建築。傳統合掌屋多以卡榫、結繩方式建成，完全不用一根鐵釘，建築結構複雜，需經過嚴密的計算，才能蓋出一間可以屹立百年的合掌屋。在白川鄉荻町一帶，仍留有一百多棟合掌屋建築，是欣賞合掌屋建築之美的最佳地點，此區並已被列為世界文化遺產，彌足珍貴。" ], "img": [ "shirakawa.webp", "shirakawa2.webp" ] },
  shiroyama: { "sub": "★特別安排～俯瞰合掌集落全景", "t": [ "可以欣賞荻町地區的合掌造聚落的全景，獨特的角落及視野，群山環抱下的聚落景致遠得如在幻境中，猶如童話中才會出現的畫面盡收眼底，像極了可愛的薑餅屋，讓恬靜的山村美不勝收。" ], "img": [ "shiroyama.webp" ] },
  kanazawast: { "sub": "世界最美車站", "t": [ "建造在金澤車站前的大門「鼓門」是金澤的傳統工藝和盛情款待精神所創造出來的藝術，造型設計概念據說是來自於傳統能劇中的一個流派「加賀寶生」的鼓。在2011年美國盛名旅遊雜誌《Travel + Leisure》網站上列舉的「世界上最美麗車站14選」名單中，【金澤車站】是日本唯一被評選上榜的車站。", "榮登全世界最美麗車站之一的金澤車站。車站本身就是熱門打卡景點。金澤車站周邊更有不少精彩景點和美食景點。", "熱鬧的香林坊 (Korinbo) 購物區，林立著銷售主流服飾和美妝商品的現代購物中心和百貨公司，以及較小型的時尚精品店。" ], "img": [ "kanazawast.webp", "kanazawast2.webp" ] },
@@ -4207,7 +4222,7 @@ const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
 /* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
-const TOUR_V = '75358526';
+const TOUR_V = '31beeb61';
 const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
   <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
     <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
@@ -4290,7 +4305,7 @@ function rowHTML(d, r, k, live) {
   if (DONE[rid(d, k)]) { cls += ' fin'; lab += `<button type="button" class="donechip" data-undone="${rid(d, k)}">✓ 已結束<i>點我取消</i></button>`; }
   const isWord = !/^\d\d:\d\d$/.test(r.t);
   const tz = r.tz === 8 && !isWord ? '<span class="tz">台灣時間</span>' : r.tz === 8 && isWord && r.t ? '<span class="tz">台灣</span>' : '';
-  const name = r.spot && INTRO[r.spot] ? `<button type="button" class="spot" data-intro="${r.spot}"><span class="nm">${esc(r.m)}</span><span class="ii">i</span></button>` : esc(r.m);
+  const name = (r.spot || r.ix) && INTRO[r.spot || r.ix] ? `<button type="button" class="spot" data-intro="${r.spot || r.ix}"><span class="nm">${esc(r.m)}</span><span class="ii">i</span></button>` : esc(r.m);
   const tag = whsBadge(r.spot) + (r.tag ? `<span class="tag ${r.tag[1]}">${r.tag[0]}</span>` : '') + (BUILT[r.spot] ? `<span class="yr">${BUILT[r.spot]}</span>` : '');
   const subs = (r.s || []).map(x => `<div class="sub">${esc(x)}</div>`).join('') + (r.tel ? `<a class="sub tel" href="tel:${esc(r.tel[1])}">📞 ${esc(r.tel[0])} <b>${esc(r.tel[1])}</b></a>` : '');
   const map = r.q ? `<a class="map gm" href="${GM(r.q)}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-map"/></svg><span>地圖</span></a>` : '';
@@ -4311,7 +4326,7 @@ function dayView(n) {
   return `<section class="day" style="${vars(d.c)}">
     <div class="dayhead${CNY[d.n] ? ' fest' : ''}">${STK(DAYSTK[d.n], 'dh', 5)}<div class="ey">DAY ${d.n}${d.tag ? `<span class="pill${CNY[d.n] ? ' cny' : ''}">${d.tag}</span>` : ''}</div><div class="date">${d.date}<small>（${d.wd}）</small><span class="lunar">${d.jw}</span></div><div class="route">${esc(d.route)}</div>${CNY[d.n] ? `<div class="cnyg">${DOUFANG(CNY[d.n][0])}<span>${CNY[d.n][1]}</span></div>` : ''}<div class="meta">${meta}</div></div>
     ${edges}
-    ${d.map ? `<div class="seclabel">今天的路線${MI(DAYM[d.n][0], 6)}</div>${[].concat(d.map).map(k => `<div class="daymap">${mapHTML(k)}</div>`).join('')}` : ''}${DAYFIG[d.n] ? `<figure class="dayfig"><button type="button" data-zoom="img:${DAYFIG[d.n][0]}" aria-label="放大圖片"><img src="photos/${DAYFIG[d.n][0]}" alt="${DAYFIG[d.n][1]}" loading="lazy"></button><figcaption>${DAYFIG[d.n][1]}・點圖放大</figcaption></figure>` : ''}
+    ${d.map ? `<div class="seclabel">今天的路線${MI(DAYM[d.n][0], 6)}</div>${[].concat(d.map).map(k => `<div class="daymap">${mapHTML(k)}</div>`).join('')}` : ''}${DAYFIG[d.n] ? `<figure class="dayfig"><button type="button" data-zoom="img:${DAYFIG[d.n][0]}" aria-label="放大圖片"><img src="photos/${DAYFIG[d.n][0]}" alt="${DAYFIG[d.n][1]}" loading="lazy"></button><figcaption>${DAYFIG[d.n][1]}・點圖放大</figcaption></figure>` : ''}${+d.n === 3 ? SIXHTML() : ''}
     ${live ? `<div id="nnwrap">${nowNextHTML()}</div>` : ''}
     ${meals}${notes}
     ${gpsBtnHTML(live)}
@@ -4322,7 +4337,7 @@ function dayView(n) {
 }
 function allView() {
   return `<div class="psearch asearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="asq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋行程，例如：雪之大谷、午餐、4/23" aria-label="搜尋全部行程"><button type="button" id="asx" aria-label="清除搜尋" hidden>✕</button></div><div id="asr" class="asr" hidden></div>
-  <h2 class="ititle">${KI('dot', 'hd')}一頁看全部行程${MI('daruma', -8)}</h2><div class="stats"><div><b>4/21–4/25</b><small>出發到回國</small></div><div><b>5 天</b><small>4 晚飯店（1 晚溫泉）</small></div><div><b>5 縣</b><small class="cities"><span>愛知</span>・<span>岐阜</span>・<span>長野</span>・<span>富山</span>・<span>石川</span></small></div></div>` + DAYS.map(d => `<section style="${vars(d.c)}" class="allday"><a class="drow" href="#d${d.n}" style="margin-top:12px"><span class="dnum">${d.n}</span><span class="dtx"><b>${d.date}（${d.wd}）${esc(d.route)}${d.tag ? `<em class="hol cny">${d.tag}</em>` : ''}</b><small>${d.stay[1] ? '住 ' + esc(d.stay[0]) : esc(d.stay[0])}</small></span></a><div class="tl rt">${wrapTL(d, r => `<div class="row k-${r.k}${ISSPOT(r) ? ' is-spot' : ''}"><div class="time${/^\d\d:\d\d$/.test(r.t) ? '' : ' word'}">${esc(r.t)}</div>${KI(r.k, 'sm')}<div class="what"><div class="main">${r.spot && INTRO[r.spot] ? `<button type="button" class="spot" data-intro="${r.spot}"><span class="nm">${esc(r.m)}</span><span class="ii">i</span></button>` : esc(r.m)}${r.tag ? `<span class="tag ${r.tag[1]}">${r.tag[0]}</span>` : ''}</div></div></div>`)}</div></section>`).join('') + `<p class="foot">景點順序與時間以領隊當天安排為準。</p>`;
+  <h2 class="ititle">${KI('dot', 'hd')}一頁看全部行程${MI('daruma', -8)}</h2><div class="stats"><div><b>4/21–4/25</b><small>出發到回國</small></div><div><b>5 天</b><small>4 晚飯店（1 晚溫泉）</small></div><div><b>5 縣</b><small class="cities"><span>愛知</span>・<span>岐阜</span>・<span>長野</span>・<span>富山</span>・<span>石川</span></small></div></div>` + DAYS.map(d => `<section style="${vars(d.c)}" class="allday"><a class="drow" href="#d${d.n}" style="margin-top:12px"><span class="dnum">${d.n}</span><span class="dtx"><b>${d.date}（${d.wd}）${esc(d.route)}${d.tag ? `<em class="hol cny">${d.tag}</em>` : ''}</b><small>${d.stay[1] ? '住 ' + esc(d.stay[0]) : esc(d.stay[0])}</small></span></a><div class="tl rt">${wrapTL(d, r => `<div class="row k-${r.k}${ISSPOT(r) ? ' is-spot' : ''}"><div class="time${/^\d\d:\d\d$/.test(r.t) ? '' : ' word'}">${esc(r.t)}</div>${KI(r.k, 'sm')}<div class="what"><div class="main">${(r.spot || r.ix) && INTRO[r.spot || r.ix] ? `<button type="button" class="spot" data-intro="${r.spot || r.ix}"><span class="nm">${esc(r.m)}</span><span class="ii">i</span></button>` : esc(r.m)}${r.tag ? `<span class="tag ${r.tag[1]}">${r.tag[0]}</span>` : ''}</div></div></div>`)}</div></section>`).join('') + `<p class="foot">景點順序與時間以領隊當天安排為準。</p>`;
 }
 
 const NOTEKEY = 'tateyama2027-notes';
@@ -4482,6 +4497,11 @@ function bmSet(n) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-bm]'); if (b) { e.preventDefault(); bmSet(+b.dataset.bm); } });
 /* ---------- zoom ---------- */
+const SIXST = [ /* 燦星行程頁「立山黑部國家公園《搭乘六段式登山工具飽覽美景》」原文與圖片 */
+  ['立山登山纜車 (立山車站 – 美女平)+立山高原巴士 (美女平 – 彌陀原 – 室堂)', ['cablecar.webp', 'bijodaira.webp'], ['立山登山纜車：一口氣登上海拔高度差500公尺、平均斜度24度的山坡，在爬坡途中可觀覽珍貴的才木石。(所需時間7分鐘)', '立山高原巴士：能夠觀賞約海拔1500公尺高的大自然景色，車窗外的旖旎風光，美不勝收，讓您百看不厭。(所需時間50分鐘)']],
+  ['立山隧道電氣巴士 (室堂 – 大觀峰)+ 立山空中纜車(大觀峰 – 黒部平)', ['tunnel.webp', 'ropeway.webp'], ['立山隧道無軌電車：在海拔2450公尺最高地帶行駛的無軌電車，將直接通過立山下面的隧道。由於使用電力，不排除任何廢氣。(所需時間10分鐘)', '立山空中纜車：為日本無支柱的空中纜車中為最大的纜車，像是一個移動展望台，您可以觀賞猶如 全景畫般的美麗景色。(所需時間7分鐘)']],
+  ['黑部地下纜車(黒部平 – 黒部湖) +關電隧道無軌電車(黒部水庫- 扇澤站)', ['kurobeko.webp', 'kurobedam2.webp'], ['黑部地下纜車：為了保護自然景觀和防止雪崩，所有線路都從地下通過的日本唯一的電纜車。(所需時間5分鐘)', '關電隧道無軌電車：關電隧道電氣巴士是途中將經過富山和長野縣的境界，還將經過於艱難施工後突破成功的岩石破碎帶。(所需時間16分鐘)']]];
+const SIXHTML = () => `<section class="sixst"><h4>立山黑部國家公園《搭乘六段式登山工具飽覽美景》</h4>${SIXST.map(([t, im, p]) => `<div class="sixb"><b>${esc(t)}</b><div class="sixph">${im.map(f => `<button type="button" data-zoom="img:${f}" aria-label="放大圖片"><img src="photos/${f}" alt="" loading="lazy"></button>`).join('')}</div>${p.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}<p class="sixsrc">燦星行程頁原文・點照片放大</p></section>`;
 const DAYFIG = { 3: ['altitude.webp', '六段式登山工具・各段海拔與搭乘時間（燦星行程頁圖片）'] };
 function openZoom(key) { $('#zs').innerHTML = key.startsWith('img:') ? `<img src="photos/${key.slice(4)}" alt="">` : MAPS[key][0]; if (key === 'big') { const z = $('#zs svg'); if (z) z.dataset.sel = BMSEL; } $('#zoom').hidden = false; $('#zoom').classList.remove('big'); document.body.style.overflow = 'hidden'; }
 function closeZoom() { $('#zoom').hidden = true; $('#zs').innerHTML = ''; document.body.style.overflow = ''; }
