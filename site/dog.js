@@ -1340,8 +1340,9 @@ const FP_META = { // nm：名字、w/h：大概的寬高（給縮圖和點選用
   m_tatami: { nm: '榻榻米' }, m_wood: { nm: '木地板' }, m_aotatami: { nm: '新綠榻榻米' }, m_doma: { nm: '土間' }, m_shuin: { nm: '朱漆木地板' } };
 const FP_CV = {};
 function fpArt(k) { if (FP_CV[k]) return FP_CV[k]; if (typeof RV_IT !== 'undefined' && RV_IT[k]) return (FP_CV[k] = fpArtRV(k)); if (typeof RV_ANIM !== 'undefined' && RV_ANIM[k]) return (FP_CV[k] = fpArtAnim(k, 0, document.createElement('canvas'))); const M = FP_META[k] || { w: 10, h: 10 }, S = SC.S, W = M.w + 10, H = M.h + 8, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'), ox = W / 2, oy = H - 3;
-  const F = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round((x + ox) * 2), Y = Math.round((y + oy) * 2); g.fillRect(X * S / 2, Y * S / 2, Math.max(1, Math.round((x + ox + w) * 2) - X) * S / 2, Math.max(1, Math.round((y + oy + h) * 2) - Y) * S / 2); };
-  const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .5) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .5, c); } };
+  /* 細一倍：以 1/4 格為單位畫（原本 1/2 格），圓弧、斜線比較平滑 */
+  const F = (x, y, w, h, c) => { g.fillStyle = c; const X = Math.round((x + ox) * 4), Y = Math.round((y + oy) * 4); g.fillRect(X * S / 4, Y * S / 4, Math.max(1, Math.round((x + ox + w) * 4) - X) * S / 4, Math.max(1, Math.round((y + oy + h) * 4) - Y) * S / 4); };
+  const E = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(cx - w, cy + dy, w * 2, .25, c); } };
   const P = polyKit(F), sh = (w, d = .3) => E(0, 0, w, Math.max(.8, w * .22), `rgba(30,40,20,${d})`), O = '#2A2420';
   const stone = (x, y, w, h, c = '#A8A498') => { F(x - .5, y - .5, w + 1, h + 1, '#4E4A44'); F(x, y, w, h, c); F(x, y, w, .6, '#D4D0C6'); F(x + w - .6, y + .6, .6, h - .6, '#7A766C'); };
   const D = {
@@ -1582,7 +1583,15 @@ function fpArt(k) { if (FP_CV[k]) return FP_CV[k]; if (typeof RV_IT !== 'undefin
     r_kabuto: () => { E(0, 0, 7.4, 1.4, 'rgba(40,30,20,.28)'); F(-7, -3, 14, 3, '#2A1A10'); F(-6.6, -2.6, 13.2, 2.2, '#8A1E14'); E(0, -7.4, 5, 4.2, '#2A2826'); E(-1.4, -8.4, 1.6, 2, '#4A4844'); P([[-6.4, -5.6], [6.4, -5.6], [7.6, -3.4], [-7.6, -3.4]], '#3A3836'); F(-7.6, -3.8, 15.2, .5, '#C8A040');
       P([[-1.4, -11], [-5.6, -15.6], [-4.8, -16], [0, -11.6]], '#E8C040'); P([[1.4, -11], [5.6, -15.6], [4.8, -16], [0, -11.6]], '#E8C040'); E(0, -11, 1.4, 1, '#C8302A'); }
   };
-  (D[k] || (() => F(-3, -6, 6, 6, '#888')))(); return FP_CV[k] = cv; }
+  (D[k] || (() => F(-3, -6, 6, 6, '#888')))(); fpPolish(cv, S); return FP_CV[k] = cv; }
+// 畫好以後統一加工：外框描一圈深色邊（用旁邊顏色加深，不是死黑），上緣、左緣亮一點，右緣、下緣暗一點，看起來比較立體、精緻
+function fpPolish(cv, S) { const W = cv.width, H = cv.height, g = cv.getContext('2d'), im = g.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d), solid = i => src[i * 4 + 3] > 200, t = Math.max(1, S / 4 | 0);
+  const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && solid(y * W + x);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = i * 4;
+    if (solid(i)) { let f = 1; if (!at(x, y - t)) f = 1.22; else if (!at(x - t, y)) f = 1.1; else if (!at(x, y + t)) f = .8; else if (!at(x + t, y)) f = .86; if (f !== 1) for (let c = 0; c < 3; c++) d[o + c] = Math.min(255, src[o + c] * f + (f > 1 ? 10 : 0)); continue; }
+    let nb = -1; for (let r = 1; r <= 2 * t && nb < 0; r++) for (const [dx, dy] of [[0, -r], [0, r], [-r, 0], [r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) if (at(x + dx, y + dy)) { nb = ((y + dy) * W + x + dx) * 4; break; }
+    if (nb >= 0) { d[o] = src[nb] * .42; d[o + 1] = src[nb + 1] * .38; d[o + 2] = src[nb + 2] * .36; d[o + 3] = 235; } }
+  g.putImageData(im, 0, 0); }
 const fpURL = k => { const c = fpArt(k); return c._u || (c._u = c.toDataURL()); };
 
 // 從河邊搬來的庭園景物：用原本河邊的畫法（1/4 格的細度），移到擺設的位置畫一次存起來
