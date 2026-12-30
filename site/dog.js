@@ -644,6 +644,20 @@ const BK_TALK = { _: ['條件沒改善，我們就不出門工作！', '舉牌�
   niwatori: ['不加薪，明天早上我就不叫了！'], raicho: ['雷鳥也是有脾氣的。'], fukuro: ['晚上我也不值班了，條件談好再說。'], tobi: ['我在天上繞一圈，讓大家都知道我們在罷工！'], kawagarasu: ['河邊的蝦我先不叼了。'] };
 const BK_SKX0 = 152, BK_SKDX = 8.5, BK_SKY = 101; /* 河邊座標：右岸行會門口一排 */
 const BK_SKP = [[62, 46], [75, 44], [88, 46], [101, 44], [68, 67], [81, 66], [94, 67], [66, 84], [100, 84]]; /* 舉牌的位置：全部在河的左岸草地，排三排、前後錯開，避開兩邊的房子 */
+/* 河左岸可以站的範圍（避開兩邊的房子）；農場擺設放在這裡的話，舉牌的鳥會自動找空地站，不擋到擺設 */
+const bkSpotOk = (x, y) => x >= (y > 70 ? 62 : 60) && x <= 104 && y >= 42 && y <= 86 && !(y > 80 && x > 71 && x < 87);
+const bkSpotMore = (x, y) => (y >= 35 && y <= 40 && x >= 16 && x <= 104) || (y >= 117 && y <= 127 && x >= 8 && x <= 30); /* 主要那塊被擺設佔滿時，再往上面樹林前、左邊兩間房子中間找 */
+const bkBox = (x, y) => [x - 8, y - 21, x + 8, y + 1]; /* 一隻鳥加上頭上的牌子佔的範圍 */
+const bkHit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+function bkSpots(who, n) { const L = fpOf(who).farm, sig = n + '|' + JSON.stringify(L); if (FMS.bkSp && FMS.bkSp.sig === sig) return FMS.bkSp.at;
+  const deco = L.map(([k, x, y, fl, sc]) => { const M = FP_META[k] || { w: 10, h: 10 }, w = M.w * (sc || 1), h = M.h * (sc || 1), rx = x - BIG_WX; return [rx - w / 2 - 1, y - h - 1, rx + w / 2 + 1, y + 1]; }).filter(d => d[2] > 50 && d[0] < 112 && d[3] > 20 && d[1] < 90);
+  const cand = [], more = []; for (let y = 34; y <= 128; y += 1) for (let x = 8; x <= 104; x += 2) { if (bkSpotOk(x, y)) cand.push([x, y]); else if (bkSpotMore(x, y)) more.push([x, y]); }
+  const clash = (p, at) => at.some(q => Math.abs(p[0] - q[0]) < 12 && Math.abs(p[1] - q[1]) < 16), cover = p => deco.reduce((a, d) => a + bkHit(bkBox(p[0], p[1]), d), 0), at = [];
+  for (let i = 0; i < n; i++) { const p0 = BK_SKP[i % BK_SKP.length]; if (!cover(p0) && !clash(p0, at)) { at.push(p0); continue; }
+    let best = null, bs = 1e9; const pick = (C, far) => C.forEach(c => { if (clash(c, at)) return; const sc = cover(c) * 100 + Math.hypot(c[0] - p0[0], c[1] - p0[1]) + far; if (sc < bs) { bs = sc; best = c; } }); pick(cand, 0); if (bs >= 100) pick(more, 60);
+    if (!best) cand.concat(more).forEach(c => { const sc = cover(c) * 100 + at.filter(q => Math.abs(c[0] - q[0]) < 12 && Math.abs(c[1] - q[1]) < 16).length * 500 + Math.hypot(c[0] - p0[0], c[1] - p0[1]); if (sc < bs) { bs = sc; best = c; } });
+    at.push(best || p0); }
+  FMS.bkSp = { sig, at }; return at; }
 const BK_IMG = {}; const bkImg = k => { const src = bhImg(k); if (!BK_IMG[k] && src) { const im = new Image(); im.src = src; BK_IMG[k] = im; } return BK_IMG[k]; };
 const BK_SKCOL = [['#FFF3D6', '#E8A23A'], ['#FFE1E4', '#E06A80'], ['#DFF3E6', '#4E9A6A'], ['#DDEBFA', '#4E7AB8'], ['#FFF0C2', '#D89A1E'], ['#EFE2F8', '#8A5AB8']];
 /* 牛皮紙箱板：手撕的不規則邊、瓦楞紋、麥克筆寫的字（紅、藍輪流）、底下一條波浪底線和小驚嘆號，四角用圖釘釘在木把上 */
@@ -9653,7 +9667,7 @@ function mkObjects(g, ts, now, who) { const S = SC.S, ph = farmPhase(), own = wh
   items.push({ y: JETTY.y0 - 1, d: () => { const k = 'j' + S, sp = JETTY_SPR[k] || (JETTY_SPR[k] = jettySpr(S / 4)); blit(sp, 136, 214); } }); // 棧道是地板：一律畫在狗狗後面
   const open = stallsOpen(who.slot, srvNow()), at = FMS.stallAt = STALL_POS; FMS.stalls = open; ['fw', 'food', 'cloth', 'gem'].forEach(k => { const [x, y] = at[k]; items.push({ y, d: () => stallDraw1(g, k, x, y, ts, ph, open.includes(k)) }); });
   { const SK = who && who.bsk; if (SK && SK.ks && SK.ks.length) { /* 飛羽工會罷工：鳥兒們在行會門口排成兩排舉牌，門口擺一座拒馬 */
-      SK.ks.forEach((k, i) => { const P0 = BK_SKP[i % BK_SKP.length], x = P0[0] + Math.sin(ts / 1300 + i) * 1.5, y = P0[1]; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .3 : 0) }); });
+      const SP = bkSpots(who, SK.ks.length); SK.ks.forEach((k, i) => { const P0 = SP[i], x = P0[0] + Math.sin(ts / 1300 + i) * 1.5, y = P0[1]; items.push({ y: y + 6, d: () => bkPicket(g, k, x * S, y * S, 9 * S, ts / 1000 + i * .8, Math.floor(ts / 2600 + i) % 2, BK_SIGN[k] || '罷工', i % 2 ? .3 : 0) }); });
       items.push({ y: 75, d: () => bkBarricade(g, S, ts) }); } }
   const T = treesOf(who); FT_SPOT.forEach(([x, y], i) => { const t = T[i], z = t && ftState(t, srvNow()); items.push({ y, d: () => treeDraw1(g, i, x, y, t, z, ts, now, own) }); });
   const od = FMS.od; if (od && od.x >= BIG_WX - 4 && !(od.boat && RV.boat)) items.push({ y: od.node === 17 ? JETTY.y1 + 5 : od.y, d: () => { g.save(); g.translate(-BIG_WX * S, 0); odPaint(g, ts, od, who); g.restore(); } });
@@ -9824,7 +9838,7 @@ function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => 
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「主人限定です！」\n（日文：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); }
     const ck = Object.keys(STALL_POS).find(k => { const [sx, sy] = STALL_POS[k], [hw, h] = STALL_HIT[k]; return Math.abs(x - sx) < hw && y > sy - h && y < sy + 3; }); if (ck) { sfx('tap'); return tToast(`${STALL_INFO[ck][0]} ${STALL_INFO[ck][1]}：準備中\n商人早上 7 點到晚上 7 點不定期會來開店`); } }
-  { const SK = FMS.who && FMS.who.bsk; if (SK && SK.ks && SK.ks.some((k, i) => { const P0 = BK_SKP[i % BK_SKP.length]; return Math.abs(x - P0[0]) < 7 && y > P0[1] - 20 && y < P0[1] + 5; })) { sfx('tap'); if (!own) return tToast('這家的鳥兒正在舉牌罷工……'); return bhOpen(); } } /* 點罷工的鳥：進行會處理 */
+  { const SK = FMS.who && FMS.who.bsk; if (SK && SK.ks && bkSpots(FMS.who, SK.ks.length).some(P0 => { return Math.abs(x - P0[0]) < 7 && y > P0[1] - 20 && y < P0[1] + 5; })) { sfx('tap'); if (!own) return tToast('這家的鳥兒正在舉牌罷工……'); return bhOpen(); } } /* 點罷工的鳥：進行會處理 */
   if (x > 146 && y > 12 && y < 70 && !(RV.boat && RV.boat.mode === 'ride')) { sfx('tap'); if (!own) return tToast(`🐦 ${FMS.who.nick || FMS.who.name}家的飛羽派遣行會\n鳥兒們今天也在幫忙顧農場`); return bhOpen(); } // 右上角的飛羽派遣行會
   if (x > 167 && x < 195 && y > 83 && y < 112 && !(RV.boat && RV.boat.mode === 'ride')) return syOpen(); // 深夜食堂
   if (!(RV.boat && RV.boat.mode === 'ride')) { const ti = treeHit(x, y); if (ti >= 0 && (treesOf(FMS.who)[ti] || own)) return treeTap(ti); }
