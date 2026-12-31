@@ -109,6 +109,9 @@ const CROPS = {
   honey:    { name: '月之輪熊的野蜂蜜', e: '🍯', h: 0, n: 0, p: 35, r: 0, an: 1 },
   mushroom: { name: '刺蝟找到的森林蘑菇', e: '🍄', h: 0, n: 0, p: 32, r: 0, an: 1 },
   berry:    { name: '小貓熊帶回的野莓', e: '🫐', h: 0, n: 0, p: 30, r: 0, an: 1 },
+  pebble:   { name: '水獺撿到的圓河石', e: '🪨', h: 0, n: 0, p: 30, r: 0, an: 1 },
+  antler:   { name: '梅花鹿換下來的鹿角', e: '🦌', h: 0, n: 0, p: 36, r: 0, an: 1 },
+  manulfur: { name: '兔猻蹭下來的蓬蓬毛', e: '☁️', h: 0, n: 0, p: 42, r: 0, an: 1 },
   fig:      { name: '犀鳥帶回的野生無花果', e: '🟣', h: 0, n: 0, p: 34, r: 0, an: 1 },
   catseed:  { name: '撿到的種子', e: '🌰', h: 0, n: 0, p: 0, r: 0, an: 1, hide: 1 },
 };
@@ -124,6 +127,9 @@ const ANIMALS = {
   redpanda:{ name: '小貓熊', e: '🐾', cap: 20, grow: 0, every: 6, prod: 'berry', eat: ['melon', 'tomato'], wild: 1 }, // 大吉嶺、錫金山上的小貓熊：愛吃水果，會帶回山上的野莓
   hornbill:{ name: '大犀鳥', e: '🐦', cap: 20, grow: 0, every: 7, prod: 'fig', eat: ['mango', 'melon'], wild: 1 }, // 西高止山、東北雨林的大犀鳥：愛吃果子，會帶回野生無花果
   hedgehog:{ name: '刺蝟', e: '🦔', cap: 20, grow: 0, every: 6, prod: 'mushroom', eat: ['potato', 'pumpkin'], wild: 1 }, // 印度長耳刺蝟：晚上到處嗅來嗅去，會在樹林裡找到蘑菇帶回來
+  otter: { name: '水獺', e: '🦦', cap: 20, grow: 0, every: 6, prod: 'pebble', eat: ['rohu', 'prawn'], wild: 1 }, // 河邊的水獺：愛吃香魚、河蝦，會帶回撿到的圓河石（水獺愛玩石頭）
+  shika: { name: '梅花鹿', e: '🦌', cap: 20, grow: 0, every: 7, prod: 'antler', eat: ['carrot', 'banana'], wild: 1 }, // 梅花鹿：愛吃胡蘿蔔、柿子，會留下換掉的鹿角
+  manul: { name: '兔猻', e: '🐈', cap: 20, grow: 0, every: 8, prod: 'manulfur', eat: ['egg', 'rohu'], wild: 1 }, // 兔猻：怕冷、毛超蓬，愛吃雞蛋、香魚，會蹭下一團蓬蓬毛
   bear:  { name: '月之輪熊', e: '🐻', cap: 20, grow: 0, every: 7, prod: 'honey', eat: ['mango', 'pumpkin'], wild: 1 }, // 印度的懶熊：愛吃水果，會帶回野蜂蜜
 };
 const RANCH0 = () => ({});// ===== 偷動物：主人不在線上時偷偷溜進牧場牽走一隻成年動物；被偷的人 6 小時內可以追回（付贖金或偷回來），過了就永久是對方的 =====
@@ -805,7 +811,7 @@ const guardSees = (slot, t, zone, inv) => { if (guardSee1(guardZone(slot, t), gu
 const statAdd = (inv, k, n = 1) => { inv.stat = inv.stat || {}; inv.stat[k] = (inv.stat[k] || 0) + n; };
 const strHash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // 野生動物（水豚、孔雀、獅子、鏽斑豹貓）：不定時跑來農場逛，餵牠喜歡吃的幾次，就有機會留下來
-const WILDK = ['capy', 'peacock', 'lion', 'bear', 'hedgehog', 'redpanda', 'hornbill'], WILD_W = 50 * 60e3, WILD_STAY = 45 * 60e3, WILD_PCT = 0.6;
+const WILDK = ['capy', 'peacock', 'lion', 'bear', 'hedgehog', 'redpanda', 'hornbill', 'otter', 'shika', 'manul'], WILD_W = 50 * 60e3, WILD_STAY = 45 * 60e3, WILD_PCT = 0.6;
 function wildTick(inv, now, slot) { let ch = false; if (inv.wild && now > inv.wild.until) { inv.wild = null; ch = true; }
   const w = Math.floor(now / WILD_W); if (inv.wildW === w) return ch; inv.wildW = w; ch = true; if (inv.wild) return ch;
   const h = strHash(slot + ':' + w); if (h % 100 >= 55) return ch;
