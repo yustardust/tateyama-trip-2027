@@ -984,7 +984,7 @@ async function teamLoad() {
     if (TEAM.id && TEAM.st.me !== TEAM.id.slot) { TEAM.id = null; saveId(); }
     try { localStorage.setItem('tydog-st', JSON.stringify(TEAM.st)); } catch (e) { }
     if (scoreQ().length) scoreFlush();
-    try { giveNotify(); rbNotify(); dnRepNotify(); saunaNotify(); bkStrikeNotify(); } catch (e) { }
+    try { giveNotify(); rbNotify(); dnRepNotify(); saunaNotify(); bkStrikeNotify(); xqNotify(); } catch (e) { }
   } catch (e) { TEAM.err = e.message === 'no-db' ? 'nodb' : 'net';
     if (TEAM.err === 'net') { if (!TEAM.st) { try { TEAM.st = JSON.parse(localStorage.getItem('tydog-st') || 'null'); } catch (e2) { } } if (TEAM.st) TEAM.offline = true; } }
 }
@@ -1015,7 +1015,9 @@ function teamPaint0() {
   const w = $('#tscw');
   if (main && !$('#tsc')) { w.innerHTML = sceneHTML(); SC.dogs = {}; }
   if (!main && w.innerHTML) { w.innerHTML = ''; SC.dogs = {}; }
+  const anpOld = document.querySelector('#tbody .anpmod > .anp'), anpKey = FMS.sel && FMS.sel.k === 'animal' ? FMS.sel.a : '', anpY = anpOld ? anpOld.scrollTop : 0, anpSame = anpOld && anpKey && TEAM._anpKey === anpKey; /* 動物資訊卡開著時重畫畫面：不要再播一次跳出來的動畫，也記住捲到哪裡，才不會閃一下 */
   $('#tbody').innerHTML = html + (TEAM.toast ? `<div class="ttoast">${esc(TEAM.toast)}</div>` : '');
+  { const nm = document.querySelector('#tbody .anpmod'); TEAM._anpKey = nm ? anpKey : ''; if (nm && anpSame) { nm.classList.add('noanim'); const np = nm.querySelector('.anp'); if (np) np.scrollTop = anpY; } }
   if (popY && popWas && TEAM.popLast === popWas) { const np = document.querySelector('#tbody .tpopc'); if (np) np.scrollTop = popY; }
   if (main) sceneStart();
   fsMount(); bigMount();
@@ -1172,6 +1174,77 @@ document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; 
 .ppt.busy { border-style: solid; border-color: #E2D2B2; background: #F4EBDC; opacity: .72; }
 .ppe { font-size: 22px; font-weight: 900; color: #A8865A; line-height: 1; }
 .pprow { display: flex; gap: 8px; } .pprow .kbtn { flex: 1; }
+/* ===== 動物相親 ===== */
+.xqht { display: inline-block; width: 14px; height: 13px; position: relative; flex: none; }
+.xqht::before, .xqht::after { content: ''; position: absolute; top: 0; width: 8px; height: 12px; background: #FF5A8A; border-radius: 8px 8px 0 0; }
+.xqht::before { left: 6px; transform: rotate(-45deg); transform-origin: 0 100%; }
+.xqht::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+.xqht.big { transform: scale(1.7); margin: 0 10px 0 6px; }
+.xqsec { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #E2D2B8; }
+.xqgo { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; text-align: left; border: 0; border-radius: 14px; padding: 10px 14px; background: linear-gradient(135deg, #FFE4EE, #FFD0E0); color: #8A2A4A; font: inherit; font-weight: 800; font-size: 15px; box-shadow: 0 2px 0 #F2B0C6; }
+.xqgo small { grid-column: 2; font-weight: 600; font-size: 12px; color: #B05A78; }
+.xqgo .xqht { grid-row: 1 / 3; }
+.xqgo:active { transform: translateY(1px); box-shadow: none; }
+.xqno { margin: 0; font-size: 12.5px; color: #9A8A78; }
+.xqpg { display: flex; align-items: center; gap: 10px; background: #FFF0F5; border-radius: 14px; padding: 10px 12px; }
+.xqpg .xqht { animation: xqbeat 1.1s ease-in-out infinite; }
+.xqpg > div { flex: 1; min-width: 0; }
+.xqpg b { display: block; color: #8A2A4A; font-size: 14.5px; }
+.xqpg small { display: block; color: #A0607A; font-size: 12px; margin: 2px 0 6px; }
+.xqpgb { display: block; height: 7px; border-radius: 4px; background: #FBD8E4; overflow: hidden; }
+.xqpgb i { display: block; height: 100%; background: linear-gradient(90deg, #FF9AB8, #FF5A8A); border-radius: 4px; }
+@keyframes xqbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+.xqcolh { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 6px; }
+.xqcolh b { font-size: 13.5px; color: #6A4A2E; }
+.xqcolh small { font-size: 12px; color: #9A8A78; }
+.xqcols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.xqt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 4px; border-radius: 10px; background: #F6EFE4; }
+.xqt img { width: 34px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.xqt small { font-size: 10.5px; color: #A89A88; font-weight: 700; }
+.xqt.on { background: #FFF6E4; box-shadow: inset 0 0 0 1.5px #F2D49A; }
+.xqt.on small { color: #6A4A2E; }
+.xqt em { position: absolute; top: 2px; right: 4px; font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #E8A020; border-radius: 8px; padding: 0 5px; line-height: 15px; }
+.xqc { max-height: calc(100vh - 40px); overflow-y: auto; }
+.xqhd { display: flex; align-items: center; gap: 6px; margin: 2px 30px 12px 0; }
+.xqhd b { display: block; font-size: 18px; color: #6A2A44; }
+.xqhd small { display: block; font-size: 12.5px; color: #9A7A6A; }
+.xqrow { margin: 0 0 10px; }
+.xqrow p { margin: 0 0 4px; font-size: 12.5px; font-weight: 800; color: #8A6A4E; }
+.xqchs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.xqch { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 70px; padding: 6px 6px 5px; border-radius: 12px; border: 2px solid #EAD9C0; background: #FFF8EE; font: inherit; color: #6A4A2E; }
+.xqch img { width: 40px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.xqch b { font-size: 12.5px; }
+.xqch small { font-size: 10.5px; color: #A08A70; }
+.xqch.on { border-color: #FF6A9A; background: #FFF0F5; box-shadow: 0 0 0 3px rgba(255,106,154,.15); }
+.xqch:disabled { opacity: .35; }
+.xqinfo { display: flex; justify-content: space-between; gap: 6px; margin: 4px 0 8px; padding: 8px 10px; border-radius: 12px; background: #F6EFE4; font-size: 12.5px; color: #7A6450; }
+.xqinfo b { color: #4A2E14; font-size: 14px; }
+.xqodds, .xqwarn { border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+.xqodds { background: #F2F0FA; }
+.xqodds b, .xqwarn b { display: block; font-size: 13px; margin-bottom: 2px; }
+.xqodds b { color: #4A3A8A; }
+.xqodds small { font-size: 12px; color: #6A5E9A; line-height: 1.55; }
+.xqwarn { background: #FFF4E4; border: 1.5px solid #F2CC8A; }
+.xqwarn b { color: #8A5A10; }
+.xqwarn small { font-size: 12px; color: #8A6A3A; line-height: 1.55; }
+.xqstage { position: relative; }
+.xqcv { width: 100%; height: auto; display: block; border-radius: 16px; }
+.xqcap { margin: 8px 0 0; text-align: center; font-weight: 800; color: #8A4A64; font-size: 14px; }
+.xqres { text-align: center; margin-top: 10px; animation: xqup .4s ease-out; }
+.xqres b { display: block; font-size: 19px; margin-bottom: 4px; }
+.xqres small { display: block; font-size: 13px; line-height: 1.6; margin-bottom: 12px; color: #7A6450; }
+.xqres.ok b { color: #C8306A; }
+.xqres.no b { color: #7A6A88; }
+.xqres.bye b { color: #5A6A9A; }
+@keyframes xqup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.xqtrs { display: flex; flex-wrap: wrap; gap: 6px; }
+.xqtr { position: relative; display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 3px; border-radius: 12px; background: #FFF6E4; box-shadow: inset 0 0 0 1.5px #F2D49A; font-size: 12px; color: #6A4A2E; }
+.xqtr img { width: 34px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.xqtr em { font-style: normal; font-weight: 900; color: #C8802A; }
+.xqpers { display: block; margin: 0 auto 8px; padding: 8px 12px; max-width: 280px; border-radius: 12px; background: #FFF0F5; color: #8A3A5A; font-size: 13px; }
+.xqpers b { display: inline; font-size: 15px; color: #C8306A; margin: 0; }
+.xqpers small { display: block; margin: 2px 0 0; font-size: 12px; color: #A0607A; }
+.anpmod.noanim, .anpmod.noanim .anp { animation: none; }
 </style>`);
 function plotHTML(p, own, owner, idx, now) {
   const crops = TEAM.st.crops, R = TEAM.st.rules || { WATER_GAP: 9e5 };
@@ -3027,7 +3100,7 @@ function fsBG() { if (FMS.big) return bigBG(); const MODE0 = FMS.mode || 'farm',
 const RK = ['chick', 'duck', 'capy', 'sheep', 'goat', 'peacock', 'lion', 'bear', 'hedgehog', 'redpanda', 'hornbill', 'otter', 'shika', 'manul'], RWILD = ['capy', 'peacock', 'lion', 'bear', 'hedgehog', 'redpanda', 'hornbill', 'otter', 'shika', 'manul'], RPEN = { chick: 'chick', duck: 'pond', capy: 'capy', sheep: 'cow', pig: 'goat', goat: 'goat', peacock: 'free', lion: 'camel', cat: 'free', bear: 'free', hedgehog: 'free', redpanda: 'free', hornbill: 'free', otter: 'free', shika: 'free', manul: 'free' }, RBABY = { chick: 'baby', duck: 'duckling' };
 const ranchOf = w => (w && w.ranch) || {};
 function fsAnimals() { const MODE = FMS.mode || 'farm'; FMS.ans = FMS.ans || {}; FMS.sig = FMS.sig || {};
-  const R = ranchOf(FMS.who), W = FMS.who && FMS.who.wild && FMS.who.wild.until > srvNow() ? FMS.who.wild.k : '', sig = MODE === 'pasture' ? (FMS.who ? FMS.who.slot : '') + RK.map(k => R[k] ? R[k].n + '.' + R[k].b.length : '-').join(',') + W + ((FMS.ds || {}).rlay || '') : '';
+  const R = ranchOf(FMS.who), W = FMS.who && FMS.who.wild && FMS.who.wild.until > srvNow() ? FMS.who.wild.k : '', sig = MODE === 'pasture' ? (FMS.who ? FMS.who.slot : '') + RK.map(k => R[k] ? R[k].n + '.' + R[k].b.length + JSON.stringify(R[k].s || 0) + JSON.stringify(R[k].bc || 0) + JSON.stringify(R[k].cpl || 0) + (R[k].pg ? 'p' + R[k].pg.mc + R[k].pg.mp : '') : '-').join(',') + W + ((FMS.ds || {}).rlay || '') : '';
   const SN = saunaOf(FMS.who), sig2 = sig + (SN ? '|sn' + JSON.stringify(SN.an) : ''); if (FMS.ans[MODE] && FMS.sig[MODE] === sig2) return FMS.ans[MODE]; FMS.sig[MODE] = sig2;
   const PP = (FMS.who && FMS.who.pens) || {}, A = [], mk = (k, pen0, n, baby, own, i0 = 0) => { for (let i = 0; i < n; i++) { const pp = own && (PP[own] || [])[i0 + i], pen = pp && penOf(pp) ? (pp === 'nw' || pp === 'ne' ? 'top' : pp) : pen0, P = penOf(pen) || freePen(), F = cuteFrames(k), m = F.w / 2 + 3; let x = P.x0 + m + Math.random() * (P.x1 - P.x0 - m * 2), y = P.y1 - 4 - Math.random() * Math.max(0, P.y1 - P.y0 - F.h - 8); if (P.chain) [x, y] = chainPick(P.chain); A.push({ k, pen, pen0, x, y, tx: x, ty: y, dir: Math.random() < .5 ? 1 : -1, ph: 0, wait: Math.random() * 3, baby: baby ? 1 : 0, own, idx: own ? i0 + i : -1 }); } };
   // 水豚：一半在池塘泡澡（可以收的時候頭上頂橘子），一半在岸邊散步
@@ -3036,6 +3109,7 @@ function fsAnimals() { const MODE = FMS.mode || 'farm'; FMS.ans = FMS.ans || {};
   if (MODE === 'pasture') RK.forEach(k => { const a = R[k]; if (!a || k === 'capy') return; const mv = k !== 'duck' ? k : '', na = Math.min(a.n, 8); mk(k, RPEN[k], na, 0, mv, 0); if (RBABY[k]) mk(RBABY[k], RPEN[k], a.b.length, 0, mv, a.n); else mk(k, RPEN[k], a.b.length, 1, mv, a.n); });
   else { mk('cow', 'big', 2); mk('goat', 'big', 1); mk('chick', 'chick', 4); }
   if (MODE === 'pasture' && SN) Object.keys(SN.an).forEach(k => { let c = SN.an[k]; for (let i = A.length - 1; i >= 0 && c > 0; i--) if (A[i].k === k && !A[i].baby) { A.splice(i, 1); c--; } }); // 進去泡三溫暖的動物不在牧場上
+  if (MODE === 'pasture') xqAssign(A, R); /* 奇特顏色、懷孕的愛心 */
   return FMS.ans[MODE] = A; }
 // 牧場狀態：baby 只有小動物、hungry 要餵、busy 生產中、ready 可以收
 function rState(a, k, now) { const A = (TEAM.st.animals || {})[k]; if (!a || !A) return null; if (!a.n) { const t = Math.min(...a.b), G = A.grow * 3600e3; return { st: 'baby', pct: Math.min(1, (now - t) / G), left: t + G - now }; }
@@ -3048,7 +3122,7 @@ async function ranchDo(act, k, owner) { if (TEAM.busy) return; const A = TEAM.st
   if (act === 'steal' && stealWait()) { delete TEAM.pend['r' + owner + k]; TEAM.busy = false; return; }
   try { const r = await api('ranch', { act, k, owner }); if (act === 'steal') { await teamLoad(); delete TEAM.pend['r' + owner + k]; sfx('coin'); tToast(`偷到 1 個${P.e}${P.name}！${seenMsg(r)}`); TEAM.busy = false; return; }
     if (act === 'harvest' && r.seeds) { await teamLoad(); sfx('coin'); tToast(`鏽斑豹貓叼回 ${r.seeds.map(k => TEAM.st.crops[k].name).join('、')} 的種子！`); TEAM.busy = false; teamPaint(); return; }
-    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus ? `心情好多了 ${r.bonus} 個 ♥` : '放進廚房倉庫了'}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); }
+    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus - (r.busy || 0) > 0 ? `心情好多了 ${r.bonus - (r.busy || 0)} 個 ♥` : '放進廚房倉庫了'}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); if (act === 'harvest' && r.busy) xqBusyShow(k, r.busy, A, P); }
   catch (err) { delete TEAM.pend['r' + owner + k]; const C = TEAM.st.crops, it = (TEAM.st.inv || {}).items || {}; tToast(err.message === 'nofood' ? `倉庫裡的作物不夠。${A.name}吃：${A.eat.map(c => `${C[c].e}${C[c].name}`).join('、')}，${A.eat.some(c => !C[c].an) ? '去田裡種一些吧' : '先去牧場收一些吧'}` : ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; }
 // 枯掉的作物：用那種作物自己的樣子，變成枯黃、垂下來（不是每種都畫成枯玫瑰）
 function wiltEmo(g, e, x, y, sz, i) { const S = SC.S; g.save(); g.translate(x * S, (y - sz * .15) * S); g.rotate((i % 2 ? -1 : 1) * .55); try { g.filter = 'grayscale(.55) sepia(.75) saturate(.9) brightness(.72)'; } catch (er) { }
@@ -3060,7 +3134,7 @@ function cropDraw(g, k, st, x, y, sz, i) { const S = SC.S, im = st === 'ripe' ? 
   else g.drawImage(im, (x - w / 2) * S, (y - w) * S, w * S, w * S); g.restore(); }
 function lionSleep(slot, t) { const off = ((slot.charCodeAt(0) * 53 + slot.charCodeAt(1) * 17) % 720) * 1000; return (t + off) % 720000 >= 420000; } // 跟伺服器一樣：每 12 分鐘睡 5 分鐘
 function fsStep(a, dt) { if (a.drag) { if (a.osw || a.oswGo) { a.osw = a.oswGo = 0; a.otw = 0; a.op = ''; } return; } if (a.k === 'otter' && otterRiver(a, dt)) return; if (a.k === 'lion' && FMS.who && lionSleep(FMS.who.slot, srvNow())) { a.moving = false; a.zz = 1; return; }
-  if (FMS.big && !a.wild && !a.enter && NIGHT_NAP.includes(a.k) && farmPhase() === 'night' && ((a.idx + 7) * 37 + a.k.length * 13 + Math.floor(srvNow() / 900e3)) % 10 < 5) { a.moving = false; a.zz = 1; a.fanT = 0; return; } /* 晚上：一半的動物趴下來睡（每 15 分鐘換一批） */ a.zz = 0; if (a.fanT > 0) { a.fanT -= dt; a.moving = false; return; }
+  if (FMS.big && !a.wild && !a.enter && NIGHT_NAP.includes(a.k) && farmPhase() === 'night' && ((a.idx + 7) * 37 + a.k.length * 13 + Math.floor(srvNow() / 900e3)) % 10 < 5) { a.moving = false; a.zz = 1; a.fanT = 0; return; } /* 晚上：一半的動物趴下來睡（每 15 分鐘換一批） */ a.zz = 0; if (a.tr === 'sleepy' && !a.wild && !a.enter && !a.baby && !a.osw) { if (a.nap > 0) { a.nap -= dt; a.moving = false; a.zz = 1; if (a.nap <= 0) a.napNext = 12 + Math.random() * 18; return; } a.napNext = (a.napNext == null ? 3 + Math.random() * 8 : a.napNext) - dt; if (a.napNext <= 0 && !a.moving) { a.nap = 10 + Math.random() * 12; a.moving = false; a.zz = 1; return; } } /* 愛睡覺：走一走就趴下來閉眼睡一下 */ if (a.fanT > 0) { a.fanT -= dt; a.moving = false; return; }
   if (a.k === 'shika' && !a.enter && !a.drag) { if (a.bowT > 0) { a.bowT -= dt; a.moving = false; return; } if (!a.moving && Math.random() < dt * .06) { a.bowT = 1.6 + Math.random() * 1.4; a.moving = false; return; } }
   if ((a.k === 'bear' || a.k === 'manul') && !a.enter && !a.drag) { if (a.sitT > 0) { a.sitT -= dt; a.moving = false; return; } if (!a.moving && Math.random() < dt * (a.k === 'manul' ? .07 : .04)) { a.sitT = (a.k === 'manul' ? 9 : 6) + Math.random() * 8; a.moving = false; return; } } /* 懶熊：有時候一屁股坐下來休息 */ if (a.k === 'redpanda' && !a.enter) { const now = Date.now(); // 小貓熊遇到另一隻小貓熊：兩隻都用後腳站起來、兩手高舉
     if (a.upT > 0) { a.upT -= dt; a.moving = false; return; }
@@ -3126,12 +3200,12 @@ function fsDraw(ts) { const cv = FMS.cv; if (!cv || !cv.isConnected) { FMS.raf =
   // 動物
   fsAnimals().forEach(a => fsStep(a, dt)); if (FMS.mode === 'pasture') capyTick(who, now);
   const FENCES = FMS.mode === 'pasture' ? rlayOf().front.map(([y, x0, x1]) => ({ y, x0, x1, fence: 1 })) : [];
-  if (FMS.mode === 'pasture') rMovedTroughs(g, who);
+  if (FMS.mode === 'pasture') { rMovedTroughs(g, who); xqLove(g, ts); }
   fsAnimals().concat(FENCES).sort((a, b) => a.y - b.y).forEach(a => { if (a.fence) return fsFence(g, a.x0, a.x1, a.y);
     if ((a.pen === 'pond' && (!a.cp || a.spa)) || a.otw) { const F = cuteFrames(a.otw && a.op ? a.op : a.k), bob = Math.sin(ts / 500 + a.x) * .3; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = S * .5; g.beginPath(); g.ellipse(a.x * S, (a.y + .5) * S, F.w * .55 * S, 1.2 * S, 0, 0, 7); g.stroke();
-      g.save(); g.translate(Math.round(a.x * 2) * S / 2, Math.round((a.y + bob) * 2) * S / 2); g.scale(a.dir, 1); g.drawImage(F.f[0], -F.w / 2 * S, -F.h * S, F.w * S, F.h * S); if (a.k.startsWith('capy') || a.otw) { const bh = a.otw ? Math.max(2.2, F.h * .3) : 2.2; g.fillStyle = a.otw ? 'rgba(46,138,124,.9)' : '#4A8ED0'; g.fillRect(-F.w / 2 * S - S, (.6 - bh) * S, (F.w + 2) * S, bh * S); g.fillStyle = a.otw ? '#7ACCBC' : '#BFE6F7'; g.fillRect(-F.w * .35 * S, (a.otw ? .6 - bh : -1.6) * S, F.w * .7 * S, .5 * S); } g.restore(); return; } const sl = a.zz && (a.k === 'lion' || a.k === 'redpanda'), bsit = (a.k === 'bear' || a.k === 'manul') && a.sitT > 0 && !a.zz, fan = a.fanT > 0 && a.k === 'peacock', upp = a.upT > 0 && a.k === 'redpanda', F = cuteFrames(sl ? (a.k === 'lion' ? 'lionsleep' : 'redpandasleep') : bsit ? a.k + '_sit' : a.k === 'shika' && a.bowT > 0 && !a.zz ? 'shika_bow' : fan ? 'peafan' : upp ? 'redpanda_' + (a.upPose || 'up') : a.k), im = F.f[a.moving ? (Math.floor(a.ph) % 2) : 0], hop = a.moving && Math.floor(a.ph) % 2 ? .5 : 0;
+      g.save(); g.translate(Math.round(a.x * 2) * S / 2, Math.round((a.y + bob) * 2) * S / 2); g.scale(a.dir, 1); const wk = a.otw && a.op ? a.op : a.k; g.drawImage(colVar(F.f[0], a.col, wk), -F.w / 2 * S, -F.h * S, F.w * S, F.h * S); if (a.tr) xqAcc(g, wk, a.tr, -F.w / 2 * S, -F.h * S, F.w * S / F.f[0].width); if (a.k.startsWith('capy') || a.otw) { const bh = a.otw ? Math.max(2.2, F.h * .3) : 2.2; g.fillStyle = a.otw ? 'rgba(46,138,124,.9)' : '#4A8ED0'; g.fillRect(-F.w / 2 * S - S, (.6 - bh) * S, (F.w + 2) * S, bh * S); g.fillStyle = a.otw ? '#7ACCBC' : '#BFE6F7'; g.fillRect(-F.w * .35 * S, (a.otw ? .6 - bh : -1.6) * S, F.w * .7 * S, .5 * S); } g.restore(); return; } const sl = a.zz && (a.k === 'lion' || a.k === 'redpanda'), bsit = (a.k === 'bear' || a.k === 'manul') && a.sitT > 0 && !a.zz, fan = a.fanT > 0 && a.k === 'peacock', upp = a.upT > 0 && a.k === 'redpanda', fk = sl ? (a.k === 'lion' ? 'lionsleep' : 'redpandasleep') : bsit ? a.k + '_sit' : a.k === 'shika' && a.bowT > 0 && !a.zz ? 'shika_bow' : fan ? 'peafan' : upp ? 'redpanda_' + (a.upPose || 'up') : a.k, F = cuteFrames(fk), im = colVar(F.f[a.moving ? (Math.floor(a.ph) % 2) : 0], a.col, fk), hop = (a.moving && Math.floor(a.ph) % 2 ? .5 : 0) + (a.tr === 'dance' && !a.moving ? Math.abs(Math.sin(ts / 220 + a.x)) * 1.4 : 0);
     g.fillStyle = 'rgba(40,60,20,.22)'; g.beginPath(); g.ellipse(a.x * S, a.y * S, F.w * .4 * S, 1.2 * S, 0, 0, 7); g.fill();
-    g.save(); g.translate(Math.round(a.x * 2) * S / 2, Math.round((a.y - hop - (a.drag ? 4 : 0)) * 2) * S / 2); g.scale(a.dir, a.zz && !sl ? .78 : 1); const z = (a.baby ? .72 : 1) * (a.drag ? 1.12 : 1); g.drawImage(im, -F.w * z / 2 * S, -F.h * z * S, F.w * z * S, F.h * z * S); g.restore();
+    g.save(); g.translate(Math.round(a.x * 2) * S / 2, Math.round((a.y - hop - (a.drag ? 4 : 0)) * 2) * S / 2); const nap = a.zz && !sl && a.tr === 'sleepy'; g.scale(a.dir, a.zz && !sl && !nap ? .78 : 1); const z = (a.baby ? .72 : 1) * (a.drag ? 1.12 : 1); const im2 = nap ? xqSleep(im, fk) : im; g.drawImage(im2, -F.w * z / 2 * S, -F.h * z * S, F.w * z * S, F.h * z * S); if (a.tr) xqAcc(g, fk, a.tr, -F.w * z / 2 * S, -F.h * z * S, F.w * z * S / im.width); g.restore(); if (a.preg || a.col || a.tr) xqFx(g, a, F, ts);
     if (a.zz) { const k = (ts / 1400) % 1; g.font = `bold ${(3.6 + k * 2) * S}px sans-serif`; g.textAlign = 'center'; g.fillStyle = `rgba(90,110,170,${1 - k})`; const zx = sl ? a.x + a.dir * F.w * .22 + 3 : a.x + 5, zy = sl ? a.y - F.h - .5 : a.y - F.h * .7; g.fillText('Z', (zx + k * 4) * S, (zy - F.h * .1 - k * 7) * S); g.font = `bold ${3 * S}px sans-serif`; g.fillStyle = 'rgba(90,110,170,.8)'; g.fillText('z', (zx - 2) * S, zy * S); } });
   rsTags(g, who, ts);
   // 拖動物時：標出可以放的地方（滑到的那塊會亮起來）
@@ -3383,6 +3457,7 @@ document.addEventListener('click', async e => {
   else if (t === 'fsclose') { if (b.classList.contains('anpmod') && e.target !== b) return; FMS.sel = null; teamPaint(); }
   else if (t === 'rnofood') { const A = TEAM.st.animals[b.dataset.k], C = TEAM.st.crops, it = (TEAM.st.inv || {}).items || {}; sfx('tap'); tToast(`${A.name}吃：${A.eat.map(c => `${C[c].e}${C[c].name}`).join('、')}・每隻吃 1 個`); }
   else if (t === 'anpopen') { sfx('tap'); FMS.sel = { k: 'animal', a: b.dataset.k }; teamPaint(); }
+  else if (t === 'mmopen') { sfx('tap'); xqPop(b.dataset.k); }
   else if (t === 'rfeed') { await ranchDo('feed', b.dataset.k); }
   else if (t === 'rharv') { await ranchDo('harvest', b.dataset.k); }
   else if (t === 'rsteal') { await ranchDo('steal', b.dataset.k, b.dataset.o); }
@@ -8817,11 +8892,230 @@ const animalSpa = k => { const mo = ((TEAM.st.inv || {}).mood || {})[k]; return 
 function animalPanelHTML(who, own) { const k = FMS.sel.a, R = ranchOf(who), a = R[k], A = (TEAM.st.animals || {})[k], C = TEAM.st.crops; if (!a || !A) return '';
   const now = Date.now(), z = rState(a, k, now) || { st: 'baby', pct: 0 }, inv = TEAM.st.inv || {}, mo = (inv.mood || {})[k], mood = own ? animalMood(k) : 60;
   const full = own && animalSpa(k) ? 100 : z.st === 'hungry' ? 0 : z.st === 'busy' ? Math.round(100 - z.pct * 70) : z.st === 'ready' ? 30 : 80, items = inv.items || {}, want = A.eat.find(c => items[c] > 0) || A.eat[0], P = C[A.prod];
-  const hearts = Math.round(mood / 20), line = z.st === 'hungry' ? `想吃「${C[want].name}」！${items[want] ? '' : '（倉庫沒有，去種一些吧）'}` : z.st === 'ready' ? `${P.e} ${P.name}可以收了！心情好會多收幾個` : z.st === 'busy' ? `${P.e} 下一個${P.name}大約 ${rhm(z.left)}` : '還是寶寶，長大中';
+  const hearts = Math.round(mood / 20), line = z.st === 'hungry' ? `想吃「${C[want].name}」！${items[want] ? '' : C[want].fish ? '（倉庫沒有，去河邊釣一些吧）' : C[want].tree ? '（倉庫沒有，要等果樹結果）' : C[want].an ? '（倉庫沒有，牧場的動物會生）' : '（倉庫沒有，去種一些吧）'}` : z.st === 'ready' ? `${P.e} ${P.name}可以收了！心情好會多收幾個` : z.st === 'busy' ? `${P.e} 下一個${P.name}大約 ${rhm(z.left)}` : '還是寶寶，長大中';
   return `<div class="kbox anp"><button class="fbx" data-t="fsclose" aria-label="關閉">✕</button><div class="anpimg${TEAM.petAnim && TEAM.petAnim.k === k && TEAM.petAnim.until > Date.now() ? ' happy' : ''}"><img src="${cuteURL(k)}" alt=""><i class="aph h1">♥</i><i class="aph h2">♥</i><i class="aph h3">♥</i></div><div class="anpin"><b>${A.name} <small class="anpcnt">${a.n} 隻${a.b.length ? `＋寶寶 ${a.b.length} 隻` : ''}</small></b>${a.n > 1 ? `<small class="anpall">${a.n} 隻一起照顧：飽足、心情是大家一起算的</small>` : ''}<span class="anph">${'♥'.repeat(hearts)}${'♡'.repeat(5 - hearts)}</span>${k === 'lion' && FMS.who ? (lionSleep(FMS.who.slot, srvNow()) ? '<small class="anpz">💤 正在睡覺……</small>' : '') : ''}
     <div class="anpbar"><span>飽足</span><i><i style="width:${full}%;background:#F0A030"></i></i></div><div class="anpbar"><span>心情</span><i><i style="width:${Math.round(mood)}%;background:#F07AA0"></i></i></div>
     <p class="anpw${z.st === 'hungry' ? ' hungry' : ''}">${line}</p><small class="anpn">心情越好，收成越多（最多多 5 成）・可以一直摸，摸到心情全滿</small>
-    ${own ? `<div class="anpb"><button class="anpbtn pet" data-t="rpet" data-k="${k}" ${mood >= 99.5 ? 'disabled' : ''}><span>♥</span>${mood >= 99.5 ? '好滿足' : '摸摸'}</button>${z.st === 'hungry' ? `<button class="anpbtn feed" data-t="rfeed" data-k="${k}"><span>🍀</span>餵食</button>` : ''}${z.st === 'ready' ? `<button class="anpbtn harv" data-t="rharv" data-k="${k}"><span>⭐</span>收成</button>` : ''}</div>` : ''}</div></div>`; }
+    ${own ? `<div class="anpb"><button class="anpbtn pet" data-t="rpet" data-k="${k}" ${mood >= 99.5 ? 'disabled' : ''}><span>♥</span>${mood >= 99.5 ? '好滿足' : '摸摸'}</button>${z.st === 'hungry' ? `<button class="anpbtn feed" data-t="rfeed" data-k="${k}"><span>🍀</span>餵食</button>` : ''}${z.st === 'ready' ? `<button class="anpbtn harv" data-t="rharv" data-k="${k}"><span>⭐</span>收成</button>` : ''}</div>` : ''}${xqPanelHTML(k, a, A, own)}</div></div>`; }
+/* ================= 動物相親：同種兩隻相親，4 小時後生寶寶，有機會生出奇特顏色；相親完爸媽很可能老死，媽媽生產時也可能難產 ================= */
+const XQ_C = { cream: { nm: '奶油', r: 2, t: '#F2DCAE' }, cocoa: { nm: '可可棕', r: 2, t: '#9A6440' }, silver: { nm: '銀灰', r: 2, t: '#C2C6CE' }, ebony: { nm: '烏黑', r: 2, t: '#3E3A3E' }, gold: { nm: '金色光澤', r: 4, fx: 'gold' }, aurora: { nm: '極光', r: 5, fx: 'aurora' },
+  milktea: { nm: '奶茶色', r: 2, t: '#B89C84' }, bluegrey: { nm: '藍灰色', r: 2, t: '#7A8698' }, point: { nm: '重點色', r: 3, fx: 'point' }, tabby: { nm: '虎斑', r: 3, fx: 'tabby' }, pearl: { nm: '珍珠白', r: 4, fx: 'pearl' }, sakura: { nm: '櫻花', r: 4, fx: 'sakura' }, starry: { nm: '星空', r: 5, fx: 'starry' } };
+/* 有些毛色只有某些動物會有（套在其他動物身上會跟原本或別的毛色太像）；伺服器 MM_ONLY 要一起改 */
+const XQ_ONLY = {'milktea': ['hornbill', 'peacock', 'otter', 'shika', 'manul'], 'bluegrey': ['chick', 'duck', 'capy', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'manul'], 'point': ['duck', 'redpanda', 'shika', 'manul'], 'tabby': ['duck', 'hedgehog', 'redpanda', 'hornbill', 'otter'], 'pearl': ['duck', 'capy', 'lion', 'hedgehog', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'sakura': ['chick', 'duck', 'capy', 'sheep', 'goat', 'lion', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'starry': ['redpanda', 'hornbill', 'bear', 'shika', 'manul']};
+const XQ_K = Object.keys(XQ_C), xqKs = k => XQ_K.filter(c => !XQ_ONLY[c] || XQ_ONLY[c].includes(k)), XQ_RN = { 2: '稀有', 3: '非常稀有', 4: '傳說', 5: '夢幻' }, XQ_PGH = 4;
+const xqName = c => c && c !== 'n' && XQ_C[c] ? XQ_C[c].nm : '一般';
+const xqStars = c => c && XQ_C[c] ? '★'.repeat(XQ_C[c].r) : '';
+const xqRGB = (h, s, l) => { const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return [f(0) * 255, f(8) * 255, f(4) * 255]; };
+/* 把動物換成別的毛色：只換身體（毛、羽毛），嘴巴、腳、眼睛、雞冠保留原色，也保留原本的明暗；花斑是一塊一塊的深色斑，金色光澤有亮點，極光是淡淡的彩色漸層 */
+const XQ_BODY = { chick: 'WGTg', baby: 'YS', duck: 'WB', duckling: 'YS', sheep: 'WCS', goat: 'BSbtLe', cow: 'BLDet', camel: 'HSLnt', capy: 'BLSDme', lion: 'BbSFfDd', cat: 'BSte', hedgehog: 'TFfB', bear: 'BHe', redpanda: 'RrhTF', peacock: 'BcNu', hornbill: 'Bb' }, XQ_ALIAS = { lionsleep: 'lion', peafan: 'peacock', bear_sit: 'bear', redpandasleep: 'redpanda', redpanda_up: 'redpanda', redpanda_back: 'redpanda', capyspa: 'capy', capyyuzu: 'capy', manul_sit: 'manul', shika_bow: 'shika', otter_up: 'otter', otter_float: 'otter', otter_float2: 'otter', otter_face: 'otter' };
+Object.assign(XQ_BODY, {'peacock': 'GgdWxTtL', 'bear': 'BHLe', 'otter': 'ABCH', 'otter_up': 'ABFH', 'otter_float': 'ACFGJMK', 'otter_float2': 'ADEG', 'otter_face': 'ABDFHI', 'shika': 'CDEG', 'shika_bow': 'BDHI', 'manul': 'ABDJNME', 'manul_sit': 'ABIC'}); const XQ_EYEW = {'otter': 'E', 'otter_up': 'D', 'shika': 'I', 'shika_bow': 'J', 'manul': 'G', 'manul_sit': 'F', 'bear': 'w', 'bear_sit': 'w'}, XQ_EYEK = {'otter': 'D', 'otter_up': 'C', 'otter_float': 'D', 'otter_float2': 'C', 'otter_face': 'C', 'shika': 'H', 'shika_bow': 'E', 'manul': 'F', 'manul_sit': 'E'}, xqEyeHex = (P, sk) => xqHex(P.K || (XQ_EYEK[sk] && P[XQ_EYEK[sk]]) || '#2A2420'); /* 立山這邊另外畫的動物：身體是哪幾格、眼睛是哪個顏色（照像素圖做的動物沒有 K） */
+const xqHex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const xqHSL = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
+function colVar(cv, c, k) { if (!cv || !c || c === 'n' || (!XQ_C[c] && c !== 'sil')) return cv; const K = cv._mm || (cv._mm = {}); if (K[c]) return K[c];
+  const W = cv.width, H = cv.height, o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.drawImage(cv, 0, 0); const im = g.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d);
+  const hx = i => '#' + [src[i], src[i + 1], src[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  if (c === 'sil') { for (let i = 0; i < d.length; i += 4) if (src[i + 3] > 30) { d[i] = 214; d[i + 1] = 206; d[i + 2] = 192; } g.putImageData(im, 0, 0); return (K[c] = o); }
+  const bk = XQ_ALIAS[k] || k, P = CUTE_PAL[k] || CUTE_PAL[bk] || {}; let body = (XQ_BODY[k] || XQ_BODY[bk] || '').split('').map(x => P[x]).filter(Boolean).map(h => h.toUpperCase());
+  if (!body.length) { const cnt = {}; let tot = 0; for (let i = 0; i < d.length; i += 4) if (src[i + 3] > 30) { const h = hx(i), [r, gg, b] = [src[i], src[i + 1], src[i + 2]]; tot++; if (xqHSL(r, gg, b)[2] > .3) cnt[h] = (cnt[h] || 0) + 1; } body = Object.keys(cnt).filter(h => cnt[h] / tot > .08); }
+  const V = XQ_C[c], eye = (P.K || '#2A2420').toUpperCase(); let T = V.t ? xqHSL(...xqHex(V.t)) : null, Lmax = 0, BH = [0, 0, 0], Lsum = 0; body.forEach(h => { const q = xqHSL(...xqHex(h)); Lsum += q[2]; if (q[2] >= Lmax) { Lmax = q[2]; BH = q; } }); const Lavg = body.length ? Lsum / body.length : 0;
+  /* 跟原本毛色太像的幾格另外調：白色動物的白化帶點粉紅、跟奶油色很近的動物奶油再淡一點、駝色動物的金色更亮更閃 */
+  const near = q => q && Math.abs(q[2] - BH[2]) < .14 && (BH[1] < .15 || Math.min(Math.abs(q[0] - BH[0]), 360 - Math.abs(q[0] - BH[0])) < 22);
+  if (c === 'cream' && near(T)) T = BH[2] > T[2] ? [T[0], .62, .76] : [T[0], .62, .87];
+  const gold2 = V.fx === 'gold' && BH[1] > .3 && BH[2] < .8 && BH[0] > 18 && BH[0] < 55;
+  const isB = new Uint8Array(W * H); let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (src[i + 3] > 30 && body.includes(hx(i))) { isB[y * W + x] = 1; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const jet = c === 'ebony' && Lmax < .36, colTop = new Int16Array(W).fill(-1); if (jet) for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (isB[y * W + x]) { colTop[x] = y; break; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (src[i + 3] < 30) continue;
+    if (V.eye && hx(i) === eye) { const e = xqHex(V.eye); d[i] = e[0]; d[i + 1] = e[1]; d[i + 2] = e[2]; continue; }
+    if (!isB[y * W + x]) continue; const [h, s, l] = xqHSL(src[i], src[i + 1], src[i + 2]), dl = Lmax - l; let nh = h, ns = s, nl = l;
+    if (jet) { const tp = y - colTop[x]; nh = 232; ns = tp === 0 ? .22 : .2; nl = tp === 0 ? .64 : tp === 1 ? .36 : tp === 2 ? .18 : Math.max(.04, .09 - dl * .25); } /* 本來就黑黑的動物：烏黑改成更深的黑，背上有一道亮亮的光澤，才看得出差別 */
+    else if (T) { nh = T[0]; ns = T[1]; nl = Math.max(.06, T[2] - dl * (T[2] > .5 ? 1 : .6)); }
+    else if (V.fx === 'gold') { const ty = (y - y0) / Math.max(1, y1 - y0); nh = gold2 ? 50 - ty * 6 : 44 - ty * 8; ns = gold2 ? .95 : .78; nl = gold2 ? Math.max(.3, .8 - ty * .2 - dl * .9) : Math.max(.25, .74 - ty * .16 - dl * .9); }
+    else if (V.fx === 'point' || V.fx === 'belt' || V.fx === 'tabby' || V.fx === 'pearl' || V.fx === 'starry' || V.fx === 'sakura') { const tx = (x - x0) / Math.max(1, x1 - x0), ty = (y - y0) / Math.max(1, y1 - y0); /* 花紋、稀有毛色 */
+      if (V.fx === 'point') { const ext = tx > .74 || tx < .1 || ty > .8; nh = ext ? 24 : 38; ns = ext ? .34 : .5; nl = ext ? Math.max(.12, .3 - dl * .5) : Math.max(.5, .88 - dl * .8); }
+      else if (V.fx === 'belt') { const wt = tx > .36 && tx < .62; nh = wt ? 40 : 20; ns = wt ? .3 : .08; nl = wt ? Math.max(.6, .94 - dl * .6) : Math.max(.08, .24 - dl * .4); }
+      else if (V.fx === 'tabby') { const st = Math.floor((x - x0) / 2) % 3 === 0 && ty < .82; nh = 30; ns = .55; nl = st ? Math.max(.12, .36 - dl * .5) : Math.max(.3, .7 - dl * .8); }
+      else if (V.fx === 'pearl') { nh = 200 + (tx * .6 + ty * .4) * 140; ns = .42; nl = Math.max(.72, .95 - dl * .6); }
+      else if (V.fx === 'starry') { nh = 248 + tx * 30; ns = .5; nl = Math.max(.08, .27 - dl * .4 - ty * .07); }
+      else { nh = 345; ns = .78; nl = Math.max(.62, .91 - ty * .09 - dl * .6); } }
+    else if (V.fx === 'aurora') { const tx = (x - x0) / Math.max(1, x1 - x0), ty = (y - y0) / Math.max(1, y1 - y0); nh = 300 - (tx * .7 + ty * .3) * 170; ns = .55; nl = Math.max(.3, .86 - dl * .9); }
+    const [R, G, B] = xqRGB(((nh % 360) + 360) % 360, Math.min(1, ns), Math.min(.97, nl)); d[i] = R; d[i + 1] = G; d[i + 2] = B; }
+  if (V.fx === 'starry' || V.fx === 'pearl') for (let q = 0; q < W * H / (V.fx === 'starry' ? 40 : 90); q++) { const x = (q * 61 + 5) % W, y = (q * 29 + 3 + (q % 4)) % H; if (isB[y * W + x]) { const i = (y * W + x) * 4, cc = V.fx === 'starry' ? (q % 3 ? [255, 255, 255] : [255, 236, 150]) : [255, 255, 255]; d[i] = cc[0]; d[i + 1] = cc[1]; d[i + 2] = cc[2]; } }
+  if (V.fx === 'gold') for (let q = 0; q < W * H / (gold2 ? 35 : 70); q++) { const x = (q * 73 + 11) % W, y = (q * 37 + 7 + (q % 3)) % H; if (isB[y * W + x]) { const i = (y * W + x) * 4; d[i] = 255; d[i + 1] = 250; d[i + 2] = 210; } }
+  g.putImageData(im, 0, 0); return (K[c] = o); }
+/* ===== 個性：相親生的寶寶有機會帶著個性（配件或小動作），會遺傳 ===== */
+const XQ_TR = { sing: { nm: '愛唱歌', d: '整天哼著歌，音符飄個不停' }, shades: { nm: '戴墨鏡', d: '很愛耍帥，墨鏡從來不拿下來' }, crown: { nm: '花圈', d: '頭上戴著小花圈，走到哪都香香的' }, hat: { nm: '草帽', d: '戴著小草帽，好像隨時要去郊遊' },
+  scarf: { nm: '小圍巾', d: '脖子圍著紅圍巾，怕冷又愛美' }, shy: { nm: '害羞', d: '一被看就臉紅紅的' }, sleepy: { nm: '愛睡覺', d: '走沒幾步就想睡，頭上常冒出 Z' }, dance: { nm: '愛跳舞', d: '一高興就跳起舞來' }, curious: { nm: '好奇寶寶', d: '對什麼都好奇，頭上常冒出問號' }, tsun: { nm: '傲嬌', d: '頭戴小皇冠，常常「哼！」一聲別過頭，其實心裡很開心' }, busy: { nm: '勤勞', d: '綁著頭巾努力工作，每次收成都多給 1 份' } };
+const XQ_TK = Object.keys(XQ_TR), xqTr = p => p && XQ_TR[p] ? XQ_TR[p].nm : '';
+const xqLabel = e => [e.c && e.c !== 'n' ? xqName(e.c) : '', xqTr(e.p)].filter(Boolean).join('・') || '一般';
+/* 動物圖上眼睛、頭頂的位置（配件要戴的地方），另外記下每一格有沒有畫到，配件才能貼著身體 */
+const XQ_AN = {}; function xqAnchor(sk) { if (XQ_AN[sk]) return XQ_AN[sk]; const cv = cuteFrames(sk).f[0], W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data, P = CUTE_PAL[sk] || CUTE_PAL[XQ_ALIAS[sk] || sk] || {}, eh = xqEyeHex(P, sk);
+  const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) m[i] = d[i * 4 + 3] > 30 ? 1 : 0; const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x]; let ex = -1, ey = 0, n = 0; const hwL = XQ_EYEW[sk] || XQ_EYEW[XQ_ALIAS[sk] || sk], hw = hwL && P[hwL] && xqHex(P[hwL]), nearW = (x, y) => { if (!hw) return true; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = (Y * W + X) * 4; if (d[j] === hw[0] && d[j + 1] === hw[1] && d[j + 2] === hw[2]) return true; } return false; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (m[y * W + x] && d[i] === eh[0] && d[i + 1] === eh[1] && d[i + 2] === eh[2] && op(x - 1, y) && op(x + 1, y) && op(x, y - 1) && op(x, y + 1) && nearW(x, y)) { if (x > ex + 6) { ex = x; ey = y; n = 1; } else if (x >= ex - 6) { ex = (ex * n + x) / (n + 1); ey = (ey * n + y) / (n + 1); n++; } } }
+  if (ex < 0) { ex = W * .78; ey = H * .32; } const topAt = x => { x = Math.round(x); let best = H; for (let dx = -1; dx <= 1; dx++) for (let y = 0; y < H; y++) if (op(x + dx, y)) { best = Math.min(best, y); break; } return best; };
+  return XQ_AN[sk] = { ex, ey, top: topAt(ex), topAt, op, cv, W, H }; }
+/* 愛睡覺的動物趴下來閉眼睡：腳收起來（身體往下貼地，只露一排腳掌），眼睛畫成一條彎彎的線 */
+const XQ_SLP = new WeakMap(), XQ_EYEX = { hornbill: ['E'] };
+function xqSleep(im, sk) { if (XQ_SLP.has(im)) return XQ_SLP.get(im); const A = xqAnchor(sk), W = im.width, H = im.height; if (W !== A.W || H !== A.H) return im;
+  const g0 = im.getContext('2d'), id = g0.getImageData(0, 0, W, H), d = id.data, od = A.cv.getContext('2d').getImageData(0, 0, W, H).data, P = CUTE_PAL[sk] || CUTE_PAL[XQ_ALIAS[sk] || sk] || {}, eh = xqEyeHex(P, sk);
+  const cnt = []; let mw = 0; for (let y = 0; y < H; y++) { let c = 0; for (let x = 0; x < W; x++) if (od[(y * W + x) * 4 + 3] > 30) c++; cnt.push(c); mw = Math.max(mw, c); }
+  const runs = y => { let r = 0, on = 0; for (let x = 0; x < W; x++) { const v = od[(y * W + x) * 4 + 3] > 30; if (v && !on) r++; on = v; } return r; };
+  let lb = H - 1; while (lb > 0 && cnt[lb] === 0) lb--; let bb = lb; while (bb > H * .35 && runs(bb) >= 2) bb--; /* 從腳底往上找：一排裡分成好幾段的是腳，第一排連成一整段的就是肚子 */
+  let tb = lb; while (tb > 0 && cnt[tb] < mw * .55) tb--; bb = Math.max(Math.round(lb - H * .4), Math.min(bb, tb)); const sh = Math.max(0, lb - 1 - bb);
+  const ec = ['K', 'w'].concat(XQ_EYEX[sk] || []).map(ch => P[ch] && xqHex(P[ch])).filter(Boolean), isEye = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H || y > H * .7) return 0; const i = (y * W + x) * 4; if (od[i + 3] < 30) return 0; return ec.some(c => Math.abs(od[i] - c[0]) < 5 && Math.abs(od[i + 1] - c[1]) < 5 && Math.abs(od[i + 2] - c[2]) < 5) ? 1 : 0; }, opq = (x, y) => x >= 0 && y >= 0 && x < W && y < H && od[(y * W + x) * 4 + 3] > 30;
+  const seen = new Uint8Array(W * H), cl = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (seen[y * W + x] || !isEye(x, y)) continue; const q = [[x, y]], c = []; seen[y * W + x] = 1; while (q.length) { const [u, v] = q.pop(); c.push([u, v]); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = u + dx, Y = v + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && !seen[Y * W + X] && isEye(X, Y)) { seen[Y * W + X] = 1; q.push([X, Y]); } } } cl.push(c); }
+  const ex = XQ_EYEX[sk] ? P[XQ_EYEX[sk][0]] && xqHex(P[XQ_EYEX[sk][0]]) : null, has = (c, col) => c.some(([x, y]) => { const i = (y * W + x) * 4; return Math.abs(od[i] - col[0]) < 5 && Math.abs(od[i + 1] - col[1]) < 5 && Math.abs(od[i + 2] - col[2]) < 5; }), kc = xqHex(P.K || '#2A2420');
+  const eyes = cl.filter(c => c.length <= 16 && has(c, kc) && c.filter(([x, y]) => has([[x, y]], kc)).every(([x, y]) => opq(x - 1, y) && opq(x + 1, y) && opq(x, y - 1) && opq(x, y + 1)) && (!ex || has(c, ex)));
+  eyes.forEach((c, ci) => { const inC = (x, y) => c.some(p => p[0] === x && p[1] === y), tally = {}; c.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = x + dx, Y = y + dy, i = (Y * W + X) * 4; if (X >= 0 && Y >= 0 && X < W && Y < H && d[i + 3] > 30 && !inC(X, Y) && !isEye(X, Y)) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; tally[k] = (tally[k] || 0) + 1; } }));
+    const best = Object.keys(tally).sort((p, q) => tally[q] - tally[p])[0]; if (!best) return; const f = best.split(',').map(Number); c.forEach(([x, y]) => { const i = (y * W + x) * 4; d[i] = f[0]; d[i + 1] = f[1]; d[i + 2] = f[2]; });
+    const xs = c.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), yl = Math.max(...c.map(p => p[1])), dark = xqHSL(...f)[2] < .35, lc = dark ? [200, 188, 180] : [58, 40, 40];
+    let a0 = x0, a1 = x1; if (a1 === a0) { const other = eyes.filter((o, j) => j !== ci).map(o => o[0][0]); if (other.some(ox => ox > x0 && ox - x0 < 4)) a0--; else a1++; }
+    for (let x = a0; x <= a1; x++) { const i = (yl * W + x) * 4; if (x >= 0 && x < W && d[i + 3] > 30) { d[i] = lc[0]; d[i + 1] = lc[1]; d[i + 2] = lc[2]; } } });
+  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(id, 0, 0); const o = document.createElement('canvas'); o.width = W; o.height = H; o.getContext('2d').drawImage(t, 0, 0, W, bb + 2, 0, sh, W, bb + 2);
+  XQ_SLP.set(im, o); return o; }
+/* 配件畫成一張透明圖（照動物圖的像素大小，四周留空間給帽子），墨鏡、圍巾、臉紅只畫在身體上，帽子、花圈貼著頭頂 */
+const XQ_ACC = {}, XQ_PAD = 14;
+function xqAccLayer(sk, tr) { const key = sk + '|' + tr; if (XQ_ACC[key] !== undefined) return XQ_ACC[key]; const A = xqAnchor(sk), { ex, ey, topAt, W, H } = A, pd = XQ_PAD, p = 2;
+  if (!['shades', 'crown', 'hat', 'scarf', 'shy', 'tsun', 'busy'].includes(tr)) return XQ_ACC[key] = null;
+  const L = document.createElement('canvas'); L.width = W + pd * 2; L.height = H + pd * 2; const g = L.getContext('2d'), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(pd + x), Math.round(pd + y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }, E = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(pd + x, pd + y, Math.max(.8, rx), Math.max(.8, ry), 0, 0, 7); g.fill(); };
+  const onBody = tr === 'shades' || tr === 'scarf' || tr === 'shy' || tr === 'busy';
+  if (tr === 'shades') { R(ex - 4.6 * p, ey - 1.2 * p, 2.6 * p, 2.2 * p, '#F2C24E'); R(ex - 1.5 * p, ey - 1.4 * p, 3.6 * p, 2.6 * p, '#F2C24E'); R(ex - 2.4 * p, ey - .8 * p, 1.2 * p, .6 * p, '#F2C24E'); R(ex - 4.3 * p, ey - .9 * p, 2 * p, 1.6 * p, '#26262E'); R(ex - 1.2 * p, ey - 1.1 * p, 3 * p, 2 * p, '#1A1A22'); R(ex - .8 * p, ey - .8 * p, 1.2 * p, .5 * p, '#A8A8D0'); R(ex + .6 * p, ey - .1 * p, .6 * p, .5 * p, '#6A6A90'); }
+  else if (tr === 'scarf') { const sy = Math.min(H - 6, ey + 2.2 * p); R(ex - 5.2 * p, sy, 6.8 * p, 1.5 * p, '#D83A3A'); R(ex - 5.2 * p, sy, 6.8 * p, .5 * p, '#F06A5A'); for (let k = 0; k < 4; k++) R(ex - 4.6 * p + k * 1.8 * p, sy + .2 * p, .5 * p, 1.2 * p, '#FFFFFF'); R(ex - 4.6 * p, sy + 1.4 * p, 1.5 * p, 2.6 * p, '#C82E2E'); R(ex - 4.6 * p, sy + 3.6 * p, 1.5 * p, .5 * p, '#FFFFFF'); }
+  else if (tr === 'shy') { g.globalAlpha = .8; E(ex - .8 * p, ey + 1.7 * p, 1.4 * p, .8 * p, '#FF7A9A'); g.globalAlpha = 1; }
+  else if (tr === 'crown') { const cx = ex + .2 * p, by = Math.min(topAt(cx - .8 * p), topAt(cx), topAt(cx + .8 * p)) + 1.5 * p; R(cx - 2.8 * p, by - .3 * p, 5.6 * p, .9 * p, '#3E8A36'); R(cx - 2.8 * p, by - .3 * p, 5.6 * p, .3 * p, '#6ABA4E');
+    [[cx - 1.05 * p, -1], [cx + 1.05 * p, 1]].forEach(([lx, dd]) => { E(lx, by - .9 * p, .55 * p, .35 * p, '#4E9A3E'); });
+    [[cx - 2.1 * p, '#FF8AB0', '#FFE04A', .85], [cx, '#FFFFFF', '#F2B020', 1], [cx + 2.1 * p, '#FFD24A', '#F08A1E', .85]].forEach(([fx, pc, cc, z]) => { const fy = by - .8 * p * z; for (let k = 0; k < 5; k++) { const an = k / 5 * 6.283 - 1.57; E(fx + Math.cos(an) * .7 * p * z, fy + Math.sin(an) * .7 * p * z, .55 * p * z, .55 * p * z, pc); } E(fx, fy, .42 * p * z, .42 * p * z, cc); }); }
+  else if (tr === 'tsun') { const cx = ex + .2 * p, by = Math.min(topAt(cx - .8 * p), topAt(cx), topAt(cx + .8 * p)) + 1.2 * p, G1 = '#F2C24E', G2 = '#D8A020', G0 = '#FFE89A';
+    g.fillStyle = G1; g.beginPath(); g.moveTo(pd + cx - 2 * p, pd + by); g.lineTo(pd + cx - 2 * p, pd + by - 2.6 * p); g.lineTo(pd + cx - 1 * p, pd + by - 1.4 * p); g.lineTo(pd + cx, pd + by - 3 * p); g.lineTo(pd + cx + 1 * p, pd + by - 1.4 * p); g.lineTo(pd + cx + 2 * p, pd + by - 2.6 * p); g.lineTo(pd + cx + 2 * p, pd + by); g.closePath(); g.fill();
+    R(cx - 2 * p, by - .9 * p, 4 * p, .9 * p, G2); R(cx - 2 * p, by - 2.4 * p, .5 * p, 1.4 * p, G0); E(cx, by - .45 * p, .4 * p, .4 * p, '#D83A4A'); E(cx - 1.3 * p, by - .45 * p, .3 * p, .3 * p, '#3A7AD8'); E(cx + 1.3 * p, by - .45 * p, .3 * p, .3 * p, '#3A7AD8'); [cx - 2 * p, cx, cx + 2 * p].forEach((x, i) => E(x, by - (i === 1 ? 3.1 : 2.7) * p, .35 * p, .35 * p, G0)); }
+  else if (tr === 'busy') { const by = Math.max(topAt(ex) + .5 * p, ey - 3.1 * p); R(ex - 6 * p, by, 10 * p, 1.3 * p, '#FFFFFF'); R(ex - 6 * p, by + .95 * p, 10 * p, .4 * p, '#3A6AC8'); R(ex - 6 * p, by, 10 * p, .3 * p, '#E6ECF6'); } /* 勤勞：頭上綁一條白頭巾 */
+  else if (tr === 'hat') { const hx = ex + .2 * p, hy = Math.min(topAt(hx - .8 * p), topAt(hx), topAt(hx + .8 * p)) + 1 * p; E(hx, hy, 4.4 * p, 1.1 * p, '#C89A42'); E(hx, hy - .25 * p, 4.2 * p, .8 * p, '#F0CE78'); R(hx - 2.3 * p, hy - 2.8 * p, 4.6 * p, 2.6 * p, '#F0CE78'); E(hx, hy - 2.8 * p, 2.3 * p, .8 * p, '#F6DA8E'); R(hx - 2.3 * p, hy - 1.1 * p, 4.6 * p, .9 * p, '#C8403A'); R(hx - 2.3 * p, hy - 2.6 * p, .7 * p, 2.4 * p, '#FFE6A8'); }
+  if (onBody) { g.globalCompositeOperation = 'destination-in'; g.drawImage(A.cv, pd, pd); g.globalCompositeOperation = 'source-over'; }
+  else { const w = L.width, h = L.height, im = g.getImageData(0, 0, w, h), d = im.data, src = new Uint8ClampedArray(d), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] > 60; /* 帽子、花圈加一圈深色外框，跟動物的像素圖一樣 */
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (on(x, y)) continue; if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) { const i = (y * w + x) * 4, ax = x - pd, ay = y - pd; if (A.op(ax, ay)) continue; d[i] = 74; d[i + 1] = 58; d[i + 2] = 48; d[i + 3] = 255; } } g.putImageData(im, 0, 0); }
+  return XQ_ACC[key] = L; }
+/* 畫配件：ox、oy 是動物圖左上角畫在哪，u 是動物圖 1 像素畫多大 */
+function xqAcc(g, sk, tr, ox, oy, u) { if (!tr) return; const L = xqAccLayer(sk, tr); if (!L) return; const was = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(L, ox - XQ_PAD * u, oy - XQ_PAD * u, L.width * u, L.height * u); g.imageSmoothingEnabled = was; }
+/* 小圖（選配對、資訊卡用）：毛色＋配件 */
+function xqImg(k, c, p, baby) { const sk = baby && RBABY[k] ? RBABY[k] : k, key = 'xqimg_' + sk + '_' + c + '_' + (p || ''); if (RANCH_IMG[key]) return RANCH_IMG[key]; const fr = cuteFrames(sk).f[0], o = document.createElement('canvas'), pad = XQ_PAD; o.width = fr.width + pad * 2; o.height = fr.height + pad * 2; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(colVar(fr, c, sk), pad, pad); xqAcc(g, sk, p, pad, pad, 1); return RANCH_IMG[key] = o.toDataURL(); }
+function colURL(k, c, baby) { return xqImg(k, c, '', baby); }
+const xqCols = a => { const S = ((a && a.s) || []).slice().sort((x, y) => (XQ_K.indexOf(y.c) + (y.p ? 3 : 0)) - (XQ_K.indexOf(x.c) + (x.p ? 3 : 0))), L = S.map(x => ({ c: x.c, p: x.p })); while (L.length < ((a && a.n) || 0)) L.push({ c: 'n', p: '' }); return L; };
+const xqBabyCols = a => ((a && a.b) || []).map(t => { const e = (a.bc || []).find(x => x.t === t); return e ? { c: e.c, p: e.p || '' } : { c: 'n', p: '' }; });
+const xqCnt = (a, g) => { const S = a.s || []; return g === 'n|' ? a.n - S.length : S.filter(x => x.c + '|' + (x.p || '') === g).length; };
+/* 牧場上：替動物套毛色和個性、懷孕的媽媽頭上有愛心 */
+function xqAssign(A, R) { RK.forEach(k => { const a = R[k]; if (!a) return; const ad = A.filter(x => x.k === k && !x.baby && !x.wild), bb = A.filter(x => !x.wild && (RBABY[k] ? x.k === RBABY[k] : (x.k === k && x.baby))), cs = xqCols(a), bcs = xqBabyCols(a);
+  ad.forEach((x, i) => { const e = cs[i] || { c: 'n', p: '' }; x.col = e.c; x.tr = e.p; x.preg = 0; }); bb.forEach((x, i) => { const e = bcs[i] || { c: 'n', p: '' }; x.col = e.c; x.tr = e.p; }); if (a.pg) { const m = ad.find(x => x.col === a.pg.mc && (x.tr || '') === (a.pg.mp || '')) || ad[0]; if (m) m.preg = 1; }
+  ad.forEach(x => { x.mate = null; }); const ky = x => (x.col || 'n') + '|' + (x.tr || ''); (a.cpl || []).slice().reverse().forEach(c => { const m = ad.find(x => !x.mate && ky(x) === c.a), d = ad.find(x => !x.mate && x !== m && ky(x) === c.b); if (m && d) { m.mate = d; d.mate = m; } }); }); }
+/* 相親成功的一對在牧場碰到時，偶爾冒出一顆淡淡的大愛心把兩隻包起來：慢慢浮現、停一下、再淡掉，之後要隔一陣子才會再出現 */
+/* 勤勞的多給的收成另外顯示：勤勞的動物頭上各冒一個「+1」，過一下再跳一則提示 */
+function xqBusyShow(k, n, A, P) { const now = performance.now(); fsAnimals().filter(a => a.k === k && !a.baby && a.tr === 'busy').slice(0, n).forEach((a, i) => { a.busyPop = now + i * 180; });
+  setTimeout(() => { sfx('coin'); tToast(`勤勞的${A.name}努力工作，多給了 ${n} 個${P.name}！`); }, 2700); }
+const XQ_LOVE = new Map();
+function xqLove(g, ts) { const S = SC.S, seen = new Set();
+  fsAnimals().forEach(a => { const b = a.mate; if (!b || seen.has(a) || seen.has(b) || a.wild || b.wild || a.pen !== b.pen) return; seen.add(a); seen.add(b);
+    const key = a.k + a.col + a.tr + '/' + b.col + b.tr, st = XQ_LOVE.get(key) || { next: ts + 4000 + Math.random() * 8000, s: -1e9 }; XQ_LOVE.set(key, st);
+    const F = cuteFrames(a.k), dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), near = dx < F.w * 1.25 && dy < 7 && !a.zz && !b.zz && !a.drag && !b.drag;
+    if (near && ts > st.next && ts - st.s > 3400) { st.s = ts; st.next = ts + 25000 + Math.random() * 35000; }
+    const e = ts - st.s; if (e < 0 || e > 3400) return; const al = e < 1000 ? e / 1000 : e < 2200 ? 1 : 1 - (e - 2200) / 1200, ea = al * al * (3 - 2 * al);
+    const mx = (a.x + b.x) / 2, w = dx + F.w, r = Math.max(w * .58, F.h * .62) * (1 + (1 - ea) * .08) * (1 + Math.sin(e / 300) * .02), my = (a.y + b.y) / 2 - F.h * .48 + r * .3, x = mx * S, y = my * S, R = r * S;
+    const path = q => { g.beginPath(); g.moveTo(x, y + q); g.bezierCurveTo(x - q * 1.7, y - q * .2, x - q * .9, y - q * 1.5, x, y - q * .45); g.bezierCurveTo(x + q * .9, y - q * 1.5, x + q * 1.7, y - q * .2, x, y + q); };
+    g.save(); g.globalAlpha = ea * .32; const gr = g.createRadialGradient(x, y - R * .35, R * .2, x, y - R * .2, R * 1.3); gr.addColorStop(0, 'rgba(255,214,228,.9)'); gr.addColorStop(1, 'rgba(255,150,190,.55)'); g.fillStyle = gr; path(R); g.fill();
+    g.globalAlpha = ea * .55; g.strokeStyle = '#FFF2F6'; g.lineWidth = .8 * S; path(R); g.stroke(); g.globalAlpha = ea * .35; g.strokeStyle = '#FF9AB8'; g.lineWidth = .5 * S; path(R * 1.04); g.stroke(); g.restore(); }); }
+const xqStar = (g, sx, sy, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(sx, sy - r); g.lineTo(sx + r * .25, sy - r * .25); g.lineTo(sx + r, sy); g.lineTo(sx + r * .25, sy + r * .25); g.lineTo(sx, sy + r); g.lineTo(sx - r * .25, sy + r * .25); g.lineTo(sx - r, sy); g.lineTo(sx - r * .25, sy - r * .25); g.fill(); };
+function xqFx(g, a, F, ts) { const S = SC.S, hx = a.x + a.dir * F.w * .28, hy = a.y - F.h * (a.baby ? .72 : 1);
+  if (a.preg) { const p = (ts % 1400) / 1400, s = 1 + Math.sin(p * Math.PI * 2) * .12, x = a.x * S, y = (a.y - F.h - 3.2 - Math.sin(ts / 500) * .4) * S, r = 1.25 * s * S; g.save(); g.fillStyle = '#FF6A9A'; g.strokeStyle = '#FFFFFF'; g.lineWidth = .5 * S; g.beginPath(); g.moveTo(x, y + r * 1.1); g.bezierCurveTo(x - r * 1.8, y - r * .2, x - r * .9, y - r * 1.6, x, y - r * .5); g.bezierCurveTo(x + r * .9, y - r * 1.6, x + r * 1.8, y - r * .2, x, y + r * 1.1); g.fill(); g.stroke(); g.restore(); }
+  if (a.col === 'gold' || a.col === 'aurora') { const ph = (ts / 650 + a.x * .37) % 3.4; if (ph < 1) { const k = Math.sin(ph * Math.PI); g.save(); g.globalAlpha = k; xqStar(g, (a.x + ((a.x * 7) % 5) - 2) * S, (a.y - F.h * (.4 + ((a.x * 3) % 4) / 10)) * S, (1.2 + k * 1.2) * S, a.col === 'aurora' ? '#F4E8FF' : '#FFF4B0'); g.restore(); } }
+  if (a.tr === 'sing' || a.tr === 'dance') { g.save(); g.textAlign = 'center'; for (let i = 0; i < 2; i++) { const q = ((ts / 1600) + i * .5 + a.x * .13) % 1; g.globalAlpha = Math.sin(q * Math.PI); g.font = `bold ${(3.2 + q) * S}px sans-serif`; g.fillStyle = a.tr === 'sing' ? (i ? '#7A5AC8' : '#E0508A') : (i ? '#E8A020' : '#3E9ACA'); g.fillText(i ? '♫' : '♪', (hx + a.dir * (1 + q * 3) + Math.sin(q * 6 + i) * 1.2) * S, (hy - 1 - q * 6) * S); } g.restore(); }
+  if (a.tr === 'sleepy' && !a.moving && !a.zz) { const q = (ts / 1500 + a.x * .1) % 1; g.save(); g.globalAlpha = 1 - q; g.font = `bold ${(2.6 + q * 2) * S}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#6A7AB0'; g.fillText('z', (hx + q * 3) * S, (hy - 1 - q * 5) * S); g.restore(); }
+  if (a.tr === 'tsun') { const q = (ts / 3400 + a.x * .17) % 1; if (q < .3) { const k = Math.sin(q / .3 * Math.PI); g.save(); g.globalAlpha = k; g.font = `bold ${3.6 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = .8 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#E8507A'; g.strokeText('哼！', (hx - a.dir * 3) * S, (hy - 2 - k) * S); g.fillText('哼！', (hx - a.dir * 3) * S, (hy - 2 - k) * S); g.restore(); } }
+  if (a.busyPop && ts - a.busyPop > 0 && ts - a.busyPop < 2200) { const k = (ts - a.busyPop) / 2200, y = (hy - 3 - k * 8) * S; g.save(); g.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3; g.font = `900 ${5 * S}px sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 1.4 * S; g.strokeStyle = '#2E5AA8'; g.fillStyle = '#FFFFFF'; g.strokeText('+1', hx * S, y); g.fillText('+1', hx * S, y); g.restore(); }
+    if (a.tr === 'busy' && a.moving) { const q = (ts / 1800 + a.x * .17) % 1; if (q < .4) { const k = q / .4; g.save(); g.globalAlpha = 1 - k; g.fillStyle = '#7EC4F0'; g.strokeStyle = '#FFFFFF'; g.lineWidth = .4 * S; const x = (hx - a.dir * 2.5 - a.dir * k * 1.5) * S, y = (hy + 1 + k * 2.5) * S, r = 1.1 * S; g.beginPath(); g.moveTo(x, y - r * 1.8); g.quadraticCurveTo(x + r, y - r * .2, x, y + r * .6); g.quadraticCurveTo(x - r, y - r * .2, x, y - r * 1.8); g.fill(); g.stroke(); g.restore(); } } /* 勤勞的邊走邊流汗 */
+    if (a.tr === 'curious') { const q = (ts / 2600 + a.x * .21) % 1; if (q < .35) { const k = Math.sin(q / .35 * Math.PI); g.save(); g.globalAlpha = k; g.font = `bold ${4.4 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = .8 * S; g.strokeStyle = '#FFFFFF'; g.fillStyle = '#E8902A'; const t = Math.floor(ts / 2600 + a.x) % 2 ? '？' : '！'; g.strokeText(t, hx * S, (hy - 1.5 - k * 1.5) * S); g.fillText(t, hx * S, (hy - 1.5 - k * 1.5) * S); g.restore(); } } }
+/* 動物資訊卡裡：相親按鈕、懷孕進度、毛色收集、個性 */
+function xqPanelHTML(k, a, A, own) { const now = srvNow(), have = {}, trs = {}, all = (a.s || []).concat(xqBabyCols(a).filter(x => x.c !== 'n' || x.p)); all.forEach(x => { if (x.c !== 'n') have[x.c] = (have[x.c] || 0) + 1; if (x.p) trs[x.p] = (trs[x.p] || 0) + 1; }); const KS = xqKs(k), got = KS.filter(c => have[c] > 0).length;
+  let top = ''; if (a.pg) { const left = Math.max(0, a.pg.t - now), pct = Math.min(100, Math.max(0, (now - a.pg.s) / (a.pg.t - a.pg.s) * 100)), at = new Date(a.pg.t); top = `<div class="xqpg"><i class="xqht"></i><div><b>${esc(A.name)}懷孕中</b><small>${left > 0 ? `還要 ${rhm(left)}・大約 ${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')} 生寶寶` : '快生了！'}</small><span class="xqpgb"><i style="width:${pct}%"></i></span></div></div>`; }
+  else if (own && a.n >= 2) top = `<button class="xqgo" data-t="mmopen" data-k="${k}"><i class="xqht"></i>幫${esc(A.name)}相親<small>有機會生出奇特毛色、有個性的寶寶</small></button>`;
+  else if (own) top = `<p class="xqno">要有 2 隻長大的${esc(A.name)}才能相親</p>`;
+  const tiles = KS.map(c => have[c] ? `<span class="xqt on" title="${XQ_C[c].nm}"><img src="${colURL(k, c)}" alt=""><em>${have[c]}</em><small>${XQ_C[c].nm}</small></span>` : `<span class="xqt"><img src="${colURL(k, 'sil')}" alt=""><small>？</small></span>`).join('');
+  const tl = Object.keys(trs).map(p => `<span class="xqtr"><img src="${xqImg(k, 'n', p)}" alt=""><b>${XQ_TR[p].nm}</b>${trs[p] > 1 ? `<em>×${trs[p]}</em>` : ''}</span>`).join('');
+  return `<div class="xqsec">${top}<div class="xqcolh"><b>奇特毛色</b><small>收集到 ${got} / ${KS.length} 種</small></div><div class="xqcols">${tiles}</div>${tl ? `<div class="xqcolh"><b>有個性的${esc(A.name)}</b><small>${Object.keys(trs).length} / ${XQ_TK.length} 種個性</small></div><div class="xqtrs">${tl}</div>` : ''}</div>`; }
+/* 相親視窗：挑兩隻（可以挑毛色、個性）→ 相親動畫 → 結果 */
+function xqPop(k) { document.querySelectorAll('.papop').forEach(x => x.remove()); const me = mine(), a = ranchOf(me)[k], A = (TEAM.st.animals || {})[k]; if (!a || !A || a.n < 2) return;
+  const gs = ['n|']; (a.s || []).forEach(x => { const g = x.c + '|' + (x.p || ''); if (!gs.includes(g)) gs.push(g); }); const opts = gs.filter(g => xqCnt(a, g) > 0), pg = g => { const [c, p] = g.split('|'); return { c, p: p || '' }; };
+  let ga = opts.find(g => xqCnt(a, g) >= 2) || opts[0], gb = xqCnt(a, ga) >= 2 ? ga : (opts.find(g => g !== ga) || ga);
+  const o = document.createElement('div'); o.className = 'papop xqpop';
+  const chip = (g, row) => { const cur = row ? gb : ga, oth = row ? ga : gb, n = xqCnt(a, g), ok = g === oth ? n >= 2 : n >= 1, e = pg(g); return `<button type="button" class="xqch${cur === g ? ' on' : ''}" data-mm="${row ? 'b' : 'a'}" data-c="${g}" ${ok ? '' : 'disabled'}><img src="${xqImg(k, e.c, e.p)}" alt=""><b>${xqLabel(e)}</b><small>${n} 隻${e.c !== 'n' ? `・${xqStars(e.c)}` : ''}</small></button>`; };
+  const paint = () => { o.innerHTML = `<div class="papc xqc"><button type="button" class="papx" data-mm="x" aria-label="關閉">✕</button><div class="xqhd"><i class="xqht big"></i><div><b>${esc(A.name)}相親</b><small>挑兩隻${esc(A.name)}見面，看對眼就會生寶寶</small></div></div>
+    <div class="xqrow"><p>第一隻</p><div class="xqchs">${opts.map(g => chip(g, 0)).join('')}</div></div><div class="xqrow"><p>第二隻</p><div class="xqchs">${opts.map(g => chip(g, 1)).join('')}</div></div>
+    <div class="xqinfo"><span>成功率 <b>85%</b></span><span>懷孕 <b>${XQ_PGH} 小時</b></span><span>不用錢</span></div>
+    <button type="button" class="kbtn papall" data-mm="go">開始相親</button><button type="button" class="kbtn ghost" data-mm="x">取消</button></div>`; };
+  paint();
+  o.addEventListener('click', async e => { if (e.target === o) { sfx('tap'); return o.remove(); } const b = e.target.closest('[data-mm]'); if (!b || b.disabled) return; sfx('tap'); const t = b.dataset.mm;
+    if (t === 'x') return o.remove();
+    if (t === 'a' || t === 'b') { if (t === 'a') { ga = b.dataset.c; if (ga === gb && xqCnt(a, ga) < 2) gb = opts.find(g => g !== ga) || ga; } else gb = b.dataset.c; return paint(); }
+    if (t === 'go') { if (TEAM.busy) return; TEAM.busy = true; let res = null, err = null; const call = api('ranch', { act: 'mm', k, a: ga, b: gb }).then(r => { res = r; }).catch(x => { err = x; });
+      o.querySelector('.papc').innerHTML = `<div class="xqstage"><canvas class="xqcv" width="600" height="340"></canvas><p class="xqcap">${esc(A.name)}們見面了……</p></div>`; const cv = o.querySelector('.xqcv');
+      const anim = xqMeetAnim(cv, k, pg(ga), pg(gb), () => res ? !!res.hit : err ? false : null, o.querySelector('.xqcap')); await call; await anim; TEAM.busy = false;
+      if (err) { o.remove(); tToast(ERRMSG[err.message] || ({ coins: '金幣不夠', pg: '已經在懷孕了', pair: '要有兩隻長大的才能相親' })[err.message] || '沒成功，再試一次'); try { await teamLoad(); } catch (x) { } teamPaint(); return; }
+      if (TEAM.st && TEAM.st.me) { const m = mine(); if (m) { if (m.ranch && res.a) m.ranch[k] = res.a; } }
+      const at = res.hit && res.a && res.a.pg ? new Date(res.a.pg.t) : null;
+      o.querySelector('.xqstage').insertAdjacentHTML('beforeend', res.hit ? `<div class="xqres ok"><b>相親成功！</b><small>${esc(A.name)}懷孕了，大約 ${at ? `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}` : `${XQ_PGH} 小時後`}生寶寶。生的時候會通知你</small><button type="button" class="kbtn papall" data-mm="x">太好了</button></div>`
+        : `<div class="xqres no"><b>沒看對眼……</b><small>兩隻都轉頭走掉了，換一對或晚點再幫牠們找找看吧</small><button type="button" class="kbtn" data-mm="x">好吧</button></div>`); sfx(res.hit ? 'win' : 'over'); try { await teamLoad(); } catch (x) { } teamPaint(); } });
+  document.body.appendChild(o); }
+/* 相親動畫：兩隻從左右走過來 → 臉紅 → 中間升起愛心 → 成功的話愛心炸開、花瓣飄；失敗的話愛心裂開、各自轉頭 */
+function xqMeetAnim(cv, k, ea, eb, hitFn, cap) { return new Promise(done => { const g = cv.getContext('2d'), W = cv.width, H = cv.height, F = cuteFrames(k), sz = Math.min(120 / F.h, 150 / F.w), fw = F.w * sz, fh = F.h * sz, t0 = performance.now(), GY = H * .8; let hit = null, end = 0, pet = [];
+    const heart = (x, y, r, col, crack) => { g.save(); g.fillStyle = col; g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.7, y - r * .2, x - r * .9, y - r * 1.5, x, y - r * .45); g.bezierCurveTo(x + r * .9, y - r * 1.5, x + r * 1.7, y - r * .2, x, y + r); g.fill(); if (crack) { g.strokeStyle = '#FFF4F6'; g.lineWidth = r * .14; g.beginPath(); g.moveTo(x, y - r * .45); g.lineTo(x - r * .2, y - r * .05); g.lineTo(x + r * .18, y + r * .3); g.lineTo(x, y + r); g.stroke(); } g.restore(); };
+    const bg = () => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FFE4EE'); gr.addColorStop(.7, '#FFF4E6'); gr.addColorStop(1, '#E4F2D2'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#CFE8B4'; g.beginPath(); g.ellipse(W / 2, GY + 10, W * .55, 26, 0, 0, 7); g.fill();
+      g.strokeStyle = '#B88A5A'; g.lineWidth = 7; g.beginPath(); g.arc(W / 2, GY - 40, 120, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.05 + i * .9 / 14), x = W / 2 + Math.cos(a) * 120, y = GY - 40 + Math.sin(a) * 120; g.fillStyle = i % 2 ? '#FF8AB0' : '#FFC2D6'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.fillStyle = '#7ABA6A'; g.beginPath(); g.ellipse(x + 8, y + 5, 6, 3.5, .6, 0, 7); g.fill(); } [-1, 1].forEach(d => { g.fillStyle = '#B88A5A'; g.fillRect(W / 2 + d * 120 - 4, GY - 40, 8, 50); }); };
+    const sprite = (fr, e, x, y, dir, hop) => { const im = colVar(fr, e.c, k), u = fw / fr.width; g.save(); g.translate(x, y - hop); g.scale(dir, 1); g.imageSmoothingEnabled = false; g.drawImage(im, -fw / 2, -fh, fw, fh); xqAcc(g, k, e.p, -fw / 2, -fh, u); g.restore(); };
+    const step = now => { const t = Math.max(0, (now - t0) / 1000); if (hit === null) { const h = hitFn(); if (h !== null && t > 1.9) hit = h; } g.clearRect(0, 0, W, H); bg();
+      const walk = Math.min(1, t / 1.3), xa = -fw + (W / 2 - fw * .55 + fw) * walk, xb = W + fw - (W + fw - (W / 2 + fw * .55)) * walk, fr = F.f[walk < 1 ? Math.floor(t * 6) % F.f.length : 0], rt = hit === false && t > 3.1 ? 1 : 0;
+      const hopOk = hit && t > 3.1 ? Math.abs(Math.sin((t - 3.1) * 7)) * 10 : 0; sprite(fr, ea, xa, GY, rt ? -1 : 1, hopOk); sprite(fr, eb, xb, GY, rt ? 1 : -1, hopOk);
+      if (t > 1.4) { const k2 = Math.min(1, (t - 1.4) / .4); g.globalAlpha = k2 * (rt ? .3 : .75); g.fillStyle = '#FF7A9A'; [[xa + fw * .28, GY - fh * .62], [xb - fw * .28, GY - fh * .62]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 7, 4, 0, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+      if (t > 1.9 && t < 3.1) { const p = (t - 1.9) / 1.2; heart(W / 2, GY - fh * .7 - p * 70, 14 + p * 16, '#FF5A8A'); for (let i = 0; i < 3; i++) { const q = (p * 1.4 + i * .33) % 1; g.globalAlpha = 1 - q; heart(W / 2 + (i - 1) * 34 + Math.sin(q * 6 + i) * 6, GY - fh * .5 - q * 70, 7, '#FF9AB8'); g.globalAlpha = 1; } }
+      if (t >= 3.1 && hit !== null) { const p = Math.min(1, (t - 3.1) / .9);
+        if (hit) { if (!pet.length) { sfx('heart'); for (let i = 0; i < 26; i++) pet.push({ a: Math.random() * 6.28, v: 90 + Math.random() * 160, c: ['#FF5A8A', '#FF9AB8', '#FFD2E0', '#FFF4B0'][i % 4], r: 5 + Math.random() * 6, h: i % 3 }); } const cy = GY - fh * .7 - 70; heart(W / 2, cy, 30 * (1 + Math.sin(Math.min(1, p * 2) * Math.PI) * .25), '#FF3A78');
+          pet.forEach(q => { const x = W / 2 + Math.cos(q.a) * q.v * p, y = cy + Math.sin(q.a) * q.v * p + p * p * 60; g.globalAlpha = 1 - p * .6; if (q.h) heart(x, y, q.r, q.c); else { g.fillStyle = q.c; g.beginPath(); g.ellipse(x, y, q.r, q.r * .55, q.a, 0, 7); g.fill(); } g.globalAlpha = 1; }); }
+        else { const cy = GY - fh * .7 - 70; g.globalAlpha = 1 - p; heart(W / 2 - p * 12, cy + p * 30, 30, '#C8A0B0', true); g.globalAlpha = 1; if (p > .3) { g.fillStyle = '#9ACDF0'; [[xa - fw * .15, GY - fh * .95], [xb + fw * .15, GY - fh * .95]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y - 9); g.quadraticCurveTo(x + 6, y + 2, x, y + 4); g.quadraticCurveTo(x - 6, y + 2, x, y - 9); g.fill(); }); } } }
+      if (cap) cap.textContent = t < 1.3 ? '兩隻見面了……' : t < 1.9 ? '偷偷看對方……' : t < 3.1 || hit === null ? '心跳加速……' : hit ? '看對眼了！' : '好像不太來電……';
+      if (t > 4.2 && hit !== null) { if (!end) { end = 1; done(); } } if (t < 6.5 || hit === null) requestAnimationFrame(step); };
+    requestAnimationFrame(step); }); }
+/* 牧場有新消息：寶寶出生、難產、老死，回到 app 時一則一則跳出來（有動畫） */
+function xqNotify() { const me = mine(); if (!me || document.querySelector('.xqnote') || document.querySelector('.xqpop')) return; const R = ranchOf(me), AN = TEAM.st.animals || {}, key = 'mmSeen_' + me.slot; let seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (e) { }
+  if (!seen) { seen = srvNow() - 3 * 864e5; try { localStorage.setItem(key, String(seen)); } catch (e) { } }
+  const L = []; Object.keys(R).forEach(k => ((R[k] && R[k].ev) || []).forEach(e => { if (e.t > seen && e.t <= srvNow() && AN[k]) L.push({ ...e, k }); })); if (!L.length) return; L.sort((x, y) => x.t - y.t); const e = L[0], A = AN[e.k], rest = L.length - 1;
+  const o = document.createElement('div'), born = e.e === 'born'; o.className = 'papop xqnote'; const col = e.c && e.c !== 'n' ? `「${XQ_C[e.c].nm}」` : '', tr = e.p && XQ_TR[e.p] ? XQ_TR[e.p] : null;
+  const title = born ? `生了一隻${col}${A.name}寶寶！` : e.e === 'dyst' ? `${col}${A.name}媽媽難產了` : `${col}${A.name}年紀大了`;
+  const mom = `媽媽是${xqName(e.m)}${e.m && e.m !== 'n' ? '色' : '的'}${A.name}`;
+  const sub = born ? (e.c && e.c !== 'n' ? `${XQ_RN[XQ_C[e.c].r]}的毛色 ${xqStars(e.c)}・${mom}。` : `${mom}，寶寶健健康康的。`) + (tr ? `` : '寶寶長大後就會一起住在牧場裡。')
+    : e.e === 'dyst' ? '生寶寶的時候太辛苦了，牠到天上的牧場去了。寶寶平安出生，會替媽媽好好長大。' : '相親之後牠慢慢變老，在睡夢中安詳地走了，到天上的牧場去了。謝謝牠一直陪著大家。';
+  o.innerHTML = `<div class="papc xqc ${born ? 'xqborn' : 'xqbye'}"><div class="xqstage"><canvas class="xqcv" width="600" height="320"></canvas></div><div class="xqres ${born ? 'ok' : 'bye'}"><b>${esc(title)}</b>${born && tr ? `<span class="xqpers">天生的個性：<b>${tr.nm}</b><small>${tr.d}</small></span>` : ''}<small>${esc(sub)}</small><button type="button" class="kbtn papall" data-mn="ok">${rest ? `下一則（還有 ${rest} 則）` : born ? '好可愛' : '我知道了'}</button></div></div>`;
+  document.body.appendChild(o); const cv = o.querySelector('.xqcv'); const stop = born ? xqBornAnim(cv, e.k, e.c, e.p) : xqByeAnim(cv, e.k, e.c, e.p); sfx(born ? (e.c && e.c !== 'n' || e.p ? 'sparkle' : 'pop') : 'drop');
+  o.addEventListener('click', ev => { const b = ev.target.closest('[data-mn]'); if (!b) return; sfx('tap'); stop(); try { localStorage.setItem(key, String(e.t)); } catch (x) { } o.remove(); setTimeout(xqNotify, 250); }); }
+function xqBornAnim(cv, k, c, p) { const g = cv.getContext('2d'), W = cv.width, H = cv.height, sk = RBABY[k] || k, F = cuteFrames(sk), sz = Math.min(110 / F.h, 130 / F.w) * (RBABY[k] ? 1.1 : .8), fw = F.w * sz, fh = F.h * sz, t0 = performance.now(), GY = H * .74, rare = c && c !== 'n', R = rare ? XQ_C[c].r : 0; let run = 1;
+  const ray = rare ? ({ cream: '#F8E4B8', cocoa: '#E8C49A', silver: '#DCE2EC', ebony: '#C8C0D4', spot: '#F2DEC4', albino: '#FFE0E8', gold: '#FFE48A' })[c] || null : p ? '#FFE0EC' : '#FFF0C8';
+  const step = now => { if (!run) return; const t = Math.max(0, (now - t0) / 1000); g.clearRect(0, 0, W, H); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FFF6E8'); gr.addColorStop(1, '#F4E6C8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (t > .9) { const q = Math.min(1, (t - .9) / .5); g.save(); g.translate(W / 2, GY - 50); g.rotate(t * .4); for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = ray || `hsla(${i * 30},85%,75%,1)`; g.globalAlpha = .45 * q; g.beginPath(); g.moveTo(0, 0); g.lineTo(-22, -260); g.lineTo(22, -260); g.fill(); } g.restore(); g.globalAlpha = 1; }
+    if (c === 'aurora') for (let i = 0; i < 30; i++) { const x = (i * 97) % W, y = (i * 53) % (H * .7), a = .4 + .6 * Math.abs(Math.sin(t * 2 + i)); g.fillStyle = `hsla(${i * 40},80%,72%,${a})`; g.fillRect(x, y, 4, 4); }
+    g.fillStyle = '#C8A05A'; g.beginPath(); g.ellipse(W / 2, GY + 6, 120, 30, 0, 0, 7); g.fill(); g.fillStyle = '#E0BE78'; g.beginPath(); g.ellipse(W / 2, GY, 108, 22, 0, 0, 7); g.fill(); g.strokeStyle = '#A87E3A'; g.lineWidth = 3; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, x = W / 2 + Math.cos(a) * 104, y = GY + Math.sin(a) * 20; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1.2) * 22, y + Math.sin(a + 1.2) * 8 - 6); g.stroke(); }
+    const pop = t < .9 ? 0 : Math.min(1, (t - .9) / .45), sq = t < .9 ? Math.sin(t * 30) * 5 * (t / .9) : 0;
+    if (t < .9) { g.fillStyle = '#FFF8EC'; g.beginPath(); g.ellipse(W / 2 + sq, GY - 26, 26, 32, 0, 0, 7); g.fill(); g.fillStyle = '#F4E2C8'; g.beginPath(); g.ellipse(W / 2 + sq + 8, GY - 22, 12, 22, 0, 0, 7); g.fill(); }
+    if (pop > 0) { const bh = Math.sin(pop * Math.PI) * 30 + Math.abs(Math.sin(t * 4)) * 6 * (t > 1.5 ? 1 : 0), s = .4 + pop * .6, fr = F.f[Math.floor(t * 3) % F.f.length]; g.save(); g.translate(W / 2, GY - 8 - bh); g.scale(s * (t % 3 < 1.5 ? 1 : -1), s); g.imageSmoothingEnabled = false; g.drawImage(colVar(fr, c, sk), -fw / 2, -fh, fw, fh); xqAcc(g, sk, p, -fw / 2, -fh, fw / fr.width); g.restore();
+      if (p === 'sing' || p === 'dance') { g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; for (let i = 0; i < 3; i++) { const q = (t * .6 + i / 3) % 1; g.globalAlpha = Math.sin(q * Math.PI); g.fillStyle = ['#E0508A', '#7A5AC8', '#3E9ACA'][i]; g.fillText(i % 2 ? '♫' : '♪', W / 2 + 60 + i * 18 + Math.sin(q * 6) * 8, GY - fh - 10 - q * 70); } g.globalAlpha = 1; }
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28 + t * .6, d = 40 + ((t - .9) * 140) % 120, x = W / 2 + Math.cos(a) * d, y = GY - 60 + Math.sin(a) * d * .6, r = 4 + (i % 3) * 2; g.globalAlpha = Math.max(0, 1 - d / 160); xqStar(g, x, y, r * 2, rare ? (ray || `hsl(${i * 26},90%,70%)`) : '#FFE07A'); g.globalAlpha = 1; } }
+    if (rare && t > 1.3) { g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#E8A020'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 6; const st = '★'.repeat(R); g.strokeText(st, W / 2, 46); g.fillText(st, W / 2, 46); }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step); return () => { run = 0; }; }
+function xqByeAnim(cv, k, c, p) { const g = cv.getContext('2d'), W = cv.width, H = cv.height, F = cuteFrames(k), sz = Math.min(130 / F.h, 170 / F.w), fw = F.w * sz, fh = F.h * sz, t0 = performance.now(); let run = 1;
+  const cloud = (x, y, s) => { g.fillStyle = 'rgba(255,255,255,.9)'; [[0, 0, 30], [26, -10, 24], [50, 2, 26], [24, 8, 26]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill(); }); };
+  const step = now => { if (!run) return; const t = Math.max(0, (now - t0) / 1000), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#C8D8F4'); gr.addColorStop(.6, '#E8E0F4'); gr.addColorStop(1, '#F8ECE4'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    cloud(60 + Math.sin(t * .3) * 10, 70, 1); cloud(420 + Math.sin(t * .25 + 1) * 12, 50, .8); cloud(470, 250, 1.1); cloud(30, 260, .9);
+    for (let i = 0; i < 16; i++) { const x = (i * 131) % W, y = (i * 71) % (H * .8), a = .3 + .7 * Math.abs(Math.sin(t * 1.5 + i * 1.7)); g.fillStyle = `rgba(255,250,220,${a})`; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+    const up = Math.min(1, t / 4), y = H * .82 - up * 90 + Math.sin(t * 2) * 5, x = W / 2, flap = Math.sin(t * 8) * .35; g.globalAlpha = 1 - Math.max(0, t - 5) * .2;
+    [-1, 1].forEach(d => { g.save(); g.translate(x - d * fw * .08, y - fh * .62); g.rotate(d * (-.5 + flap)); g.fillStyle = '#FFFFFF'; g.strokeStyle = '#A8A0CC'; g.lineWidth = 3; g.beginPath(); g.ellipse(d * -34, -8, 36, 16, d * .5, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(d * -24, 8, 26, 11, d * .7, 0, 7); g.fill(); g.stroke(); g.strokeStyle = '#D8D0EC'; g.lineWidth = 2; [-1, 0, 1].forEach(q => { g.beginPath(); g.moveTo(d * -12, -4 + q * 6); g.lineTo(d * -50, -12 + q * 8); g.stroke(); }); g.restore(); });
+    g.save(); g.translate(x, y); g.imageSmoothingEnabled = false; g.drawImage(colVar(F.f[0], c, k), -fw / 2, -fh, fw, fh); xqAcc(g, k, p, -fw / 2, -fh, fw / F.f[0].width); g.restore();
+    g.strokeStyle = '#F2C24E'; g.lineWidth = 5; g.beginPath(); g.ellipse(x + fw * .18, y - fh - 12 + Math.sin(t * 3) * 2, 20, 6, 0, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,240,170,.6)'; g.lineWidth = 10; g.stroke(); g.globalAlpha = 1;
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step); return () => { run = 0; }; }
 let petQ = Promise.resolve(); // 摸摸：可以連續一直點，每點一下心情 +10，摸到全滿為止（畫面先動，後面再慢慢跟伺服器對）
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="rpet"]'); if (!b || b.disabled) return; const k = b.dataset.k, A = TEAM.st.animals[k], m0 = animalMood(k); if (m0 >= 99.5) return;
   const inv = TEAM.st.inv || (TEAM.st.inv = {}), v = Math.min(100, m0 + 10); (inv.mood = inv.mood || {})[k] = { v, t: Date.now() }; sfx('heart'); buzz(10);

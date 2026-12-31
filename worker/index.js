@@ -135,6 +135,13 @@ const ANIMALS = {
 const RANCH0 = () => ({});// ===== 偷動物：主人不在線上時偷偷溜進牧場牽走一隻成年動物；被偷的人 6 小時內可以追回（付贖金或偷回來），過了就永久是對方的 =====
 const RS_VAL = { chick: 60, duck: 90, goat: 180, sheep: 200 }, RS_HOT = 6 * 3600e3, RS_WEEK = 7 * 864e5, RS_GAP = 2 * 864e5, RS_OFF = 10 * 60e3;
 const rsVal = k => RS_VAL[k] || 300;
+// ===== 動物相親：同種的兩隻相親，成功的話 4 小時後生寶寶，有機會生出奇特顏色；相親完爸爸媽媽很可能老死，媽媽生產時也可能難產 =====
+const MM_COL = { cream: 9, cocoa: 9, silver: 9, ebony: 9, gold: 3, aurora: 1, milktea: 9, bluegrey: 9, point: 5, tabby: 5, pearl: 3, sakura: 3, starry: 1 }, MM_ORDER = ['cream', 'cocoa', 'silver', 'ebony', 'gold', 'aurora', 'milktea', 'bluegrey', 'point', 'tabby', 'pearl', 'sakura', 'starry'], MM_NORMAL = 50;
+/* 奶茶色、藍灰色、重點色、虎斑、珍珠白、櫻花、星空只有某些動物會有（前端 XQ_ONLY 要一起改） */
+const MM_ONLY = {'milktea': ['hornbill', 'peacock', 'otter', 'shika', 'manul'], 'bluegrey': ['chick', 'duck', 'capy', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'manul'], 'point': ['duck', 'redpanda', 'shika', 'manul'], 'tabby': ['duck', 'hedgehog', 'redpanda', 'hornbill', 'otter'], 'pearl': ['duck', 'capy', 'lion', 'hedgehog', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'sakura': ['chick', 'duck', 'capy', 'sheep', 'goat', 'lion', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'starry': ['redpanda', 'hornbill', 'bear', 'shika', 'manul']}, mmOk = (c, k) => !MM_ONLY[c] || MM_ONLY[c].includes(k); // 奶油、可可棕、銀灰、烏黑、金色光澤、極光（花斑、白化已經拿掉，舊的會變回一般毛色）
+const MM_TR = ['sing', 'shades', 'crown', 'hat', 'scarf', 'shy', 'sleepy', 'dance', 'curious', 'tsun', 'busy'], MM_TRP = .35, MM_TRIN = .4; // 個性：愛唱歌、戴墨鏡、花圈、草帽、小圍巾、害羞、愛睡覺、愛跳舞、好奇寶寶、傲嬌（戴小皇冠）
+const MM_OK = .85, MM_PG = 4 * 3600e3, MM_DYST = .5, MM_DADOLD = .65, MM_MOMOLD = .3, MM_OLD0 = 6 * 3600e3, MM_OLDR = 24 * 3600e3;
+const mmRoll = k => { const L = MM_ORDER.filter(c => mmOk(c, k)); let x = Math.random() * (MM_NORMAL + L.reduce((t, c) => t + MM_COL[c], 0)); if ((x -= MM_NORMAL) < 0) return 'n'; for (const c of L) { if ((x -= MM_COL[c]) < 0) return c; } return 'n'; };
 const rsNorm = o => { const r = o && typeof o === 'object' ? o : {}; return { d: r.d || '', n: +r.n || 0, last: r.last && typeof r.last === 'object' ? r.last : {}, try: r.try || null, got: Array.isArray(r.got) ? r.got.slice(-30) : [] }; };
 const rsView = v => { const r = rsNorm(v.rs); return { d: r.d, n: r.n, last: r.last, got: r.got }; };
 const rsPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } return rsNorm(o.rs).got.slice(-20); };
@@ -456,8 +463,21 @@ function dinoTick(inv, now, coins) { return { ch: false, dc: 0 }; const D = inv.
 const dinoNotice = (since, day) => { const m = (Date.parse(day) - Date.parse(since)) / 864e5 / 30.4; return m >= 12 ? 20 : m >= 3 ? 10 : 3; };
 const dinoPrev = day => new Date(Date.parse(day + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
 // 小動物長大：時間到就變成大動物
-function ranchNorm(r, now) { const o = {}; Object.keys(ANIMALS).forEach(k => { const a = r && r[k]; if (!a) return; const b = (Array.isArray(a.b) ? a.b : []).filter(t => +t > 0), G = ANIMALS[k].grow * 3600e3, grown = b.filter(t => now >= t + G).length;
-  o[k] = { n: (+a.n || 0) + grown, b: b.filter(t => now < t + G), f: +a.f || 0, fn: +a.fn || 0, left: a.left ?? (+a.fn || 0), by: Array.isArray(a.by) ? a.by : [] }; }); return o; }
+function ranchNorm(r, now) { const o = {}; Object.keys(ANIMALS).forEach(k => { const a = r && r[k]; if (!a) return; const G = ANIMALS[k].grow * 3600e3;
+  const okC = c => c === 'n' || !!MM_COL[c], okP = p => !p || MM_TR.includes(p), one = x => ({ c: okC(x && x.c) ? x.c : 'n', p: okP(x && x.p) ? (x.p || '') : '' });
+  let n = +a.n || 0, b = (Array.isArray(a.b) ? a.b : []).filter(t => +t > 0), bc = (Array.isArray(a.bc) ? a.bc : []).filter(x => x && +x.t > 0).map(x => ({ t: +x.t, ...one(x) })).filter(x => x.c !== 'n' || x.p),
+    sp = (Array.isArray(a.s) ? a.s : []).map(one).filter(x => x.c !== 'n' || x.p), ev = (Array.isArray(a.ev) ? a.ev : []).filter(x => x && +x.t > 0), pg = a.pg && +a.pg.t > 0 ? { ...a.pg } : null, od = (Array.isArray(a.od) ? a.od : []).filter(x => x && +x.t > 0), cpl = (Array.isArray(a.cpl) ? a.cpl : []).filter(x => x && +x.t > now - 3 * 864e5 && typeof x.a === 'string' && typeof x.b === 'string').slice(-6); /* cpl：相親成功的一對，牧場上碰到會冒淡淡的愛心 */
+  if (a.v && typeof a.v === 'object') Object.keys(a.v).forEach(c => { if (MM_COL[c]) for (let i = 0; i < +a.v[c]; i++) sp.push({ c, p: '' }); }); /* 舊格式：只有顏色的數量 */
+  const kill = (c, p) => { if (n <= 0) return false; n--; const i = sp.findIndex(x => x.c === (c || 'n') && x.p === (p || '')); if (i >= 0) sp.splice(i, 1); const ky = (c || 'n') + '|' + (p || ''), j = cpl.findIndex(x => x.a === ky || x.b === ky); if (j >= 0) cpl.splice(j, 1); return true; }; /* 相親後的老死、難產：時間和結果在相親那一刻就決定好了，這裡只是照時間發生 */
+  if (pg && now >= pg.t) { const bp = okP(pg.p) ? (pg.p || '') : '', bcol = okC(pg.c) ? pg.c : 'n'; b.push(pg.t); if (bcol !== 'n' || bp) bc.push({ t: pg.t, c: bcol, p: bp }); ev.push({ t: pg.t, e: 'born', c: bcol, p: bp, m: pg.mc });
+    if (pg.md) { if (kill(pg.mc, pg.mp)) ev.push({ t: pg.t + 1, e: 'dyst', c: pg.mc, p: pg.mp || '' }); } else if (pg.mo) od.push({ t: pg.mo, c: pg.mc, p: pg.mp || '' }); pg = null; }
+  od = od.filter(x => { if (now < x.t) return true; if (kill(x.c, x.p)) ev.push({ t: x.t, e: 'old', c: x.c, p: x.p || '' }); return false; });
+  const grownT = b.filter(t => now >= t + G); grownT.forEach(t => { const i = bc.findIndex(x => x.t === t); if (i >= 0) { sp.push({ c: bc[i].c, p: bc[i].p }); bc.splice(i, 1); } }); n += grownT.length; b = b.filter(t => now < t + G); bc = bc.filter(x => b.includes(x.t));
+  const rank = x => (x.c === 'n' ? 0 : MM_ORDER.indexOf(x.c) + 1) + (x.p ? 3 : 0); while (sp.length > n) { let j = 0; sp.forEach((x, i) => { if (rank(x) < rank(sp[j])) j = i; }); sp.splice(j, 1); }
+  ev.sort((x, y) => x.t - y.t); ev = ev.slice(-12); const fn = Math.min(+a.fn || 0, n + b.length);
+  o[k] = { n, b, f: +a.f || 0, fn, left: Math.min(a.left ?? fn, fn), by: Array.isArray(a.by) ? a.by : [] }; if (sp.length) o[k].s = sp; if (bc.length) o[k].bc = bc; if (pg) o[k].pg = pg; if (od.length) o[k].od = od; if (ev.length) o[k].ev = ev; if (cpl.length) o[k].cpl = cpl; }); return o; }
+/* 給別人（和自己畫面）看的牧場：相親的結果（寶寶顏色、個性、會不會難產、誰會老死）先藏起來，到時候才揭曉 */
+const ranchHide = R => { const o = {}; Object.keys(R).forEach(k => { const a = { ...R[k] }; if (a.pg) a.pg = { t: a.pg.t, s: a.pg.s, mc: a.pg.mc, mp: a.pg.mp || '', dc: a.pg.dc, dp: a.pg.dp || '' }; delete a.od; o[k] = a; }); return o; };
 const rStealCap = fn => fn >= 2 ? Math.max(1, Math.floor(fn * STEAL_MAX)) : 0;
 const R = (name, e, kind, need, lux) => ({ name, e, kind, need, lux: lux ? 1 : 0, v: Math.round(Object.entries(need).reduce((s, [k, n]) => s + CROPS[k].p * n, 0) * (lux ? 2 : 1.6)) });
 const RECIPES = {
@@ -789,7 +809,7 @@ const poopPct = pc => pc === 'rb' ? 0.4 : pc === 'gold' ? 0.25 : POOP_PCT;
 const pdexAdd = (inv, pc) => { inv.pdex[pc || 'n'] = (inv.pdex[pc || 'n'] || 0) + 1; };
 // 別人看得到的礦坑狀態：有哪些恐龍、心情、今天上不上班、是不是要離職；薪水不公開
 const dinoPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } const D = dinoNorm(o.dino), st = {}; DINO_K.forEach(k => { const x = D.staff[k]; if (x) st[k] = { m: Math.round(x.mood || 60), r: x.rest ? 1 : 0, h: x.hol ? 1 : 0, q: x.quit ? 1 : 0, f: x.fn || 0, s: x.stop ? 1 : 0, l: (x.pl || []).includes(twDay(Date.now())) ? 1 : 0 }; }); return { staff: st, owe: D.owe > 0 ? 1 : 0, union: D.union ? D.union.st : '', fos: DINO_K.reduce((n, k) => n + (D.fos[k] || 0), 0) }; };
-const ranchPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } return ranchNorm(o.ranch || RANCH0(), Date.now()); };
+const ranchPub = s => { let o = {}; try { o = JSON.parse(s || '{}') || {}; } catch (e) { } return ranchHide(ranchNorm(o.ranch || RANCH0(), Date.now())); };
 const decoPub = s => { try { return ((JSON.parse(s || '{}') || {}).deco || {}).sel || {}; } catch (e) { return {}; } };
 const statPub = s => { try { const o = JSON.parse(s || '{}') || {}; return { trees: Array.isArray(o.trees) ? o.trees.slice(0, 4) : [], wearTb: o.wear && Number.isFinite(o.wear.tb) ? o.wear.tb : -1, hire: o.hire > Date.now() ? o.hire : 0, stat: o.stat || {}, wild: o.wild && o.wild.until > Date.now() ? o.wild : null, pens: o.pens || {}, sauna: o.sauna && o.sauna.an ? { an: o.sauna.an, at: o.sauna.at, until: o.sauna.until } : null, lamps: (Array.isArray(o.lamps) ? o.lamps : o.lamp ? [o.lamp] : []).filter(L => L && Date.now() - L.t < 13 * 3600e3) }; } catch (e) { return { stat: {}, wild: null }; } };
 const bskPub = s => { try { const H = bhNorm((JSON.parse(s || '{}') || {}).bh), P = H.pay || {}; return P.sk ? { t: P.sk.t, ks: Object.keys(BW).filter(k => H.own[k] && H.own[k].pay != null && !H.own[k].quit && !H.own[k].lay) } : null; } catch (e) { return null; } }; /* 別人家的鳥在罷工：河邊看得到舉牌 */
@@ -1565,6 +1585,17 @@ async function onRequest(ctx) {
         const i = Math.floor(+body.i), pen = String(body.pen || ''); if (!['chick', 'flock', 'goat', 'cow', 'camel', 'free', 'top', 'nw', 'ne', 'river', 'capy'].includes(pen) || k === 'duck' || (pen === 'capy' && k !== 'capy') || !(i >= 0 && i < 20)) return bad('pen'); // 水豚可以搬到沒有水池的地方，也能放回水邊
         if (!a || !((a.n || 0) + (a.b || []).length > i)) return bad('none', 409); const P = inv.pens[k] = Array.isArray(inv.pens[k]) ? inv.pens[k] : []; while (P.length <= i) P.push(''); P[i] = pen; await saveInv(inv); return json({ ok: true, pens: inv.pens }); }
       if (body.act === 'pet') { if (!a || !a.n) return bad('none', 409); const m0 = moodV(k); if (m0 >= 99.5) return json({ ok: true, mood: 100, full: true }); moodSet(k, m0 + 10); await saveInv(inv); return json({ ok: true, mood: Math.round(moodV(k)), full: moodV(k) >= 99.5 }); }
+      if (body.act === 'mm') { // 動物相親：挑同種的兩隻（可以挑毛色、個性），不用錢
+        if (!a || a.n < 2) return bad('pair', 409); if (a.pg) return bad('pg', 409);
+        const SP = a.s || [], gk = x => x.c + '|' + x.p, cnt = g => g === 'n|' ? a.n - SP.length : SP.filter(x => gk(x) === g).length, pr = v => { const [c, p] = String(v || 'n|').split('|'); return { c: c || 'n', p: p || '' }; }, A1 = pr(body.a), B1 = pr(body.b);
+        if ([A1, B1].some(x => (x.c !== 'n' && !MM_COL[x.c]) || (x.p && !MM_TR.includes(x.p)))) return bad('col'); if (gk(A1) === gk(B1) ? cnt(gk(A1)) < 2 : (cnt(gk(A1)) < 1 || cnt(gk(B1)) < 1)) return bad('pair', 409);
+        const fee = 0, hit = Math.random() < MM_OK; /* 相親不用錢 */
+        if (hit) { const momA = Math.random() < .5, mom = momA ? A1 : B1, dad = momA ? B1 : A1, cols = [A1.c, B1.c].filter(c => c !== 'n'), trs = [A1.p, B1.p].filter(Boolean);
+          const c = cols.length && Math.random() < (A1.c === B1.c ? .7 : .45) ? cols[Math.floor(Math.random() * cols.length)] : mmRoll(k), p = trs.length && Math.random() < MM_TRIN ? trs[Math.floor(Math.random() * trs.length)] : Math.random() < MM_TRP ? MM_TR[Math.floor(Math.random() * MM_TR.length)] : '';
+          const t = now + MM_PG, md = Math.random() < MM_DYST ? 1 : 0; a.pg = { t, s: now, c, p, mc: mom.c, mp: mom.p, dc: dad.c, dp: dad.p, md }; if (!md && Math.random() < MM_MOMOLD) a.pg.mo = t + MM_OLD0 + Math.random() * MM_OLDR; a.cpl = (Array.isArray(a.cpl) ? a.cpl : []).concat([{ t: now, a: mom.c + '|' + (mom.p || ''), b: dad.c + '|' + (dad.p || '') }]).slice(-6);
+          if (Math.random() < MM_DADOLD) a.od = (a.od || []).concat([{ t: now + MM_OLD0 + Math.random() * MM_OLDR, c: dad.c, p: dad.p }]); }
+        r[k] = a; inv.ranch = r; await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(inv), u.slot).run();
+        return json({ ok: true, hit, fee, coins: u.coins || 0, a: ranchHide({ [k]: a })[k] }); }
       if (!a && body.act !== 'steal' && body.act !== 'help') return bad('none', 409);
       if (body.act === 'feed') { // 用田裡收成的作物餵：每隻大動物吃 1 個，先吃倉庫裡比較多的
         if (a.f) return bad('fed', 409); if (!a.n) return bad('baby', 409);
@@ -1572,9 +1603,9 @@ async function onRequest(ctx) {
         let need = a.n; const used = {}; eat.forEach(c => { const take = Math.min(need, inv.items[c] || 0); if (take) { add(inv.items, c, -take); used[c] = take; need -= take; } });
         a.f = now; a.fn = a.n; a.left = a.n; a.by = []; inv.ranch = r; moodSet(k, moodV(k) + 10); await saveInv(inv); return json({ ok: true, used }); }
       if (body.act === 'harvest') { if (!a.f) return bad('hungry', 409); if (now < a.f + A.every * 3600e3) return bad('notyet', 409);
-        const bonus = Math.floor(a.left * moodV(k) / 100 * .5 + (moodV(k) >= 80 ? .5 : 0)), n = a.left + bonus; // 心情好產量多
+        const busy = Math.min(a.fn || 0, (Array.isArray(a.s) ? a.s : []).filter(x => x && x.p === 'busy').length), bonus = Math.floor(a.left * moodV(k) / 100 * .5 + (moodV(k) >= 80 ? .5 : 0)) + busy, n = a.left + bonus; // 心情好產量多；勤勞的每隻多給 1 份
         if (A.prod === 'catseed') { const got = []; for (let i = 0; i < n; i++) { const sd = pickSeed(); add(inv.seeds, sd, 1); got.push(sd); } a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, seeds: got }); }
-        add(inv.items, A.prod, n); a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; inv.seen[A.prod] = 1; await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus }); }
+        add(inv.items, A.prod, n); a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; inv.seen[A.prod] = 1; await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, busy }); }
       if (body.act === 'help') { // 幫家人餵動物：用自己倉庫的作物，拿回作物錢＋謝禮
         const owner = body.owner; if (!SLOTS[owner] || owner === u.slot) return bad('owner');
         const o = await db.prepare('SELECT inv, claimed FROM members WHERE slot = ?').bind(owner).first(); if (!o || !o.claimed) return bad('owner');
