@@ -139,6 +139,7 @@ const rsVal = k => RS_VAL[k] || 300;
 const MM_COL = { cream: 9, cocoa: 9, silver: 9, ebony: 9, gold: 3, aurora: 1, milktea: 9, bluegrey: 9, point: 5, tabby: 5, pearl: 3, sakura: 3, starry: 1 }, MM_ORDER = ['cream', 'cocoa', 'silver', 'ebony', 'gold', 'aurora', 'milktea', 'bluegrey', 'point', 'tabby', 'pearl', 'sakura', 'starry'], MM_NORMAL = 50;
 /* 奶茶色、藍灰色、重點色、虎斑、珍珠白、櫻花、星空只有某些動物會有（前端 XQ_ONLY 要一起改） */
 const MM_ONLY = {'milktea': ['hornbill', 'peacock', 'otter', 'shika', 'manul'], 'bluegrey': ['chick', 'duck', 'capy', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'manul'], 'point': ['duck', 'redpanda', 'shika', 'manul'], 'tabby': ['duck', 'hedgehog', 'redpanda', 'hornbill', 'otter'], 'pearl': ['duck', 'capy', 'lion', 'hedgehog', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'sakura': ['chick', 'duck', 'capy', 'sheep', 'goat', 'lion', 'redpanda', 'hornbill', 'peacock', 'bear', 'otter', 'shika', 'manul'], 'starry': ['redpanda', 'hornbill', 'bear', 'shika', 'manul']}, mmOk = (c, k) => !MM_ONLY[c] || MM_ONLY[c].includes(k); // 奶油、可可棕、銀灰、烏黑、金色光澤、極光（花斑、白化已經拿掉，舊的會變回一般毛色）
+const ORE_P = .2; /* 立山沒有礦坑：收成時有兩成機會叼一顆礦石回來 */
 const MM_GROW = 48 * 3600e3; /* 相親生的寶寶：幼童一天、少年一天，兩天才長大 */
 const MM_TR = ['sing', 'shades', 'crown', 'hat', 'scarf', 'shy', 'sleepy', 'dance', 'curious', 'tsun', 'busy'], MM_TRP = .35, MM_TRIN = .4; // 個性：愛唱歌、戴墨鏡、花圈、草帽、小圍巾、害羞、愛睡覺、愛跳舞、好奇寶寶、傲嬌（戴小皇冠）
 const MM_OK = .85, MM_PG = 4 * 3600e3, MM_DYST = .5, MM_DADOLD = .65, MM_MOMOLD = .3, MM_OLD0 = 6 * 3600e3, MM_OLDR = 24 * 3600e3;
@@ -393,7 +394,7 @@ const dinoFv = (A, fn) => (A.food && fn > 0 && CROPS[A.food] ? fn * 4.3 * (CROPS
 const DINO_DIG_FREE = 3, DINO_DIG_COST = 30, DINO_AMBER = 20, DINO_TRIES = 3;
 // 最低工資（最低工資法第 5 條）：2026 年月薪 29,500 元、2027 年起 30,900 元 → 換算成金幣
 const dinoMinW = () => 309;
-// 恐龍每天挖礦挖到的寶石（賣給老拉姆的價錢、出現機率權重）
+// 恐龍每天挖礦挖到的寶石（賣給礦坑老闆的價錢、出現機率權重）
 const DINO_GEMS = { quartz: { nm: '石英', v: 5, w: 40 }, amethyst: { nm: '紫水晶', v: 12, w: 25 }, topaz: { nm: '黃玉', v: 18, w: 15 }, emerald: { nm: '祖母綠', v: 30, w: 9 }, ruby: { nm: '紅寶石', v: 45, w: 5 }, sapphire: { nm: '藍寶石', v: 45, w: 5 }, diamond: { nm: '鑽石', v: 80, w: 1 } };
 // 同一種恐龍，每一隻個性都不一樣：從五個面向挑兩個，各自是好或壞
 const DINO_TR = ['dil', 'mood', 'pay', 'luck', 'grit'];
@@ -417,7 +418,7 @@ function dinoHalf(D, k, s, day, rep) { dinoAdd(s, day, 'h', 1); const A = DINOS[
   const rr = Math.min(.999, Math.max(0, Math.random() + (T.luck > 0 ? -.12 : T.luck < 0 ? .12 : 0))), cum = DINO_GR[A.g] || DINO_GR[2], ng = cum.findIndex(c => rr < c); // 幸運的恐龍比較容易多挖到
   for (let i = 0; i < ng; i++) { let gk = dinoGem(); if (T.luck > 0) { const g2 = dinoGem(); if (DINO_GEMS[g2].v > DINO_GEMS[gk].v) gk = g2; } D.gems[gk] = (D.gems[gk] || 0) + 1; rep.gems = rep.gems || {}; rep.gems[gk] = (rep.gems[gk] || 0) + 1; rep.gby = rep.gby || {}; const gb = rep.gby[k] = rep.gby[k] || {}; gb[gk] = (gb[gk] || 0) + 1; dinoAdd(s, day, 'g', 1); dinoAdd(s, day, 'gv', DINO_GEMS[gk].v); }
   rep.by = rep.by || {}; rep.by[k] = (rep.by[k] || 0) + p; dinoAdd(s, day, 'p', p); return p; }
-// 每隻恐龍自己的產出帳：本月（m）和雇用以來（all）各挖了多少盧比、幾顆寶石（gv 是寶石值多少）、領了多少薪水（w）、上工幾個半天（h）
+// 每隻恐龍自己的產出帳：本月（m）和雇用以來（all）各挖了多少金幣、幾顆寶石（gv 是寶石值多少）、領了多少薪水（w）、上工幾個半天（h）
 function dinoAdd(s, day, key, v) { const ym = day.slice(0, 7), O = s.out = s.out || {}; if (!O.m || O.m.ym !== ym) O.m = { ym, p: 0, g: 0, gv: 0, w: 0, h: 0 }; O.all = O.all || { p: 0, g: 0, gv: 0, w: 0, h: 0 }; O.m[key] = (O.m[key] || 0) + v; O.all[key] = (O.all[key] || 0) + v; if (!O.d || O.d.day < day) O.d = { day, p: 0, g: 0, gv: 0, w: 0, h: 0 }; if (O.d.day === day) O.d[key] = (O.d[key] || 0) + v; } // d：本日
 const dinoWorksNow = (D, s, ty, now) => !s.stop && !(s.pl || []).includes(twDay(now)) && (ty === 'work' || (ty === 'rest' && s.rest && !dinoUnionNo(D, now) && (s.mh && s.mh[0] === twDay(now).slice(0, 7) ? s.mh[1] : 0) + 8 <= dinoOtCap(D)) || (ty === 'hol' && s.hol));
 // 每天結算：照勞基法算薪水、休息日加班費（第 24 條）、國定假日加倍（第 39 條）、實物（第 22 條）
@@ -789,7 +790,7 @@ const STALLS = ['fw', 'food', 'cloth'];
 const stGem = (slot, si, o) => { if (strHash(slot + 'gem' + si) % 100 >= 30) return o; if (o.length >= 3) o.splice(strHash(slot + 'gb' + si) % 3, 1); return o.concat(['gem']); }; // 流動珠寶攤跟其他攤販一起隨機出現
 function stallsOpen(slot, now, tz) { const lt = now + tz * 60e3, h = new Date(lt).getUTCHours(); if (h < 7 || h >= 19) return []; const si = Math.floor(lt / 7200e3), blk = Math.floor(si / 24), full = blk * 24 + (strHash(slot + 'f' + blk) % 2) * 12 + 4 + strHash(slot + 'g' + blk) % 5;
   if (si === full) return stGem(slot, si, STALLS.slice()); let o = STALLS.filter(k => strHash(slot + k + si) % 100 < 42); if (o.length === STALLS.length) o.splice(strHash(slot + 'x' + si) % STALLS.length, 1); return stGem(slot, si, o); }
-const STALL_ITEMS = { fw: { fw_s: { cost: 40, fw: 's' }, fw_m: { cost: 120, fw: 'm' }, fw_l: { cost: 400, fw: 'l' } },
+const STALL_ITEMS = { fw: { fw_s: { cost: 40, fw: 's' }, fw_m: { cost: 120, fw: 'm' }, fw_l: { cost: 400, fw: 'l' }, fw_sk: { cost: 65, fw: 'sk' }, fw_paw: { cost: 80, fw: 'paw' }, fw_star: { cost: 65, fw: 'star' }, fw_smile: { cost: 65, fw: 'smile' }, fw_saturn: { cost: 95, fw: 'saturn' }, fw_kamuro: { cost: 95, fw: 'kamuro' }, fw_senrin: { cost: 120, fw: 'senrin' }, fw_cross: { cost: 95, fw: 'cross' }, fw_fes: { cost: 640, fw: 'fes' } },
   food: { stsoda: { cost: 60, dish: 'stsoda' }, stcane: { cost: 60, dish: 'stcane' }, stchai: { cost: 60, dish: 'stchai' }, stpaan: { cost: 60, dish: 'stpaan' }, stkulfi: { cost: 150, dish: 'stkulfi' } },
   cloth: { tb0: { cost: 200, tb: 0 }, tb1: { cost: 200, tb: 1 }, tb2: { cost: 200, tb: 2 }, tb3: { cost: 200, tb: 3 }, tb4: { cost: 200, tb: 4 } } };
 const GSEED_P = 0.06, GSEED_DAY = 4, GSEED_MIN = 100;
@@ -858,7 +859,7 @@ async function onRequest(ctx) {
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     const now = Date.now();
 
-    if (path === 'rate') { // 匯率計算機：網路上的最新匯率（台幣對盧比、美金），6 小時內用存起來的
+    if (path === 'rate') { // 匯率計算機：網路上的最新匯率（台幣對金幣、美金），6 小時內用存起來的
       const r = await db.prepare('SELECT v FROM kv WHERE k = ?').bind('rate').first(); let c = null; try { c = r ? JSON.parse(r.v) : null; } catch (e) { }
       if (!c || !c.jpy || now - c.ts > 6 * 3600e3) { try { const x = await (await fetch('https://open.er-api.com/v6/latest/TWD')).json(); if (x && x.rates && x.rates.JPY && x.rates.USD) { c = { jpy: +(1 / x.rates.JPY).toFixed(4), usd: +(1 / x.rates.USD).toFixed(3), ts: now, src: (x.time_last_update_unix || 0) * 1000 }; await db.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind('rate', JSON.stringify(c)).run(); } } catch (e) { } }
       if (!c) return json({ error: 'rate' }, 502); return json(c); }
@@ -1036,13 +1037,13 @@ async function onRequest(ctx) {
       await addLog(db, 'fw:' + k, u.slot, ''); const l = await db.prepare("SELECT id, ts FROM log WHERE who = ? AND text = ? ORDER BY id DESC LIMIT 1").bind(u.slot, 'fw:' + k).first();
       return json({ ok: true, id: l ? l.id : 0, ts: l ? l.ts : now, left: inv.fw[k] });
     }
-    if (path === 'horn' && req.method === 'POST') { // 開嘟嘟車按叭叭：記在位置裡，別人拉資料時就會聽到
+    if (path === 'horn' && req.method === 'POST') { // 開小貨車按叭叭：記在位置裡，別人拉資料時就會聽到
       const p = parsePos(u.pos); if (!p || !(p[4] >= 2)) return bad('notuk', 409); const q = p.slice(0, 5); while (q.length < 5) q.push(0); q[5] = now;
       await db.prepare('UPDATE members SET pos = ? WHERE slot = ?').bind(JSON.stringify(q), u.slot).run(); return json({ ok: true });
     }
     if (path === 'move' && req.method === 'POST') {
       const x = Math.round(Math.min(194, Math.max(6, +body.x || 0)) * 10) / 10, y = Math.round(Math.min(246, Math.max(66, +body.y || 0)) * 10) / 10;
-      const r = [1, 2, 3, 5, 9, 10].includes(+body.r) ? +body.r : 0, pos = r ? (r === 1 && body.mn ? [x, y, now, 0, r, 0, 1] : [x, y, now, 0, r]) : [x, y, now]; // 第 7 格：瑪妮一起坐大象 // r：坐大象、開嘟嘟車、騎神牛
+      const r = [1, 2, 3, 5, 9, 10].includes(+body.r) ? +body.r : 0, pos = r ? (r === 1 && body.mn ? [x, y, now, 0, r, 0, 1] : [x, y, now, 0, r]) : [x, y, now]; // 第 7 格：瑪妮一起坐大象 // r：坐大象、開小貨車、騎神牛
       await db.prepare('UPDATE members SET pos = ? WHERE slot = ?').bind(JSON.stringify(pos), u.slot).run();
       return json({ ok: true, pos });
     }
@@ -1606,8 +1607,8 @@ async function onRequest(ctx) {
         a.f = now; a.fn = a.n; a.left = a.n; a.by = []; inv.ranch = r; moodSet(k, moodV(k) + 10); await saveInv(inv); return json({ ok: true, used }); }
       if (body.act === 'harvest') { if (!a.f) return bad('hungry', 409); if (now < a.f + A.every * 3600e3) return bad('notyet', 409);
         const busy = Math.min(a.fn || 0, (Array.isArray(a.s) ? a.s : []).filter(x => x && x.p === 'busy').length), bonus = Math.floor(a.left * moodV(k) / 100 * .5 + (moodV(k) >= 80 ? .5 : 0)) + busy, n = a.left + bonus; // 心情好產量多；勤勞的每隻多給 1 份
-        if (A.prod === 'catseed') { const got = []; for (let i = 0; i < n; i++) { const sd = pickSeed(); add(inv.seeds, sd, 1); got.push(sd); } a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, seeds: got }); }
-        add(inv.items, A.prod, n); a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; inv.seen[A.prod] = 1; await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, busy }); }
+        if (A.prod === 'catseed') { const got = []; for (let i = 0; i < n; i++) { const sd = pickSeed(); add(inv.seeds, sd, 1); got.push(sd); } a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; const ore = Math.random() < ORE_P ? dinoGem() : null; if (ore) add(inv.dino.gems, ore, 1); await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, seeds: got, ore }); }
+        add(inv.items, A.prod, n); a.f = 0; a.fn = 0; a.left = 0; a.by = []; inv.ranch = r; inv.seen[A.prod] = 1; const ore = Math.random() < ORE_P ? dinoGem() : null; if (ore) add(inv.dino.gems, ore, 1); await saveInv(inv); return json({ ok: true, prod: A.prod, n, bonus, busy, ore }); }
       if (body.act === 'help') { // 幫家人餵動物：用自己倉庫的作物，拿回作物錢＋謝禮
         const owner = body.owner; if (!SLOTS[owner] || owner === u.slot) return bad('owner');
         const o = await db.prepare('SELECT inv, claimed FROM members WHERE slot = ?').bind(owner).first(); if (!o || !o.claimed) return bad('owner');
@@ -1662,6 +1663,7 @@ async function onRequest(ctx) {
       if (it.kind === 'deco') { if (inv.deco.own[body.item]) return bad('owned', 409); inv.deco.own[body.item] = 1; inv.deco.sel[it.cat] = it.k; await pay(); return json({ ok: true, coins: coins - it.cost }); }
       if (it.kind === 'animal') { const r = ranchNorm(inv.ranch, now), a = r[it.k] || { n: 0, b: [], f: 0, fn: 0 };
         if (a.n + a.b.length >= ANIMALS[it.k].cap) return bad('full', 409); a.b.push(now); r[it.k] = a; inv.ranch = r; await pay(); return json({ ok: true, coins: coins - it.cost }); }
+      if (it.kind === 'fw') return bad('stallonly', 409); /* 煙火只在河邊的花火屋賣 */
       if (it.kind === 'fw') { add(inv.fw, it.k, 1); await pay(); return json({ ok: true, coins: coins - it.cost, n: inv.fw[it.k] }); } // 煙火：放進背包
       if (it.kind === 'mgift') { // 送給瑪妮的禮物：全團只要送一次，瑪妮就會一直留著用（有些衣服還要羊毛）
         if (it.wool && (inv.items.wool || 0) < it.wool) return bad('nowool', 409);

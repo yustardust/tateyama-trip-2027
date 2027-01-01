@@ -3129,17 +3129,18 @@ const rhm = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60
 /* 一鍵收成／一鍵餵食：一隻一隻照順序送，全部做完再一起說收到什麼、吃了什麼 */
 async function ranchAll(act) { if (TEAM.busy) return; const who = mine(), R = ranchOf(who), AN = TEAM.st.animals, C = TEAM.st.crops, items = (TEAM.st.inv || {}).items || {}, now = Date.now();
   const ks = RK.filter(k => R[k] && R[k].n && (rState(R[k], k, now) || {}).st === (act === 'harvest' ? 'ready' : 'hungry') && (act === 'harvest' || AN[k].eat.reduce((t, c) => t + (items[c] || 0), 0) >= R[k].n)); if (!ks.length) return;
-  TEAM.busy = true; sfx('tap'); tToast(act === 'harvest' ? '收成中…' : '餵食中…'); const got = {}, used = {}, fed = []; let seeds = [], busy = 0, fail = 0;
-  for (const k of ks) { try { const r = await api('ranch', { act, k }); if (act === 'harvest') { if (r.seeds) seeds = seeds.concat(r.seeds); else got[AN[k].prod] = (got[AN[k].prod] || 0) + (r.n || 0); busy += r.busy || 0; } else { fed.push(AN[k].name); Object.entries(r.used || {}).forEach(([c, n]) => used[c] = (used[c] || 0) + n); } } catch (e) { fail++; } }
+  TEAM.busy = true; sfx('tap'); tToast(act === 'harvest' ? '收成中…' : '餵食中…'); const got = {}, used = {}, fed = [], ores = []; let seeds = [], busy = 0, fail = 0;
+  for (const k of ks) { try { const r = await api('ranch', { act, k }); if (act === 'harvest') { if (r.seeds) seeds = seeds.concat(r.seeds); else got[AN[k].prod] = (got[AN[k].prod] || 0) + (r.n || 0); busy += r.busy || 0; if (r.ore) ores.push(r.ore); } else { fed.push(AN[k].name); Object.entries(r.used || {}).forEach(([c, n]) => used[c] = (used[c] || 0) + n); } } catch (e) { fail++; } }
   await teamLoad(); TEAM.busy = false; const L = o => Object.entries(o).filter(([, n]) => n).map(([c, n]) => `${C[c].e}${C[c].name}×${n}`).join('、');
-  if (act === 'harvest') { const parts = [L(got), seeds.length ? `鏽斑豹貓叼回 ${seeds.map(c => C[c].name).join('、')} 的種子` : ''].filter(Boolean); if (parts.length) sfx('coin'); tToast(parts.length ? `收到 ${parts.join('，')}！${busy ? `勤勞的動物多給了 ${busy} 份。` : ''}${fail ? `（有 ${fail} 種沒收成功）` : ''}` : '沒有收成功，等一下再試'); }
+  if (act === 'harvest') { const parts = [L(got), seeds.length ? `鏽斑豹貓叼回 ${seeds.map(c => C[c].name).join('、')} 的種子` : '', ores.length ? `動物還叼回${ores.map(g => (dnGems()[g] || {}).nm).join('、')}` : ''].filter(Boolean); if (parts.length) sfx('coin'); tToast(parts.length ? `收到 ${parts.join('，')}！${busy ? `勤勞的動物多給了 ${busy} 份。` : ''}${fail ? `（有 ${fail} 種沒收成功）` : ''}` : '沒有收成功，等一下再試'); }
   else { if (fed.length) sfx('pop'); tToast(fed.length ? `餵了${fed.join('、')}，吃掉 ${L(used)}${fail ? `（有 ${fail} 種沒餵成功）` : ''}` : '沒有餵成功，等一下再試'); }
   teamPaint(); }
+const oreMsg = (A, g) => g && dnGems()[g] ? ` ${A.name}還叼回一顆${dnGems()[g].nm}！` : ''; /* 收成時叼回來的礦石 */
 async function ranchDo(act, k, owner) { if (TEAM.busy) return; const A = TEAM.st.animals[k], P = TEAM.st.crops[A.prod]; TEAM.busy = true; if (act === 'steal') { TEAM.pend['r' + owner + k] = Date.now() + 15000; sfx('pop'); tToast('偷偷摸摸…'); }
   if (act === 'steal' && stealWait()) { delete TEAM.pend['r' + owner + k]; TEAM.busy = false; return; }
   try { const r = await api('ranch', { act, k, owner }); if (act === 'steal') { await teamLoad(); delete TEAM.pend['r' + owner + k]; sfx('coin'); tToast(`偷到 1 個${P.e}${P.name}！${seenMsg(r)}`); TEAM.busy = false; return; }
-    if (act === 'harvest' && r.seeds) { await teamLoad(); sfx('coin'); tToast(`鏽斑豹貓叼回 ${r.seeds.map(k => TEAM.st.crops[k].name).join('、')} 的種子！`); TEAM.busy = false; teamPaint(); return; }
-    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus - (r.busy || 0) > 0 ? `心情好多了 ${r.bonus - (r.busy || 0)} 個 ♥` : '放進廚房倉庫了'}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); if (act === 'harvest' && r.busy) xqBusyShow(k, r.busy, A, P); }
+    if (act === 'harvest' && r.seeds) { await teamLoad(); sfx('coin'); tToast(`鏽斑豹貓叼回 ${r.seeds.map(k => TEAM.st.crops[k].name).join('、')} 的種子！${oreMsg(A, r.ore)}`); TEAM.busy = false; teamPaint(); return; }
+    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus - (r.busy || 0) > 0 ? `心情好多了 ${r.bonus - (r.busy || 0)} 個 ♥` : '放進廚房倉庫了'}${oreMsg(A, r.ore)}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); if (act === 'harvest' && r.busy) xqBusyShow(k, r.busy, A, P); }
   catch (err) { delete TEAM.pend['r' + owner + k]; const C = TEAM.st.crops, it = (TEAM.st.inv || {}).items || {}; tToast(err.message === 'nofood' ? `倉庫裡的作物不夠。${A.name}吃：${A.eat.map(c => `${C[c].e}${C[c].name}`).join('、')}，${A.eat.some(c => !C[c].an) ? '去田裡種一些吧' : '先去牧場收一些吧'}` : ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; }
 // 枯掉的作物：用那種作物自己的樣子，變成枯黃、垂下來（不是每種都畫成枯玫瑰）
 function wiltEmo(g, e, x, y, sz, i) { const S = SC.S; g.save(); g.translate(x * S, (y - sz * .15) * S); g.rotate((i % 2 ? -1 : 1) * .55); try { g.filter = 'grayscale(.55) sepia(.75) saturate(.9) brightness(.72)'; } catch (er) { }
@@ -4384,7 +4385,7 @@ function sceneLoop(ts) {
     if (d.wheel && !d.wOn) { d.ride = 0; d.board = null; d.tx = WH.x; d.ty = WH.fy; }
     if (d.ride >= 9 && SC.ph !== 'day' && !d.hop) { if (d.m.slot === TEAM.st.me) rideOff(d, () => { myMove(d.x, d.y); tToast('下午了，飛驒牛要回家休息囉 🐄'); }); else { d.ride = 0; dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); } return; } // 下午以後：誰騎著神牛都會下來（家人沒開 app 也一樣），神牛回家
     if (d.ride === 5 && !d.hop) { if (d.m.slot === TEAM.st.me && d.rideT && Date.now() - d.rideT > TEA.max) teaOut(d, TEA.shore[0], TEA.shore[1] - 4, '喝完茶了，從內橋亭出來囉～'); return; }
-    if (d.ride >= 1 && d.ride < 9 && d.rideT && Date.now() - d.rideT > (d.ride === 1 ? ELE_IDLE : TUK_IDLE) && Math.hypot(d.tx - d.x, d.ty - d.y) < 1) { // 嘟嘟車停太久沒開、山車站太久沒走：狗狗自己下來
+    if (d.ride >= 1 && d.ride < 9 && d.rideT && Date.now() - d.rideT > (d.ride === 1 ? ELE_IDLE : TUK_IDLE) && Math.hypot(d.tx - d.x, d.ty - d.y) < 1) { // 小貨車停太久沒開、山車站太久沒走：狗狗自己下來
       if (d.m.slot === TEAM.st.me) { const e = d.ride === 1; d.rideT = 0; rideOff(d, () => { myMove(d.x, d.y); tToast(e ? '山車停太久沒動，狗狗自己爬下來了～' : '小巴士停太久沒開，狗狗自己下車了～'); }); }
       else if (d.ride === 1) { d.rideT = 0; rideOff(d); }
       else { d.ride = 0; dogHop(d, d.x - (d.dir || 1) * 6, Math.min(SC.YMAX, d.y + 6), 0); }
@@ -4462,7 +4463,7 @@ function sceneLoop(ts) {
   if (SC.wGlow) wheelGlow(g, ts, SC.wRb);
   plztGlow(g, ts);
   fwDraw(g, ts);
-  if (SC.horns && SC.horns.length) { SC.horns = SC.horns.filter(h => ts - h.t0 < 1400); SC.horns.forEach(h => { const d = SC.dogs[h.slot]; if (!d) return; const u = (ts - h.t0) / 1400, S = SC.S; // 叭叭！文字浮在嘟嘟車上面
+  if (SC.horns && SC.horns.length) { SC.horns = SC.horns.filter(h => ts - h.t0 < 1400); SC.horns.forEach(h => { const d = SC.dogs[h.slot]; if (!d) return; const u = (ts - h.t0) / 1400, S = SC.S; // 叭叭！文字浮在小貨車上面
     g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2); g.font = `900 ${6 * S}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 1.6 * S; g.strokeStyle = '#5A2A10'; g.fillStyle = '#FFD84A';
       const tx = d.x * S, ty = (d.y - 20 - u * 8) * S; g.strokeText('叭叭！', tx, ty); g.fillText('叭叭！', tx, ty); g.restore(); }); }
   if (SC.ph === 'night' && ds.some(d => d.ride === 1 && !d.hop)) eleHoly(g, ts); else if (SC.dogs._marnie && SC.dogs._marnie.onEle) eleRainbow(g, ts); // 瑪妮跟狗狗一起騎山車：山車周圍淡淡的彩色光
@@ -4989,8 +4990,7 @@ function shopHTML(me) {
   return `<div class="tgames tshop">${tabs}
   ${walletHTML(me, inv)}
   ${mgShopHTML(inv)}
-  <p class="tfine shmv">🌱 種子、肥料、農具和短工，改到「農場 → 田地」裡買；🐣 小動物在「農場 → 牧場」的「養新動物」買。</p>
-  ${sec('fw', '煙火', '買了會顯示在你的資料卡上，點一下就能施放，全家都看得到')}</div>`;
+  <p class="tfine shmv">🌱 種子、肥料、農具和短工，改到「農場 → 田地」裡買；🐣 小動物在「農場 → 牧場」的「養新動物」買；🎇 煙火在「農場 → 河邊」小街的花火屋買。</p></div>`;
 }
 const TT = { on: false };
 function ttOpen() {
@@ -7624,6 +7624,7 @@ function bagHTML(page) {
   const dishCells = Object.keys(dishes).filter(k => dishes[k] > 0 && RC[k]).map(k => cell(dIco(k, RC[k].e), `${RC[k].name}`, dishes[k], '', ['dish', k]));
   const giftCells = gifts.map((g, gi) => ({ g, gi })).reverse().map(({ g, gi }) => { const r = RC[g.d] || { e: '🎁', name: '禮物' }, f = memberOf(g.from); return cell(dIco(g.d, r.e), r.name, `<span class="bgfrom">${f ? esc(f.nick || f.name) : ''} 送的</span>`, '', ['gift', gi + ':' + g.ts]); });
   const fertCells = Object.entries(SH).filter(([, s]) => s.kind === 'fert' && fert[s.k] > 0).map(([, s]) => cell(`${sIco(s.k, s.e)}`, s.name, fert[s.k], '', ['fert', s.k]));
+  const oreG = ((inv.dino || {}).gems) || {}, oreCells = Object.keys(dnGems()).filter(g => oreG[g] > 0).map(g => cell(dnGemIco(g, 28), dnGems()[g].nm, oreG[g], '', null));
   const fwCells = Object.entries(SH).filter(([, s]) => s.kind === 'fw' && fwI[s.k] > 0).map(([, s]) => cell(`${sIco(s.k, s.e)}`, s.name, fwI[s.k], '', ['fw', s.k]));
   const toolCells = Object.values(SH).filter(s => s.kind === 'tool' && (tools[s.k] || 0) === s.lv).map(s => `<div class="bgi"><span class="bgico">${toolIco(s, 30)}</span><b>${s.name}</b><small>${s.desc}</small></div>`);
   const mg = (TEAM.st.mgifts || []).length, mgAll = Object.values(SH).filter(s => s.kind === 'mgift').length;
@@ -7661,6 +7662,7 @@ function bagHTML(page) {
     ${sec('收成的作物', grid(itemCells), '還沒有收成，熟了記得去農場收', go('shop', '去估價所'))}
     ${bbCells.length ? sec('鳥兒叼回來的東西', grid(bbCells), '', go('shop', '去估價所')) : ''}
     ${fwCells.length ? sec('煙火', grid(fwCells), '') : ''}
+    ${oreCells.length ? sec('動物叼回來的礦石', grid(oreCells), '') + '<p class="tfine">金箔師傅來河邊小街開店時，可以賣給他。</p>' : ''}
     ${sec('肥料', grid(fertCells), '沒有肥料', go('farm', '去農場買'))}
     ${sec('大便圖鑑', bagDex(inv), '')}
     ${sec('農具', toolCells.length ? `<div class="bglist">${toolCells.join('')}</div>` : '', '還沒有農具', go('farm', '去農場買'))}
@@ -7733,18 +7735,18 @@ function rbNotify() {
 // 礦坑產出報告：中午結算上午、半夜結算一整天，各跳一次視窗告訴玩家
 // 員工名冊：每隻恐龍自己的產出帳（本月、雇用以來）
 function dnOutHTML(s, ym) { const O = s.out || {}, td = dnToday(), m = O.d && O.d.day === td ? O.d : { p: 0, g: 0, gv: 0, w: 0, h: 0 }, a = O.all, R = v => Math.round(v || 0), net = x => R(x.p) + R(x.gv) - R(x.w);
-  const row = (t, x) => { const it = []; if (R(x.p)) it.push(`<span>挖到 <b class="ou">+${R(x.p)}</b> 盧比</span>`); if (R(x.g)) it.push(`<span>寶石 <b>${R(x.g)}</b> 顆<small>（值 ${R(x.gv)}）</small></span>`); if (R(x.w)) it.push(`<span>薪水 <b class="od">−${R(x.w)}</b></span>`); if (!it.length) return `<div class="dnor"><span class="dnot">${t}</span><small>還沒有產出</small></div>`; if (it.length > 1) it.push(`<span class="dnnet">淨賺 <b class="${net(x) >= 0 ? 'ou' : 'od'}">${net(x) >= 0 ? '+' : ''}${net(x)}</b></span>`); return `<div class="dnor"><span class="dnot">${t}</span>${it.join('')}</div>`; };
+  const row = (t, x) => { const it = []; if (R(x.p)) it.push(`<span>挖到 <b class="ou">+${R(x.p)}</b> 金幣</span>`); if (R(x.g)) it.push(`<span>寶石 <b>${R(x.g)}</b> 顆<small>（值 ${R(x.gv)}）</small></span>`); if (R(x.w)) it.push(`<span>薪水 <b class="od">−${R(x.w)}</b></span>`); if (!it.length) return `<div class="dnor"><span class="dnot">${t}</span><small>還沒有產出</small></div>`; if (it.length > 1) it.push(`<span class="dnnet">淨賺 <b class="${net(x) >= 0 ? 'ou' : 'od'}">${net(x) >= 0 ? '+' : ''}${net(x)}</b></span>`); return `<div class="dnor"><span class="dnot">${t}</span>${it.join('')}</div>`; };
   return `<div class="dnout"><div class="dnoh"><b>產出狀況</b><small>${m.h ? `今天上工 ${m.h >= 2 ? '一整天' : '半天'}` : '今天還沒結算'}</small></div>${row('本日', m)}${a ? row('雇用以來', a) : ''}<p class="tfine">中午、半夜各結算一次</p></div>`; }
-function dnRepNotify() { const D = TEAM.st && TEAM.st.inv && TEAM.st.inv.dino; if (!D || location.hash !== '#team' || document.querySelector('.dnrp')) return; let seen = []; try { seen = JSON.parse(localStorage.getItem('dn-repseen') || '[]'); } catch (e) { }
+function dnRepNotify() { return; /* 立山沒有礦坑 */ const D = TEAM.st && TEAM.st.inv && TEAM.st.inv.dino; if (!D || location.hash !== '#team' || document.querySelector('.dnrp')) return; let seen = []; try { seen = JSON.parse(localStorage.getItem('dn-repseen') || '[]'); } catch (e) { }
   const L = [D.hrep, D.rep].filter(r => r && r.id && !seen.includes(r.id) && (r.prod > 0 || r.gems || r.wage)); if (!L.length) return;
   try { localStorage.setItem('dn-repseen', JSON.stringify(seen.concat(L.map(r => r.id)).slice(-12))); } catch (e) { }
   L.sort((a, b) => (a.id < b.id ? 1 : -1)); const DF = TEAM.st.dinos || {}, GM = TEAM.st.dinoGems || {};
   const one = r => { const by = r.by || {}, ks = Object.keys(by).filter(k => DF[k]);
     return `<div class="dnrpb"><b>${r.half ? `${dnFmtDay(r.day)} 上午` : r.days > 1 ? `${dnFmtDay(r.from)}～${dnFmtDay(r.to)}` : `${dnFmtDay(r.to)} ${r.pm ? '下午' : '全天'}`}</b>
       ${ks.length ? `<ul class="dnrpl">${ks.map(k => { const gb = (r.gby || {})[k] || {}, gn = Object.values(gb).reduce((a, b) => a + b, 0), w = (r.wby || {})[k]; return `<li><img src="${IMG['dino_s_' + k] || IMG['dino_' + k] || ''}" alt=""><span>${esc(DF[k].nm)}</span><em>+${by[k]}</em><i class="dnrpgi">${gn ? Object.keys(gb).map(g => `${dnGemIco(g, 14)}${gb[g] > 1 ? `<small>×${gb[g]}</small>` : ''}`).join('') : '<small>沒挖到寶石</small>'}</i>${w ? `<small class="dnrpw">薪水 −${w}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
-      <p>產出 <em>+${r.prod}</em> 盧比${r.wage ? `・薪水 −${r.wage}${r.ot ? `・加班費 −${r.ot}` : ''}${r.hol ? `・假日加倍 −${r.hol}` : ''}` : ''}</p>
+      <p>產出 <em>+${r.prod}</em> 金幣${r.wage ? `・薪水 −${r.wage}${r.ot ? `・加班費 −${r.ot}` : ''}${r.hol ? `・假日加倍 −${r.hol}` : ''}` : ''}</p>
       ${r.gems ? `<div class="dnrpg">${Object.keys(r.gems).map(g => `<span>${dnGemIco(g, 20)}${esc((GM[g] || {}).nm || g)} ×${r.gems[g]}</span>`).join('')}</div>` : ''}</div>`; };
-  const o = document.createElement('div'); o.className = 'dnrp'; o.innerHTML = `<div class="dnrpc"><h3>礦坑產出報告</h3>${L.map(one).join('')}<p class="tfine">寶石放在礦坑的寶石盒，可以賣給老拉姆。</p><div class="dnrpbt"><button type="button" class="kbtn ghost" data-x>知道了</button><button type="button" class="kbtn" data-go>去礦坑看看</button></div></div>`;
+  const o = document.createElement('div'); o.className = 'dnrp'; o.innerHTML = `<div class="dnrpc"><h3>礦坑產出報告</h3>${L.map(one).join('')}<p class="tfine">寶石放在礦坑的寶石盒，可以賣給礦坑老闆。</p><div class="dnrpbt"><button type="button" class="kbtn ghost" data-x>知道了</button><button type="button" class="kbtn" data-go>去礦坑看看</button></div></div>`;
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-x]')) o.remove(); else if (e.target.closest('[data-go]')) { o.remove(); if (typeof dnOpen === 'function') dnOpen('mine'); } });
   setTimeout(() => { if (location.hash === '#team' && !document.querySelector('.dnrp')) { document.body.appendChild(o); try { sfx('coin'); } catch (e) { } } }, 900); }
 // 有人從背包送東西給我：跳出提示
@@ -8023,8 +8025,8 @@ function eleArt(trunk = 0, step = 0) { const key = trunk + '_' + step; if (ELE_A
     if (trunk === 2) [[38, 206], [138, 206], [56, 196], [120, 196], [CX, 188]].forEach(([x, y]) => { F(x, y, .5, 3, GL); F(x - 1.25, y + 1.25, 3, .5, GL); F(x - .25, y + 1.25, 1, .5, GH); }); }
   const c = document.createElement('canvas'); c.width = 130 * Q; c.height = 146 * Q; c.getContext('2d').drawImage(big, 36 * Q, 196 * Q, 130 * Q, 146 * Q, 0, 0, 130 * Q, 146 * Q);
   return ELE_ART[key] = c; }
-/* ================= 坐山車、開嘟嘟車 ================= */
-// ride：0 走路、1 山車背上、2 綠色嘟嘟車、3 黑黃嘟嘟車（記在位置裡，大家都看得到）
+/* ================= 坐山車、開小貨車 ================= */
+// ride：0 走路、1 山車背上、2 綠色小貨車、3 黑黃小貨車（記在位置裡，大家都看得到）
 // ELEM：山車的位置（腳底中間），沒人騎就自己慢慢走回泥土地
 const ELEM = { hx: 31, hy: 199, x: 31, y: 199, dir: 1, ph: 0, moving: false, ox: 26, oy: 70, ele: 1 };
 const ELE = { seatDy: -35.5, seatDx: -2 };
@@ -8252,7 +8254,7 @@ function fountainDraw(g, ts) { const S = SC.S, Q = S / 2, t0 = ts / 1000;
     g.save(); g.scale(1, .32); g.fillStyle = gr; g.beginPath(); g.arc(cx * S, 150 * S / .32, rx * S, 0, 7); g.fill(); g.restore(); }
   // 頂端：水輕輕冒出來
   const bub = .5 + .5 * Math.sin(t0 * 2.2); F(100, 129 - bub, '#FFFFFF'); F(100.5, 129 - bub, '#E6F6FF'); F(99.5, 129.5, '#DDF1FB'); F(101, 129.5, '#DDF1FB'); F(100, 129.5, '#FFFFFF'); F(100.5, 129.5, '#FFFFFF'); }
-// 晚上：神牛、嘟嘟車也跟花園一樣暗一點
+// 晚上：神牛、小貨車也跟花園一樣暗一點
 function nightCv(cv) { const C = SC.nightC = SC.nightC || new Map(); let n = C.get(cv); if (n) return n; n = document.createElement('canvas'); n.width = cv.width; n.height = cv.height; const g = n.getContext('2d'); g.drawImage(cv, 0, 0);
   g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,24,66,.28)'; g.fillRect(0, 0, n.width, n.height); C.set(cv, n); return n; }
 function eleRainbow(g, ts) { const S = SC.S, cx = ELEM.x + 3 * ELEM.dir, cy = ELEM.y - 30.5, p = .9 + .1 * Math.sin(ts / 900); g.save(); g.globalCompositeOperation = SC.ph === 'day' ? 'source-over' : 'lighter';
@@ -8270,7 +8272,7 @@ function eleHoly(g, ts) { const S = SC.S, cx = ELEM.x + 3 * ELEM.dir, cy = ELEM.
   g.restore();
   for (let i = 0; i < 18; i++) { const ph = (ts / 2600 + i / 18) % 1, x = cx - 26 + ((i * 37) % 52) + Math.sin(ts / 800 + i) * 2, y = ELEM.y + 1.5 - ph * 70, a = Math.sin(ph * Math.PI);
     g.fillStyle = i % 2 ? `rgba(255,246,200,${a})` : `hsla(${(i * 47 + ts / 20) % 360},100%,85%,${a})`; if (i % 3 === 0) { g.fillRect(Math.round(x) * S, Math.round(y - 1) * S, S, 3 * S); g.fillRect(Math.round(x - 1) * S, Math.round(y) * S, 3 * S, S); } else g.fillRect(Math.round(x) * S, Math.round(y) * S, S, S); } }
-// 晚上有人開的嘟嘟車：大燈亮起來、往前照一道光，車尾小紅燈
+// 晚上有人開的小貨車：大燈亮起來、往前照一道光，車尾小紅燈
 function tukLight(g, t, ts) { const S = SC.S, dir = t.dir < 0 ? -1 : 1, bob = t.moving && Math.floor(t.ph * 9) % 2 ? .5 : 0, hx = t.x + dir * 14.5, hy = t.y - 12 - bob;
   g.save(); g.globalCompositeOperation = 'lighter';
   const gr = g.createLinearGradient(hx * S, 0, (hx + dir * 34) * S, 0); gr.addColorStop(0, 'rgba(255,230,140,.42)'); gr.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gr;
@@ -8280,13 +8282,13 @@ function tukLight(g, t, ts) { const S = SC.S, dir = t.dir < 0 ? -1 : 1, bob = t.
   g.restore(); g.fillStyle = '#FFF6D0'; g.fillRect(Math.round(hx - .5) * S, Math.round(hy - .5) * S, S, S); }
 const tukRider = t => Object.values(SC.dogs).find(d => !d.npc && d.ride === t.i + 2) || null;
 const tukHit = (t, wx, wy) => Math.abs(wx - t.x) < 17 && wy > t.y - 27 && wy < t.y + 3;
-// 嘟嘟車：沒人開的時候自己慢慢開回停車位
+// 小貨車：沒人開的時候自己慢慢開回停車位
 function tuksTick(dt) { TUKS.forEach(t => { const d = tukRider(t); t.moving = false;
   if (d) { const mv = Math.hypot(d.x - t.x, d.y - t.y) > .05; t.moving = mv || d.moving; t.x = d.x; t.y = d.y; t.dir = d.dir || t.dir; }
   else { const dx = t.hx - t.x, dy = t.hy - t.y, dist = Math.hypot(dx, dy); if (dist > .4) { const st = Math.min(dist, 22 * dt); t.x += dx / dist * st; t.y += dy / dist * st; t.moving = true; if (Math.abs(dx) > .3) t.dir = dx > 0 ? 1 : -1; } else t.dir = t.hd; }
   if (t.moving && Math.hypot(t.x - ELEM.x, t.y - ELEM.y) < 36 && !eleRider() && performance.now() - (SC.tukEleT || 0) > 6000) { SC.tukEleT = performance.now(); eleTrumpet(); }
   if (t.moving) { t.ph += dt; if (Math.random() < dt * 9) (SC.dust = SC.dust || []).push({ x: t.x - t.dir * 17, y: t.y - 2 - Math.random() * 2, t: 0 }); } }); }
-// 畫嘟嘟車（有狗狗的話，狗狗坐在後座、從側邊探出頭）
+// 畫小貨車（有狗狗的話，狗狗坐在後座、從側邊探出頭）
 // 坐在設施上：吃胖的狗狗也維持胖胖的樣子，只是等比例縮小到原本狗狗的寬度
 // K：廣場上的狗狗大小（1.25）；設施放不下就自動縮小到放得下（maxW、maxH 是設施上能坐的空間）
 function rideSp(d, pose, K = 1.25, maxW = 99, maxH = 99) { const sp0 = dogSprite(d.m.dog, pose), fx = (d.m && d.m.fx) || {}, fat = fx.round > Date.now(), f = fat ? fatSprite(sp0) : sp0, w0 = sp0.w, h0 = fat ? f.h * sp0.w / f.w : sp0.h, k = Math.min(K, maxW / w0, maxH / h0); return { cv: f.cv, w: w0 * k, h: h0 * k, fat: fat ? 1 : 0, sp: sp0 }; }
@@ -10322,8 +10324,8 @@ function stGem(slot, si, o) { if (stHash(slot + 'gem' + si) % 100 >= 30) return 
 function stallAt(slot, now, open) { const tz = -new Date().getTimezoneOffset(), si = Math.floor((now + tz * 60e3) / 7200e3), at = {}; open.forEach(k => { if (STALL_POS[k]) at[k] = STALL_POS[k]; });
   if (open.includes('gem')) { const free = Object.keys(STALL_POS).filter(k => !open.includes(k)); at.gem = STALL_POS[free[stHash(slot + 'gp' + si) % free.length]]; } return at; }
 // 流動珠寶攤：不定期出現（早上 8 點到晚上 10 點，每 90 分鐘有三成機會），用 5 倍價錢收購礦坑挖到的寶石
-const STALL_INFO = { gem: ['✨', '金澤金箔工藝店', '不定期來合掌村小街開店，用高價收購挖到的寶物'], fw: ['🎇', '花火屋', '夏祭的花火，比商店便宜'], food: ['🍡', '五平餅茶屋', '小街才買得到的飲料和小吃，吃了有特別效果'], cloth: ['🧣', '和風頭巾布莊', '和風頭巾，買了狗狗就能戴上，大家都看得到'] };
-const STALL_ITEMS_C = { fw: [['fw_s', '🎇', '小煙火', 40, '原價 50'], ['fw_m', '🎆', '彩色煙火', 120, '原價 150'], ['fw_l', '🎉', '大煙火秀', 400, '原價 500']],
+const STALL_INFO = { gem: ['✨', '金澤金箔工藝店', '不定期來合掌村小街開店，收購動物叼回來的礦石'], fw: ['🎇', '花火屋', '夏祭的花火，12 種煙火都在這裡買'], food: ['🍡', '五平餅茶屋', '小街才買得到的飲料和小吃，吃了有特別效果'], cloth: ['🧣', '和風頭巾布莊', '和風頭巾，買了狗狗就能戴上，大家都看得到'] };
+const STALL_ITEMS_C = { fw: [['fw_s', '🎇', '小煙火', 40, '一發煙火在花園上空炸開'], ['fw_m', '🎆', '彩色煙火', 120, '三發連放，五顏六色'], ['fw_l', '🎉', '大煙火秀', 400, '十幾發連續施放，最後炸出一顆大愛心'], ['fw_sk', '🎆', '櫻花煙火', 65, '炸開成一朵粉紅色的五瓣櫻花'], ['fw_paw', '🎆', '狗掌印煙火', 80, '天空炸出一個大大的狗掌印'], ['fw_star', '🎆', '星星煙火', 65, '炸出一顆金色的五角星'], ['fw_smile', '🎆', '笑臉煙火', 65, '黃色的大笑臉在天上對你笑'], ['fw_saturn', '🎆', '土星煙火', 95, '一顆星球加一圈斜斜的光環'], ['fw_kamuro', '🎆', '金色冠菊', 95, '金色的長尾巴慢慢垂下來，像金色的瀑布'], ['fw_senrin', '🎆', '千輪菊', 120, '先炸開，再變成好多小花噼啪噼啪'], ['fw_cross', '🎆', '分裂煙火', 95, '炸開後每一顆再分成四顆'], ['fw_fes', '🎆', '夏日花火大會', 640, '二十多發輪流施放，最後狗掌印、櫻花和金色冠菊一起收尾']],
   food: [['stsoda', '🫧', '路邊彈珠汽水', 60, '包進大泡泡'], ['stcane', '🥤', '長長竹筒冰茶', 60, '身體變長'], ['stchai', '🍵', '茶屋大叔的焙茶', 60, '戴上和風頭巾'], ['stpaan', '🌯', '辣味仙貝捲', 60, '嘴巴噴火'], ['stkulfi', '🍡', '金箔霜淇淋', 150, '全身發金光']],
   cloth: [['tb0', '🔴', '朱紅頭巾', 200, '祭典的朱紅色、金色滾邊'], ['tb1', '🟠', '柿色頭巾', 200, '像秋天柿子的橘色'], ['tb2', '🌸', '櫻花頭巾', 200, '兼六園櫻花的粉紅'], ['tb3', '🔵', '藍染頭巾', 200, '像黑部峽谷的河水'], ['tb4', '🟣', '紫藤頭巾', 200, '紫藤花的紫色']] };
 // 攤販的樣子：先在 1/4 格的格子上畫好（不會動的部分），自動加深色描邊、存起來；會動的（熱氣、火花、燈光）每次再畫
@@ -10460,7 +10462,7 @@ const BOSS = {
   ft: { nm: '陰陽師 星見', bg: '#1E2A54', lines: ['我是陰陽師星見……大家都這樣叫我啦。', '其實我本來是學塔羅牌的，有一天醒來就在平安京了，還被當成陰陽師。', '式盤我到現在還是看不懂……所以我只會用塔羅牌替你占卜。', '把名字和生日告訴我，我替你抽三張塔羅牌。', '同一天問同一件事，抽到的牌都一樣喔。', '別跟別人說我不會看式盤喔。'] },
   fw: { nm: '花火師傅 源太', bg: '#2E4A7A', lines: ['歡迎光臨！夏祭的花火，今天特別便宜喔。', '線香花火拿在手上，火花小小的最好看。', '大花火要站遠一點看，狗狗才不會嚇到。', '顏色越多，夜空就越漂亮！', '這些花火都是我一支一支包好的。'], thanks: ['謝謝惠顧！放的時候要小心喔～', '好眼光！晚上放最漂亮。'] },
   food: { nm: '茶屋大叔 松吉', bg: '#8A2A1E', lines: ['來串剛烤好的五平餅吧！', '合掌村的味道，只有這裡吃得到。', '焙茶是我自己炒的，喝起來特別香。', '彈珠汽水一打開，會冒出好多泡泡喔。', '竹筒冰茶喝多了，身體會變得長長的呢。'], thanks: ['謝謝！趁熱吃最好吃。', '慢慢享用，不夠再來找我。'] },
-  gem: { nm: '金箔師傅 金澤先生', bg: '#4A2A6A', lines: ['歡迎！聽說你挖到了不少好東西？', '賣給我，價錢比別的地方多 5 倍喔！', '這顆的顏色真漂亮，貼上金箔一定更美。', '我從金澤來，不一定什麼時候會再來。', '亮晶晶的東西我最喜歡了，有多少收多少！'], thanks: ['成交！我會把它做成金箔工藝品。', '好貨！下次挖到再留給我。'] },
+  gem: { nm: '金箔師傅 金澤先生', bg: '#4A2A6A', lines: ['歡迎！聽說你的動物叼回來不少礦石？', '賣給我，價錢比別的地方多 5 倍喔！', '這顆的顏色真漂亮，貼上金箔一定更美。', '我從金澤來，不一定什麼時候會再來。', '亮晶晶的東西我最喜歡了，有多少收多少！'], thanks: ['成交！我會把它做成金箔工藝品。', '好貨！下次叼回來再留給我。'] },
   cloth: { nm: '布莊老闆娘 小梅', bg: '#2E6A4A', lines: ['歡迎光臨！每一條頭巾都是手染的。', '朱紅色最喜氣，祭典戴最適合了。', '這個粉紅色，是兼六園櫻花的顏色。', '戴上頭巾，狗狗就像祭典的小隊長一樣神氣。', '喜歡哪一條，慢慢挑沒關係。'], thanks: ['眼光真好！戴起來好神氣。', '謝謝！這條很適合你的狗狗。'] } };
 // 畫老闆的小店櫃台（scene＝128×84 的全景；face＝小頭像）。畫在小格子上，再放大成像素風
 function bossDraw(g, k, ts, talk, mode) {
@@ -10535,18 +10537,18 @@ function stallPop(k, thanks) { document.querySelectorAll('.stpop').forEach(o => 
     try { if (b.dataset.st === 'buy') { await api('stall', { k: b.dataset.k, item: b.dataset.i, tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(k === 'fw' ? '買好了，到背包按「施放」🎆' : k === 'cloth' ? '買好了，狗狗已經戴上頭巾 🎌' : '買好了，到廚房「我的料理」享用 😋'); }
       else { await api('wear', { tb: +b.dataset.tb }); sfx('tap'); tToast(+b.dataset.tb >= 0 ? '戴上了 🎌' : '拿下來了'); }
       await teamLoad(); TEAM.busy = false; stallPop(k, BOSS[k].thanks[Math.floor(Math.random() * BOSS[k].thanks.length)]); teamPaint(); } catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '攤販已經離開了，下次再來' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
-// 珠寶攤：把礦坑挖到的寶石賣給珠寶商，比在礦坑賣給老拉姆貴 5 倍
+// 珠寶攤：把礦坑挖到的寶石賣給金箔師傅，比在礦坑賣給礦坑老闆貴 5 倍
 function gemStallPop(thanks) { document.querySelectorAll('.stpop').forEach(o => o.remove()); const k = 'gem', me = mine() || {}, BS = BOSS[k], GM = dnGems(), G = ((((TEAM.st.inv || {}).dino) || {}).gems) || {}, gk = Object.keys(GM).filter(g => G[g] > 0), tot = gk.reduce((n, g) => n + G[g] * GM[g].v * 5, 0), o = document.createElement('div'); o.className = 'anpmod stpop';
-  const rows = gk.map(g => `<div class="stit">${dnGemIco(g, 28)}<div><b>${GM[g].nm} ×${G[g]}</b><small>一顆 ${GM[g].v * 5}（礦坑只賣 ${GM[g].v}）</small></div><button class="kbtn coin" data-st="sell" data-g="${g}">賣 +${G[g] * GM[g].v * 5}</button></div>`).join('');
-  o.innerHTML = `<div class="kbox anp stbox"><button class="fbx" data-st="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>${STALL_INFO.gem[1]}</b><small>${BS.nm.split(' ')[0]}</small></div></div><div class="bsc" data-st="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><p class="tfine bnote">珠寶商到處旅行，不一定什麼時候會再來</p>
-    ${gk.length ? `<div class="stlist">${rows}</div><button class="kbtn coin gemall" data-st="sell" data-g="">全部賣掉 +${tot}</button>` : '<p class="tfine" style="text-align:center">你的寶石箱是空的。雇恐龍到礦坑工作，就會挖到寶石。</p>'}<p class="tfine">🪙 你有 ${me.coins || 0} 金幣</p></div>`;
+  const rows = gk.map(g => `<div class="stit">${dnGemIco(g, 28)}<div><b>${GM[g].nm} ×${G[g]}</b><small>一顆 ${GM[g].v * 5} 金幣</small></div><button class="kbtn coin" data-st="sell" data-g="${g}">賣 +${G[g] * GM[g].v * 5}</button></div>`).join('');
+  o.innerHTML = `<div class="kbox anp stbox"><button class="fbx" data-st="x" aria-label="關閉">✕</button><div class="sthd"><canvas class="bport" width="36" height="36"></canvas><div><b>${STALL_INFO.gem[1]}</b><small>${BS.nm.split(' ')[0]}</small></div></div><div class="bsc" data-st="next"><canvas class="bcv" width="128" height="104"></canvas><div class="bdlg"></div></div><p class="tfine bnote">金箔師傅不一定什麼時候會再來</p>
+    ${gk.length ? `<div class="stlist">${rows}</div><button class="kbtn coin gemall" data-st="sell" data-g="">全部賣掉 +${tot}</button>` : '<p class="tfine" style="text-align:center">你的礦石盒是空的。牧場的動物收成時，有時候會叼礦石回來。</p>'}<p class="tfine">🪙 你有 ${me.coins || 0} 金幣</p></div>`;
   document.body.appendChild(o);
   { const cv = o.querySelector('.bcv'), pt = o.querySelector('.bport'), g = cv.getContext('2d'), pg = pt.getContext('2d'); g.imageSmoothingEnabled = false; pg.imageSmoothingEnabled = false; o._li = -1;
     const tick = ts => { if (!o.isConnected) return; bossDraw(g, k, ts, o._talk, 'scene'); pg.fillStyle = BS.bg; pg.fillRect(0, 0, 36, 36); bossDraw(pg, k, ts, o._talk, 'face'); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
     o._next = () => { o._li = (o._li + 1) % BS.lines.length; bossSay(o, k, BS.lines[o._li]); }; if (thanks) bossSay(o, k, thanks); else { o._li = -1; o._next(); } }
   o.addEventListener('click', async e => { const b = e.target.closest('[data-st]'); if (e.target === o || (b && b.dataset.st === 'x')) return o.remove(); if (b && b.dataset.st === 'next') { sfx('tap'); return o._next(); } if (!b || TEAM.busy) return; TEAM.busy = true;
-    try { const r = await api('gemstall', { g: b.dataset.g || '', tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(`賣了 ${r.n} 顆寶石，拿到 ${r.got} 金幣 💎`); await teamLoad(); TEAM.busy = false; gemStallPop(BS.thanks[Math.floor(Math.random() * BS.thanks.length)]); teamPaint(); }
-    catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '珠寶商已經離開了，下次再來' : err.message === 'nogem' ? '寶石箱是空的' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
+    try { const r = await api('gemstall', { g: b.dataset.g || '', tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(`賣了 ${r.n} 顆礦石，拿到 ${r.got} 金幣`); await teamLoad(); TEAM.busy = false; gemStallPop(BS.thanks[Math.floor(Math.random() * BS.thanks.length)]); teamPaint(); }
+    catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '金箔師傅已經離開了，下次再來' : err.message === 'nogem' ? '寶石箱是空的' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
 function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, now = Date.now(), RV = FMS.rv = FMS.rv || {};
   { const sk = stallHit(x, y); if (sk) { sfx('tap'); if (!own) return tToast('🙏「主人限定です！」\n（日文：這是給主人用的喔）'); return sk === 'gem' ? gemStallPop() : stallPop(sk); }
     const ck = Object.keys(STALL_POS).find(k => { const [sx, sy] = STALL_POS[k], [hw, h] = STALL_HIT[k]; return Math.abs(x - sx) < hw && y > sy - h && y < sy + 3; }); if (ck) { sfx('tap'); return tToast(`${STALL_INFO[ck][0]} ${STALL_INFO[ck][1]}：準備中\n商人早上 7 點到晚上 7 點不定期會來開店`); } }
@@ -10573,53 +10575,53 @@ function riverClick(x, y) { const own = FMS.who && FMS.who.slot === TEAM.st.me, 
 function riverPanelHTML() { return ''; }
 /* ================= 礦坑恐龍工坊：點河邊右上角的礦坑進來 ================= */
 const DN_INFO = {
-  trex: { job: '德里嘟嘟車司機', site: '舊德里月光市集', skill: '尖峰鑽車陣，車速 +50%', per: '火爆、愛按喇叭', quote: '這條巷子我開十年！塞車加收喇叭費，跳錶不算數。',
-    ask: '叭叭！我開嘟嘟車十年了。月薪 {want} 盧比，全部給盧比，不收菜！', low: '叭——這點錢連加油都不夠！至少要 {ask} 盧比啦。', leave: '今天不談了，我先去載客。明天再來找我！', ok: '成交！契約書在哪？我簽！叭叭！',
+  trex: { job: '德里小貨車司機', site: '舊德里月光市集', skill: '尖峰鑽車陣，車速 +50%', per: '火爆、愛按喇叭', quote: '這條巷子我開十年！塞車加收喇叭費，跳錶不算數。',
+    ask: '叭叭！我開小貨車十年了。月薪 {want} 金幣，全部給金幣，不收菜！', low: '叭——這點錢連加油都不夠！至少要 {ask} 金幣啦。', leave: '今天不談了，我先去載客。明天再來找我！', ok: '成交！契約書在哪？我簽！叭叭！',
     restyes: '休息日加班？好啊！加班費記得照第 24 條算！', holyes: '國定假日上工，工資加倍，讚啦！',
-    comp: { pay: '隔壁的嘟嘟車司機都比我多賺，老闆加點薪水吧？', ot: '這個月加班加到輪胎都快磨平了……', owe: '薪水呢？！欠薪我可是會去勞工局申訴的喔！', mood: '今天塞車塞到我想把喇叭拔掉……' },
+    comp: { pay: '隔壁的小貨車司機都比我多賺，老闆加點薪水吧？', ot: '這個月加班加到輪胎都快磨平了……', owe: '薪水呢？！欠薪我可是會去勞工局申訴的喔！', mood: '今天塞車塞到我想把喇叭拔掉……' },
     happy: ['今天載了好多觀光客，小費收到手軟！', '叭叭！今天路很順，心情超好！'] },
   steg: { job: '紅堡石雕老師傅', site: '德里紅堡', skill: '修補紅砂岩城牆 +30%', per: '固執、講究工法', quote: '蒙兀兒雕花差一釐米都不行！想偷工減料？門都沒有。',
-    ask: '石雕是細活。月薪 {want} 盧比；要是每週有小麥讓我做烤餅，薪水可以再談。', low: '這個價錢，連鑿子都買不起。至少 {ask} 盧比。', leave: '我回紅堡繼續雕花了，想清楚再來。', ok: '好，工錢合理，活就做得細。簽吧。',
-    restyes: '休息日加班可以，但雕花不能趕，慢工出細活。', holno: '國定假日我要休息，這是我的堅持。', foodmore: '小麥最多兩成就好，其他給盧比，我還要買石材。',
+    ask: '石雕是細活。月薪 {want} 金幣；要是每週有小麥讓我做烤餅，薪水可以再談。', low: '這個價錢，連鑿子都買不起。至少 {ask} 金幣。', leave: '我回紅堡繼續雕花了，想清楚再來。', ok: '好，工錢合理，活就做得細。簽吧。',
+    restyes: '休息日加班可以，但雕花不能趕，慢工出細活。', holno: '國定假日我要休息，這是我的堅持。', foodmore: '小麥最多兩成就好，其他給金幣，我還要買石材。',
     comp: { food: '這週的小麥沒有來，我做不了烤餅。', pay: '手藝這麼好，薪水卻這麼少……', ot: '加班太多手會抖，雕壞了誰負責？', owe: '工錢沒發，我就不動刀了。', mood: '今天這塊紅砂岩怎麼雕都不順眼。' },
     happy: ['這朵蓮花雕得剛剛好，一釐米都不差。', '好工具、好石頭、好老闆，夠了。'] },
   bronto: { job: '泰姬陵大理石搬運工', site: '泰姬瑪哈陵', skill: '搬運白色大理石消耗 −20%', per: '沉穩、重視對稱', quote: '我脖子長，不代表可以加班扛雙份石材，工時要算清楚喔。',
-    ask: '搬大理石很累的。月薪 {want} 盧比；每週有甘蔗吃的話，薪水可以少一點。', low: '這樣我脖子會更痠……至少 {ask} 盧比吧。', leave: '今天先這樣，我去泰姬陵旁邊吃草。', ok: '好的，工時、薪水都寫清楚了，我簽名。',
+    ask: '搬大理石很累的。月薪 {want} 金幣；每週有甘蔗吃的話，薪水可以少一點。', low: '這樣我脖子會更痠……至少 {ask} 金幣吧。', leave: '今天先這樣，我去泰姬陵旁邊吃草。', ok: '好的，工時、薪水都寫清楚了，我簽名。',
     restyes: '休息日可以來，但每一小時都要算進加班喔。', holyes: '國定假日上工可以，記得工資加倍。', foodmore: '甘蔗最多三成，太多我會蛀牙。',
     comp: { food: '這週的甘蔗沒有來……', pay: '扛的是大理石，領的是小石頭的錢……', ot: '這個月加班時數我都記著，快到上限了吧？', owe: '薪水還沒發，我脖子都垂下來了。', mood: '今天石材歪了一邊，一點都不對稱，好煩。' },
     happy: ['左右兩邊搬得一樣多，完美對稱。', '今天的甘蔗好甜。'] },
   tri: { job: '琥珀堡象隊領班', site: '齋浦爾琥珀堡', skill: '上山坡道免體力消耗', per: '可靠、重視安全', quote: '山路沒鋪好我不帶隊！遊客跟工安一樣重要。',
-    ask: '我帶象隊上琥珀堡。月薪 {want} 盧比；每週給香蕉的話，象隊跟我都會很開心。', low: '帶隊是要負責任的，至少 {ask} 盧比。', leave: '我先去檢查山路，明天再談。', ok: '安全第一，契約也是。好，我簽。',
-    restyes: '休息日加班可以，但工時一定要照規定。', holyes: '國定假日上工，工資加倍，沒問題。', foodmore: '香蕉三成就夠了，其他給盧比。',
+    ask: '我帶象隊上琥珀堡。月薪 {want} 金幣；每週給香蕉的話，象隊跟我都會很開心。', low: '帶隊是要負責任的，至少 {ask} 金幣。', leave: '我先去檢查山路，明天再談。', ok: '安全第一，契約也是。好，我簽。',
+    restyes: '休息日加班可以，但工時一定要照規定。', holyes: '國定假日上工，工資加倍，沒問題。', foodmore: '香蕉三成就夠了，其他給金幣。',
     comp: { food: '這週的香蕉沒來，象隊跟我都餓著。', pay: '責任這麼重，薪水卻沒跟上。', ot: '太累會出事的，加班先停一停吧。', owe: '欠薪是大事，我要代表大家問一下。', mood: '山路有落石，今天心情很緊繃。' },
     happy: ['今天平平安安，一個遊客都沒跌倒。', '象隊今天很乖。'] },
   raptor: { job: '月光市集香料跑腿', site: '德里香料市場', skill: '採購番紅花咖哩粉打八折', per: '精明、殺價高手', quote: '論件計酬最划算！不過小費跟茶水錢可不能少算喔。',
-    ask: '我跑腿最快！月薪 {want} 盧比；每週多給我小茴香，薪水可以算便宜一點。', low: '哈，想殺價？我可是殺價高手。至少 {ask} 盧比！', leave: '談不攏，我先去市集跑一趟，明天再來殺價。', ok: '成交！這價錢我滿意，契約我先看一遍……好，簽！',
-    restyes: '休息日加班？前兩小時另加 1⅓ 倍，我最愛！', holyes: '國定假日工資加倍？衝了！', foodmore: '小茴香最多兩成，其他給盧比比較好周轉。',
+    ask: '我跑腿最快！月薪 {want} 金幣；每週多給我小茴香，薪水可以算便宜一點。', low: '哈，想殺價？我可是殺價高手。至少 {ask} 金幣！', leave: '談不攏，我先去市集跑一趟，明天再來殺價。', ok: '成交！這價錢我滿意，契約我先看一遍……好，簽！',
+    restyes: '休息日加班？前兩小時另加 1⅓ 倍，我最愛！', holyes: '國定假日工資加倍？衝了！', foodmore: '小茴香最多兩成，其他給金幣比較好周轉。',
     comp: { food: '這週的小茴香呢？少一包都不行！', pay: '市集行情漲了，我的薪水也該漲了吧？', ot: '加班費我算過了，一毛都不能少喔。', owe: '欠我的錢我都記著，你可別忘了。', mood: '今天番紅花被殺價殺太兇，好氣。' },
     happy: ['今天跑了二十趟，香料全部送到！', '剛剛幫你殺到八折，厲害吧？'] },
   anky: { job: '阿格拉堡珠寶守衛', site: '阿格拉堡', skill: '守護寶庫防盜率 +100%', per: '守規矩、一板一眼', quote: '休假日就是休假日！排燈節那天喊破喉嚨我也不開門。',
-    ask: '我守阿格拉堡的寶庫。月薪 {want} 盧比，只收盧比。', low: '守寶庫的薪水不能比寶物還寒酸。至少 {ask} 盧比。', leave: '守衛時間到了，我先回崗位。明天再說。', ok: '規矩清楚，我就簽。',
+    ask: '我守阿格拉堡的寶庫。月薪 {want} 金幣，只收金幣。', low: '守寶庫的薪水不能比寶物還寒酸。至少 {ask} 金幣。', leave: '守衛時間到了，我先回崗位。明天再說。', ok: '規矩清楚，我就簽。',
     restno: '休息日我不加班。勞基法第 42 條，不能強迫我。', holno: '國定假日一定休假，這是規矩。',
     comp: { pay: '規矩是規矩，薪水也該照規矩調。', owe: '欠薪不合規矩！', mood: '今天有人想摸寶箱，我很不高興。' },
     happy: ['寶庫一顆寶石都沒少。', '準時上班、準時下班，真好。'] },
   spino: { job: '水之宮殿擺渡船夫', site: '齋浦爾水之宮殿', skill: '每日首航載客收入 ×2', per: '豪爽、愛唱民謠', quote: '國定假日要我開船？可以，薪水加倍！收工請喝拉西。',
-    ask: '我在水之宮殿划船。月薪 {want} 盧比；每週有印度鯉魚吃，薪水好商量！', low: '這價錢我划不動啦！至少 {ask} 盧比～', leave: '我先去划一圈，唱完這首歌再說。', ok: '好啊好啊！簽了！今晚請大家喝拉西！',
+    ask: '我在水之宮殿划船。月薪 {want} 金幣；每週有印度鯉魚吃，薪水好商量！', low: '這價錢我划不動啦！至少 {ask} 金幣～', leave: '我先去划一圈，唱完這首歌再說。', ok: '好啊好啊！簽了！今晚請大家喝拉西！',
     restyes: '休息日開船沒問題，加班費照算就好。', holyes: '國定假日開船？可以，薪水加倍！', foodmore: '魚三成就好，再多我吃不完。',
     comp: { food: '這週沒有魚，我唱歌都沒力氣。', pay: '水之宮殿的遊客好多，薪水卻好少～', ot: '船划太久，手都要抽筋了。', owe: '薪水還沒來，我的歌都變成悲歌了。', mood: '今天湖面起風，船晃得好厲害。' },
     happy: ['（哼著民謠）今天的湖水好藍～', '收工囉！拉西我請！'] },
   ptero: { job: '風之宮殿飛鴿傳令', site: '齋浦爾風之宮殿', skill: '953 扇窗戶高空極速送信', per: '精打細算、記帳狂', quote: '高溫天要我飛？中暑津貼另計，我都記在小本本上了。',
-    ask: '我在風之宮殿送信。月薪 {want} 盧比，只收盧比，每一筆我都會記帳。', low: '我算過了，這樣不划算。至少 {ask} 盧比。', leave: '我先飛去送信，明天帶小本本再來談。', ok: '成交！契約書在這，我簽個名。條件我都記下來了。',
+    ask: '我在風之宮殿送信。月薪 {want} 金幣，只收金幣，每一筆我都會記帳。', low: '我算過了，這樣不划算。至少 {ask} 金幣。', leave: '我先飛去送信，明天帶小本本再來談。', ok: '成交！契約書在這，我簽個名。條件我都記下來了。',
     restyes: '休息日上工可以，加班費另外算喔，我記下來了。', holyes: '國定假日上工，工資加倍，我記下來了。',
     comp: { pay: '根據我的小本本，我的薪水一直沒調。', ot: '本月加班時數，我記得清清楚楚。', owe: '小本本記著：欠薪一筆。請盡快處理。', mood: '今天好熱，953 扇窗戶飛到頭昏。' },
     happy: ['今天的帳，一毛不差。', '信全部送到，準時！'] },
   para: { job: '街頭香料奶茶師傅', site: '阿格拉老街茶攤', skill: '全隊喝熱奶茶恢復滿體力', per: '熱情、愛拉茶', quote: '全體集合！開工前先來一杯現煮香料奶茶，遲到請客！',
-    ask: '我煮香料奶茶給大家喝！月薪 {want} 盧比；每週給我阿薩姆茶葉，薪水可以少一點～', low: '奶茶要用好茶葉，薪水也要好一點！至少 {ask} 盧比～', leave: '我先回茶攤顧火，明天再聊！', ok: '好耶！簽約！來，先喝一杯慶祝！',
-    restyes: '休息日加班可以，我帶奶茶去。', holyes: '國定假日上工？那我煮大鍋一點！', foodmore: '茶葉三成就夠了，其他給盧比。',
+    ask: '我煮香料奶茶給大家喝！月薪 {want} 金幣；每週給我阿薩姆茶葉，薪水可以少一點～', low: '奶茶要用好茶葉，薪水也要好一點！至少 {ask} 金幣～', leave: '我先回茶攤顧火，明天再聊！', ok: '好耶！簽約！來，先喝一杯慶祝！',
+    restyes: '休息日加班可以，我帶奶茶去。', holyes: '國定假日上工？那我煮大鍋一點！', foodmore: '茶葉三成就夠了，其他給金幣。',
     comp: { food: '這週的阿薩姆茶葉沒來，奶茶只好用白開水泡……', pay: '奶茶越賣越好，我的薪水呢？', ot: '加班太多，茶都煮焦了。', owe: '薪水沒發，我連牛奶都買不起了。', mood: '今天拉茶一直灑出來……' },
     happy: ['大家喝了我的奶茶都好有精神！', '今天拉茶拉得好高！'] },
-  plesio: { job: '月亮水井看守員', site: '艾芭奈麗月亮水井', skill: '每日從井底撈出幸運金幣', per: '慢活派、愛休特休', quote: '3500 階走完我都累了，剩 3 天特休年底記得換盧比！',
-    ask: '我看守月亮水井。月薪 {want} 盧比，只收盧比，慢慢來就好。', low: '這樣不夠我買書看……至少 {ask} 盧比吧。', leave: '我先回井邊看書，明天再慢慢談。', ok: '好喔……我簽。（慢慢寫名字）',
+  plesio: { job: '月亮水井看守員', site: '艾芭奈麗月亮水井', skill: '每日從井底撈出幸運金幣', per: '慢活派、愛休特休', quote: '3500 階走完我都累了，剩 3 天特休年底記得換金幣！',
+    ask: '我看守月亮水井。月薪 {want} 金幣，只收金幣，慢慢來就好。', low: '這樣不夠我買書看……至少 {ask} 金幣吧。', leave: '我先回井邊看書，明天再慢慢談。', ok: '好喔……我簽。（慢慢寫名字）',
     restno: '休息日我要休息……第 42 條說不能逼我喔。', holno: '國定假日要放假啦，我還要看書。',
     comp: { pay: '水井這麼深，薪水這麼淺……', owe: '薪水沒來，我在井邊數台階數到睡著。', mood: '今天爬了好多台階，腿好痠。' },
     happy: ['今天從井底撈到一枚幸運金幣！', '慢慢看書，慢慢上班。'] },
@@ -10628,8 +10630,8 @@ const DN_MEH = { trex: '……好啦，先做再說。但這薪水我開不久�
 const DN_QUIT = { trex: '老闆，我不幹了！這薪水連油錢都不夠。叭——', steg: '我決定離開了。好手藝要配得上好待遇。', bronto: '我想了很久，還是決定離職。工作跟薪水，實在不對稱。', tri: '為了大家的安全，也為了我自己，我要離職了。', raptor: '我找到更好的價錢了，掰掰！', anky: '依照規矩，我提出離職。', spino: '這首是我的告別歌……我要離職了。', ptero: '小本本算過了，還是離職比較划算。', para: '最後一杯奶茶請大家喝……我要走了。', plesio: '我要回井邊慢慢休息了……我要離職。' };
 const DN_HINT = { tri: '最近大家下班都會聚在一起……等人到齊了，我們想一起做一件事。', ptero: '我的小本本裡有一頁寫著「成立計畫」，人數還不夠，先保密。', raptor: '人多好辦事。等十隻都到齊，談起條件來才有力。', para: '下班後我都煮一大鍋奶茶，大家邊喝邊開會……噓，別說出去。', spino: '我們在練一首新歌，等大家到齊了要一起唱給你聽。', bronto: '十根柱子才撐得起一座屋頂，九根不夠對稱。' };
 const DN_RAM_HINT = '聽說恐龍們下班後都聚在月亮水井邊開會，不知道在討論什麼……';
-const DN_RAM = '老拉姆', DN_GRADE = { 3: '重工', 2: '中工', 1: '輕工' }, DN_WK = '日一二三四五六';
-const DN_RAM_IDLE = ['敲之前看一下岩壁，裂太多會塌喔。', '挖到琥珀拿來給我，一顆換 20 盧比。', '化石湊齊了，就能讓恐龍醒過來面談。', '薪水不能低於最低工資，這是法律規定的。', '恐龍每天都會結算，產出先入帳，再發薪水。'];
+const DN_RAM = '礦坑老闆', DN_GRADE = { 3: '重工', 2: '中工', 1: '輕工' }, DN_WK = '日一二三四五六';
+const DN_RAM_IDLE = ['敲之前看一下岩壁，裂太多會塌喔。', '挖到琥珀拿來給我，一顆換 20 金幣。', '化石湊齊了，就能讓恐龍醒過來面談。', '薪水不能低於最低工資，這是法律規定的。', '恐龍每天都會結算，產出先入帳，再發薪水。'];
 const DN = { o: null, tab: 'dig', dig: null, iv: null, show: '', said: '', ivDone: '', q: [] };
 const dnSt = () => (TEAM.st && TEAM.st.inv && TEAM.st.inv.dino) || { fos: {}, staff: {}, run: null, digLeft: 3, iv: {}, owe: 0, rep: null, union: null };
 const dnDefs = () => (TEAM.st && TEAM.st.dinos) || {};
@@ -10652,7 +10654,7 @@ const DN_TR = { dil: [['認真', '工作認真，挖得比較多'], ['懶散', '
 const dnTrChips = (tr, long) => Object.keys(tr || {}).filter(d => DN_TR[d] && tr[d]).map(d => { const [n, h] = DN_TR[d][tr[d] > 0 ? 0 : 1]; return `<span class="dntr ${tr[d] > 0 ? 'tgood' : 'tbad'}">${n}${long ? `<small>${h}</small>` : ''}</span>`; }).join('');
 const dnWant = (k, tr) => { const A = dnDefs()[k] || {}, pm = tr && tr.pay > 0 ? .9 : tr && tr.pay < 0 ? 1.15 : 1; return Math.round((A.want || 0) * pm / 5) * 5; };
 // 毓茵寫的恐龍台詞：員工名冊、礦坑裡點恐龍時會輪流說
-const DN_TALK = {"trex": ["礦坑裡也塞車？前面那台運礦車會不會開啊！叭——叭——！", "這台改裝嘟嘟車拉十噸紅砂岩沒問題，但油錢跟保養費老闆要實報實銷。", "今天礦道灰塵超大，我墨鏡都快看不見路了，等等去洗車算公帳喔。", "誰把十字鎬掉在車道中間？害我差點甩尾撞牆！", "德里街頭我都鑽得過，區區礦坑窄道算什麼？坐穩了各位！", "要我載高爆火藥進深坑？行啊，危險加給白紙黑字寫進契約書，口頭說說不算。", "加班趕工運礦石可以，但依勞基法第 24 條，前兩小時 1 又 1/3 倍，少一盧比我直接熄火。", "超載是違法的！這車限重五噸，多放一塊大理石我就原地罷工。", "連續開車四小時了，依規定該休息 30 分鐘，喇叭按到手都酸了。", "老闆說這趟算包車不跳錶？門都沒有，薪資結構片面變更無效，我們去工會談！"], "steg": ["這塊紅砂岩的紋理多漂亮，你們這些年輕龍別拿炸藥亂炸，暴殄天物！", "敲了四十年石頭，手腕都快得職業病了，今天礦壁怎麼特別硬？", "借過借過，我這把祖傳鑿子可是修過紅堡城牆的，碰壞了你賠不起。", "礦坑燈光這麼暗，是要我盲雕嗎？多點兩盞燈會破產喔？", "收工前一定要喝杯滾燙的香料奶茶，不然這身老骨頭受不了礦坑的濕氣。", "想拿剛挖出來的碎礦石折抵我工錢？勞基法第 22 條寫得清清楚楚，工資要全額直接給付！", "老闆，我這叫特級石雕技術工，領一般鑿石工的薪水太扯了吧？不調薪我明天就退休。", "這面岩壁裂成這樣還叫我硬敲？依職安法規定，有立即危險我有權退避！", "叫我兼差教菜鳥鑿石？可以啊，職務津貼跟師徒指導費另外算。", "每個月 5 號發薪日拖到 10 號還不發盧比？再拖欠我就去勞工局檢舉你！"], "bronto": ["這批白色大理石成色真好，搬的時候左右要對稱，不然我看著渾身不對勁。", "哎呀，礦坑天花板又矮了，我今天已經撞到第三次頭了，能配頂特大號安全帽嗎？", "慢慢來、慢慢來，搬重物急不得，閃到脖子可不是開玩笑的。", "前面那組挖慢一點，我背上的石塊都疊得跟泰姬瑪哈陵一樣高了。", "中午便當的烤餅涼掉了，配點咖哩醬勉強吃吧。", "一天 8 小時、一週 40 小時，勞基法第 30 條。我脖子長，不代表工時也可以跟著拉長。", "叫我一人扛兩隻龍的份量？人力不足是管理問題，請加發雙倍搬運津貼。", "老闆說今天提前下班但要扣薪？這叫雇主受領勞務遲延，薪水照給一毛不能少。", "沒有給我護腰跟防滑鞋，這批大理石我拒絕搬運。", "加班上限一個月 46 小時，這個月我已經滿額了，剩下明天再搬，晚安。"], "tri": ["各位弟兄，進坑前檢查安全帽、頭燈跟防塵口罩，一個都不能漏！", "這段斜坡太陡了，大家跟緊我的腳步，穩穩走才不會滑倒。", "我頭上這三根角不是拿來裝飾的，落石掉下來我先頂著，你們快撤！", "排燈節快到了，大家這幾天幹活都心不在焉的，安全第一啊各位！", "誰又把空茶杯亂丟在軌道旁？絆倒隊友怎麼辦？", "這區落石風險這麼高還沒搭支撐架，我拒絕帶隊進去！安全沒達標免談。", "真的在礦場受傷了，勞基法第 59 條有職災補償，醫藥費跟原領工資老闆別裝沒看到。", "礦場粉塵濃度超標，依法雇主必須提供合格的防塵裝備，不能叫我們自費買。", "我身兼領班又要管工安，責任加重這麼多，主管加給該調漲了吧？", "未經安全講習的新進恐龍，今天一律不准下深坑，出事誰負責？"], "raptor": ["誰要買月光市集的現磨香料？我順路幫大家帶，跑腿費只收十盧比！", "礦場工具室的鐵鍬怎麼這麼貴？老闆你是不是被盤商坑了，下次讓我去殺價！", "跑上跑下送炸藥、送水壺，我這雙腿都快跑出火星了。", "剛才在坑口看到一批成色超棒的寶石，這波挖完大家年終應該很穩吧？", "嘿嘿，我幫大家團購了便宜的頭燈電池，友情價，絕不吃虧！", "按件計酬我最愛跑！不過再怎麼算，時薪換算下來也不能低於基本工資喔。", "叫我下班後順路去齋浦爾拿礦場零件？這算延長工時，加班費跟交通費都要報！", "礦坑裡手機沒訊號，但下班後傳訊息叫我明天提早來準備，這算加班喔，我截圖了。", "物價跟番紅花都漲價了，我們薪水三年沒動過，老闆今年至少調薪 5% 吧？", "試用期也要保勞健保跟算特休年資，老闆你別想拿話術唬我！"], "anky": ["進出礦場寶庫請出示工作證，就算是老熟人也一樣要登記。", "這批剛挖出來的紅寶石我清點了三遍，一顆都沒少，完美。", "你們挖礦的動作太大，震得我倉庫架子都在晃，東西摔壞算誰的？", "規矩就是規矩，下班時間一到我就鎖大門，誰來求情都沒用。", "礦場裡蚊子好多，還好我背上這層甲殼夠厚，咬不穿。", "七天裡面要有一日例假、一日休息日，勞基法第 36 條。例假那天你喊破喉嚨我也不開門。", "排燈節是國定假日，沒經過我同意不能隨便調移，想叫我值班請先徵求同意並加倍給薪。", "要我兼守夜班？可以，但夜班津貼跟法定輪班間隔 11 小時必須嚴格遵守。", "我顧著價值連城的寶石庫，壓力這麼大，風險津貼不加的話，我轉調去挖土好了。", "打卡鐘壞了不能算我遲到！出勤紀錄是雇主的法定責任，請趕快修好。"], "spino": ["礦坑底下的地下河水好涼啊，划船載礦石順便唱首拉賈斯坦民謠！", "這船礦石裝得真滿，各位坐好別亂動，翻船了我可不負責撈工具喔。", "收工了收工了！今晚我請大家喝冰涼的芒果拉西，不醉不歸——雖然拉西沒酒精啦！", "今天水流有點急，划得我背帆都濕透了，老闆不發條毛巾嗎？", "哈哈，剛剛在地下河順手撈到一條肥魚，今晚加菜！", "國定假日要我下水撐船？可以啊，勞基法第 39 條，工資加倍發給！少一分免談。", "暴雨天地下河暴漲，這已經超出安全水位，我依法拒絕出航！", "這艘木船底板都漏水了還不修？在修好之前，載貨載人我一概不接。", "每次大促銷礦石出貨量翻倍，我划船划到快抽筋，績效獎金該發了吧？", "下班後別叫我幫忙清船艙，要清就打卡算加班，不然明天早上再說。"], "ptero": ["上面通知！三號礦道通風口堵住了，維修組快點過去處理！", "我從風之宮殿一路飛過來，翅膀都快抽筋了，礦場怎麼蓋這麼偏僻啊？", "剛剛在空中俯瞰，德里那邊又大塞車了，今天的礦石貨車肯定會遲到。", "誰的公文沒封好？飛到一半紙差點全散在礦坑裡！", "這本小帳本記滿了大家的出勤跟加班時數，誰想賴帳都逃不過我的眼睛。", "休息日要我出勤送信？依勞基法第 24 條，前 2 小時 1 又 1/3 倍、第 3 小時起 1 又 2/3 倍，我都算好了。", "戶外高溫破 45 度還叫我正午飛出去跑腿？依高溫作業規定，中暑津貼跟遮陽休息時間不能少。", "老闆說這是責任制沒有加班費？我們傳令兵才不是高階主管，依法照算加班費！", "每次臨時改路線害我多飛十公里，羽毛磨損費跟體力加給該列入津貼了吧？", "補休期限到了沒休完，依法要折算工資發還，下個月薪資條我會一筆一筆對。"], "para": ["熱騰騰的瑪薩拉香料奶茶來囉！剛挖完礦的弟兄每人一杯，免費續杯！", "這鍋紅茶加了新鮮薑片跟荳蔻，喝下去保證礦坑的疲勞全消！", "誰把陶土杯拿去裝礦渣了？那是喝奶茶用的，氣死我了！", "茶攤的柴火快燒完了，有沒有力氣大的恐龍幫我扛兩捆過來？", "大家先停下手邊工作喘口氣，喝完這杯奶茶再拚！", "全體集合！這週的勞資會議在茶攤開，老闆不來我們就集體抗議！", "工作滿四小時至少要有 30 分鐘休息時間，勞基法第 35 條！誰敢叫大家邊喝茶邊挖礦？", "叫我同時負責全礦場一百隻恐龍的茶水跟點心，薪水卻只領輕工價？這不加薪說不過去吧！", "老闆要我自掏腰包先墊買茶葉跟牛奶的錢，拖了兩個月還沒報帳，明天起斷茶！", "每個月薪資單明細要寫清楚，本薪、伙食津貼、全勤獎金分開列，別想混水摸魚！"], "plesio": ["礦坑旁邊這口深水井有 3500 階，光走下來上班我就已經累了……", "水溫剛剛好，沒事的時候泡在井水裡發呆，真是人生一大享受。", "剛剛又在井底撈到一枚亮晶晶的幸運金幣，今天運氣不錯喔。", "你們挖礦的別把泥巴沖進水井裡，弄髒了我還要慢慢清，很麻煩耶。", "慢工出細活，急什麼呢？石頭埋在地底幾百萬年了，晚一天挖也不會跑掉。", "我的特休還有 3 天沒休喔，依勞基法第 38 條，年底沒休完的要折發盧比給我。", "特休假排定權在勞工手上，我想下週去海邊放空，老闆你不能隨便擋假喔。", "這段井壁青苔太滑了，沒裝防滑扶手前我拒絕下階梯巡檢，跌倒算職災喔。", "我已經在這裡守水井滿五年了，年資這麼深，久任獎金跟調薪是不是該安排一下？", "時間到，下班鈴響了！各位明天見，有事請等明天上班打卡後再說～"]};
+const DN_TALK = {"trex": ["礦坑裡也塞車？前面那台運礦車會不會開啊！叭——叭——！", "這台改裝小貨車拉十噸紅砂岩沒問題，但油錢跟保養費老闆要實報實銷。", "今天礦道灰塵超大，我墨鏡都快看不見路了，等等去洗車算公帳喔。", "誰把十字鎬掉在車道中間？害我差點甩尾撞牆！", "德里街頭我都鑽得過，區區礦坑窄道算什麼？坐穩了各位！", "要我載高爆火藥進深坑？行啊，危險加給白紙黑字寫進契約書，口頭說說不算。", "加班趕工運礦石可以，但依勞基法第 24 條，前兩小時 1 又 1/3 倍，少一金幣我直接熄火。", "超載是違法的！這車限重五噸，多放一塊大理石我就原地罷工。", "連續開車四小時了，依規定該休息 30 分鐘，喇叭按到手都酸了。", "老闆說這趟算包車不跳錶？門都沒有，薪資結構片面變更無效，我們去工會談！"], "steg": ["這塊紅砂岩的紋理多漂亮，你們這些年輕龍別拿炸藥亂炸，暴殄天物！", "敲了四十年石頭，手腕都快得職業病了，今天礦壁怎麼特別硬？", "借過借過，我這把祖傳鑿子可是修過紅堡城牆的，碰壞了你賠不起。", "礦坑燈光這麼暗，是要我盲雕嗎？多點兩盞燈會破產喔？", "收工前一定要喝杯滾燙的香料奶茶，不然這身老骨頭受不了礦坑的濕氣。", "想拿剛挖出來的碎礦石折抵我工錢？勞基法第 22 條寫得清清楚楚，工資要全額直接給付！", "老闆，我這叫特級石雕技術工，領一般鑿石工的薪水太扯了吧？不調薪我明天就退休。", "這面岩壁裂成這樣還叫我硬敲？依職安法規定，有立即危險我有權退避！", "叫我兼差教菜鳥鑿石？可以啊，職務津貼跟師徒指導費另外算。", "每個月 5 號發薪日拖到 10 號還不發金幣？再拖欠我就去勞工局檢舉你！"], "bronto": ["這批白色大理石成色真好，搬的時候左右要對稱，不然我看著渾身不對勁。", "哎呀，礦坑天花板又矮了，我今天已經撞到第三次頭了，能配頂特大號安全帽嗎？", "慢慢來、慢慢來，搬重物急不得，閃到脖子可不是開玩笑的。", "前面那組挖慢一點，我背上的石塊都疊得跟泰姬瑪哈陵一樣高了。", "中午便當的烤餅涼掉了，配點咖哩醬勉強吃吧。", "一天 8 小時、一週 40 小時，勞基法第 30 條。我脖子長，不代表工時也可以跟著拉長。", "叫我一人扛兩隻龍的份量？人力不足是管理問題，請加發雙倍搬運津貼。", "老闆說今天提前下班但要扣薪？這叫雇主受領勞務遲延，薪水照給一毛不能少。", "沒有給我護腰跟防滑鞋，這批大理石我拒絕搬運。", "加班上限一個月 46 小時，這個月我已經滿額了，剩下明天再搬，晚安。"], "tri": ["各位弟兄，進坑前檢查安全帽、頭燈跟防塵口罩，一個都不能漏！", "這段斜坡太陡了，大家跟緊我的腳步，穩穩走才不會滑倒。", "我頭上這三根角不是拿來裝飾的，落石掉下來我先頂著，你們快撤！", "排燈節快到了，大家這幾天幹活都心不在焉的，安全第一啊各位！", "誰又把空茶杯亂丟在軌道旁？絆倒隊友怎麼辦？", "這區落石風險這麼高還沒搭支撐架，我拒絕帶隊進去！安全沒達標免談。", "真的在礦場受傷了，勞基法第 59 條有職災補償，醫藥費跟原領工資老闆別裝沒看到。", "礦場粉塵濃度超標，依法雇主必須提供合格的防塵裝備，不能叫我們自費買。", "我身兼領班又要管工安，責任加重這麼多，主管加給該調漲了吧？", "未經安全講習的新進恐龍，今天一律不准下深坑，出事誰負責？"], "raptor": ["誰要買月光市集的現磨香料？我順路幫大家帶，跑腿費只收十金幣！", "礦場工具室的鐵鍬怎麼這麼貴？老闆你是不是被盤商坑了，下次讓我去殺價！", "跑上跑下送炸藥、送水壺，我這雙腿都快跑出火星了。", "剛才在坑口看到一批成色超棒的寶石，這波挖完大家年終應該很穩吧？", "嘿嘿，我幫大家團購了便宜的頭燈電池，友情價，絕不吃虧！", "按件計酬我最愛跑！不過再怎麼算，時薪換算下來也不能低於基本工資喔。", "叫我下班後順路去齋浦爾拿礦場零件？這算延長工時，加班費跟交通費都要報！", "礦坑裡手機沒訊號，但下班後傳訊息叫我明天提早來準備，這算加班喔，我截圖了。", "物價跟番紅花都漲價了，我們薪水三年沒動過，老闆今年至少調薪 5% 吧？", "試用期也要保勞健保跟算特休年資，老闆你別想拿話術唬我！"], "anky": ["進出礦場寶庫請出示工作證，就算是老熟人也一樣要登記。", "這批剛挖出來的紅寶石我清點了三遍，一顆都沒少，完美。", "你們挖礦的動作太大，震得我倉庫架子都在晃，東西摔壞算誰的？", "規矩就是規矩，下班時間一到我就鎖大門，誰來求情都沒用。", "礦場裡蚊子好多，還好我背上這層甲殼夠厚，咬不穿。", "七天裡面要有一日例假、一日休息日，勞基法第 36 條。例假那天你喊破喉嚨我也不開門。", "排燈節是國定假日，沒經過我同意不能隨便調移，想叫我值班請先徵求同意並加倍給薪。", "要我兼守夜班？可以，但夜班津貼跟法定輪班間隔 11 小時必須嚴格遵守。", "我顧著價值連城的寶石庫，壓力這麼大，風險津貼不加的話，我轉調去挖土好了。", "打卡鐘壞了不能算我遲到！出勤紀錄是雇主的法定責任，請趕快修好。"], "spino": ["礦坑底下的地下河水好涼啊，划船載礦石順便唱首拉賈斯坦民謠！", "這船礦石裝得真滿，各位坐好別亂動，翻船了我可不負責撈工具喔。", "收工了收工了！今晚我請大家喝冰涼的芒果拉西，不醉不歸——雖然拉西沒酒精啦！", "今天水流有點急，划得我背帆都濕透了，老闆不發條毛巾嗎？", "哈哈，剛剛在地下河順手撈到一條肥魚，今晚加菜！", "國定假日要我下水撐船？可以啊，勞基法第 39 條，工資加倍發給！少一分免談。", "暴雨天地下河暴漲，這已經超出安全水位，我依法拒絕出航！", "這艘木船底板都漏水了還不修？在修好之前，載貨載人我一概不接。", "每次大促銷礦石出貨量翻倍，我划船划到快抽筋，績效獎金該發了吧？", "下班後別叫我幫忙清船艙，要清就打卡算加班，不然明天早上再說。"], "ptero": ["上面通知！三號礦道通風口堵住了，維修組快點過去處理！", "我從風之宮殿一路飛過來，翅膀都快抽筋了，礦場怎麼蓋這麼偏僻啊？", "剛剛在空中俯瞰，德里那邊又大塞車了，今天的礦石貨車肯定會遲到。", "誰的公文沒封好？飛到一半紙差點全散在礦坑裡！", "這本小帳本記滿了大家的出勤跟加班時數，誰想賴帳都逃不過我的眼睛。", "休息日要我出勤送信？依勞基法第 24 條，前 2 小時 1 又 1/3 倍、第 3 小時起 1 又 2/3 倍，我都算好了。", "戶外高溫破 45 度還叫我正午飛出去跑腿？依高溫作業規定，中暑津貼跟遮陽休息時間不能少。", "老闆說這是責任制沒有加班費？我們傳令兵才不是高階主管，依法照算加班費！", "每次臨時改路線害我多飛十公里，羽毛磨損費跟體力加給該列入津貼了吧？", "補休期限到了沒休完，依法要折算工資發還，下個月薪資條我會一筆一筆對。"], "para": ["熱騰騰的瑪薩拉香料奶茶來囉！剛挖完礦的弟兄每人一杯，免費續杯！", "這鍋紅茶加了新鮮薑片跟荳蔻，喝下去保證礦坑的疲勞全消！", "誰把陶土杯拿去裝礦渣了？那是喝奶茶用的，氣死我了！", "茶攤的柴火快燒完了，有沒有力氣大的恐龍幫我扛兩捆過來？", "大家先停下手邊工作喘口氣，喝完這杯奶茶再拚！", "全體集合！這週的勞資會議在茶攤開，老闆不來我們就集體抗議！", "工作滿四小時至少要有 30 分鐘休息時間，勞基法第 35 條！誰敢叫大家邊喝茶邊挖礦？", "叫我同時負責全礦場一百隻恐龍的茶水跟點心，薪水卻只領輕工價？這不加薪說不過去吧！", "老闆要我自掏腰包先墊買茶葉跟牛奶的錢，拖了兩個月還沒報帳，明天起斷茶！", "每個月薪資單明細要寫清楚，本薪、伙食津貼、全勤獎金分開列，別想混水摸魚！"], "plesio": ["礦坑旁邊這口深水井有 3500 階，光走下來上班我就已經累了……", "水溫剛剛好，沒事的時候泡在井水裡發呆，真是人生一大享受。", "剛剛又在井底撈到一枚亮晶晶的幸運金幣，今天運氣不錯喔。", "你們挖礦的別把泥巴沖進水井裡，弄髒了我還要慢慢清，很麻煩耶。", "慢工出細活，急什麼呢？石頭埋在地底幾百萬年了，晚一天挖也不會跑掉。", "我的特休還有 3 天沒休喔，依勞基法第 38 條，年底沒休完的要折發金幣給我。", "特休假排定權在勞工手上，我想下週去海邊放空，老闆你不能隨便擋假喔。", "這段井壁青苔太滑了，沒裝防滑扶手前我拒絕下階梯巡檢，跌倒算職災喔。", "我已經在這裡守水井滿五年了，年資這麼深，久任獎金跟調薪是不是該安排一下？", "時間到，下班鈴響了！各位明天見，有事請等明天上班打卡後再說～"]};
 const DN_CXL = { up: ['上次被扣薪，我學到教訓了，會更小心做事。', '我會更努力的，下次別再扣我薪水了。', '今天多挖了一點，老闆有看到嗎？'], down: ['扣我薪水……那我也做多少算多少。', '（有氣無力地敲著石頭）', '薪水被扣，挖礦的心情也被扣光了。'] };
 const DN_NIGHT = ['（打呵欠）都這麼晚了……', '下班囉，明天見～', 'zZ……（站著睡著了）'];
 // 員工名冊上恐龍說的話：跟養寵物一樣，每 10 分鐘換一句（有煩惱的時候比較常講煩惱）
@@ -10670,7 +10672,7 @@ function dnGripe(k, salt) { const D = dnSt(), s = D.staff[k], A = dnDefs()[k], I
   if (!dnWorks(s, dnDayType(dnToday())[0]) && hsh % 2 === 0) return pick(DN_OFF);
   return pick((DN_TALK[k] || []).concat(I.happy || [])) || ''; }
 function dnRepHTML() { const D = dnSt(), r = D.rep, DF = dnDefs(); if (!r) return ''; const fd = Object.keys(r.food || {}).map(k => `${dnFood(k).e}${dnFood(k).name} ×${r.food[k]}`).join('、'), nm = ks => (ks || []).map(k => (DF[k] || {}).nm).join('、');
-  return `<div class="dnrep"><b>${r.days > 1 ? `${dnFmtDay(r.from)}～${dnFmtDay(r.to)}` : dnFmtDay(r.to)} 結算</b><span>恐龍產出 <em>+${r.prod}</em> 盧比</span><span>薪水 −${r.wage}${r.ot ? `、休息日加班費 −${r.ot}` : ''}${r.hol ? `、國定假日加倍 −${r.hol}` : ''}</span>${r.gems ? `<span>挖到寶石：${Object.keys(r.gems).map(g => `${(dnGems()[g] || {}).nm || g} ×${r.gems[g]}`).join('、')}</span>` : ''}${fd ? `<span>伙食：${fd}</span>` : ''}${r.sub ? `<span class="dnowe">倉庫的食物不夠，伙食少給了 ${r.sub} 個</span>` : ''}${r.minw ? '<span>有恐龍的薪水低於最低工資，已經自動調上去</span>' : ''}${r.quit && r.quit.length ? `<span class="dnowe">${nm(r.quit)}提出離職</span>` : ''}${r.left && r.left.length ? `<span class="dnowe">${nm(r.left)}離職了</span>` : ''}${D.owe > 0 ? `<span class="dnowe">還欠薪 ${D.owe} 盧比，有盧比會先補發</span>` : ''}</div>`; }
+  return `<div class="dnrep"><b>${r.days > 1 ? `${dnFmtDay(r.from)}～${dnFmtDay(r.to)}` : dnFmtDay(r.to)} 結算</b><span>恐龍產出 <em>+${r.prod}</em> 金幣</span><span>薪水 −${r.wage}${r.ot ? `、休息日加班費 −${r.ot}` : ''}${r.hol ? `、國定假日加倍 −${r.hol}` : ''}</span>${r.gems ? `<span>挖到寶石：${Object.keys(r.gems).map(g => `${(dnGems()[g] || {}).nm || g} ×${r.gems[g]}`).join('、')}</span>` : ''}${fd ? `<span>伙食：${fd}</span>` : ''}${r.sub ? `<span class="dnowe">倉庫的食物不夠，伙食少給了 ${r.sub} 個</span>` : ''}${r.minw ? '<span>有恐龍的薪水低於最低工資，已經自動調上去</span>' : ''}${r.quit && r.quit.length ? `<span class="dnowe">${nm(r.quit)}提出離職</span>` : ''}${r.left && r.left.length ? `<span class="dnowe">${nm(r.left)}離職了</span>` : ''}${D.owe > 0 ? `<span class="dnowe">還欠薪 ${D.owe} 金幣，有金幣會先補發</span>` : ''}</div>`; }
 function dnStaffHTML() { const D = dnSt(), DF = dnDefs(), ks = Object.keys(DN_INFO).filter(k => D.staff[k]); if (!ks.length) return dnRepHTML() + '<p class="dnempty">還沒有雇用恐龍。先去挖化石，湊齊骨架就能面談。</p>';
   const ym = dnToday().slice(0, 7), cap = D.union && D.union.st === 'ok' ? 54 : 46;
   return dnRepHTML() + ks.map(k => { const s = D.staff[k], A = DF[k], I = DN_INFO[k], oth = s.mh && s.mh[0] === ym ? s.mh[1] : 0, m = Math.round(s.mood || 60), F = dnFood(A.food), Q = s.quit;
@@ -10679,7 +10681,7 @@ function dnStaffHTML() { const D = dnSt(), DF = dnDefs(), ks = Object.keys(DN_IN
       <div class="dnmood"><span>心情</span><div><i style="width:${m}%;background:${m >= 65 ? '#5AA84A' : m >= 40 ? '#E8A93A' : '#B8452E'}"></i></div><span>${m}</span></div>
       <p class="dngripe" data-dn="talk" data-k="${k}">「${esc(dnGripe(k))}」</p>
       ${dnOutHTML(s, ym)}
-      <div class="dnpay"><span>月薪 <b>${s.pay}</b> 盧比</span>${A.food ? `<span>伙食：${s.fn > 0 ? `每週 ${s.fn} 個${F.e}${F.name}` : '沒有'}</span>` : ''}<span>時薪 ${(s.pay / 240).toFixed(2)}・本月加班 ${oth}/${cap} 小時</span></div>
+      <div class="dnpay"><span>月薪 <b>${s.pay}</b> 金幣</span>${A.food ? `<span>伙食：${s.fn > 0 ? `每週 ${s.fn} 個${F.e}${F.name}` : '沒有'}</span>` : ''}<span>時薪 ${(s.pay / 240).toFixed(2)}・本月加班 ${oth}/${cap} 小時</span></div>
       <div class="dntogs">${dnTog(k, 'rest', s.rest, A.rest === 'no')}${dnTog(k, 'hol', s.hol, A.hol === 'no')}</div>
       <div class="dnacts"><button type="button" class="kbtn ghost" data-dn="raise" data-k="${k}">加薪 +10</button><button type="button" class="kbtn ghost" data-dn="giftask" data-k="${k}">送吃的</button>${A.food ? `<button type="button" class="kbtn ghost" data-dn="food" data-k="${k}">伙食：每週 ${s.fn || 0} 個${F.name}</button>` : ''}</div>
       <div class="dnacts dnacts2"><button type="button" class="kbtn ${s.stop ? '' : 'ghost'}" data-dn="stop" data-k="${k}">${s.stop ? '復工' : '停工'}</button><button type="button" class="kbtn ghost" data-dn="pleave" data-k="${k}" ${dnPL(s) ? 'disabled' : ''}>${dnPL(s) ? '今天放假中' : '放一天有薪假'}</button><button type="button" class="kbtn ghost" data-dn="cutask" data-k="${k}">扣薪</button><button type="button" class="kbtn ghost dnfire" data-dn="fireask" data-k="${k}">解僱</button></div>${dnCfHTML(k)}${DN.gift === k ? dnGiftHTML(k) : ''}</div>`; }).join(''); }
@@ -10688,8 +10690,8 @@ function dnGiftHTML(k) { const it = ((TEAM.st.inv || {}).items) || {}, CR = TEAM
 const dnAutoQ = () => setTimeout(() => { if (DN.o && DN.q && DN.q.length) { const [n, l] = DN.q.shift(); if (n === DN_RAM) dnSay(n, l); else dnSayDino(n, l); } }, 2800);
 function dnStTag(s) { const ty = dnDayType(dnToday())[0], [t, c] = s.quit ? ['提出離職', 'q'] : dnPL(s) ? ['有薪假', 'l'] : s.stop ? ['停工中', 's'] : dnWorks(s, ty) ? ['上工中', 'w'] : ['休假中', 'l']; return `<span class="dnst ${c}">${t}</span>`; }
 function dnCfHTML(k) { const C = DN.cf; if (!C || C.k !== k) return ''; const s = dnSt().staff[k] || {}, A = dnDefs()[k] || {};
-  if (C.act === 'cut') return `<div class="dncf"><p>要扣${esc(A.nm)}一天的薪水（${Math.max(1, Math.round((s.pay || 0) / 30))} 盧比）嗎？</p><p class="tfine">依勞基法，工資要全額直接給付。被勞動檢查發現會罰鍰 200 盧比，扣的錢也要還回去。</p><div class="dncfb"><button type="button" class="kbtn ghost" data-dn="cfno">算了</button><button type="button" class="kbtn dnwarn" data-dn="cutgo" data-k="${k}">還是要扣</button></div></div>`;
-  if (C.act === 'fire') { const f = C.info || {}; return `<div class="dncf"><p>以「業務緊縮」解僱${esc(A.nm)}</p><ul><li>年資 ${f.days} 天${f.nd ? `，依勞基法要給 ${f.nd} 天的預告期間工資 ${f.notice} 盧比` : '，未滿 3 個月，不用給預告期間工資'}</li><li>資遣費 ${f.sev} 盧比</li>${f.owe ? `<li>還欠的薪水 ${f.owe} 盧比要一起結清</li>` : ''}</ul><p><b>一共 ${f.tot} 盧比</b></p><div class="dncfb"><button type="button" class="kbtn ghost" data-dn="cfno">算了</button><button type="button" class="kbtn dnwarn" data-dn="firego" data-k="${k}">確定解僱</button></div></div>`; }
+  if (C.act === 'cut') return `<div class="dncf"><p>要扣${esc(A.nm)}一天的薪水（${Math.max(1, Math.round((s.pay || 0) / 30))} 金幣）嗎？</p><p class="tfine">依勞基法，工資要全額直接給付。被勞動檢查發現會罰鍰 200 金幣，扣的錢也要還回去。</p><div class="dncfb"><button type="button" class="kbtn ghost" data-dn="cfno">算了</button><button type="button" class="kbtn dnwarn" data-dn="cutgo" data-k="${k}">還是要扣</button></div></div>`;
+  if (C.act === 'fire') { const f = C.info || {}; return `<div class="dncf"><p>以「業務緊縮」解僱${esc(A.nm)}</p><ul><li>年資 ${f.days} 天${f.nd ? `，依勞基法要給 ${f.nd} 天的預告期間工資 ${f.notice} 金幣` : '，未滿 3 個月，不用給預告期間工資'}</li><li>資遣費 ${f.sev} 金幣</li>${f.owe ? `<li>還欠的薪水 ${f.owe} 金幣要一起結清</li>` : ''}</ul><p><b>一共 ${f.tot} 金幣</b></p><div class="dncfb"><button type="button" class="kbtn ghost" data-dn="cfno">算了</button><button type="button" class="kbtn dnwarn" data-dn="firego" data-k="${k}">確定解僱</button></div></div>`; }
   return ''; }
 const dnGoneWait = k => { const G = (dnSt().gone || {})[k]; if (!G) return ''; if (G.at) return srvNow() < G.at ? G.at : ''; const d = new Date(Date.parse(G.day + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); return d > dnToday() ? d : ''; };
 const dnWaitTxt = w => { if (typeof w === 'number') { const d = new Date(w + 8 * 3600e3), td = dnToday(), ds = d.toISOString().slice(0, 10); return `${ds === td ? '今天' : ds > td ? '明天' : ''} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } return dnFmtDay(w); };
@@ -10698,15 +10700,15 @@ function dnFosHTML() { const D = dnSt(), DF = dnDefs();
     return `<div class="dnfc${ready ? ' ready' : ''}${hired ? ' hired' : ''}" ${ready ? `data-dn="iv" data-k="${k}"` : hired ? `data-dn="talk" data-k="${k}"` : ''}><canvas class="dnsil" data-k="${k}" data-f="${hired ? 1 : n / A.need}" width="160" height="112"></canvas>
       <b>${known ? esc(A.nm) : '？？？'}</b>${known ? dnTagH(A.g) : ''}<small>${hired ? '已經雇用' : wait ? `新的一隻還在路上，${dnWaitTxt(wait)} 起可以面談` : gone ? '新的一隻醒來了！點這裡面談' : ready ? '骨架湊齊了！點這裡面談' : `化石 ${n}/${A.need}`}</small></div>`; }).join('')}</div>`; }
 function dnIvHTML() { const V = DN.iv, k = V.k, A = dnDefs()[k], I = DN_INFO[k], R = dnRule(), D = dnSt(), tries = D.iv && D.iv[k] && D.iv[k][0] === dnToday() ? D.iv[k][1] : 0, F = dnFood(A.food);
-  if (V.done) { const s = D.staff[k] || {}; return `<div class="dnct"><b>勞動契約</b><ul><li>工作：${I.job}（${I.site}）</li><li>月薪：${s.pay} 盧比${s.pay < R.minw ? '（比最低工資少的部分，用伙食、加班補足）' : '，全部給盧比'}</li>${A.food ? `<li>伙食：${s.fn > 0 ? `每週一給 ${s.fn} 個${F.name}` : '沒有'}</li>` : ''}<li>上班日：週一到週五；週六休息日、週日例假</li><li>休息日加班：${s.rest ? '願意' : '不加班'}；國定假日上工：${s.hol ? '願意' : '放假'}</li></ul><p class="dnsign">簽名：<span>${esc(A.nm)}</span></p><button type="button" class="kbtn" data-dn="tab" data-t="staff">去員工名冊看看</button></div>`; }
-  const fopt = A.food ? `<div class="dnrow"><span class="dnlb">伙食</span><div class="dnseg">${[0, 1, 2, 3].map(v => `<button type="button" class="${V.fn === v ? 'on' : ''}" data-dn="fn" data-v="${v}">${v ? `每週 ${v} 個` : '不用'}</button>`).join('')}</div></div><p class="tfine">月薪以外，每週一從倉庫拿${F.e}${F.name}給牠（倉庫現在有 ${((TEAM.st.inv || {}).items || {})[A.food] || 0} 個）。牠很愛吃，給了伙食，月薪就肯少一點。有的恐龍偶爾肯拿比最低工資少一點的月薪，差的部分要用伙食、加班這些條件補足。</p>` : '<p class="tfine">牠只要盧比，不用伙食。</p>';
+  if (V.done) { const s = D.staff[k] || {}; return `<div class="dnct"><b>勞動契約</b><ul><li>工作：${I.job}（${I.site}）</li><li>月薪：${s.pay} 金幣${s.pay < R.minw ? '（比最低工資少的部分，用伙食、加班補足）' : '，全部給金幣'}</li>${A.food ? `<li>伙食：${s.fn > 0 ? `每週一給 ${s.fn} 個${F.name}` : '沒有'}</li>` : ''}<li>上班日：週一到週五；週六休息日、週日例假</li><li>休息日加班：${s.rest ? '願意' : '不加班'}；國定假日上工：${s.hol ? '願意' : '放假'}</li></ul><p class="dnsign">簽名：<span>${esc(A.nm)}</span></p><button type="button" class="kbtn" data-dn="tab" data-t="staff">去員工名冊看看</button></div>`; }
+  const fopt = A.food ? `<div class="dnrow"><span class="dnlb">伙食</span><div class="dnseg">${[0, 1, 2, 3].map(v => `<button type="button" class="${V.fn === v ? 'on' : ''}" data-dn="fn" data-v="${v}">${v ? `每週 ${v} 個` : '不用'}</button>`).join('')}</div></div><p class="tfine">月薪以外，每週一從倉庫拿${F.e}${F.name}給牠（倉庫現在有 ${((TEAM.st.inv || {}).items || {})[A.food] || 0} 個）。牠很愛吃，給了伙食，月薪就肯少一點。有的恐龍偶爾肯拿比最低工資少一點的月薪，差的部分要用伙食、加班這些條件補足。</p>` : '<p class="tfine">牠只要金幣，不用伙食。</p>';
   return `<div class="dniv"><div class="dnivh"><canvas class="dnsil" data-k="${k}" data-f="1" width="160" height="112"></canvas><div><b>${esc(A.nm)}</b>${dnTagH(A.g)}<small>${I.job}・${I.site}</small><small>個性：${I.per}</small>${dnGInfoH(A.g)}</div></div>${(D.ind || {})[k] ? `<div class="dntrbox"><b>這一隻的個性</b><div class="dntrs">${dnTrChips(D.ind[k].tr, 1)}</div></div>` : ''}
-    <div class="dnrow"><span class="dnlb">月薪</span><div class="dnstep"><button type="button" data-dn="pay" data-v="-10">−</button><span><b>${V.pay}</b> 盧比<small>每月</small></span><button type="button" data-dn="pay" data-v="10">＋</button></div></div>
-    <p class="tfine">最低工資 ${R.minw} 盧比${V.pay < R.minw ? `・<b class="dnmwl">少了 ${R.minw - V.pay} 盧比，要用伙食、加班補足</b>` : ''}</p>${fopt}
+    <div class="dnrow"><span class="dnlb">月薪</span><div class="dnstep"><button type="button" data-dn="pay" data-v="-10">−</button><span><b>${V.pay}</b> 金幣<small>每月</small></span><button type="button" data-dn="pay" data-v="10">＋</button></div></div>
+    <p class="tfine">最低工資 ${R.minw} 金幣${V.pay < R.minw ? `・<b class="dnmwl">少了 ${R.minw - V.pay} 金幣，要用伙食、加班補足</b>` : ''}</p>${fopt}
     <div class="dntogs">${dnTog('iv', 'rest', V.rest, false)}${dnTog('iv', 'hol', V.hol, false)}</div>
     ${V.alt && V.alt.length ? `<div class="dnalt"><b>${esc(A.nm)}開的條件<small>點一個就照這樣簽</small></b>${V.alt.map((o, i) => `<button type="button" class="dnalti" data-dn="alt" data-i="${i}">${dnAltTxt(A, o)}</button>`).join('')}</div>` : ''}
     <p class="tfine">今天還能談 ${Math.max(0, R.tries - tries)} 次・照牠開的條件簽、或是自己再改一改提出來都可以</p><div class="dnivb"><button type="button" class="kbtn ghost" data-dn="tab" data-t="fos">先不談</button><button type="button" class="kbtn" data-dn="offer">提出條件</button></div><button type="button" class="kbtn ghost dnrej" data-dn="reject">不錄取（等新的一隻來面試）</button>
-    ${V.low ? `<button type="button" class="kbtn ghost dninsist" data-dn="insist">堅持這個價錢（${V.pay} 盧比）</button><p class="tfine">牠會簽，但一開始就不開心，心情一直很差就會提出離職。</p>` : ''}</div>`; }
+    ${V.low ? `<button type="button" class="kbtn ghost dninsist" data-dn="insist">堅持這個價錢（${V.pay} 金幣）</button><p class="tfine">牠會簽，但一開始就不開心，心情一直很差就會提出離職。</p>` : ''}</div>`; }
 function dnGreet() { const D = dnSt(), DF = dnDefs(), U = D.union;
   if (U && U.st === 'new') { DN.show = 'tri'; DN.q = [[DN_RAM, '照工會法第 11 條，組工會要有 30 個勞工連署才行……不過一隻恐龍比三個人還大隻，十隻就算你們過關啦！'], ['tri', '工會的第一個要求：全體調薪 3%！以後休息日加班，要經過工會同意。']]; return dnSay('三角龍', '十隻恐龍全員到齊！我們今天成立「礦坑恐龍產業工會」，我是理事長。'); }
   if (!localStorage.getItem('dn_hello')) { try { localStorage.setItem('dn_hello', '1'); } catch (e) { } return dnSay(DN_RAM, '喲，新面孔！這座礦坑底下埋了一堆恐龍化石。挖出來、拼好，牠們就會醒過來找工作。先說清楚，牠們可是照勞基法上班的喔。'); }
@@ -10716,19 +10718,19 @@ function dnGreet() { const D = dnSt(), DF = dnDefs(), U = D.union;
   dnSay(DN_RAM, dnRamIdle()); }
 const dnPrevDay = d => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
 const dnCashMin = () => Math.ceil(dnRule().minw * .85 / 5) * 5; // 月薪最低能談到最低工資的 85%
-const dnAltTxt = (A, o) => { const F = dnFood(A.food), x = [`月薪 ${o.pay} 盧比`]; if (o.fn > 0) x.push(`每週 ${o.fn} 個${F.e}${F.name}`); if (o.rest) x.push('休息日加班'); if (o.hol) x.push('國定假日上工'); return x.join('＋'); };
+const dnAltTxt = (A, o) => { const F = dnFood(A.food), x = [`月薪 ${o.pay} 金幣`]; if (o.fn > 0) x.push(`每週 ${o.fn} 個${F.e}${F.name}`); if (o.rest) x.push('休息日加班'); if (o.hol) x.push('國定假日上工'); return x.join('＋'); };
 function dnAltTalk(A, al, tries) { const o = al[al.length - 1], F = dnFood(A.food), V = DN.iv || {}; const w = o.fn > (V.fn || 0) ? `每週給我 ${o.fn} 個${F.name}` : o.rest && !V.rest ? '休息日讓我來加班賺外快' : o.hol && !V.hol ? '國定假日讓我上工' : ''; return w ? `${tries >= 2 ? '好啦好啦，各退一步：' : '不然這樣，'}${w}的話，月薪 ${o.pay} 也行。` : ''; }
 async function dnOffer(insist) { const V = DN.iv, k = V.k, A = dnDefs()[k], I = DN_INFO[k], R = dnRule(); if (TEAM.busy) return;
-  const cmin = dnCashMin(); if (V.pay < cmin) { sfx('tap'); return dnSay(DN_RAM, `太離譜了啦！月薪最少也要 ${cmin} 盧比，比最低工資少的部分，要用伙食、加班這些條件補給牠。`); }
+  const cmin = dnCashMin(); if (V.pay < cmin) { sfx('tap'); return dnSay(DN_RAM, `太離譜了啦！月薪最少也要 ${cmin} 金幣，比最低工資少的部分，要用伙食、加班這些條件補給牠。`); }
   TEAM.busy = true; try { const r = await api('dino', { act: 'offer', k, pay: V.pay, fn: V.fn, rest: V.rest, hol: V.hol, insist: insist ? 1 : 0 }); await teamLoad(); TEAM.busy = false;
     if (r.ok) { sfx(insist ? 'tap' : 'win'); V.done = 1; V.low = 0; dnRender(); return dnSayDino(k, insist ? DN_MEH[k] : I.ok); }
     sfx('tap');
     V.alt = r.alt || null;
     if (r.why === 'low') { V.low = r.ask; dnRender(); const more = (r.alt || []).length > 1 ? ` ${dnAltTalk(A, r.alt, r.tries)}` : ''; return dnSayDino(k, dnLine(I.low, A, r.ask) + more); }
-    if (r.why === 'minwno') { V.low = 0; dnRender(); return dnSayDino(k, `比最低工資還少？不行不行，這是我的底線。至少要 ${R.minw} 盧比！`); }
+    if (r.why === 'minwno') { V.low = 0; dnRender(); return dnSayDino(k, `比最低工資還少？不行不行，這是我的底線。至少要 ${R.minw} 金幣！`); }
     if (r.why === 'mwfill') { V.low = 0; dnRender(); return dnSayDino(k, `比最低工資少……嗯，也不是不行啦。可是差的部分，你要用別的補給我。下面這幾個，你挑一個？`); } if (r.why === 'leave') { DN.iv = null; DN.tab = 'fos'; dnRender(); return dnSayDino(k, I.leave); }
-    dnRender(); if (r.why === 'foodno') return dnSayDino(k, '我只要盧比就好，伙食不用了。'); if (r.why === 'restno') return dnSayDino(k, I.restno); if (r.why === 'holno') return dnSayDino(k, I.holno); }
-  catch (er) { TEAM.busy = false; if (er.message === 'dinoleft') { DN.iv = null; DN.tab = 'fos'; dnRender(); return dnSayDino(k, I.leave); } if (er.message === 'minw') return dnSay(DN_RAM, `月薪不能低於最低工資 ${R.minw} 盧比。`); if (er.message === 'gonewait') { DN.iv = null; DN.tab = 'fos'; dnRender(); return dnSayDino(k, '才剛離職，明天再來吧。'); } tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } }
+    dnRender(); if (r.why === 'foodno') return dnSayDino(k, '我只要金幣就好，伙食不用了。'); if (r.why === 'restno') return dnSayDino(k, I.restno); if (r.why === 'holno') return dnSayDino(k, I.holno); }
+  catch (er) { TEAM.busy = false; if (er.message === 'dinoleft') { DN.iv = null; DN.tab = 'fos'; dnRender(); return dnSayDino(k, I.leave); } if (er.message === 'minw') return dnSay(DN_RAM, `月薪不能低於最低工資 ${R.minw} 金幣。`); if (er.message === 'gonewait') { DN.iv = null; DN.tab = 'fos'; dnRender(); return dnSayDino(k, '才剛離職，明天再來吧。'); } tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } }
 const dnRamIdle = () => { const D = dnSt(), n = Object.keys(D.staff || {}).length; if (!D.union && n >= 6 && Math.random() < .4) return DN_RAM_HINT; return DN_RAM_IDLE[Math.floor(Math.random() * DN_RAM_IDLE.length)]; };
 function dnSay(name, line, quick) { const o = DN.o; if (!o) return; const box = o.querySelector('.bdlg'); clearInterval(o._ty); o._talk = name === DN_RAM ? 'ram' : 'dino';
   box.innerHTML = `<b>${esc(name)}：</b>「<span></span>」<i>▼</i>`; const sp = box.querySelector('span');
@@ -10751,7 +10753,7 @@ function dnScene(g, ts) { const P = (x, y, w, h, c) => { g.fillStyle = c; g.fill
   { const ax = 121, ay = 35; P(ax - 3, ay - 3, 6, 6, '#A89880'); P(ax - 2, ay - 2, 4, 4, '#D8CCB0'); P(ax - 1, ay - 1, 2, 2, '#8A7A60'); }
   // 掛燈
   { const lx = 32, ly = 36; P(lx, 30, 1, 5, '#2A2420'); P(lx - 2, ly - 1, 5, 6, '#2A2420'); P(lx - 1, ly, 3, 4, '#FFC83A'); P(lx, ly + 1, 1, 2, '#FFF4B0'); }
-  // 老拉姆（櫃台後面）
+  // 礦坑老闆（櫃台後面）
   { const cx = 64, hy = 34, talk = DN.o && DN.o._talk === 'ram' && Math.floor(ts / 120) % 2 === 0;
     P(cx - 13, hy + 18, 26, 12, '#4E7AA8'); P(cx - 9, hy + 18, 18, 12, '#7A5230'); P(cx - 2, hy + 18, 4, 12, '#4E7AA8'); // 衣服、背心
     P(cx - 8, hy, 16, 17, '#C98A5A'); P(cx - 8, hy + 14, 16, 3, '#B8784A'); // 臉
@@ -10800,10 +10802,10 @@ function dnDigHit(i) { const G = DN.dig; if (!G || G.over) return; const H0 = G.
   dnDigDraw(); const none = !G.pcs.length && !G.amb, all = !none && G.pcs.every(p => p.got || p.broken) && (!G.amb || G.amb.got), open = G.hard.filter(h => h <= 0).length;
   if (all) { G.over = true; setTimeout(() => dnDigEnd('all'), 500); } else if (none && open >= G.hard.length * .55) { G.over = true; setTimeout(() => dnDigEnd('empty'), 500); } else if (G.stab <= 0) { G.over = true; sfx('cavein'); setTimeout(() => sfx('over'), 650); const sh = DN.o.querySelector('.dndigw'); if (sh) sh.classList.add('dnshake'); setTimeout(() => dnDigEnd('fall'), 700); } }
 async function dnDigStart() { if (TEAM.busy) return; TEAM.busy = true; DN.show = ''; try { const r = await api('dino', { act: 'digstart' }); sfx('tap'); await teamLoad(); DN.dig = dnDigBuild(r.run); TEAM.busy = false; dnRender(); dnSay(DN_RAM, '用鎬子慢慢敲比較穩，鐵鎚敲得多，可是岩壁裂得快。'); }
-  catch (er) { TEAM.busy = false; tToast(er.message === 'nocoin' ? `盧比不夠，再挖一次要 ${dnRule().digCost} 盧比` : er.message === 'dinoall' ? '化石都挖齊了！' : ERRMSG[er.message] || '出了點問題，請再試一次'); } }
+  catch (er) { TEAM.busy = false; tToast(er.message === 'nocoin' ? `金幣不夠，再挖一次要 ${dnRule().digCost} 金幣` : er.message === 'dinoall' ? '化石都挖齊了！' : ERRMSG[er.message] || '出了點問題，請再試一次'); } }
 async function dnDigEnd(why) { const G = DN.dig; if (!G) return; G.over = true; try { const r = await api('dino', { act: 'digend', got: G.got, amb: G.amb && G.amb.got ? 1 : 0 }); await teamLoad(); const A = dnDefs()[r.sp] || {}, have = (dnSt().fos || {})[r.sp] || 0;
     DN.dig = null; DN.tab = 'dig'; dnRender(); const pre = why === 'fall' ? '岩壁塌了！先出來喘口氣。' : why === 'all' ? '這一層埋的東西都被你找到了，沒有別的了。' : why === 'empty' ? '這一層敲開一大半了，看起來是空的，什麼都沒埋。' : '收工！';
-    dnSay(DN_RAM, r.got ? `${pre}挖到${A.nm}的化石 ${r.got} 片（${have}/${A.need}）${r.amb ? `，還有一顆琥珀，我用 ${dnRule().amber} 盧比跟你收` : ''}。${have >= A.need ? '骨架湊齊了，去化石櫃讓牠醒過來吧！' : ''}` : `${pre}這次沒挖到化石${r.amb ? `，不過琥珀我用 ${dnRule().amber} 盧比跟你收` : ''}，下次再來。`);
+    dnSay(DN_RAM, r.got ? `${pre}挖到${A.nm}的化石 ${r.got} 片（${have}/${A.need}）${r.amb ? `，還有一顆琥珀，我用 ${dnRule().amber} 金幣跟你收` : ''}。${have >= A.need ? '骨架湊齊了，去化石櫃讓牠醒過來吧！' : ''}` : `${pre}這次沒挖到化石${r.amb ? `，不過琥珀我用 ${dnRule().amber} 金幣跟你收` : ''}，下次再來。`);
     if (r.got) sfx('win'); }
   catch (er) { DN.dig = null; dnRender(); tToast(ERRMSG[er.message] || '出了點問題，請再試一次'); } }
 /* ---------- 各分頁 ---------- */
@@ -10823,14 +10825,14 @@ function dnDigHTML() { const D = dnSt(), R = dnRule(), G = DN.dig, left = D.digL
     <p class="tfine">敲開岩塊，找出埋在下面的骨頭。一片骨頭要兩格都敲開才算挖到；化石露出來以後別再用鐵鎚，會敲裂。岩壁敲太多會塌，這一輪就結束。埋的東西都找到了，這一輪也會結束；有時候整層都是空的。</p></div>`; }
 function dnRuleHTML() { const D = dnSt(), R = dnRule(), t = dnToday(), H = R.hol || {}, nx = Object.keys(H).sort().find(d => d >= t), U = D.union, cap = U && U.st === 'ok' ? 54 : 46;
   const us = !U ? '' : U.st === 'ok' ? '已成立，加班上限放寬到每月 54 小時' : U.st === 'angry' ? `不同意休息日加班，到 ${dnFmtDay(new Date(U.until + 8 * 3600e3).toISOString().slice(0, 10))} 再談` : '已成立，等你回覆調薪要求';
-  return `<div class="dnrule"><div class="dnrt"><span>今天</span><b>${dnFmtDay(t)}・${dnDayType(t)[1]}</b></div>${nx ? `<div class="dnrt"><span>下一個國定假日</span><b>${dnFmtDay(nx)} ${H[nx]}</b></div>` : ''}<div class="dnrt"><span>最低工資</span><b>${R.minw} 盧比／月</b></div><div class="dnrt"><span>加班上限</span><b>每月 ${cap} 小時</b></div>${us ? `<div class="dnrt"><span>恐龍工會</span><b>${us}</b></div>` : ''}</div>`; }
+  return `<div class="dnrule"><div class="dnrt"><span>今天</span><b>${dnFmtDay(t)}・${dnDayType(t)[1]}</b></div>${nx ? `<div class="dnrt"><span>下一個國定假日</span><b>${dnFmtDay(nx)} ${H[nx]}</b></div>` : ''}<div class="dnrt"><span>最低工資</span><b>${R.minw} 金幣／月</b></div><div class="dnrt"><span>加班上限</span><b>每月 ${cap} 小時</b></div>${us ? `<div class="dnrt"><span>恐龍工會</span><b>${us}</b></div>` : ''}</div>`; }
 function dnUnionHTML() { return `<div class="dnun"><b>礦坑恐龍產業工會成立了</b><p class="tfine">點上面的對話框，聽聽大家怎麼說</p><p>工會的第一個要求：全體調薪 3%。以後休息日加班要經過工會同意。</p>
   <button type="button" class="kbtn" data-dn="union" data-a="yes">同意全體調薪 3%</button><button type="button" class="kbtn ghost" data-dn="union" data-a="half">先調 1.5%</button><button type="button" class="kbtn ghost" data-dn="union" data-a="no">不同意</button></div>`; }
 /* ---------- 礦坑：雇用的恐龍走來走去，有的在工作、有的在偷懶 ---------- */
 const DN_MW = 240, DN_MH = 160, DN_SLACK = ['噓……休息一下下就好。', '（偷偷打瞌睡）', '腳好痠，坐一下。', '老、老闆！我在工作啦！', '先喝口水再說～', '這塊石頭坐起來剛剛好。'];
 const DN_OFF = ['今天放假，我來礦坑逛逛而已。', '假日就是要好好休息！', '今天不上班，別叫我喔。'];
 const DN_SIMG = {}; const dnSImg = k => { if (!DN_SIMG[k] && IMG['dino_s_' + k]) { const im = new Image(); im.src = IMG['dino_s_' + k]; DN_SIMG[k] = im; } return DN_SIMG[k]; };
-// 礦坑的場景：岩壁、木頭支架、茶攤、大理石堆、寶箱、地下水池、嘟嘟車鐵軌
+// 礦坑的場景：岩壁、木頭支架、茶攤、大理石堆、寶箱、地下水池、小貨車鐵軌
 const DN_POOL = { x: 178, y: 140, rx: 58, ry: 16 };
 const dnInPool = (x, y, m = 0) => ((x - DN_POOL.x) / (DN_POOL.rx - m)) ** 2 + ((y - DN_POOL.y) / (DN_POOL.ry - m * .4)) ** 2 < 1;
 function dnMineBG() { if (DN.mbg) return DN.mbg; const c = document.createElement('canvas'); c.width = DN_MW; c.height = DN_MH; const g = c.getContext('2d'), P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
@@ -10877,11 +10879,11 @@ function dnMineBG() { if (DN.mbg) return DN.mbg; const c = document.createElemen
 const DN_LIFE = { trex: { x: 40, y: 150, a: 'tuk' }, steg: { x: 50, y: 104, a: 'tea' }, para: { x: 76, y: 78, a: 'stall' }, bronto: { x: 128, y: 92, a: 'eat' }, raptor: { x: 162, y: 104, a: 'coin', dir: -1 },
   tri: { x: 196, y: 100, a: 'nap' }, anky: { x: 222, y: 112, a: 'nap', dir: -1 }, spino: { x: 160, y: 142, a: 'boat' }, plesio: { x: 214, y: 134, a: 'float', dir: -1 }, ptero: { x: 200, y: 31, a: 'perch' } };
 const DN_SC = { trex: .16, steg: .17, para: .15, bronto: .19, raptor: .15, tri: .17, anky: .17, spino: .17, plesio: .17, ptero: .13 };
-const DN_ACTL = { tuk: ['（在嘟嘟車裡睡午覺）呼……嚕……', '叭……（說夢話）'], tea: ['這杯香料奶茶剛剛好。', '先喝杯茶，石頭不會跑掉。'], stall: ['熱騰騰的瑪薩拉奶茶，要不要來一杯？'], eat: ['烤餅配咖哩，好吃。', '吃飽才有力氣搬大理石。'],
+const DN_ACTL = { tuk: ['（在小貨車裡睡午覺）呼……嚕……', '叭……（說夢話）'], tea: ['這杯香料奶茶剛剛好。', '先喝杯茶，石頭不會跑掉。'], stall: ['熱騰騰的瑪薩拉奶茶，要不要來一杯？'], eat: ['烤餅配咖哩，好吃。', '吃飽才有力氣搬大理石。'],
   coin: ['一枚、兩枚、三枚……別吵，我在數錢。'], cards: ['輪到你出牌了！', '這把我贏定了！'], boat: ['（在船上睡著了）zZ……'], read: ['這本書寫的是月亮水井的故事。'], perch: ['從這裡看，大家在做什麼一清二楚。'] };
 function dnMineHTML() { const SS = DN.vis ? dnVisSrc(DN.vis).staff : dnSt().staff, ks = Object.keys(DN_INFO).filter(k => SS[k]); if (!ks.length) return '<p class="dnempty">礦坑裡還沒有恐龍。雇用恐龍以後，就能在這裡看牠們工作。</p>';
   const t = dnToday(), [ty, nm] = dnDayType(t), GM = dnGems(), G = DN.vis ? {} : (dnSt().gems || {}), gk = Object.keys(GM).filter(g => G[g] > 0), tot = gk.reduce((n, g) => n + G[g] * GM[g].v, 0), on = ks.filter(k => dnWorks(SS[k], ty)).length;
-  const gemH = DN.vis ? '' : `<div class="dngems"><div class="dngt"><b>寶石箱</b>${gk.length ? `<button type="button" class="kbtn" data-dn="gemsell">全部賣給老拉姆（+${tot} 盧比）</button>` : ''}</div>${gk.length ? `<div class="dngl">${gk.map(g => `<button type="button" class="dngi" data-dn="gemsell" data-g="${g}">${dnGemIco(g, 26)}<b>${GM[g].nm}</b><small>×${G[g]}・一顆 ${GM[g].v}</small></button>`).join('')}</div>` : '<p class="tfine">恐龍上工的日子會挖到寶石，中午和半夜各結算一次，放進這裡。</p>'}</div>`;
+  const gemH = DN.vis ? '' : `<div class="dngems"><div class="dngt"><b>寶石箱</b>${gk.length ? `<button type="button" class="kbtn" data-dn="gemsell">全部賣給礦坑老闆（+${tot} 金幣）</button>` : ''}</div>${gk.length ? `<div class="dngl">${gk.map(g => `<button type="button" class="dngi" data-dn="gemsell" data-g="${g}">${dnGemIco(g, 26)}<b>${GM[g].nm}</b><small>×${G[g]}・一顆 ${GM[g].v}</small></button>`).join('')}</div>` : '<p class="tfine">恐龍上工的日子會挖到寶石，中午和半夜各結算一次，放進這裡。</p>'}</div>`;
   return `<div class="dnmine"><canvas class="dnmcv" width="${DN_MW * 3}" height="${DN_MH * 3}"></canvas><div class="dnbub" hidden></div></div><div class="dnstat">${on ? '<span class="dnsi"></span><span class="dnsw"><span class="dnst"></span></span>' : '<span class="dnsw"><span class="dnst">今天沒有恐龍上工，礦坑裡空蕩蕩的。</span></span>'}</div>${gemH}`; }
 // 礦坑下面的狀態列：輪流顯示上工的恐龍在說什麼（太長的句子會慢慢往左捲）
 function dnStatRun() { clearTimeout(DN.stT); const o = DN.o, bar = o && o.querySelector('.dnstat'), tx = bar && bar.querySelector('.dnst'), ic = bar && bar.querySelector('.dnsi'); if (!tx || !ic) return;
@@ -10900,7 +10902,7 @@ function dnMineStart() { const o = DN.o, cv = o && o.querySelector('.dnmcv'); if
   const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const lazyP = e => { const s = D.staff[e.k], m = s.mood || 60; return Math.min(.9, Math.max(.1, (m >= 65 ? .3 : m >= 40 ? .5 : .72) + (s.tr && s.tr.dil < 0 ? .15 : s.tr && s.tr.dil > 0 ? -.12 : 0))); };
   const pickNext = e => { const k = e.k, L = DN_LIFE[k], lazy = Math.random() < lazyP(e);
-    if (k === 'trex') { if (lazy) { e.st = 'go'; e.tx = L.x; e.ty = L.y; e.then = 'life'; } else { e.st = 'go'; e.tx = 12 + Math.random() * 80; e.ty = L.y; e.then = 'drive'; } return; } // 開嘟嘟車載礦石／停下來睡午覺
+    if (k === 'trex') { if (lazy) { e.st = 'go'; e.tx = L.x; e.ty = L.y; e.then = 'life'; } else { e.st = 'go'; e.tx = 12 + Math.random() * 80; e.ty = L.y; e.then = 'drive'; } return; } // 開小貨車載礦石／停下來睡午覺
     if (k === 'spino') { e.st = 'go'; const a = Math.random() * 6.3; e.tx = lazy ? L.x : DN_POOL.x + Math.cos(a) * (DN_POOL.rx - 16) * Math.random(); e.ty = lazy ? L.y : DN_POOL.y + 2 + Math.sin(a) * 6; e.then = lazy ? 'life' : 'row'; return; }
     if (k === 'plesio') { e.st = 'go'; const a = Math.random() * 6.3; e.tx = lazy ? L.x : DN_POOL.x + Math.cos(a) * (DN_POOL.rx - 14) * Math.random(); e.ty = lazy ? L.y : DN_POOL.y + Math.sin(a) * 5; e.then = lazy ? 'life' : 'swim'; return; }
     if (k === 'ptero') { e.st = 'go'; e.tx = lazy ? L.x : 20 + Math.random() * 200; e.ty = lazy ? L.y : 22 + Math.random() * 30; e.then = lazy ? 'life' : 'fly'; return; }
@@ -10917,13 +10919,13 @@ function dnMineStart() { const o = DN.o, cv = o && o.querySelector('.dnmcv'); if
       if (inBoat || inWater) bob = Math.sin(t2 * 2) * .8; if (k === 'ptero') bob = e.st === 'life' ? 0 : Math.sin(t2 * 9) * 1.5;
       if (inTuk && e.st === 'life') rot = -.12; if (inBoat && e.st === 'life') rot = -.25;
       if (inTuk) yy = e.y - 7; if (inBoat) yy = e.y + 2; if (inWater) yy = e.y + h * .45;
-      // 嘟嘟車的車頂和後座（在恐龍後面）
+      // 小貨車的車頂和後座（在恐龍後面）
       if (inTuk) { const x = e.x; P(x - 15, yy - h - 2, 30, 3, '#F2C14E'); P(x - 15, yy - h + 1, 2, h - 2, '#2A6A3A'); P(x + 13, yy - h + 1, 2, h - 2, '#2A6A3A'); P(x - 13, yy - 10, 26, 6, '#3A8A4A'); }
       if (!inTuk && !inBoat && !inWater && !flyish(k)) { g.fillStyle = 'rgba(20,10,4,.3)'; g.beginPath(); g.ellipse(e.x, e.y, w * .36, 2, 0, 0, 6.3); g.fill(); }
       g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(e.x, Math.round(yy - bob)); g.rotate(rot); if (e.dir < 0) g.scale(-1, 1);
       if (inWater) { g.beginPath(); g.rect(-w, -h - 4, w * 2, h * .55 + 4); g.clip(); } g.drawImage(im, -w / 2, -h, w, h); g.restore();
       e.bb = [e.x - w / 2, yy - h - bob, w, inWater ? h * .6 : h];
-      // 恐龍前面的東西：嘟嘟車車身、茶攤櫃台、小船、水
+      // 恐龍前面的東西：小貨車車身、茶攤櫃台、小船、水
       if (inTuk) { const x = e.x, y = e.y; P(x - 16, y - 12, 32, 9, '#2E8A44'); P(x - 16, y - 12, 32, 2, '#48A85A'); P(x - 16, y - 6, 32, 1, '#1E5A2E'); P(x + 10, y - 16, 5, 6, '#BFE4F0'); P(x - 4, y - 10, 8, 2, '#F2C14E'); [[-10, 0], [10, 0]].forEach(([dx]) => { P(x + dx - 3, y - 4, 6, 6, '#1E1A16'); P(x + dx - 1, y - 2, 2, 2, '#8A8E98'); }); if (e.st === 'drive' || e.st === 'go') { P(x - 14 * e.dir - 2, y - 15, 4, 3, '#C8D0E0'); P(x - 14 * e.dir + 1, y - 16, 3, 2, '#E8C840'); } }
       if (k === 'para') { P(56, 72, 40, 12, '#8A5A30'); P(56, 72, 40, 2, '#B88050'); P(56, 78, 40, 1, '#6A4020'); [62, 70, 78].forEach(x => P(x, 70, 3, 3, '#C86A3A')); if (e.serve) { P(e.x + 6 * e.dir, 66, 4, 4, '#C8A040'); for (let i = 0; i < 3; i++) { const z = (t2 * .8 + i / 3) % 1; P(e.x + 7 * e.dir + Math.sin(z * 9) * 1.5, 64 - z * 10, 1, 1, `rgba(255,255,255,${.7 - z * .6})`); } } }
       if (inBoat) { const x = e.x, y = e.y + Math.sin(t2 * 2) * .8; P(x - 17, y - 3, 34, 5, '#8A5A30'); P(x - 19, y - 4, 4, 3, '#8A5A30'); P(x + 15, y - 4, 4, 3, '#8A5A30'); P(x - 17, y - 3, 34, 1, '#B88050'); P(x - 15, y + 2, 30, 1, '#5A3A1E'); const oa = e.st === 'row' || e.st === 'go' ? Math.sin(t2 * 4) * 4 : 0; P(x + 4 + oa, y - 8, 1, 10, '#C8A070'); P(x + 3 + oa, y + 1, 3, 3, '#C8A070'); }
@@ -11011,10 +11013,10 @@ async function dnClick(e) { const o = DN.o; if (e.target === o) return dnClose()
     try { if (a === 'stop') { const v = s0.stop ? 0 : 1; await api('dino', { act: 'stop', k, v }); sfx('tap'); await teamLoad(); TEAM.busy = false; dnRender(); return dnSayDino(k, v ? '停工？好吧……那我先去旁邊坐著。薪水記得照算喔。' : '復工囉！我馬上回去挖礦！'); }
       if (a === 'pleave') { await api('dino', { act: 'pleave', k }); sfx('win'); await teamLoad(); TEAM.busy = false; dnRender(); return dnSayDino(k, '今天放有薪假？！謝謝老闆！'); }
       if (a === 'cutgo') { const r = await api('dino', { act: 'cut', k }); DN.cf = null; await teamLoad(); TEAM.busy = false; dnRender(); sfx(r.caught ? 'over' : 'tap'); dnSayDino(k, r.fx === 'up' ? '……扣薪？好吧，我知道是我做得不夠好。我會更努力的。' : '扣我薪水？！工資要全額給付才對！哼，那我也做多少算多少。');
-        if (r.caught) { DN.q = [[DN_RAM, `糟了，勞動檢查來了！依勞基法，工資要全額直接給付。罰鍰 ${r.fine} 盧比，扣的 ${r.amt} 盧比也要還給牠。`]]; dnAutoQ(); } return; }
-      if (a === 'firego') { const r = await api('dino', { act: 'fire', k }); DN.cf = null; await teamLoad(); TEAM.busy = false; DN.tab = 'staff'; dnRender(); sfx('over'); DN.show = k; dnSay(A.nm || '恐龍', '……我知道了。謝謝你這段時間的照顧，再見。'); DN.q = [[DN_RAM, `付了 ${r.tot} 盧比（預告期間工資 ${r.notice}、資遣費 ${r.sev}${r.owe ? `、欠薪 ${r.owe}` : ''}）。明天化石櫃會醒來新的一隻${A.nm || ''}，個性可能更好，也可能更差。`]]; dnAutoQ(); return; }
-      if (a === 'gemsell') { const r = await api('dino', { act: 'gemsell', g: b.dataset.g || '' }); sfx('coin'); await teamLoad(); TEAM.busy = false; dnRender(); return dnSay(DN_RAM, `${r.n} 顆寶石，我用 ${r.got} 盧比收了！好貨！`); } }
-    catch (er) { TEAM.busy = false; DN.cf = null; dnRender(); return tToast(er.message === 'nocoin' ? '盧比不夠付資遣費和預告期間工資' : er.message === 'pldup' ? '今天已經放假了' : ERRMSG[er.message] || '出了點問題，請再試一次'); } }
+        if (r.caught) { DN.q = [[DN_RAM, `糟了，勞動檢查來了！依勞基法，工資要全額直接給付。罰鍰 ${r.fine} 金幣，扣的 ${r.amt} 金幣也要還給牠。`]]; dnAutoQ(); } return; }
+      if (a === 'firego') { const r = await api('dino', { act: 'fire', k }); DN.cf = null; await teamLoad(); TEAM.busy = false; DN.tab = 'staff'; dnRender(); sfx('over'); DN.show = k; dnSay(A.nm || '恐龍', '……我知道了。謝謝你這段時間的照顧，再見。'); DN.q = [[DN_RAM, `付了 ${r.tot} 金幣（預告期間工資 ${r.notice}、資遣費 ${r.sev}${r.owe ? `、欠薪 ${r.owe}` : ''}）。明天化石櫃會醒來新的一隻${A.nm || ''}，個性可能更好，也可能更差。`]]; dnAutoQ(); return; }
+      if (a === 'gemsell') { const r = await api('dino', { act: 'gemsell', g: b.dataset.g || '' }); sfx('coin'); await teamLoad(); TEAM.busy = false; dnRender(); return dnSay(DN_RAM, `${r.n} 顆寶石，我用 ${r.got} 金幣收了！好貨！`); } }
+    catch (er) { TEAM.busy = false; DN.cf = null; dnRender(); return tToast(er.message === 'nocoin' ? '金幣不夠付資遣費和預告期間工資' : er.message === 'pldup' ? '今天已經放假了' : ERRMSG[er.message] || '出了點問題，請再試一次'); } }
   if (a === 'tog') { const f = b.dataset.f, s = dnSt().staff[k], A = dnDefs()[k], I = DN_INFO[k], on = s[f] ? 0 : 1;
     if (on && A[f] === 'no') { sfx('tap'); return dnSayDino(k, f === 'rest' ? I.restno : I.holno); }
     TEAM.busy = true; try { await api('dino', { act: 'set', k, [f]: on }); sfx('tap'); await teamLoad(); TEAM.busy = false; dnRender(); dnSayDino(k, on ? (f === 'rest' ? I.restyes : I.holyes) : f === 'rest' ? '好，休息日我就好好休息。' : '好，國定假日我就放假。'); }
