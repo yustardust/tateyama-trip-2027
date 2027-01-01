@@ -1000,7 +1000,7 @@ function teamFrame(inner) {
 }
 let CERR_N = 0; function cerr(e, c) { try { console.error(e); if (CERR_N++ > 6) return; fetch('/api/cerr', { method: 'POST', headers: { 'content-type': 'application/json', 'x-slot': (TEAM.id && TEAM.id.slot) || '' }, body: JSON.stringify({ m: String((e && e.message) || e), s: String((e && e.stack) || ''), c: (c || '') + ' v=' + (window.APP_V || '') + ' hash=' + location.hash }) }).catch(() => { }); } catch (er) { } }
 window.addEventListener('error', e => cerr(e.error || e.message, 'onerror')); window.addEventListener('unhandledrejection', e => cerr(e.reason, 'promise'));
-function teamPaint() { try { return teamPaint0(); } catch (e) { const st = ['picking', TEAM.picking, 'plotPop', TEAM.plotPop, 'fertIdx', TEAM.fertIdx, 'decoCat', TEAM.decoCat, 'wildPop', TEAM.wildPop, 'fp', TEAM.fpOpen, 'deco', TEAM.decoOpen].join(','); cerr(e, 'teamPaint ' + st);
+function teamPaint() { try { const r0 = teamPaint0(); try { irRefresh(); } catch (e) { } return r0; } catch (e) { const st = ['picking', TEAM.picking, 'plotPop', TEAM.plotPop, 'fertIdx', TEAM.fertIdx, 'decoCat', TEAM.decoCat, 'wildPop', TEAM.wildPop, 'fp', TEAM.fpOpen, 'deco', TEAM.decoOpen].join(','); cerr(e, 'teamPaint ' + st);
     if (TEAM._tpRetry) return; TEAM._tpRetry = 1; TEAM.picking = null; TEAM.plotPop = null; TEAM.fertIdx = null; TEAM.decoCat = null; TEAM.wildPop = null; TEAM.plantAsk = null; try { teamPaint0(); } catch (e2) { cerr(e2, 'teamPaint retry'); } TEAM._tpRetry = 0; try { tToast('畫面出了點問題，已經記下來了'); } catch (e3) { } } }
 function teamPaint0() {
   const box = $('#team'); if (!box) return;
@@ -1052,10 +1052,9 @@ function profileHTML(me) {
 }
 function mainHTML(me) {
   const gl = ((TEAM.st.inv || {}).gifts || []), gseen = +(localStorage.getItem('tyd-giftseen') || 0);
-  if (TEAM.tab === 'kitchen' && gl.length) { const mx = Math.max(...gl.map(g => g.ts || 0)); if (mx > gseen) try { localStorage.setItem('tyd-giftseen', mx); } catch (e) { } }
-  const ng = TEAM.tab === 'kitchen' ? 0 : gl.filter(g => (g.ts || 0) > gseen).length;
+    const ng = gl.filter(g => (g.ts || 0) > gseen).length; if (TEAM.tab === 'kitchen') TEAM.tab = 'chat'; // 廚房搬到和室的圍爐裏了
   if (TEAM.tab === 'rank') TEAM.tab = 'chat'; // 排行榜合併到聊天室
-  const tabs = [['chat', '聊天室'], ['kitchen', `廚房${ng ? `<em class="tdot">${ng}</em>` : ''}`], ['shop', '商店'], ['game', '小遊戲'], ['bag', '背包'], ['lib', '藏書庫']]; /* 分頁不放小圖示（使用者要求）；農場是右邊獨立的大按鈕 */
+  const tabs = [['chat', '聊天室'], ['room', `和室${ng ? `<em class="tdot">${ng}</em>` : ''}`], ['shop', '商店'], ['game', '小遊戲'], ['bag', '背包'], ['lib', '藏書庫']]; /* 分頁不放小圖示（使用者要求）；農場是右邊獨立的大按鈕 */
   return `${TEAM.offline ? '<div class="toff">📶 目前沒有網路：小遊戲可以照常玩，成績會先存在手機裡；聊天室、農場要等有網路</div>' : ''}<div class="tboard"><div class="tme"><button class="tmeav" data-t="edit" aria-label="改名・換狗">${DOG(me.dog, 56)}<i class="tmepen" aria-hidden="true">✎</i></button><div class="tmeinfo">${nameTag(me)}<div class="tcrow"><span class="tcoin">🪙 ${me.coins}</span>${fwChips()}</div></div><div class="tmebtns"><button class="tsay" data-t="sayopen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8l-3.2 2.6c-.4.3-.8 0-.8-.4v-2.2H3a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z" fill="currentColor"/></svg>汪汪</button></div></div>
   <div class="ttabs t8 tfx">${tabs.map(([k, n]) => `<button class="${TEAM.tab === k ? 'on' : ''}" data-t="tab" data-tk="${k}">${n}</button>`).join('')}<button class="tfarmb vT${TEAM.tab === 'farm' ? ' on' : ''}" data-t="tab" data-tk="farm"><span>農場</span></button></div></div>
   ${TEAM.tab === 'chat' ? chatHTML() + rankHTML(me) : TEAM.tab === 'farm' ? farmHTML(me) : TEAM.tab === 'kitchen' ? kitchenHTML(me) : TEAM.tab === 'game' ? gameHTML(me) : TEAM.tab === 'shop' ? shopHTML(me) : TEAM.tab === 'lib' ? libHTML() : TEAM.tab === 'bag' ? `<div class="bagpg">${bagHTML(1)}</div>` : chatHTML()}`;
@@ -1291,7 +1290,7 @@ function farmBoard(who, me) {
     if (kind === 'pee') return `<li class="bd pee">${nm}<span>${own ? `在你的${crop}田尿尿，當肥料長快了 8% 💦` : `在${esc(who.nick)}的${crop}田尿尿 💦`}</span><small>${ago(l.ts)}</small></li>`;
     if (kind === 'poop') { const pn = l.text.split(':')[2] || ''; return `<li class="bd poop${pn ? ' ' + pn : ''}">${nm}<span>${pn === 'gold' ? (own ? `在你的${crop}田大了黃金大便 ✨，長快了 25%` : `在${esc(who.nick)}的${crop}田大了黃金大便 ✨`) : pn === 'rb' ? (own ? `在你的${crop}田大了彩虹大便 🌈，長快 40%、收成多 1 個` : `在${esc(who.nick)}的${crop}田大了彩虹大便 🌈`) : own ? `在你的${crop}田大便，當肥料長快了 15% 💩` : `在${esc(who.nick)}的${crop}田大便 💩`}</span><small>${ago(l.ts)}</small></li>`; }
     if (kind === 'gift' || kind === 'give') { const RC = TEAM.st.recipes || {}, CC = TEAM.st.crops || {}, [, gk, gc, gn] = l.text.split(':'), what = kind === 'gift' ? (RC[c] ? `一份 ${RC[c].e}${RC[c].name}` : '一份料理') : gk === 'seed' ? `${gn} 顆${(CC[gc] || {}).name || ''}種子` : gk === 'dish' ? `${gn} 份${RC[gc] ? RC[gc].e + RC[gc].name : '料理'}` : `${gn} 個${CC[gc] ? CC[gc].e + CC[gc].name : '東西'}`;
-      return row('gift', nm, own ? `送你${what} 🎁${kind === 'gift' ? '（到廚房「收到的禮物」享用）' : '（放進背包了）'}` : `送了${what} 🎁`); }
+      return row('gift', nm, own ? `送你${what} 🎁${kind === 'gift' ? '（到和室圍爐裏的「收到的禮物」享用）' : '（放進背包了）'}` : `送了${what} 🎁`); }
     if (kind === 'rhelp') { const A = (TEAM.st.animals || {})[c] || { name: '動物' }; return `<li class="bd water">${nm}<span>${own ? `幫你餵了${A.name} 🌾` : `幫${esc(who.nick)}餵了${A.name} 🌾`}</span><small>${ago(l.ts)}</small></li>`; }
     const txt = kind === 'water' ? (own ? `幫你的${cInfo(c).name}澆了水，收到 ${(TEAM.st.rules || {}).WATER_TIP || 5} 金謝禮` : `幫${esc(who.nick)}的${cInfo(c).name}澆了水`) : (own ? `偷走你 ${n} 個${cInfo(c).name}` : `偷走${esc(who.nick)} ${n} 個${cInfo(c).name}`);
     return `<li class="bd ${kind}">${nm}<span>${txt}</span><small>${ago(l.ts)}</small></li>`; }).join('');
@@ -1833,25 +1832,82 @@ function rmNiwaBG(F, E, rn) { const Y = RM_H, W = RM_W;
 /* 和室可以按最下面的左右按鈕（或左右滑）直接去前一家、下一家：順序跟名單一樣，自己的排第一 */
 const rmList = () => { const me = TEAM.st.me; return (TEAM.st.members || []).filter(m => m.claimed && m.nick).sort((a, b) => (b.slot === me) - (a.slot === me)); };
 function rmGo(d) { const L = rmList(), i = L.findIndex(m => m.slot === (RM.who && RM.who.slot)); if (L.length < 2) return; cancelAnimationFrame(RM.raf); rmOpen(L[((i < 0 ? 0 : i) + d + L.length) % L.length], d); }
+const RM_FV = 104; // 和室最下面：樹籬外面的農場（高度，和室座標）
+const RMFV_IMG = {};
+// 農場大畫布正在畫、而且是同一個人的農場：直接把田地那一段接過來（作物、鳥、白天晚上都一樣）
+const rmFarmLive = () => !!(FMS.cv && FMS.cv.isConnected && FMS.big && FMS.raf && FMS.who && RM.who && FMS.who.slot === RM.who.slot);
+function rmFarmView(g, ts) { const S = SC.S, Y = RM_TOT, H = RM_FV, W = RM_W;
+  g.save(); g.beginPath(); g.rect(0, Y * S, W * S, H * S); g.clip();
+  if (rmFarmLive()) { g.imageSmoothingEnabled = true; g.drawImage(FMS.cv, 0, 56 * S, 200 * S, 115 * S, 0, Y * S, W * S, H * S); g.imageSmoothingEnabled = false; }
+  else { // 沒有在看農場時：照田裡現在種的東西畫
+    const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * S, (Y + y) * S, w * S, h * S); }, k = W / 200;
+    F(0, 0, W, H, '#7CB858'); let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 500; i++) F(rn() * W, rn() * H, .6, .6, ['#6CA84C', '#8CC668', '#5E9A40'][i % 3]);
+    F(0, 9, W, 1.2, '#8A6238'); F(0, 12.2, W, .8, '#8A6238'); for (let x = 3; x < W; x += 9) F(x, 7, 1.2, 7.4, '#6E4A28'); // 田上面的柵欄
+    const P = (RM.who && RM.who.plots) || [], now = typeof srvNow === 'function' ? srvNow() : Date.now();
+    for (let i = 0; i < 4; i++) { const B = PLOTB(i), x = B.x * k, y = (B.y - 56) * k, w = B.w * k, h = B.h * k, p = P[i];
+      F(x - .6, y - .6, w + 1.2, h + 1.2, '#5A3A20'); F(x, y, w, h, '#7A5232'); for (let yy = y + 3; yy < y + h; yy += 4.6) F(x + 1, yy, w - 2, .7, '#5E3E22');
+      if (p && p.c) { let ripe = false; try { ripe = now >= pEnd(p); } catch (e) { }
+        for (let j = 0; j < 8; j++) { const cx = x + 6 + (j % 4) * (w - 12) / 3, cy = y + 9 + Math.floor(j / 4) * (h - 14);
+          if (ripe && typeof CPX !== 'undefined' && CPX[p.c]) { let im = RMFV_IMG[p.c]; if (!im) { im = RMFV_IMG[p.c] = new Image(); im.src = cpxURL('h', p.c); } if (im.complete && im.naturalWidth) g.drawImage(im, (cx - 4.5) * S, (Y + cy - 8) * S, 9 * S, 9 * S); }
+          else { F(cx - .3, cy - 4, .7, 4, '#3E7A2E'); F(cx - 2.2, cy - 4.4, 2, 1.2, '#5EA040'); F(cx + .4, cy - 5, 2, 1.2, '#6EB04A'); } } } } }
+  g.fillStyle = 'rgba(20,30,10,.28)'; g.fillRect(0, Y * S, W * S, 2 * S); // 樹籬的影子
+  g.restore(); }
+// 點庭院外面的田：關掉和室回到農場
+function rmFarmGo() { document.querySelectorAll('.rmov,.irov').forEach(o => o.remove()); cancelAnimationFrame(RM.raf); RM.cv = null; sfx('tap'); if (!rmFarmLive()) { TEAM.tab = 'farm'; teamPaint(); const nv = document.querySelector('.tbignav'); if (nv) window.scrollTo({ top: nv.getBoundingClientRect().top + scrollY - 6, behavior: 'smooth' }); } }
+// 點到房間裡的圍爐裏家具
+function rmIroriHit(x, y) { const i = rmHit(x, y); return i >= 0 && (rmState().L[i] || [])[0] === 'r_irori'; }
+
+/* ---------- 圍爐裏：原本的廚房（做料理、我的料理、收到的禮物、送禮）搬到和室裡 ---------- */
+const IR = { tab: 'cook' };
+const irMe = () => TEAM.st && TEAM.st.members.find(m => m.slot === TEAM.st.me);
+function irSeen() { const gl = ((TEAM.st.inv || {}).gifts || []); if (!gl.length) return; const mx = Math.max(...gl.map(g => g.ts || 0)); if (mx > +(localStorage.getItem('tyd-giftseen') || 0)) try { localStorage.setItem('tyd-giftseen', mx); } catch (e) { } }
+function irOpen() { const me = irMe(); if (!me) return; if (!document.querySelector('.rmov') || !RM.who || RM.who.slot !== me.slot) rmOpen(me);
+  document.querySelectorAll('.irov').forEach(x => x.remove()); const o = document.createElement('div'); o.className = 'irov';
+  o.innerHTML = '<div class="irbox"><div class="irhd"><div><b>圍爐裏</b><small>用農場的收成煮料理，自己吃或送給家人</small></div><button type="button" class="irx" data-ir="x" aria-label="關閉">✕</button></div><div class="irtabs"></div><div class="irbody"></div></div>';
+  document.body.appendChild(o); irSeen(); irRefresh(); sfx('tap');
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-ir="x"]')) { o.remove(); teamPaint(); return; } const tb = e.target.closest('[data-ir-tab]'); if (tb) { IR.tab = tb.dataset.irTab; sfx('tap'); irRefresh(); } }); }
+const IR_TABS = [['cook', '料理']];
+function irTabHTML(me) { return kitchenHTML(me); }
+function irRefresh() { const o = document.querySelector('.irov'); if (!o || !TEAM.st) return; const me = irMe(); if (!me) return; const b = o.querySelector('.irbody'), sc = b.scrollTop;
+  o.querySelector('.irtabs').innerHTML = IR_TABS.length > 1 ? IR_TABS.map(([k, n]) => `<button type="button" class="${IR.tab === k ? 'on' : ''}" data-ir-tab="${k}">${n}</button>`).join('') : '';
+  b.innerHTML = irTabHTML(me); b.scrollTop = sc; }
+(() => { const st = document.createElement('style'); st.textContent = `
+.irov { position: fixed; inset: 0; z-index: 9300; background: rgba(30,20,10,.55); display: flex; align-items: flex-end; justify-content: center; animation: tfade .2s forwards; }
+.irbox { width: 100%; max-width: 520px; max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column; background: #FFF8EC; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgba(40,20,10,.35); overflow: hidden; }
+.irhd { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; background: linear-gradient(#5A3A22, #4A2E1A); color: #FFE8C8; }
+.irhd div { flex: 1; min-width: 0; } .irhd b { display: block; font-size: calc(19px * var(--fs, 1)); letter-spacing: .08em; } .irhd small { display: block; opacity: .8; font-size: calc(12.5px * var(--fs, 1)); margin-top: 2px; }
+.irx { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,232,200,.18); color: #FFE8C8; font-size: calc(18px * var(--fs, 1)); cursor: pointer; }
+.irtabs { display: flex; gap: 6px; padding: 10px 12px 0; } .irtabs:empty { display: none; }
+.irtabs button { flex: 1; border: 0; border-radius: 999px; padding: 8px 0; background: #F0E2CC; color: #6A4A2E; font: inherit; font-weight: 700; font-size: calc(14px * var(--fs, 1)); cursor: pointer; } .irtabs button.on { background: #5A3A22; color: #FFE8C8; }
+.irbody { overflow-y: auto; padding: 10px 12px calc(18px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
+.rmir { border: 0; border-radius: 999px; padding: 6px 12px; background: #C8642E; color: #FFF4E4; font: inherit; font-weight: 800; font-size: calc(13.5px * var(--fs, 1)); cursor: pointer; margin-right: 6px; box-shadow: 0 2px 0 #8A3E18; }
+body:has(.irov) .ihint { z-index: 9400; }
+.rmhd b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+`; document.head.appendChild(st); })();
+// 做料理、享用、送禮：圍爐裏裡面的按鈕也要有反應（原本只認團員基地裡的按鈕）
+document.addEventListener('click', e => { const b = e.target.closest('.irov [data-t="ihint"]'); if (b) { e.stopPropagation(); sfx('tap'); ihintShow(b, b.dataset.c); } });
+// 團員基地的「和室」分頁、背包的「去圍爐裏」：直接打開自己的和室
+document.addEventListener('click', e => { const b = e.target.closest('[data-t="tab"][data-tk="room"], [data-t="baggo"][data-tk="kitchen"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault();
+  if (b.dataset.tk === 'kitchen') return irOpen(); const me = irMe(); if (me) rmOpen(me); }, true);
 function rmOpen(who, slide) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dogs = null; RM.dogChk = 0; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
-  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${(() => { const L = rmList(), tip = own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'; if (L.length < 2) return tip; const i = L.findIndex(m => m.slot === who.slot), nm = m => m.slot === TEAM.st.me ? '我的' : esc(m.nick), pv = L[(i - 1 + L.length) % L.length], nx = L[(i + 1) % L.length];
+  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmir" data-r="irori">圍爐裏</button><button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${(() => { const L = rmList(), tip = own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'; if (L.length < 2) return tip; const i = L.findIndex(m => m.slot === who.slot), nm = m => m.slot === TEAM.st.me ? '我的' : esc(m.nick), pv = L[(i - 1 + L.length) % L.length], nx = L[(i + 1) % L.length];
     return `<div class="rmfoot"><button type="button" class="rmnav rmprev" data-r="prev" aria-label="前一家"><i>‹</i><small>${nm(pv)}</small></button>${tip}<button type="button" class="rmnav rmnext" data-r="next" aria-label="下一家"><small>${nm(nx)}</small><i>›</i></button></div>`; })()}${own ? '<div class="rmpan" hidden></div>' : ''}</div>`;
-  document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_TOT * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
-  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } const nv = e.target.closest('[data-r="prev"],[data-r="next"]'); if (nv) { if (!RM.edit) rmGo(nv.dataset.r === 'next' ? 1 : -1); return; } rmClick(e); });
+  document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = (RM_TOT + RM_FV) * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } if (e.target.closest('[data-r="irori"]')) { if (!RM.edit) irOpen(); return; } const nv = e.target.closest('[data-r="prev"],[data-r="next"]'); if (nv) { if (!RM.edit) rmGo(nv.dataset.r === 'next' ? 1 : -1); return; } rmClick(e); });
   { let sx = 0, sy = 0, st = 0; cv.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true }); cv.addEventListener('touchend', e => { if (RM.edit || RM.drag || !st) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; st = 0; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) rmGo(dx < 0 ? 1 : -1); }, { passive: true }); } /* 左右滑也可以換一家 */
-  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit || !rmMyDog()) return; const [x, y] = rmXY(e); rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
+  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit) return; const [x, y] = rmXY(e); if (y > RM_TOT) return rmFarmGo(); if (own && rmIroriHit(x, y)) return irOpen(); if (!rmMyDog()) return; rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
-  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
+  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); rmFarmView(g, ts || performance.now()); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dgs = RM.edit ? [] : rmDogsTick(ts);
   const order = st.L.map((it, i) => [it, i]); dgs.forEach((d, j) => order.push([['dog', d.x, d.y, j], -1])); order.sort((a, b) => zk(a[0]) - zk(b[0]));
   order.forEach(([[k, x, y, fl, sc], i]) => { if (k === 'dog') return rmDogPaint(g, ts, dgs[fl]); sc = sc || 1; const a = fpArt(k), W = a.width / S, H = a.height / S, K = RM_K * sc; g.save(); g.translate(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2); g.scale(fl ? -K : K, K); g.drawImage(a, -W / 2 * S, -(H - 3) * S); g.restore();
     if (k === 'r_andon' || k === 'r_irori' || k === 'r_hibachi') { const fl2 = .8 + .2 * Math.sin(ts / 140 + i); g.save(); g.globalAlpha = .22 * fl2; const rg = g.createRadialGradient(x * S, (y - 9) * S, 0, x * S, (y - 9) * S, 18 * S); rg.addColorStop(0, 'rgba(255,200,110,1)'); rg.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = rg; g.fillRect((x - 16) * S, (y - 23) * S, 32 * S, 32 * S); g.restore(); }
     if (st.own && RM.edit && (RM.sel === i || (RM.D && RM.D.i === i))) { const M = FP_META[k], mw = M.w * K, mh = M.h * K; g.save(); g.strokeStyle = '#E8962A'; g.lineWidth = .6 * S; g.setLineDash([1.6 * S, 1.2 * S]); g.strokeRect((x - mw / 2 - 1.5) * S, (y - mh - 1.5) * S, (mw + 3) * S, (mh + 3) * S); g.restore(); } }); }
-const rmXY = e => { const r = RM.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RM_W, (e.clientY - r.top) / r.height * RM_TOT]; };
+const rmXY = e => { const r = RM.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RM_W, (e.clientY - r.top) / r.height * (RM_TOT + RM_FV)]; };
 const rmFix = (k, x, y, sc = 1) => { const M = FP_META[k], wall = M.wall, w = M.w * RM_K * sc, h = M.h * RM_K * sc; x = Math.max(2 + w / 2, Math.min(RM_W - 2 - w / 2, x)); y = k.startsWith('f_') ? Math.max(RM_GY + 4, Math.min(RM_TOT - 3, y)) : wall ? Math.max(6.4 + h, Math.min(RM_FLOOR - 1, y)) : Math.max(RM_FLOOR + 3, Math.min(RM_H - 2, y)); return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; };
 function rmHit(x, y) { const L = rmState().L; let best = -1, by = -1e9; L.forEach(([k, ix, iy, fl, sc, lz], i) => { const M = FP_META[k], K = RM_K * (sc || 1); const yy = (lz || 0) * 1e4 + (M.wall ? -5e3 + iy : iy); if (Math.abs(x - ix) <= Math.max(6, M.w * K / 2 + 3) && y <= iy + 4 && y >= iy - Math.max(10, M.h * K + 3) && yy > by) { best = i; by = yy; } }); return best; }
 function rmInput(cv) { cv.addEventListener('pointerdown', async e => { if (!RM.edit) return; const [x, y] = rmXY(e);
@@ -3147,7 +3203,7 @@ async function ranchDo(act, k, owner) { if (TEAM.busy) return; const A = TEAM.st
   if (act === 'steal' && stealWait()) { delete TEAM.pend['r' + owner + k]; TEAM.busy = false; return; }
   try { const r = await api('ranch', { act, k, owner }); if (act === 'steal') { await teamLoad(); delete TEAM.pend['r' + owner + k]; sfx('coin'); tToast(`偷到 1 個${P.e}${P.name}！${seenMsg(r)}`); TEAM.busy = false; return; }
     if (act === 'harvest' && r.seeds) { await teamLoad(); sfx('coin'); tToast(`鏽斑豹貓叼回 ${r.seeds.map(k => TEAM.st.crops[k].name).join('、')} 的種子！${oreMsg(A, r.ore)}`); TEAM.busy = false; teamPaint(); return; }
-    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus - (r.busy || 0) > 0 ? `心情好多了 ${r.bonus - (r.busy || 0)} 個 ♥` : '放進廚房倉庫了'}${oreMsg(A, r.ore)}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); if (act === 'harvest' && r.busy) xqBusyShow(k, r.busy, A, P); }
+    if (act === 'help') { await teamLoad(); sfx('coin'); const o = memberOf(owner); tToast(`幫${o ? o.nick : '家人'}餵了${A.name}，收到 ${r.tip} 金謝禮 💕`); TEAM.busy = false; return; } await teamLoad(); sfx(act === 'harvest' ? 'coin' : 'pop'); tToast(act === 'harvest' ? `收到 ${P.e} ${P.name} ×${r.n}！${r.bonus - (r.busy || 0) > 0 ? `心情好多了 ${r.bonus - (r.busy || 0)} 個 ♥` : '放進倉庫了'}${oreMsg(A, r.ore)}` : `${A.name}吃了 ${Object.entries(r.used || {}).map(([c, n]) => TEAM.st.crops[c].e + '×' + n).join(' ')}，${A.every} 小時後可以收${P.name}`); if (act === 'harvest' && r.busy) xqBusyShow(k, r.busy, A, P); }
   catch (err) { delete TEAM.pend['r' + owner + k]; const C = TEAM.st.crops, it = (TEAM.st.inv || {}).items || {}; tToast(err.message === 'nofood' ? `倉庫裡的作物不夠。${A.name}吃：${A.eat.map(c => `${C[c].e}${C[c].name}`).join('、')}，${A.eat.some(c => !C[c].an) ? '去田裡種一些吧' : '先去牧場收一些吧'}` : ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; }
 // 枯掉的作物：用那種作物自己的樣子，變成枯黃、垂下來（不是每種都畫成枯玫瑰）
 function wiltEmo(g, e, x, y, sz, i) { const S = SC.S; g.save(); g.translate(x * S, (y - sz * .15) * S); g.rotate((i % 2 ? -1 : 1) * .55); try { g.filter = 'grayscale(.55) sepia(.75) saturate(.9) brightness(.72)'; } catch (er) { }
@@ -3283,7 +3339,7 @@ function fsMount() { const box = document.querySelector('.fscw'); if (!box) retu
         if (bh) { const own = FMS.who.slot === TEAM.st.me, a = ranchOf(FMS.who)[bh.k]; sfx('tap'); if (own) return ranchDo(bh.st === 'ready' ? 'harvest' : 'feed', bh.k); if (bh.st === 'hungry') return ranchDo('help', bh.k, FMS.who.slot); const ss = rSteal(a, TEAM.st.me); if (ss === 'ok') return ranchDo('steal', bh.k, FMS.who.slot); return; }
         const SPC = { baby: 'chick', duckling: 'duck', capyspa: 'capy', capyyuzu: 'capy' }, near = fsAnimals().map(a => ({ a, d: Math.hypot(a.x - x, (a.y - 5) - y) })).filter(o => o.d < 11).sort((p, q) => p.d - q.d)[0];
         const hit = near ? [SPC[near.a.k] || near.a.k] : Object.entries(fsPens()).filter(([k]) => k !== 'capy' && k !== 'flock').find(([k, P]) => x >= P.x0 && x <= P.x1 && y >= P.y0 - 8 && y <= P.y1 && (k !== 'cow' || !Object.entries(fsPens()).some(([k2, P2]) => k2 === 'pond' && x >= P2.x0 && x <= P2.x1 && y >= P2.y0 && y <= P2.y1)));
-        if (!hit) { if (x > 80 && x < 146 && y < 86) tToast('大穀倉：收成的雞蛋、牛肉會放進廚房的倉庫'); else if (FMS.big && FMS.who.slot === TEAM.st.me) odGoBig(x + BIG_RX, y); return; } // 自己家：點牧場的空地，狗狗跑過去
+        if (!hit) { if (x > 80 && x < 146 && y < 86) tToast('大穀倉：收成的雞蛋、牛肉會放進倉庫'); else if (FMS.big && FMS.who.slot === TEAM.st.me) odGoBig(x + BIG_RX, y); return; } // 自己家：點牧場的空地，狗狗跑過去
         if (near && near.a.k === 'peacock' && !near.a.baby && !(near.a.fanT > 0)) { near.a.fanT = 5; near.a.moving = false; } // 點孔雀：開屏給你看
         if (near && near.a.wild) { sfx('tap'); TEAM.wildPop = 1; return teamPaint(); }
         const k = hit[0] === 'pond' ? 'duck' : hit[0] === 'flock' ? 'sheep' : hit[0], A = TEAM.st.animals[k], a = ranchOf(FMS.who)[k], z = rState(a, k, Date.now()), own = FMS.who.slot === TEAM.st.me; sfx('tap');
@@ -3323,7 +3379,7 @@ function pastureCards(who, own, me) { const R = ranchOf(who), AN = TEAM.st.anima
   const hvK = own ? RK.filter(k => R[k] && R[k].n && (rState(R[k], k, now) || {}).st === 'ready') : [];
   const allBar = hvK.length ? `<div class="rallbar"><button class="pbtn rp" data-t="rall" data-v="harvest"><b>全部收成</b><small>${hvK.length} 種動物可以收</small></button></div>` : '';
   return `<div class="pwood"><div class="pfeed"><span>🪙 ${me.coins || 0}</span><small>動物吃田裡收成的作物，每隻大動物吃 1 個</small></div>${allBar}${empty}${cards.join('')}${add}${shop}</div>${feedList}
-  <p class="tfine">🦫 水豚、🐓 綠雉、🦁 獅子、🐻 月之輪熊、🦔 刺蝟、🐾 小貓熊、🐦 大犀鳥買不到，會不定時自己跑來牧場玩，餵牠喜歡吃的幾次就有機會留下來。點動物可以看牠的飽足和心情。</p><p class="tfine">點圍欄也可以直接餵食、收成。餵食會用掉廚房倉庫裡的作物（先吃比較多的那種），時間到就能收產品，收成會放進廚房的倉庫，可以做成牧場料理。好了太久沒收，家人會來偷喔！</p>`; }
+  <p class="tfine">🦫 水豚、🐓 綠雉、🦁 獅子、🐻 月之輪熊、🦔 刺蝟、🐾 小貓熊、🐦 大犀鳥買不到，會不定時自己跑來牧場玩，餵牠喜歡吃的幾次就有機會留下來。點動物可以看牠的飽足和心情。</p><p class="tfine">點圍欄也可以直接餵食、收成。餵食會用掉倉庫裡的作物（先吃比較多的那種），時間到就能收產品，收成會放進倉庫，可以做成牧場料理。好了太久沒收，家人會來偷喔！</p>`; }
 function farmSceneHTML(who, own, now) { FMS.who = who; FMS.ds = decoSel(who);
   let sheet = '<p class="fbhint">點田地看作物、澆水、收成・點圍欄看動物</p>';
   if (FMS.sel && FMS.sel.k === 'plot') sheet = `<div class="fssheet"><div class="fbh"><b>第 ${FMS.sel.i + 1} 塊田</b><button class="fbx" data-t="fsclose">✕</button></div><div class="tplots one">${plotHTML(who.plots[FMS.sel.i], own, who.slot, FMS.sel.i, now)}</div></div>`;
@@ -3523,7 +3579,7 @@ document.addEventListener('click', async e => {
   else if (t === 'fertpick') { TEAM.fertIdx = +b.dataset.i; TEAM.picking = null; teamPaint(); const s = $('.tseeds'); if (s) s.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   else if (t === 'fertno') { TEAM.fertIdx = null; teamPaint(); }
   else if (t === 'fert') { const i = TEAM.fertIdx; TEAM.fertIdx = null; await go(() => api('farm', { action: 'fert', idx: i, fert: b.dataset.k }), '施肥完成，長得更快了！'); plotFocus(i); }
-  else if (t === 'harvest') { await go(() => api('farm', { action: 'harvest', idx: +b.dataset.i }), r => `收成 ${r.got} 個${cInfo(r.crop).name}，放進廚房倉庫`); }
+  else if (t === 'harvest') { await go(() => api('farm', { action: 'harvest', idx: +b.dataset.i }), r => `收成 ${r.got} 個${cInfo(r.crop).name}，放進倉庫`); }
   else if (t === 'steal') { const ow = b.dataset.o, now0 = Date.now(), at = marnieFarm(TEAM.st.members.filter(m => m.claimed && m.nick), now0); if (TEAM.busy) return; const pk = 'p' + ow + b.dataset.i; TEAM.pend[pk] = now0 + 15000; sfx('pop'); tToast('偷偷摸摸…');
     if (stealWait()) return;
     await go(() => api('farm', { action: 'steal', owner: ow, idx: +b.dataset.i }), r => { delete TEAM.pend['p' + ow + b.dataset.i]; sfx('coin'); return `偷到 ${r.got} 個${cInfo(r.crop).name}！${seenMsg(r)}`; }); delete TEAM.pend['p' + ow + b.dataset.i];
@@ -4555,7 +4611,7 @@ function itemHow(k) { const C = TEAM.st.crops, c = C[k], AN = TEAM.st.animals ||
   if (c.g) { // 花園玫瑰
     if (ROSE_HOW[k]) L.push(`在<b>${ROSE_HOW[k]}</b>到廣場的花圃大便，${min} 分鐘後會開出這朵玫瑰，誰先看到誰摘`);
     else if (k === 'rose_blue') L.push(`到廣場的花圃大便，<b>偶爾</b>會開出少見的寶藍玫瑰（什麼時間都有機會），${min} 分鐘後可以摘`);
-    else if (k === 'rose_gold') L.push(`先在廚房做一道料理吃掉，1 小時內的大便會變<b>黃金大便</b>，大在廣場花圃就會長出黃金玫瑰`);
+    else if (k === 'rose_gold') L.push(`先在和室的圍爐裏做一道料理吃掉，1 小時內的大便會變<b>黃金大便</b>，大在廣場花圃就會長出黃金玫瑰`);
     else if (k === 'rose_rb') L.push(`吃一道用<b>特別作物</b>做的料理，下一坨會變<b>彩虹大便</b>，大在廣場花圃就會長出彩虹玫瑰`); }
   else if (c.bird) L.push(`入會的<b>${(BIRD_INFO[c.bird] || {}).nm || '鳥'}</b>上班的日子偶爾會叼回來，只能拿去估價所賣錢`);
   else if (c.junk) L.push('從<b>河邊浴場</b>釣魚時撈上來的垃圾，不能煮，只能拿去賣錢');
@@ -4598,7 +4654,7 @@ function kitchenHTML(me) {
   ${glog ? `<div class="tlog"><div class="tlogt">送禮動態</div><ul>${glog}</ul></div>` : ''}</div>`;
 }
 document.addEventListener('click', async e => {
-  const b = e.target.closest('#team [data-t]'); if (!b) return; const t = b.dataset.t, RC = TEAM.st && TEAM.st.recipes || {};
+  const b = e.target.closest('#team [data-t], .irov [data-t]'); if (!b) return; const t = b.dataset.t, RC = TEAM.st && TEAM.st.recipes || {};
   if (t === 'kfx') { TEAM.kfx = b.dataset.k; sfx('tap'); teamPaint(); const k = document.querySelector('.kfxbar'); if (k) k.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   if (!['sell', 'sell1', 'selln', 'craft', 'giftpick', 'gift', 'eat', 'eatgift'].includes(t)) return;
   const go = async (fn, msg) => { if (TEAM.busy) return; TEAM.busy = true; try { const r = await fn(); await teamLoad(); tToast(typeof msg === 'function' ? msg(r) : msg); } catch (err) { tToast(ERRMSG[err.message] || '出了點問題，請再試一次'); await teamLoad(); teamPaint(); } TEAM.busy = false; };
@@ -7486,7 +7542,7 @@ async function rosePick(r, go) { const now = Date.now(), R = gardenRules(), me =
   if (!go) return roseAsk(r); // 先問：摘下來，還是聞一聞
   
   try { const x = await api('rosepick', { id: r.id }); TEAM.st.garden = x.garden || TEAM.st.garden; sfx('sparkle'); buzz([20, 30, 20]);
-    tToast(`摘了一朵${(C[x.k] || {}).name || '玫瑰'} 🌹 放進背包了，可以到廚房做玫瑰飲料`); await teamLoad(); if (!TEAM.fxOn) teamPaint(); }
+    tToast(`摘了一朵${(C[x.k] || {}).name || '玫瑰'} 🌹 放進背包了，可以到和室的圍爐裏做玫瑰飲料`); await teamLoad(); if (!TEAM.fxOn) teamPaint(); }
   catch (err) { tToast(err.message === 'picked' ? '你已經摘過了' : err.message === 'gone' ? '慢了一步，玫瑰被摘走了' : err.message === 'growing' ? '還沒開花喔' : '出了點問題，請再試一次'); await teamLoad(); } }
 // 點開好的玫瑰：摘下來（放進背包）或聞一聞（不摘，狗狗身體會發光）
 function roseAsk(r) { document.querySelectorAll('.roseask').forEach(x => x.remove()); const o = document.createElement('div'); o.className = 'roseask'; const C = TEAM.st.crops || {};
@@ -7658,7 +7714,7 @@ function bagHTML(page) {
   return `<div class="bgcard"><div class="bghead"><b>🎒 ${esc(me ? me.nick || me.name : '')} 的背包</b>${page ? '' : '<button class="bgx" data-t="bagclose" aria-label="關閉">✕</button>'}</div>
   <div class="bgbody">
     <div class="bgwallet"><div><span>🪙</span><b>${(me ? me.coins : 0).toLocaleString()}</b><small>金幣</small></div><div><span>🎟️</span><b>${(inv.pts || 0).toLocaleString()}</b><small>積分</small></div><div><span>🐾</span><b>${mg}/${mgAll}</b><small>瑪妮收藏</small></div></div>
-    ${sec('做好的料理', grid(dishCells), '還沒有料理，用作物到廚房做做看', go('kitchen', '去廚房'))}
+    ${sec('做好的料理', grid(dishCells), '還沒有料理，用作物到和室的圍爐裏做做看', go('kitchen', '去圍爐裏'))}
     ${gifts.length ? sec('別人送的料理', grid(giftCells), '', go('kitchen', '去享用')) : ''}
     ${syBagSec(inv)}
     ${bagDexAll(inv)}
@@ -10288,7 +10344,7 @@ function fishShake(lv) { const w = document.querySelector('#team .tbwide .fscw')
 // 拉上岸：跳出「釣到了！」展示卡，大大的魚像素圖、名字、稀有度
 function fishGot(k) { const I = FISH_INFO[k] || [k, '', 1], jk = !!I[3], sp = fishSprite(k), C = (TEAM.st.crops || {})[k] || {}; document.querySelectorAll('.fishgot').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'fishgot' + (I[2] > 2 ? ' rare' : '') + (jk ? ' junk' : '');
   const tag = jk ? '🗑️ 垃圾・只能賣錢' : I[2] > 2 ? '✨ 稀有 ★★★' : I[2] > 1 ? '少見 ★★' : '常見';
-  d.innerHTML = `<div class="fgc"><div class="fgray"></div><b>${jk ? (k === 'oldcoin' ? '🎣 撈到了…咦？' : '🎣 撈到了…垃圾') : '🎣 釣到了！'}</b><canvas></canvas><h4>${I[0]}</h4><span class="fgtag">${tag}</span><p>${jk ? `放進廚房倉庫了・可以賣 ${C.p || 1} 金` : '放進廚房倉庫了'}</p><button type="button" class="kbtn">好</button></div>`;
+  d.innerHTML = `<div class="fgc"><div class="fgray"></div><b>${jk ? (k === 'oldcoin' ? '🎣 撈到了…咦？' : '🎣 撈到了…垃圾') : '🎣 釣到了！'}</b><canvas></canvas><h4>${I[0]}</h4><span class="fgtag">${tag}</span><p>${jk ? `放進倉庫了・可以賣 ${C.p || 1} 金` : '放進倉庫了'}</p><button type="button" class="kbtn">好</button></div>`;
   document.body.appendChild(d); const cv = d.querySelector('canvas'); if (sp) { const z = Math.min(8, Math.floor(220 / sp.width)); cv.width = sp.width * z; cv.height = sp.height * z; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sp, 0, 0, cv.width, cv.height); }
   sfx(jk ? 'drop' : I[2] > 2 ? 'power' : 'coin'); buzz(jk ? [20] : I[2] > 2 ? [40, 40, 40, 40, 160] : [30, 50, 30, 50, 120]); const close = () => d.remove(); d.addEventListener('click', close); setTimeout(close, 7000); }
 async function fishEnd(ok, msg) { const fi = FMS.fish; if (!fi || fi.st !== 'fight') return; fi.st = 'busy'; fishOv(); if (!ok) buzz([40, 30, 40]);
@@ -10454,7 +10510,7 @@ async function treeTap(i) { const who = FMS.who, own = who && who.slot === TEAM.
   if (!own) return t && z ? tToast(`這是${esc(who.nick || '家人')}種的${FT_KIND[t.k].nm}`) : undefined;
   if (!t || !z) return treePop(i);
   if (z.st === 2 && z.n > 0) { if (TEAM.busy) return; TEAM.busy = true; try { const r = await api('tree', { act: 'shake', i }); const RV = FMS.rv = FMS.rv || {}; RV.shake = { i, t: Date.now(), k: r.k, n: r.n }; buzz([20, 30, 20]); sfx('pop'); who.trees = r.trees; const me = mine(); if (me) me.trees = r.trees;
-      setTimeout(() => { sfx('coin'); const c = TEAM.st.crops[r.k] || {}; tToast(`搖下 ${r.n} 顆${c.name || ''}，放進廚房倉庫了`); }, 1100); teamLoad(); } catch (er) { tToast(ERRMSG[er.message] || '沒搖成功，請再試一次'); } TEAM.busy = false; return; }
+      setTimeout(() => { sfx('coin'); const c = TEAM.st.crops[r.k] || {}; tToast(`搖下 ${r.n} 顆${c.name || ''}，放進倉庫了`); }, 1100); teamLoad(); } catch (er) { tToast(ERRMSG[er.message] || '沒搖成功，請再試一次'); } TEAM.busy = false; return; }
   treePop(i); }
 function treePop(i) { document.querySelectorAll('.stpop').forEach(o => o.remove()); const me = mine() || {}, who = FMS.who, t = treesOf(who)[i], z = t && ftState(t, srvNow()), D = TEAM.st.trees || {}, C = TEAM.st.crops || {}, o = document.createElement('div'); o.className = 'anpmod stpop';
   let body;
@@ -10543,7 +10599,7 @@ function stallPop(k, thanks) { document.querySelectorAll('.stpop').forEach(o => 
     const tick = ts => { if (!o.isConnected) return; bossDraw(g, k, ts, o._talk, 'scene'); pg.fillStyle = BS.bg; pg.fillRect(0, 0, 36, 36); bossDraw(pg, k, ts, o._talk, 'face'); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
     o._next = () => { o._li = (o._li + 1) % BS.lines.length; bossSay(o, k, BS.lines[o._li]); }; if (thanks) bossSay(o, k, thanks); else { o._li = Math.floor(Math.random() * BS.lines.length) - 1; o._next(); } }
   o.addEventListener('click', async e => { const b = e.target.closest('[data-st]'); if (e.target === o || (b && b.dataset.st === 'x')) return o.remove(); if (b && b.dataset.st === 'next') { sfx('tap'); return o._next(); } if (!b || TEAM.busy) return; TEAM.busy = true;
-    try { if (b.dataset.st === 'buy') { await api('stall', { k: b.dataset.k, item: b.dataset.i, tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(k === 'fw' ? '買好了，到背包按「施放」🎆' : k === 'cloth' ? '買好了，狗狗已經戴上頭巾 🎌' : '買好了，到廚房「我的料理」享用 😋'); }
+    try { if (b.dataset.st === 'buy') { await api('stall', { k: b.dataset.k, item: b.dataset.i, tz: -new Date().getTimezoneOffset() }); sfx('coin'); tToast(k === 'fw' ? '買好了，到背包按「施放」🎆' : k === 'cloth' ? '買好了，狗狗已經戴上頭巾 🎌' : '買好了，到和室圍爐裏的「我的料理」享用 😋'); }
       else { await api('wear', { tb: +b.dataset.tb }); sfx('tap'); tToast(+b.dataset.tb >= 0 ? '戴上了 🎌' : '拿下來了'); }
       await teamLoad(); TEAM.busy = false; stallPop(k, BOSS[k].thanks[Math.floor(Math.random() * BOSS[k].thanks.length)]); teamPaint(); } catch (err) { TEAM.busy = false; tToast(err.message === 'stallgone' ? '攤販已經離開了，下次再來' : ERRMSG[err.message] || '出了點問題，請再試一次'); } }); }
 // 珠寶攤：把礦坑挖到的寶石賣給金箔師傅，比在礦坑賣給礦坑老闆貴 5 倍
