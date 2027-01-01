@@ -11579,8 +11579,8 @@ function ftCast(done) { const o = document.createElement('div'); o.className = '
     requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 document.head.insertAdjacentHTML('beforeend', `<style>
 .ftsp .ftstall, .ftstall { background: linear-gradient(#F2F0FA, #DCE0F0); border-color: #1E2A54; }
-.ftstall .sthd b { color: #1E2A54; } .ftstall .sthd small { color: #C83A2A; } .ftstall .sthd .bport { border-color: #1E2A54; background: #1E2A54; }
-.ftstall .bsc { border-color: #1E2A54; background: #0E1438; } .ftstall .bdlg { border-color: #1E2A54; background: #FFFDF6; } .ftstall .bdlg b { color: #C83A2A; } .ftstall .bdlg i { color: #2A3A6E; }
+.ftstall .sthd b { color: #1E2A54; } .ftstall .sthd small { color: #5A6AA8; } .ftstall .sthd .bport { border-color: #1E2A54; background: #1E2A54; }
+.ftstall .bsc { border-color: #1E2A54; background: #0E1438; } .ftstall .bdlg { border-color: #1E2A54; background: #FFFDF6; } .ftstall .bdlg b { color: #2A3A8A; } .ftstall .bdlg i { color: #2A3A6E; }
 .ftstall .fbx { background: #DCE0F0; color: #1E2A54; } .ftstall .ftform label { color: #1E2A54; } .ftstall .ftform label small { color: #7A84A8; }
 .ftstall .ftform input, .ftstall .ftform select { border-color: #9AA4C8; color: #1E2A54; }
 .ftstall .ftgo { background: linear-gradient(#C83A2A, #8A1E14); box-shadow: 0 4px 0 #5A0E0A, 0 0 16px rgba(242,193,78,.45); }
