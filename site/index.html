@@ -3762,6 +3762,10 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
+
+/* 行程地圖：點一下放大、再點一下恢復 */
+.mapbox { position: relative; overflow: hidden; } .mapbox > svg { transition: transform .35s ease; cursor: zoom-in; } .mapbox.mz > svg { cursor: zoom-out; }
+.mapbox.mz::after { content: '再點一下恢復'; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
 </style><link rel="stylesheet" href="font.css?v=21efc144d4"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
@@ -4503,6 +4507,12 @@ const SIXST = [ /* 燦星行程頁「立山黑部國家公園《搭乘六段式�
   ['黑部地下纜車(黒部平 – 黒部湖) +關電隧道無軌電車(黒部水庫- 扇澤站)', ['kurobeko.webp', 'kurobedam2.webp'], ['黑部地下纜車：為了保護自然景觀和防止雪崩，所有線路都從地下通過的日本唯一的電纜車。(所需時間5分鐘)', '關電隧道無軌電車：關電隧道電氣巴士是途中將經過富山和長野縣的境界，還將經過於艱難施工後突破成功的岩石破碎帶。(所需時間16分鐘)']]];
 const SIXHTML = () => `<section class="sixst"><h4>立山黑部國家公園《搭乘六段式登山工具飽覽美景》</h4>${SIXST.map(([t, im, p]) => `<div class="sixb"><b>${esc(t)}</b><div class="sixph">${im.map(f => `<button type="button" data-zoom="img:${f}" aria-label="放大圖片"><img src="photos/${f}" alt="" loading="lazy"></button>`).join('')}</div>${p.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}<p class="sixsrc">燦星行程頁原文・點照片放大</p></section>`;
 const DAYFIG = { 3: ['altitude.webp', '六段式登山工具・各段海拔與搭乘時間（燦星行程頁圖片）'] };
+/* ---------- 行程地圖：點一下放大點到的那一區，再點一下恢復 ---------- */
+document.addEventListener('click', e => { const sv = e.target.closest('.mapbox > svg'); if (!sv || e.target.closest('a,button,[data-bm]')) return; const box = sv.parentNode;
+  if (box.classList.contains('mz')) { box.classList.remove('mz'); sv.style.transform = ''; return; }
+  document.querySelectorAll('.mapbox.mz').forEach(b => { b.classList.remove('mz'); const v = b.querySelector(':scope > svg'); if (v) v.style.transform = ''; });
+  const r = sv.getBoundingClientRect(), px = Math.max(8, Math.min(92, (e.clientX - r.left) / r.width * 100)), py = Math.max(8, Math.min(92, (e.clientY - r.top) / r.height * 100));
+  sv.style.transformOrigin = `${px}% ${py}%`; box.classList.add('mz'); requestAnimationFrame(() => { sv.style.transform = 'scale(2.4)'; }); });
 function openZoom(key) { $('#zs').innerHTML = key.startsWith('img:') ? `<img src="photos/${key.slice(4)}" alt="">` : MAPS[key][0]; if (key === 'big') { const z = $('#zs svg'); if (z) z.dataset.sel = BMSEL; } $('#zoom').hidden = false; $('#zoom').classList.remove('big'); document.body.style.overflow = 'hidden'; }
 function closeZoom() { $('#zoom').hidden = true; $('#zs').innerHTML = ''; document.body.style.overflow = ''; }
 
