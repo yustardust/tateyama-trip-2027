@@ -7,7 +7,7 @@ const BIRD_INFO = {
   fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜、偷牧場動物產品的，有一半會被牠趕跑', lv: '升級後趕跑 6 成、7 成', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
   tobi: { nm: '黑鳶', job: '送貨', eff: '每天一次，把倉庫裡超過 20 個的作物載去賣（一次最多 30 個）', lv: '升級後一次載 45 個、60 個', say: ['貨箱綁好了，起飛！', '市場的價錢我很熟，放心交給我。'] },
   kamome: { nm: '黑尾鷗', job: '帳房', eff: '上班的日子，賣東西多拿 10% 金幣', lv: '升級後多拿 15%、20%', say: ['算盤打一打，一分錢都不會算錯。', '帳要清楚，大家才安心。'] },
-  sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '做料理時，有 25% 的機會多做一份', lv: '升級後 35%、45%', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
+  sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '待在和室的圍爐旁幫忙，做料理時有 25% 的機會多做一份', lv: '升級後 35%、45%', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
   tsubame: { nm: '家燕', job: '郵差', eff: '每天帶回一包種子，送進你的背包', lv: '升級後每天 2 包、3 包', say: ['郵差包裡有好東西喔！', '春天回來啦，順路幫你帶了禮物。'] },
   niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你（作物熟了的時候，牠會拿著大聲公在田裡叫）', lv: '', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
   tsuru: { nm: '日本白鶴', job: '排班經理', eff: '照「一例一休」幫大家排班；牠自己的蛋要九隻鳥都入會才會出現，孵出來以後每週日發全勤獎（兩包種子）', lv: '', say: ['一例一休，大家都要好好休息。', '休息日想請誰加班，要先問過牠本人喔。'] },
@@ -145,7 +145,7 @@ const BW_FLY = {
   kitsutsuki: { b: '#1E1E22', bl: '#F2EEE6', w: '#1E1E22', wt: '#141416', h: '#F2EEE6', bk: '#3A3A3A', tl: '#1E1E22', tlen: 3.4, rate: 13, cap: '#1E1E22', red: '#C8302A', bar: '#F2EEE6', blen: 1.9 },
   tsuru: { b: '#F8F8F6', bl: '#FFFFFF', w: '#F8F8F6', wt: '#1E1E22', h: '#F8F8F6', bk: '#8A8A6A', tl: '#F8F8F6', tlen: 2.6, rate: 5, wl: 1.35, crane: 1, blen: 2.6 } };
 const BW_LEG = { sekirei: '#2A2A2A', niwatori: '#D8A040', kamome: '#E8C040', fukuro: '#C8B494', tsubame: '#3A3A3A', kawagarasu: '#8A7A6A', tobi: '#D8C050', raicho: '#F4F2EE', kitsutsuki: '#5A5A5A', tsuru: '#2A2A2A' };
-function bwWalk(g, k, x, y, H, left, t, mv, gy) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, hr = P.crane ? 1.3 : (P.hr || 1.9), tl = P.tlen || 4, lg = P.crane ? 6.5 : k === 'kamome' ? 2.6 : 2.2, st = mv ? Math.sin(t * 6) : 0, nod = k === 'niwatori' && mv ? Math.sin(t * 6) * .7 : 0;
+function bwWalk(g, k, x, y, H, left, t, mv, gy, sleep) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, hr = P.crane ? 1.3 : (P.hr || 1.9), tl = P.tlen || 4, lg = (P.crane ? 6.5 : k === 'kamome' ? 2.6 : 2.2) * (sleep ? .3 : 1), st = mv ? Math.sin(t * 6) : 0, nod = k === 'niwatori' && mv ? Math.sin(t * 6) * .7 : 0;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.24)'; g.beginPath(); g.ellipse(x, gy, 3.4 * u, .9 * u, 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y - (mv ? Math.abs(st) * .35 * u : 0)); if (left) g.scale(-1, 1); g.scale(u, u);
   const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill(); }, el = (ex, ey, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); };
@@ -156,8 +156,8 @@ function bwWalk(g, k, x, y, H, left, t, mv, gy) { if (BW_REC) BW_HIT.push([k, x,
   el(hx, hy, hr, hr * .92, P.h); if (P.owl) el(hx + .4, hy + .1, hr * .78, hr * .72, P.owl); if (P.cap) { g.fillStyle = P.cap; g.beginPath(); g.ellipse(hx - .2, hy - .5, hr * .95, hr * .6, 0, Math.PI, 0); g.fill(); } if (P.crane) el(hx - .1, hy - .9, .6, .4, '#D8302A');
   if (P.throat) el(hx + .5, hy + 1, 1, .7, P.throat); if (P.comb) { el(hx - .2, hy - hr * .95, .7, .55, P.comb); el(hx + .6, hy - hr * .9, .55, .5, P.comb); el(hx + 1.1, hy + hr * .75, .45, .6, P.comb); } if (P.brow) el(hx + .5, hy - .85, .6, .25, P.brow); if (P.red && P.cap) el(hx - 1.3, hy - .2, .5, .45, P.red);
   const bx = hx + hr * .88, bl = P.blen || 1.3; poly([[bx, hy - .35], [bx + bl, hy + .05], [bx, hy + .45]], P.bk); if (P.btip) el(bx + bl * .75, hy + .2, .22, .2, P.btip);
-  el(hx + .65, hy - .35, P.owl ? .55 : .42, P.owl ? .55 : .42, '#1A1A1A'); el(hx + .55, hy - .5, .15, .15, '#FFFFFF'); if (P.lid) { g.fillStyle = P.lid; g.fillRect(hx + .3, hy - .95, .8, .25); }
-  g.restore(); }
+  if (sleep) { g.fillStyle = '#1A1A1A'; g.fillRect(hx + .25, hy - .4, .9, .22); } else { el(hx + .65, hy - .35, P.owl ? .55 : .42, P.owl ? .55 : .42, '#1A1A1A'); el(hx + .55, hy - .5, .15, .15, '#FFFFFF'); } if (P.lid && !sleep) { g.fillStyle = P.lid; g.fillRect(hx + .3, hy - .95, .8, .25); }
+  g.restore(); if (sleep) { const zz = (t * .5) % 1; g.save(); g.globalAlpha = 1 - zz; g.fillStyle = '#6A7AA8'; g.font = `bold ${(3 + zz * 2).toFixed(1)}px sans-serif`; g.fillText('z', x + (left ? -3 : 3) * u + zz * 2, y - Hh * .8 - zz * 6); g.restore(); } }
 function bwFly(g, k, x, y, H, left, t, gy) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, ph = t * P.rate + (k.length * 1.7), a = .25 + .75 * Math.sin(ph), wl = P.wl || 1, tl = P.tlen || 4, hr = P.hr || 1.9;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.2)'; g.beginPath(); g.ellipse(x, gy, 4.4 * u * wl, 1.1 * u, 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y - Hh * .55 - Math.sin(ph) * .45 * u); if (left) g.scale(-1, 1); g.scale(u, u);
@@ -214,24 +214,42 @@ function bhWorkDraw0(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !
     brbBird(g, 'raicho', x, y - hop, 15, b[0] < a[0], peck ? .28 : 0, y, brbBlinkNow(ts, 1));
     if (peck && ripe.length) { g.fillStyle = '#FFF3A0'; g.globalAlpha = .8; g.fillRect(x + 7, y - 9, 1.2, 1.2); g.fillRect(x + 9, y - 11, .8, .8); g.globalAlpha = 1; } }
   // 梓川河烏：提著水壺在田上飛，一路灑水
-  if (on.has('kawagarasu')) { const Q = bwSit(t, 14, 16), T = Q.tf, x = 100 + 72 * Math.sin(T * .42), y = 168 + 62 * Math.sin(T * .29) - 6, dir = Math.cos(T * .42) < 0, bob = Q.m === 'fly' ? Math.sin(t * 9) * 1.2 : 0;
-    g.fillStyle = 'rgba(30,40,20,.16)'; g.beginPath(); g.ellipse(x, y + 16, 5, 1.3, 0, 0, 7); g.fill();
-    if (Q.m === 'rest') { if (Q.n % 2) bwWalk(g, 'kawagarasu', x, y + 16, 14, dir, t, 0, null); else brbBird(g, 'kawagarasu', x, y + 16, 15, dir, 0, null, brbBlinkNow(ts, 2)); } else bwFly(g, 'kawagarasu', x, y + bob + 16 * Q.k, 15, dir, t, null);
-    if (Q.m === 'fly') { const cx = x + (dir ? 3 : -3); g.fillStyle = '#9AD8F4'; for (let i = 0; i < 4; i++) { const u = (t * 2.2 + i / 4) % 1; g.globalAlpha = 1 - u; g.fillRect(cx + (i - 1.5) * .9, y - 3 + u * 16, .8, 1.4); } g.globalAlpha = 1; } }
+  if (on.has('kawagarasu')) { const C = 36, n = Math.floor(t / C), ph = t % C, RS = [[60, 200], [140, 152], [101, 246], [150, 240], [52, 150]], P0 = RS[n % 5], P1 = RS[(n + 1) % 5], ry = 160, RB = [400 + RV_C(ry) - RV_W(ry) - 7, ry], F1 = [40, 122], F2 = [170, 222];
+    const lerp = (A, B, k) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k], ease = k => k * k * (3 - 2 * k);
+    const fly = (A, B, k, hi) => { const e = ease(k), [x, y] = lerp(A, B, e); return { x, gy: y, y: y - Math.sin(k * Math.PI) * hi - (hi > 8 ? 0 : 0), left: B[0] < A[0] }; };
+    let X;
+    if (ph < 10) X = { m: 'rest', x: P0[0], y: P0[1], gy: P0[1], left: n % 2 === 0 }; // 在田裡休息
+    else if (ph < 16) X = { m: 'fly', ...fly(P0, RB, (ph - 10) / 6, 22) }; // 飛去河邊
+    else if (ph < 19) X = { m: 'dip', x: RB[0], y: RB[1], gy: RB[1], left: false }; // 在河邊取水
+    else if (ph < 25) { const k = (ph - 19) / 6, e = ease(k), [x, yy] = lerp(RB, F1, e); X = { m: 'fly', x, gy: yy + 14, y: yy - Math.sin(k * Math.PI) * 18, left: true }; } // 飛回田上
+    else if (ph < 33) { const k = (ph - 25) / 8, [x, yy] = lerp(F1, F2, k); X = { m: 'water', x: x + Math.sin(k * 9) * 10, y: yy + Math.sin(k * 14) * 3, gy: yy + 14, left: false }; } // 一路灑水
+    else X = { m: 'fly', ...fly([F2[0], F2[1] + 14], P1, (ph - 33) / 3, 10) }; // 停到下一個地方
+    if (X.m === 'rest') { if (n % 2) bwWalk(g, 'kawagarasu', X.x, X.y, 14, X.left, t, 0, X.gy); else brbBird(g, 'kawagarasu', X.x, X.y, 15, X.left, 0, X.gy, brbBlinkNow(ts, 2)); }
+    else if (X.m === 'dip') { const d = Math.max(0, Math.sin((ph - 16) * 4)); g.save(); g.translate(X.x, X.y); g.rotate(d * .35); bwWalk(g, 'kawagarasu', 0, 0, 14, false, t, 0, null); g.restore(); if (d > .8) { g.fillStyle = 'rgba(200,235,255,.8)'; for (let i = 0; i < 3; i++) g.fillRect(X.x + 5 + i * 1.4, X.y - 1 - i * .6, .8, .8); } }
+    else { bwFly(g, 'kawagarasu', X.x, X.y, 15, X.left, t, X.gy); if (X.m === 'water') { g.fillStyle = '#9AD8F4'; for (let i = 0; i < 5; i++) { const u = (t * 2.2 + i / 5) % 1; g.globalAlpha = 1 - u; g.fillRect(X.x + (i - 2) * 1.2, X.y - 6 + u * 16, .8, 1.4); } g.globalAlpha = 1; } } }
   // 大斑啄木鳥：在空地（或田邊）叩叩叩翻土
   if (on.has('kitsutsuki')) { const i = empty.length ? empty[0] : 1, R = PLOTB(i), x = empty.length ? R.x + R.w * .5 : 100, y = empty.length ? R.y + R.h - 4 : 272, pk = (t % 2.2) < .7 ? Math.max(0, Math.sin(t * 22)) : 0;
     brbBird(g, 'kitsutsuki', x, y, 16, false, pk * .38, y, brbBlinkNow(ts, 3));
     if (pk > .6) { g.fillStyle = '#7A5232'; for (let q = 0; q < 4; q++) g.fillRect(x + 7 + q * 1.4 - 2, y - 1.6 - ((q * 7 + Math.floor(t * 22)) % 4) * .8, 1, 1); } }
   // 白鶺鴒：在農家門口洗菜，尾巴一翹一翹
-  if (on.has('sekirei')) { const P = bwRoam(t + 3, [[46, 64], [96, 64], [101, 122], [58, 150], [101, 196], [150, 214], [132, 262], [176, 240], [170, 122]], 6, 4, 110), y = P.y, hop = P.mv ? Math.abs(Math.sin(P.wu * 7)) * 1 : 0, wag = P.mv ? 0 : Math.sin(P.st * 9) * .07 * (P.st < 1.2 ? 1 : 0), peck = !P.mv && P.st > 1.2 ? Math.max(0, Math.sin((P.st - 1.2) * 10)) * .3 : 0; if (P.fl) bwFly(g, 'sekirei', P.x, y, 14, P.left, t, P.gy); else if (P.i % 2) bwWalk(g, 'sekirei', P.x, y, 14, P.left, t, P.mv, P.gy); else brbBird(g, 'sekirei', P.x, y - hop, 14, P.left, (P.left ? -1 : 1) * (wag + peck), P.gy, brbBlinkNow(ts, 4)); }
+  if (false && on.has('sekirei')) { const P = bwRoam(t + 3, [[46, 64], [96, 64], [101, 122], [58, 150], [101, 196], [150, 214], [132, 262], [176, 240], [170, 122]], 6, 4, 110), y = P.y, hop = P.mv ? Math.abs(Math.sin(P.wu * 7)) * 1 : 0, wag = P.mv ? 0 : Math.sin(P.st * 9) * .07 * (P.st < 1.2 ? 1 : 0), peck = !P.mv && P.st > 1.2 ? Math.max(0, Math.sin((P.st - 1.2) * 10)) * .3 : 0; if (P.fl) bwFly(g, 'sekirei', P.x, y, 14, P.left, t, P.gy); else if (P.i % 2) bwWalk(g, 'sekirei', P.x, y, 14, P.left, t, P.mv, P.gy); else brbBird(g, 'sekirei', P.x, y - hop, 14, P.left, (P.left ? -1 : 1) * (wag + peck), P.gy, brbBlinkNow(ts, 4)); }
   // 神宮神雞：站在田上方的柵欄，偶爾大叫
   if (on.has('niwatori')) { const P = bwRoam(t, [[168, 66], [150, 122], [101, 146], [124, 190], [70, 214], [101, 262], [176, 168], [140, 66]], 5, 4.5, 999), x = P.x, y = P.y, L = P.left, crow = ripe.length > 0 && !P.mv && P.st > .6 && P.st < 1.9, peck = !P.mv && !crow && P.st > .4 ? Math.max(0, Math.sin(P.st * 7)) * .32 : 0, step = P.mv ? Math.abs(Math.sin(P.wu * 5)) * .8 : 0, r = (crow ? -.22 : peck) * (L ? 1 : -1);
     if (P.fl) bwFly(g, 'niwatori', x, y, 15, L, t, P.gy + .5); else if (!ripe.length) bwWalk(g, 'niwatori', x, y, 15, L, t, P.mv, P.gy + .5); else brbBird(g, 'niwatori', x, y - step, 16, L, r, P.gy + .5, brbBlinkNow(ts, 5));
     if (crow) { const cx = x + (L ? -9 : 9), a0 = L ? Math.PI * .8 : -Math.PI * .2, a1 = L ? Math.PI * 1.2 : Math.PI * .2; g.strokeStyle = 'rgba(255,240,180,.95)'; g.lineWidth = .7; for (let q = 1; q <= 3; q++) { const rr = q * 3 + ((P.st - .6) % 1.3) * 3; g.beginPath(); g.arc(cx, y - 12, rr, a0, a1); g.stroke(); } } }
   // 家燕：背著郵差包，在田和信箱之間來回飛
-  if (on.has('tsubame')) { const Q = bwSit(t, 10, 18), u = Q.tf * .38, x = 300 + 230 * Math.sin(u), y = 130 + 58 * Math.sin(u * 2), dir = Math.cos(u) < 0; if (Q.m === 'rest') { if (Q.n % 2) bwWalk(g, 'tsubame', x, y + 12, 12, dir, t, 0, y + 12); else brbBird(g, 'tsubame', x, y + 12, 13, dir, 0, y + 12, brbBlinkNow(ts, 6)); } else bwFly(g, 'tsubame', x, y + 12 * Q.k, 13, dir, t, null); }
+  if (on.has('tsubame')) { const DS = FMS.ds || {}, hx = { windmill: 40, india: 71.5, mushroom: 40 }[DS.fobj] ?? 50, hy = { windmill: 54, india: 42.4, mushroom: 48 }[DS.fobj] ?? 46, EV = [hx + 12, hy - 11], ML = rlayOf().mail || [181, 302], MB = [BIG_RX + ML[0] - 4, ML[1] - 14];
+    const P = bwRoam(t, [EV, MB], 20, 10, 20), lap = Math.floor(t / 60);
+    if (P.fl) bwFly(g, 'tsubame', P.x, P.y, 13, P.left, t, null);
+    else if (P.i === 1) brbBird(g, 'tsubame', P.x, P.y, 13, true, 0, null, brbBlinkNow(ts, 6)); // 在信箱上送信
+    else if (lap % 2) bwWalk(g, 'tsubame', P.x, P.y, 12, false, t, 0, null); else brbBird(g, 'tsubame', P.x, P.y, 13, false, 0, null, brbBlinkNow(ts, 6)); } // 在屋簷下休息
   // 黑鳶：抓著貨箱在牧場上空繞圈
-  if (on.has('tobi')) { const Q = bwSit(t, 14, 16), u = Q.tf * .26, x = 300 + 130 * Math.cos(u), y = 64 + 26 * Math.sin(u), dir = Math.sin(u) > 0; if (Q.m === 'rest') { if (Q.n % 2) bwWalk(g, 'tobi', x, y + 14, 16, dir, t, 0, y + 14); else brbBird(g, 'tobi', x, y + 14, 17, dir, 0, y + 14, brbBlinkNow(ts, 7)); } else bwFly(g, 'tobi', x, y + (Q.m === 'fly' ? Math.sin(t * 5) * 1.2 : 0) + 14 * Q.k, 17, dir, t, null); }
+  if (on.has('tobi')) { const HR = houseRect(), RF = [HR.dx - 6, HR.y0 + 4], OUT = [640, -30], C = 42, ph = t % C, n = Math.floor(t / C), ease = k => k * k * (3 - 2 * k);
+    if (ph < 18) { if (n % 2) bwWalk(g, 'tobi', RF[0], RF[1], 16, false, t, 0, null); else brbBird(g, 'tobi', RF[0], RF[1], 17, false, 0, null, brbBlinkNow(ts, 7)); } // 在穀倉屋頂上
+    else if (ph < 26) { const k = ease((ph - 18) / 8), x = RF[0] + (OUT[0] - RF[0]) * k, y = RF[1] + (OUT[1] - RF[1]) * k - Math.sin(k * Math.PI) * 10;
+      bwFly(g, 'tobi', x, y, 17, false, t, null); const u = 17 * 1.35 / 13, cy = y - 17 * 1.35 * .55 + 2.2 * u; g.strokeStyle = '#4A3420'; g.lineWidth = .35; g.beginPath(); g.moveTo(x - .5 * u, cy - 1.6 * u); g.lineTo(x - 2 * u, cy); g.moveTo(x + .5 * u, cy - 1.6 * u); g.lineTo(x + 2 * u, cy); g.stroke(); g.fillStyle = '#A8784A'; g.fillRect(x - 2.6 * u, cy, 5.2 * u, 3.6 * u); g.fillStyle = '#8A5A32'; g.fillRect(x - 2.6 * u, cy + 1.6 * u, 5.2 * u, .4 * u); g.fillRect(x - .2 * u, cy, .4 * u, 3.6 * u); } // 抓著貨箱飛出去
+    else if (ph < 34) { } // 去賣東西了（畫面外）
+    else { const k = ease((ph - 34) / 8), x = OUT[0] + (RF[0] - OUT[0]) * k, y = OUT[1] + (RF[1] - OUT[1]) * k - Math.sin(k * Math.PI) * 10; bwFly(g, 'tobi', x, y, 17, true, t, null); } } // 空手飛回來
   // 黑尾鷗：在河邊的碼頭打算盤
   if (on.has('kamome')) { const bk = (y, s) => [400 + RV_C(y) + s * (RV_W(y) + 8), y], P = bwRoam(t + 1, [[528, 206], [516, 206], [538, 206], [522, 206], bk(150, 1), [534, 206], [518, 206]], 4.5, 5, 30), x = P.x, y = P.y, b = P.mv ? Math.abs(Math.sin(P.wu * 6)) * .9 : (t % 3) < .5 ? Math.abs(Math.sin(t * 18)) * .8 : 0; if (P.fl) bwFly(g, 'kamome', x, y, 15, P.left, t, P.gy); else if (P.i % 2) bwWalk(g, 'kamome', x, y, 15, P.left, t, P.mv, P.gy); else brbBird(g, 'kamome', x, y - b, 15, P.left, P.mv ? Math.sin(P.wu * 9) * .05 : 0, P.gy, brbBlinkNow(ts, 8));
     if (!P.mv && !P.fl && P.i % 2 === 0 && (t % 3) < .9) { g.fillStyle = '#F2D04A'; g.font = 'bold 5px sans-serif'; g.globalAlpha = 1 - (t % 3) / .9; g.fillText('+', x - 2, y - 17 - (t % 3) * 6); g.globalAlpha = 1; } }
@@ -1913,6 +1931,15 @@ const RMI = { x: 90, y: 98, w: 44, d: 22 }; // 圍爐：中心、寬、深（和
 function rmIroriHit(x, y) { if (Math.abs(x - RMI.x) < RMI.w / 2 + 3 && y > RMI.y - RMI.d / 2 - 16 && y < RMI.y + RMI.d / 2 + 3) return true; const i = rmHit(x, y); return i >= 0 && (rmState().L[i] || [])[0] === 'r_irori'; }
 function rmIroriAvoid(d) { const { x, y, w, d: D } = RMI; if (Math.abs(d.tx - x) < w / 2 + 5 && d.ty > y - D / 2 - 4 && d.ty < y + D / 2 + 6) d.ty = y + D / 2 + 7; }
 // 畫圍爐：木框（炉縁）、灰、炭火、自在鉤吊著鐵瓶，火一閃一閃、鐵瓶冒熱氣
+const RM_BW = []; // 這一格和室裡畫了哪些鳥（點鳥用）
+const RM_NAP = [[52, 102, 0], [128, 80, 1], [62, 80, 0], [70, 126, 0], [112, 126, 1], [28, 144, 0], [152, 144, 1], [92, 144, 0], [146, 102, 1]]; // 打盹的位置：圍爐左、後、前、緣側
+function rmBirds(g, ts) { RM_BW.length = 0; if (!RM.who || typeof TEAM === 'undefined' || !TEAM.st || RM.who.slot !== TEAM.st.me || typeof bhSt !== 'function') return; const B = bhSt(); if (!B || !B.own) return;
+  const S = SC.S, t = ts / 1000, on = new Set(B.on || []), night = brbNight(); g.save(); g.scale(S, S); g.imageSmoothingEnabled = true;
+  if (on.has('sekirei')) { const x = RMI.x + RMI.w / 2 + 9, y = RMI.y + 6, wash = Math.floor(t / 12) % 2 === 0; RM_BW.push(['sekirei', x, y, 14]); if (wash) brbBird(g, 'sekirei', x, y, 14, true, Math.sin(t * 5) * .06, y, brbBlinkNow(ts, 4)); else bwWalk(g, 'sekirei', x, y, 14, true, t, 0, y); } // 圍爐旁：洗菜、顧火
+  const nap = Object.keys(B.own).filter(k => k !== 'tsuru' && k !== 'sekirei' && B.own[k] && B.own[k].pay != null && !B.own[k].quit && (!on.has(k) || (k === 'fukuro' && !night))); if (B.own.sekirei && B.own.sekirei.pay != null && !on.has('sekirei')) nap.unshift('sekirei');
+  nap.slice(0, RM_NAP.length).forEach((k, i) => { const [x, y, L] = RM_NAP[i]; RM_BW.push([k, x, y, 13]); bwWalk(g, k, x, y, 13, !!L, t + i * .7, 0, y, true); });
+  g.restore(); }
+function rmBirdHit(x, y) { for (let i = RM_BW.length - 1; i >= 0; i--) { const [k, bx, by, H] = RM_BW[i]; if (Math.abs(x - bx) < Math.max(6, H * .5) && y > by - H * 1.4 && y < by + 3) return k; } return null; }
 function rmIrori(g, ts) { const S = SC.S, { x: cx, y: cy, w: W, d: D } = RMI, t = ts / 1000;
   const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 4) * S / 4, Math.round(y * 4) * S / 4, Math.max(1, Math.round(w * 4)) * S / 4, Math.max(1, Math.round(h * 4)) * S / 4); };
   const E = (ex, ey, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(ex - w, ey + dy, w * 2, .25, c); } };
@@ -2010,12 +2037,12 @@ function rmOpen(who, slide) { if (!who) return; document.querySelectorAll('.rmov
   document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_TOT * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } if (e.target.closest('[data-r="irori"]')) { if (!RM.edit) irOpen(); return; } const nv = e.target.closest('[data-r="prev"],[data-r="next"]'); if (nv) { if (!RM.edit) rmGo(nv.dataset.r === 'next' ? 1 : -1); return; } rmClick(e); });
   { let sx = 0, sy = 0, st = 0; cv.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true }); cv.addEventListener('touchend', e => { if (RM.edit || RM.drag || !st) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; st = 0; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) rmGo(dx < 0 ? 1 : -1); }, { passive: true }); } /* 左右滑也可以換一家 */
-  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit) return; const [x, y] = rmXY(e); if (own && rmIroriHit(x, y)) return irOpen(); if (!rmMyDog()) return; rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
+  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit) return; const [x, y] = rmXY(e); { const bk = own ? rmBirdHit(x, y) : null; if (bk) { sfx('tap'); bhOpen(); BH.tab = 'roll'; BH.det = bk; BH.iv = null; BH.gift = null; BH.bonus = null; BH.fx = null; return bhPaint(); } } if (own && rmIroriHit(x, y)) return irOpen(); if (!rmMyDog()) return; rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
-  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); rmIrori(g, ts || performance.now()); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
+  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); rmIrori(g, ts || performance.now()); if (!RM.edit) rmBirds(g, ts || performance.now()); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dgs = RM.edit ? [] : rmDogsTick(ts);
   const order = st.L.map((it, i) => [it, i]); dgs.forEach((d, j) => order.push([['dog', d.x, d.y, j], -1])); order.sort((a, b) => zk(a[0]) - zk(b[0]));
