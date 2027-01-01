@@ -1245,6 +1245,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>.papop { position: fixed; 
 .xqpers b { display: inline; font-size: 15px; color: #C8306A; margin: 0; }
 .xqpers small { display: block; margin: 2px 0 0; font-size: 12px; color: #A0607A; }
 .anpmod.noanim, .anpmod.noanim .anp { animation: none; }
+.rallbar { grid-column: 1 / -1; display: flex; gap: 8px; margin: 0; } .rallbar .pbtn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 6px; margin: 0; } .rallbar .pbtn b { font-size: 15px; } .rallbar .pbtn small { font-size: 11.5px; opacity: .85; }
 .xqkids { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; } .xqkid { display: flex; align-items: center; gap: 10px; background: #FFF6EC; border-radius: 12px; padding: 6px 10px; } .xqkid img { height: auto; image-rendering: pixelated; flex: none; } .xqkid > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .xqkid b { font-size: 14px; color: #5A3E2A; } .xqkid small { font-size: 12px; color: #8A7058; }
 </style>`);
 function plotHTML(p, own, owner, idx, now) {
@@ -3125,6 +3126,15 @@ const seenMsg = r => { if (!r.seen) return '看家犬沒發現～'; TEAM.noSteal
 const stealWait = () => { const w = Math.ceil(((TEAM.noSteal || 0) - Date.now()) / 1000); if (w > 0) { sfx('tap'); tToast(`剛剛被看家犬發現了！再等 ${w} 秒看家犬不注意再偷`); return true; } return false; }; // 被看家犬發現後 15 秒內不能再偷
 const rSteal = (a, me) => { if (!a || !a.fn) return 'none'; if ((a.by || []).includes(me)) return 'again'; const cap = a.fn >= 2 ? Math.max(1, Math.floor(a.fn * .4)) : 0; return a.fn - (a.left ?? a.fn) >= cap ? 'guard' : 'ok'; };
 const rhm = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分鐘`; };
+/* 一鍵收成／一鍵餵食：一隻一隻照順序送，全部做完再一起說收到什麼、吃了什麼 */
+async function ranchAll(act) { if (TEAM.busy) return; const who = mine(), R = ranchOf(who), AN = TEAM.st.animals, C = TEAM.st.crops, items = (TEAM.st.inv || {}).items || {}, now = Date.now();
+  const ks = RK.filter(k => R[k] && R[k].n && (rState(R[k], k, now) || {}).st === (act === 'harvest' ? 'ready' : 'hungry') && (act === 'harvest' || AN[k].eat.reduce((t, c) => t + (items[c] || 0), 0) >= R[k].n)); if (!ks.length) return;
+  TEAM.busy = true; sfx('tap'); tToast(act === 'harvest' ? '收成中…' : '餵食中…'); const got = {}, used = {}, fed = []; let seeds = [], busy = 0, fail = 0;
+  for (const k of ks) { try { const r = await api('ranch', { act, k }); if (act === 'harvest') { if (r.seeds) seeds = seeds.concat(r.seeds); else got[AN[k].prod] = (got[AN[k].prod] || 0) + (r.n || 0); busy += r.busy || 0; } else { fed.push(AN[k].name); Object.entries(r.used || {}).forEach(([c, n]) => used[c] = (used[c] || 0) + n); } } catch (e) { fail++; } }
+  await teamLoad(); TEAM.busy = false; const L = o => Object.entries(o).filter(([, n]) => n).map(([c, n]) => `${C[c].e}${C[c].name}×${n}`).join('、');
+  if (act === 'harvest') { const parts = [L(got), seeds.length ? `鏽斑豹貓叼回 ${seeds.map(c => C[c].name).join('、')} 的種子` : ''].filter(Boolean); if (parts.length) sfx('coin'); tToast(parts.length ? `收到 ${parts.join('，')}！${busy ? `勤勞的動物多給了 ${busy} 份。` : ''}${fail ? `（有 ${fail} 種沒收成功）` : ''}` : '沒有收成功，等一下再試'); }
+  else { if (fed.length) sfx('pop'); tToast(fed.length ? `餵了${fed.join('、')}，吃掉 ${L(used)}${fail ? `（有 ${fail} 種沒餵成功）` : ''}` : '沒有餵成功，等一下再試'); }
+  teamPaint(); }
 async function ranchDo(act, k, owner) { if (TEAM.busy) return; const A = TEAM.st.animals[k], P = TEAM.st.crops[A.prod]; TEAM.busy = true; if (act === 'steal') { TEAM.pend['r' + owner + k] = Date.now() + 15000; sfx('pop'); tToast('偷偷摸摸…'); }
   if (act === 'steal' && stealWait()) { delete TEAM.pend['r' + owner + k]; TEAM.busy = false; return; }
   try { const r = await api('ranch', { act, k, owner }); if (act === 'steal') { await teamLoad(); delete TEAM.pend['r' + owner + k]; sfx('coin'); tToast(`偷到 1 個${P.e}${P.name}！${seenMsg(r)}`); TEAM.busy = false; return; }
@@ -3288,7 +3298,7 @@ function pastureCards(who, own, me) { const R = ranchOf(who), AN = TEAM.st.anima
     const tx = z.st === 'baby' ? `${rhm(z.left)}後長大` : z.st === 'hungry' ? (own ? `肚子餓了・飼料 ${frac(have(A), a.n)}` : `餓了・要 ${a.n} 個 ${eatIco(A)}`) : z.st === 'busy' ? `${P.e} 還要 ${rhm(z.left)}` : `${P.e} ${P.name} ×${a.left ?? a.fn}${own && a.fn - (a.left ?? a.fn) > 0 ? `・被偷 ${a.fn - a.left}` : ''}`;
     const ss = !own && z.st === 'ready' ? rSteal(a, TEAM.st.me) : '';
     const myItems = (TEAM.st.inv || {}).items || {}, myHave = A.eat.reduce((t, c) => t + (myItems[c] || 0), 0);
-    const btn = !own ? (z.st === 'hungry' ? (myHave >= a.n ? `<button class="pbtn help" data-t="rhelp" data-k="${k}" data-o="${who.slot}">${eatIco(A)} 幫忙餵</button>` : `<button class="pbtn" disabled>你的作物不夠</button>`) : z.st !== 'ready' ? '' : ss === 'ok' ? `<button class="pbtn steal" data-t="rsteal" data-k="${k}" data-o="${who.slot}">偷一個</button>` : '') : z.st === 'ready' ? `<button class="pbtn rp" data-t="rharv" data-k="${k}">收成</button>` : z.st === 'hungry' ? (have(A) >= a.n ? `<button class="pbtn" data-t="rfeed" data-k="${k}">${eatIco(A)} 餵食</button>` : `<button class="pbtn" data-t="rnofood" data-k="${k}">${A.eat.some(c => !C[c].an) ? '作物不夠・去田裡種' : '食物不夠・去牧場收'}</button>`) : `<button class="pbtn" disabled>${z.st === 'baby' ? '等長大' : '生產中'}</button>`;
+    const btn = !own ? (z.st === 'hungry' ? (myHave >= a.n ? `<button class="pbtn help" data-t="rhelp" data-k="${k}" data-o="${who.slot}">${eatIco(A)} 幫忙餵</button>` : `<button class="pbtn" disabled>你的作物不夠</button>`) : z.st !== 'ready' ? '' : ss === 'ok' ? `<button class="pbtn steal" data-t="rsteal" data-k="${k}" data-o="${who.slot}">偷一個</button>` : '') : z.st === 'ready' ? `<button class="pbtn rp" data-t="rharv" data-k="${k}">收成</button>` : z.st === 'hungry' ? (have(A) >= a.n ? `<button class="pbtn" data-t="rfeed" data-k="${k}">${eatIco(A)} 餵食</button>` : `<button class="pbtn" data-t="rnofood" data-k="${k}">${A.eat.every(c => C[c].fish || C[c].an) && A.eat.some(c => C[c].fish) ? '食物不夠・去河邊釣' : A.eat.some(c => !C[c].an && !C[c].fish) ? '作物不夠・去田裡種' : '食物不夠・去牧場收'}</button>`) : `<button class="pbtn" disabled>${z.st === 'baby' ? '等長大' : '生產中'}</button>`;
     const mv = own ? animalMood(k) : 60, hh = Math.round(mv / 20), cnt = [a.n ? `${a.n} 隻` : '', a.b.length ? `${({ chick: '小雞', duck: '小鴨', capy: '小水豚', sheep: '小羊', goat: '小山羊', cow: '小牛', camel: '小駱駝' })[k] || '寶寶'} ${a.b.length} 隻` : ''].filter(Boolean).join('＋');
     return `<div class="pcard"><button class="pcimg" data-t="anpopen" data-k="${k}" aria-label="看${A.name}的飽足和心情"><img src="${cuteURL(spr(k))}" alt=""><span class="pcmood" title="心情">${'♥'.repeat(hh)}${'♡'.repeat(5 - hh)}</span></button><div class="pcin"><b>${A.name}<em class="pccnt">${cnt}</em></b><span class="pbar"><i style="width:${Math.round(z.pct * 100)}%"></i></span><small>${tx}</small>${own && a.n ? `<small class="pcmt">心情 ${mv >= 80 ? '很開心' : mv >= 55 ? '不錯' : mv >= 30 ? '普通' : '有點悶'}${mv >= 80 ? ' 😊' : mv < 30 ? '・摸摸牠吧' : ''}</small>` : ''}${btn}</div></div>`; });
   if (!own) return cards.length ? `<div class="pwood">${cards.join('')}</div><p class="tfine">肚子餓的動物可以用你倉庫裡的作物幫忙餵，會收到作物錢加 5 金謝禮；可以收的動物，每一輪可以偷一個，被偷超過 4 成就不能再偷了。</p>` : `<p class="fbhint">${esc(who.nick)} 的牧場還沒有動物</p>`;
@@ -3302,7 +3312,9 @@ function pastureCards(who, own, me) { const R = ranchOf(who), AN = TEAM.st.anima
     <div class="flfood">${foods.map(c => { const n = items[c] || 0, need = mine2.filter(k => AN[k].eat.includes(c)).reduce((t, k) => t + R[k].n, 0); return `<div class="flf${n >= need ? '' : ' none'}"><span class="fli">${itemIco(c, 26)}</span><b>${C[c].name}</b><em>${need ? frac(n, need) : n}</em><small>${mine2.filter(k => AN[k].eat.includes(c)).map(k => AN[k].name).join('・')}吃</small></div>`; }).join('')}</div>
     ${mine2.map(k => { const a = R[k], A = AN[k], h = have(A), ok = !a.n || h >= a.n; return `<div class="flrow${ok ? '' : ' short'}"><img src="${cuteURL(RBABY[k] && !a.n ? RBABY[k] : k)}" alt=""><span><b>${A.name}</b>${a.n ? ` ×${a.n}` : ''}${a.b.length ? `<i>＋小${a.b.length}</i>` : ''}</span><small>吃 ${A.eat.map(c => C[c].e + C[c].name).join(' 或 ')}</small><em>${a.n ? `飼料 ${frac(h, a.n)}` : '還小不用吃'}</em></div>`; }).join('')}
     <p class="tfine">作物不夠就去田裡種，種子下面有寫哪些動物愛吃。</p></div>` : '';
-  return `<div class="pwood"><div class="pfeed"><span>🪙 ${me.coins || 0}</span><small>動物吃田裡收成的作物，每隻大動物吃 1 個</small></div>${empty}${cards.join('')}${add}${shop}</div>${feedList}
+  const hvK = own ? RK.filter(k => R[k] && R[k].n && (rState(R[k], k, now) || {}).st === 'ready') : [], fdK = own ? RK.filter(k => R[k] && R[k].n && (rState(R[k], k, now) || {}).st === 'hungry' && have(AN[k]) >= R[k].n) : [];
+  const allBar = hvK.length || fdK.length ? `<div class="rallbar">${hvK.length ? `<button class="pbtn rp" data-t="rall" data-v="harvest"><b>一鍵收成</b><small>${hvK.length} 種動物可以收</small></button>` : ''}${fdK.length ? `<button class="pbtn" data-t="rall" data-v="feed"><b>一鍵餵食</b><small>${fdK.length} 種動物餓了</small></button>` : ''}</div>` : '';
+  return `<div class="pwood"><div class="pfeed"><span>🪙 ${me.coins || 0}</span><small>動物吃田裡收成的作物，每隻大動物吃 1 個</small></div>${allBar}${empty}${cards.join('')}${add}${shop}</div>${feedList}
   <p class="tfine">🦫 水豚、🐓 綠雉、🦁 獅子、🐻 月之輪熊、🦔 刺蝟、🐾 小貓熊、🐦 大犀鳥買不到，會不定時自己跑來牧場玩，餵牠喜歡吃的幾次就有機會留下來。點動物可以看牠的飽足和心情。</p><p class="tfine">點圍欄也可以直接餵食、收成。餵食會用掉廚房倉庫裡的作物（先吃比較多的那種），時間到就能收產品，收成會放進廚房的倉庫，可以做成牧場料理。好了太久沒收，家人會來偷喔！</p>`; }
 function farmSceneHTML(who, own, now) { FMS.who = who; FMS.ds = decoSel(who);
   let sheet = '<p class="fbhint">點田地看作物、澆水、收成・點圍欄看動物</p>';
@@ -3467,6 +3479,7 @@ document.addEventListener('click', async e => {
   else if (t === 'mmopen') { sfx('tap'); xqPop(b.dataset.k); }
   else if (t === 'rfeed') { await ranchDo('feed', b.dataset.k); }
   else if (t === 'rharv') { await ranchDo('harvest', b.dataset.k); }
+  else if (t === 'rall') { await ranchAll(b.dataset.v); }
   else if (t === 'rsteal') { await ranchDo('steal', b.dataset.k, b.dataset.o); }
   else if (t === 'rhelp') { await ranchDo('help', b.dataset.k, b.dataset.o); }
   else if (t === 'fshopopen') { TEAM.fshop = b.dataset.v ? true : !TEAM.fshop; sfx('tap'); teamPaint(); if (TEAM.fshop) { const f = $('.fshop'); if (f) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
