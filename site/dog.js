@@ -1841,7 +1841,33 @@ function rmNiwaBG(F, E, rn) { const Y = RM_H, W = RM_W;
 const rmList = () => { const me = TEAM.st.me; return (TEAM.st.members || []).filter(m => m.claimed && m.nick).sort((a, b) => (b.slot === me) - (a.slot === me)); };
 function rmGo(d) { const L = rmList(), i = L.findIndex(m => m.slot === (RM.who && RM.who.slot)); if (L.length < 2) return; cancelAnimationFrame(RM.raf); rmOpen(L[((i < 0 ? 0 : i) + d + L.length) % L.length], d); }
 // 點到房間裡的圍爐裏家具
-function rmIroriHit(x, y) { const i = rmHit(x, y); return i >= 0 && (rmState().L[i] || [])[0] === 'r_irori'; }
+const RMI = { x: 90, y: 98, w: 44, d: 22 }; // 圍爐：中心、寬、深（和室座標）
+function rmIroriHit(x, y) { if (Math.abs(x - RMI.x) < RMI.w / 2 + 3 && y > RMI.y - RMI.d / 2 - 16 && y < RMI.y + RMI.d / 2 + 3) return true; const i = rmHit(x, y); return i >= 0 && (rmState().L[i] || [])[0] === 'r_irori'; }
+function rmIroriAvoid(d) { const { x, y, w, d: D } = RMI; if (Math.abs(d.tx - x) < w / 2 + 5 && d.ty > y - D / 2 - 4 && d.ty < y + D / 2 + 6) d.ty = y + D / 2 + 7; }
+// 畫圍爐：木框（炉縁）、灰、炭火、自在鉤吊著鐵瓶，火一閃一閃、鐵瓶冒熱氣
+function rmIrori(g, ts) { const S = SC.S, { x: cx, y: cy, w: W, d: D } = RMI, t = ts / 1000;
+  const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x * 4) * S / 4, Math.round(y * 4) * S / 4, Math.max(1, Math.round(w * 4)) * S / 4, Math.max(1, Math.round(h * 4)) * S / 4); };
+  const E = (ex, ey, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy += .25) { const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy / (ry * ry))); F(ex - w, ey + dy, w * 2, .25, c); } };
+  const x0 = cx - W / 2, y0 = cy - D / 2;
+  { const gl = .75 + .25 * Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1); g.save(); const rg = g.createRadialGradient(cx * S, cy * S, 0, cx * S, cy * S, 34 * S); rg.addColorStop(0, `rgba(255,170,80,${.42 * gl})`); rg.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = rg; g.fillRect((cx - 34) * S, (cy - 34) * S, 68 * S, 68 * S); g.restore(); } // 火光照在榻榻米上
+  F(x0 - 1.6, y0 - 1.2, W + 3.2, D + 2.8, 'rgba(40,20,10,.35)'); // 影子
+  F(x0 - 1.4, y0 - 1.4, W + 2.8, D + 2.8, '#3A2414'); F(x0 - 1.4, y0 - 1.4, W + 2.8, .6, '#7A5232'); F(x0 - 1.4, y0 + D + .8, W + 2.8, .6, '#2A1A0E'); // 炉縁（木框）
+  F(x0 - .6, y0 - .6, W + 1.2, D + 1.2, '#5A3A22'); F(x0 - .6, y0 - .6, W + 1.2, .3, '#8A6038');
+  F(x0, y0, W, D, '#8E867A'); F(x0, y0, W, 2.4, '#6E665A'); // 灰（裡面低一點，上緣比較暗）
+  let q = 5; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 160; i++) F(x0 + rn() * W, y0 + 2 + rn() * (D - 2.4), .5, .25, rn() < .5 ? '#A49C90' : '#7E766A');
+  for (let i = 0; i < 5; i++) F(x0 + 3 + i * 7, y0 + D - 3.2 + (i % 2) * .6, 4, .25, '#A8A094'); // 灰上的耙紋
+  [[-7, 4.2, 5, 2], [-2, 5.6, 5.6, 2.2], [3.6, 4.6, 5, 2], [8, 5.2, 4.2, 1.8], [0, 2.8, 4.4, 1.8], [-5, 2.4, 3.6, 1.5], [5.4, 2.6, 3.6, 1.5]].forEach(([dx, dy, w, h], i) => { const X = cx + dx - w / 2, Y = cy + dy; F(X, Y - h, w, h, '#2A2420'); F(X + .3, Y - h, w - .6, .4, '#4A403A');
+    const e = .5 + .5 * Math.sin(t * (3 + i) + i * 1.7); F(X + .6, Y - h + .5, w - 1.2, h - .9, `rgba(255,${110 + 60 * e | 0},40,${.55 + .4 * e})`); }); // 炭，紅紅的一閃一閃
+  for (let i = 0; i < 3; i++) { const u = (t * .9 + i / 3) % 1, fx = cx - 3 + i * 3 + Math.sin(t * 7 + i) * .6; g.globalAlpha = 1 - u; F(fx, cy + 3 - u * 4, .9, 1.8 - u, u < .5 ? '#FFD060' : '#FF8A3A'); g.globalAlpha = 1; } // 小火苗
+  const ky = cy - 1.2, top = RM_FLOOR + 2; // 鐵瓶掛的高度、自在鉤往上到天花板
+  F(cx - .5, top, 1, ky - 10.6 - top, '#7A5A34'); F(cx - .2, top, .3, ky - 10.6 - top, '#A8844E'); for (let y = top + 4; y < ky - 12; y += 6) F(cx - .8, y, 1.6, .5, '#5A3E22'); // 竹子的自在鉤
+  { const fy = top + (ky - top) * .42; F(cx - 5.6, fy - 1.6, 11.2, 3.2, '#8A5A2E'); F(cx - 5.6, fy - 1.6, 11.2, .6, '#B07A44'); F(cx + 4, fy - 1.2, 2.4, 2.4, '#8A5A2E'); F(cx + 5.6, fy - 2, 1.2, 4, '#6A4220'); E(cx - 3.6, fy, .6, .6, '#2A1A10'); for (let i = 0; i < 4; i++) F(cx - 2 + i * 1.5, fy - .6, .25, 1.4, '#6A4220'); } // 橫木（木頭刻的魚）
+  F(cx - 1.6, ky - 11, 3.2, .6, '#3A3A3A'); F(cx - .3, ky - 10.6, .6, 1.4, '#3A3A3A'); // 鉤子
+  E(cx, ky - 5.4, 5.4, 4.2, '#2A2A2C'); E(cx - 1.6, ky - 6.6, 2, 1.6, '#4A4A50'); for (let a = 0; a < 7; a++) for (let b = 0; b < 3; b++) E(cx - 3.6 + a * 1.2, ky - 7.4 + b * 1.4, .25, .2, '#3E3E44'); // 鐵瓶（南部鐵器的霰紋）
+  E(cx, ky - 9.6, 2.4, .8, '#1E1E20'); E(cx, ky - 10.2, .8, .5, '#3A3A3A'); F(cx + 4.6, ky - 7, 2.6, 1, '#2A2A2C'); F(cx + 6.6, ky - 7.8, 1, 1.4, '#2A2A2C'); // 蓋子、壺嘴
+  g.strokeStyle = '#2A2A2C'; g.lineWidth = .45 * S; g.beginPath(); g.ellipse(cx * S, (ky - 9.8) * S, 4.2 * S, 3 * S, 0, Math.PI, 0); g.stroke(); // 提把
+  for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1, sx = cx + 7.2 + Math.sin(u * 6 + i) * 1.2 + u * 2, sy = ky - 8.4 - u * 9; g.globalAlpha = .45 * (1 - u); E(sx, sy, .9 + u * 1.4, .7 + u, '#FFFFFF'); g.globalAlpha = 1; } // 熱氣
+}
 
 /* ---------- 圍爐裏：原本的廚房（做料理、我的料理、收到的禮物、送禮）搬到和室裡 ---------- */
 const IR = { tab: 'cook' };
@@ -1909,7 +1935,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.irov [dat
 document.addEventListener('click', e => { const b = e.target.closest('[data-t="tab"][data-tk="room"], [data-t="baggo"][data-tk="kitchen"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault();
   if (b.dataset.tk === 'kitchen') return irOpen(); const me = irMe(); if (me) rmOpen(me); }, true);
 function rmOpen(who, slide) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dogs = null; RM.dogChk = 0; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
-  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmir" data-r="irori">圍爐裏</button><button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${(() => { const L = rmList(), tip = own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'; if (L.length < 2) return tip; const i = L.findIndex(m => m.slot === who.slot), nm = m => m.slot === TEAM.st.me ? '我的' : esc(m.nick), pv = L[(i - 1 + L.length) % L.length], nx = L[(i + 1) % L.length];
+  o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${(() => { const L = rmList(), tip = own ? '<p class="rmtip rmview">點房間中間的圍爐可以煮料理；按「🛠 設計」佈置家具、換牆壁和地板</p>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'; if (L.length < 2) return tip; const i = L.findIndex(m => m.slot === who.slot), nm = m => m.slot === TEAM.st.me ? '我的' : esc(m.nick), pv = L[(i - 1 + L.length) % L.length], nx = L[(i + 1) % L.length];
     return `<div class="rmfoot"><button type="button" class="rmnav rmprev" data-r="prev" aria-label="前一家"><i>‹</i><small>${nm(pv)}</small></button>${tip}<button type="button" class="rmnav rmnext" data-r="next" aria-label="下一家"><small>${nm(nx)}</small><i>›</i></button></div>`; })()}${own ? '<div class="rmpan" hidden></div>' : ''}</div>`;
   document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_TOT * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } if (e.target.closest('[data-r="irori"]')) { if (!RM.edit) irOpen(); return; } const nv = e.target.closest('[data-r="prev"],[data-r="next"]'); if (nv) { if (!RM.edit) rmGo(nv.dataset.r === 'next' ? 1 : -1); return; } rmClick(e); });
@@ -1919,7 +1945,7 @@ const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
-  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
+  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); rmIrori(g, ts || performance.now()); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dgs = RM.edit ? [] : rmDogsTick(ts);
   const order = st.L.map((it, i) => [it, i]); dgs.forEach((d, j) => order.push([['dog', d.x, d.y, j], -1])); order.sort((a, b) => zk(a[0]) - zk(b[0]));
@@ -2009,8 +2035,8 @@ function rmDogsTick(ts) { const who = RM.who, now = ts || performance.now(); if 
 const rmMyDog = () => (RM.dogs || []).find(d => d.ctrl);
 function rmDogStep(d, now) { const dt = Math.min(.1, (now - d.t) / 1000); d.t = now; const sp = d.sneak ? .6 : 1;
   if (d.moving) { const ex = d.tx - d.x, ey = d.ty - d.y, e = Math.hypot(ex, ey); if (e < .6) { d.moving = false; d.wait = (d.sneak ? 1 : 1.6) + Math.random() * 3.4; if (d.called) { d.called = 0; d.stay = now + 7000; } } else { const st = Math.min(e, (d.called ? 24 : 13) * sp * dt); d.x += ex / e * st; d.y += ey / e * st; d.ph += st; if (Math.abs(ex) > .3) d.dir = ex > 0 ? 1 : -1; } }
-  else { if (d.sneak && Math.random() < dt * .7) d.dir = -d.dir; /* 偷溜進來的：停下來左右張望 */ if ((d.wait -= dt) <= 0 && !(d.stay && now < d.stay)) { const r = d.sneak ? 50 : 110; d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * r)); d.ty = Math.random() < .35 ? RM_H + 4 + Math.random() * 9 : Math.random() < .5 ? RM_GY + 8 + Math.random() * (RM_TOT - RM_GY - 20) : RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); d.moving = true; } } } /* 有時候走到緣側坐著、有時候去庭院 */
-function rmDogGo(x, y) { const d = rmMyDog(); if (!d) return; d.tx = Math.max(10, Math.min(RM_W - 10, x)); d.ty = Math.max(RM_FLOOR + 10, Math.min(RM_TOT - 12, y)); d.moving = true; d.called = 1; d.stay = 0; RM.mark = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); }
+  else { if (d.sneak && Math.random() < dt * .7) d.dir = -d.dir; /* 偷溜進來的：停下來左右張望 */ if ((d.wait -= dt) <= 0 && !(d.stay && now < d.stay)) { const r = d.sneak ? 50 : 110; d.tx = Math.max(14, Math.min(RM_W - 14, d.x + (Math.random() - .5) * r)); d.ty = Math.random() < .35 ? RM_H + 4 + Math.random() * 9 : Math.random() < .5 ? RM_GY + 8 + Math.random() * (RM_TOT - RM_GY - 20) : RM_FLOOR + 14 + Math.random() * (RM_H - RM_FLOOR - 18); rmIroriAvoid(d); d.moving = true; } } } /* 有時候走到緣側坐著、有時候去庭院 */
+function rmDogGo(x, y) { const d = rmMyDog(); if (!d) return; d.tx = Math.max(10, Math.min(RM_W - 10, x)); d.ty = Math.max(RM_FLOOR + 10, Math.min(RM_TOT - 12, y)); rmIroriAvoid(d); d.moving = true; d.called = 1; d.stay = 0; RM.mark = { x: d.tx, y: d.ty, t: performance.now() }; sfx('tap'); }
 function rmDogPaint(g, ts, d) { if (!d) return; const S = SC.S, now = ts || performance.now(); const sp = dogSprite(d.breed, d.moving ? (Math.floor(d.ph / (d.sneak ? 1.8 : 2.6)) % 2 ? 'b' : 'a') : 'a'), K = 1.3, w = sp.w * K, h = sp.h * K, sy = d.sneak ? .84 : 1; /* 偷溜：身體壓低 */
   g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(d.x * S, d.y * S, w * .4 * S, 1.6 * S, 0, 0, 7); g.fill();
   g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(d.x * 2) * S / 2, Math.round(d.y * 2) * S / 2); g.scale(d.dir < 0 ? -1 : 1, sy); g.drawImage(sp.cv, -w / 2 * S, -h * S, w * S, h * S); g.restore();
