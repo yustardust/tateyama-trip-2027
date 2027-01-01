@@ -3763,9 +3763,9 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
 
-/* 行程地圖：點一下放大、再點一下恢復 */
-.mzw { position: relative; overflow: hidden; border-radius: 10px; } .mapbox svg { cursor: zoom-in; } .mzw > svg { display: block; transition: transform .35s ease; } .mapbox.mz .mzw > svg { cursor: zoom-out; }
-.mapbox.mz .mzw::after { content: '再點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: calc(12px * var(--fs, 1)); font-weight: 700; pointer-events: none; }
+/* 行程地圖：點一下放大、放大後拖曳移動、再點一下恢復 */
+.mzw { position: relative; overflow: hidden; border-radius: 10px; } .mapbox svg { cursor: zoom-in; } .mzw > svg { display: block; transform-origin: 0 0; transition: transform .35s ease; } .mapbox.mz .mzw { touch-action: none; } .mapbox.mz .mzw > svg { cursor: grab; } .mzw.mzdrag > svg { transition: none; cursor: grabbing; }
+.mapbox.mz .mzw::after { content: '可以拖曳移動・單點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; white-space: nowrap; }
 
 :root { --fs: 1.12; }
 #todaylbl { --fs: 1; white-space: nowrap; }
@@ -4510,13 +4510,21 @@ const SIXST = [ /* 燦星行程頁「立山黑部國家公園《搭乘六段式�
   ['黑部地下纜車(黒部平 – 黒部湖) +關電隧道無軌電車(黒部水庫- 扇澤站)', ['kurobeko.webp', 'kurobedam2.webp'], ['黑部地下纜車：為了保護自然景觀和防止雪崩，所有線路都從地下通過的日本唯一的電纜車。(所需時間5分鐘)', '關電隧道無軌電車：關電隧道電氣巴士是途中將經過富山和長野縣的境界，還將經過於艱難施工後突破成功的岩石破碎帶。(所需時間16分鐘)']]];
 const SIXHTML = () => `<section class="sixst"><h4>立山黑部國家公園《搭乘六段式登山工具飽覽美景》</h4>${SIXST.map(([t, im, p]) => `<div class="sixb"><b>${esc(t)}</b><div class="sixph">${im.map(f => `<button type="button" data-zoom="img:${f}" aria-label="放大圖片"><img src="photos/${f}" alt="" loading="lazy"></button>`).join('')}</div>${p.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}<p class="sixsrc">燦星行程頁原文・點照片放大</p></section>`;
 const DAYFIG = { 3: ['altitude.webp', '六段式登山工具・各段海拔與搭乘時間（燦星行程頁圖片）'] };
-/* ---------- 行程地圖：點一下放大點到的那一區，再點一下恢復（地圖外面包一層，放大時不會蓋到下面的日期按鈕） ---------- */
-const mzReset = box => { box.classList.remove('mz'); const v = box.querySelector('.mzw > svg'); if (v) v.style.transform = ''; };
-document.addEventListener('click', e => { if (e.target.closest('a,button,[data-bm]')) return; let sv = e.target.closest('.mapbox svg'); while (sv && sv.parentNode && sv.parentNode.closest && sv.parentNode.closest('svg')) sv = sv.parentNode.closest('svg'); if (!sv) return;
+/* ---------- 行程地圖：點一下放大點到的那一區；放大後可以拖曳左右上下移動；再單點一下恢復 ---------- */
+const MZ_S = 2.4, mzSet = (sv, z) => { sv.style.transform = `translate(${z.tx}px, ${z.ty}px) scale(${z.s})`; }, mzClamp = (w, z) => { z.tx = Math.min(0, Math.max(w.clientWidth * (1 - z.s), z.tx)); z.ty = Math.min(0, Math.max(w.clientHeight * (1 - z.s), z.ty)); };
+const mzReset = box => { box.classList.remove('mz'); const v = box.querySelector('.mzw > svg'); if (v) { v._z = null; v.style.transform = ''; } };
+const mzSvg = el => { let sv = el.closest('.mapbox svg'); while (sv && sv.parentNode && sv.parentNode.closest && sv.parentNode.closest('svg')) sv = sv.parentNode.closest('svg'); return sv; };
+document.addEventListener('click', e => { if (e.target.closest('a,button,[data-bm]')) return; const sv = mzSvg(e.target); if (!sv) return;
   let w = sv.parentNode; if (!w.classList.contains('mzw')) { if (!w.classList.contains('mapbox')) return; const d = document.createElement('div'); d.className = 'mzw'; w.insertBefore(d, sv); d.appendChild(sv); w = d; }
-  const box = w.parentNode; if (box.classList.contains('mz')) { mzReset(box); return; } document.querySelectorAll('.mapbox.mz').forEach(mzReset);
-  const r = sv.getBoundingClientRect(), px = Math.max(8, Math.min(92, (e.clientX - r.left) / r.width * 100)), py = Math.max(8, Math.min(92, (e.clientY - r.top) / r.height * 100));
-  sv.style.transformOrigin = `${px}% ${py}%`; box.classList.add('mz'); requestAnimationFrame(() => { sv.style.transform = 'scale(2.4)'; }); });
+  const box = w.parentNode; if (box._mzDrag) { box._mzDrag = false; return; } /* 剛剛是拖曳，不算單點 */
+  if (box.classList.contains('mz')) { mzReset(box); return; } document.querySelectorAll('.mapbox.mz').forEach(mzReset);
+  const r = w.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, z = { s: MZ_S, tx: x * (1 - MZ_S), ty: y * (1 - MZ_S) }; mzClamp(w, z); sv._z = z; box.classList.add('mz'); requestAnimationFrame(() => mzSet(sv, z)); });
+{ let D = null; /* 拖曳放大中的地圖 */
+  document.addEventListener('pointerdown', e => { const w = e.target.closest('.mapbox.mz .mzw'); if (!w) return; const sv = w.querySelector(':scope > svg'); if (!sv || !sv._z) return; D = { w, sv, box: w.parentNode, x: e.clientX, y: e.clientY, tx: sv._z.tx, ty: sv._z.ty, moved: false }; });
+  document.addEventListener('pointermove', e => { if (!D) return; const dx = e.clientX - D.x, dy = e.clientY - D.y; if (!D.moved && Math.hypot(dx, dy) < 6) return; if (!D.moved) { D.moved = true; D.w.classList.add('mzdrag'); }
+    const z = D.sv._z; z.tx = D.tx + dx; z.ty = D.ty + dy; mzClamp(D.w, z); mzSet(D.sv, z); e.preventDefault(); }, { passive: false });
+  const up = () => { if (!D) return; if (D.moved) { D.box._mzDrag = true; setTimeout(() => { if (D0) D0.box._mzDrag = false; }, 400); } const D0 = D; D.w.classList.remove('mzdrag'); D = null; };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
 function openZoom(key) { $('#zs').innerHTML = key.startsWith('img:') ? `<img src="photos/${key.slice(4)}" alt="">` : MAPS[key][0]; if (key === 'big') { const z = $('#zs svg'); if (z) z.dataset.sel = BMSEL; } $('#zoom').hidden = false; $('#zoom').classList.remove('big'); document.body.style.overflow = 'hidden'; }
 function closeZoom() { $('#zoom').hidden = true; $('#zs').innerHTML = ''; document.body.style.overflow = ''; }
 
