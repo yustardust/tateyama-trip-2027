@@ -8418,6 +8418,8 @@ function bflyDraw(g, d, sp, ts, age) { const S = SC.S, fade = Math.min(1, (BFLY_
 
 /* ================= 遊戲音樂與音效：不下載音檔，用手機內建合成器即時演奏（圓窩的音樂預設開著） ================= */
 const SND = { fx: false, on: true, gon: false, gfx: false, keep: false, ctx: null, track: null, next: 0, step: 0, timer: 0 };
+const SNDKEY = 'tydog-snd'; try { const o = JSON.parse(localStorage.getItem(SNDKEY) || 'null'); if (o) ['on', 'fx', 'gon', 'gfx', 'keep'].forEach(k => { if (typeof o[k] === 'boolean') SND[k] = o[k]; }); } catch (e) { }
+const sndSave = () => { try { localStorage.setItem(SNDKEY, JSON.stringify({ on: SND.on, fx: SND.fx, gon: SND.gon, gfx: SND.gfx, keep: SND.keep })); } catch (e) { } };
 // 圓窩（on／fx）和小遊戲（gon／gfx）分開設定；keep＝小遊戲沿用圓窩音樂
 const inGame = () => document.body.classList.contains('ttlock') && !document.querySelector('.bhov');
 const gMusic = () => SND.keep ? SND.on : SND.gon; // 沿用圓窩音樂時，遊戲裡有沒有音樂跟著圓窩的設定
@@ -8621,7 +8623,7 @@ function sndPaint() { const st = sndState(); document.querySelectorAll('.sndw').
   w.classList.toggle('on', m); w.classList.toggle('fx', f); w.classList.toggle('mute', !m && !f); w.querySelectorAll('.sndrow').forEach(r => { r.classList.toggle('is', !!st[r.dataset.snd]); if (r.dataset.snd === 'gon') r.classList.toggle('dis', SND.keep); }); }); }
 // 換了音樂設定後，重新決定現在要播哪一首
 function sndRefresh() { if (SND.track && !SND.timer && (SND.on || gMusic())) { const T = SND.track; return sndPlay(T.name, T.active, T.speed); } if (inGame() && SND.game && SND.game.snd) SND.game.snd(); else if (SND.track && !BASE_T.includes(SND.track.name)) { const T = SND.track; sndPlay(T.name, T.active, T.speed); } else { if (SND.track) SND.track = null; sceneMusic(); } }
-function sndSet(k) {
+function sndSet(k) { setTimeout(sndSave, 0);
   if (k === 'mute') { if (SND.on || SND.fx) SND.on = SND.fx = SND.gon = SND.gfx = false; else { SND.on = SND.fx = SND.gon = SND.gfx = true; SND.keep = false; } sndPaint(); sndRefresh(); if (SND.fx && !inGame()) sfx('coin'); return; } // 一鍵：圓窩的音樂音效、小遊戲的音樂音效一起開或一起關
   if (k === 'gmute') { if (gMusic() || SND.gfx) SND.gon = SND.gfx = SND.keep = false; else { SND.keep = false; SND.gon = SND.gfx = true; } sndPaint(); sndRefresh(); if (SND.gfx && inGame()) sfx('coin'); return; }
   if (k === 'gon' && SND.keep) return; // 沿用圓窩音樂時，遊戲音樂開關跟著圓窩
