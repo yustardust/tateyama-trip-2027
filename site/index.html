@@ -3711,7 +3711,7 @@ a.map.gm:active { transform: scale(.95); }
 .zoom.big .zs img { width: 220%; max-width: none; }
 svg.routemap .lb { font-size: 17px; stroke-width: 4.2px; } svg.routemap .lb2 { font-size: 15px; stroke-width: 4px; } svg.routemap .htl { font-size: 15.5px; stroke-width: 4px; }
 svg.routemap .ct { font-size: 20px; } svg.routemap .ce { font-size: 10.5px; } svg.routemap .mt { font-size: 13.5px; } svg.routemap .mt2 { font-size: 12px; } svg.routemap .pf { font-size: 17px; } svg.routemap .sea { font-size: 15px; } svg.routemap .rv { font-size: 12px; } svg.routemap .cr { font-size: 11.5px; }
-svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big .lb2 { font-size: 17px; } svg.routemap.big .htl { font-size: 17px; } svg.routemap.big .ct { font-size: 23px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
+svg.routemap.big .lb { font-size: 22.8px; stroke-width: 5.5px; } svg.routemap.big .lb2 { font-size: 20.4px; } svg.routemap.big .htl { font-size: 20.4px; } svg.routemap.big .ct { font-size: 27.6px; letter-spacing: .08em; } svg.routemap.big .ce { font-size: 11.5px; } svg.routemap.big .mt { font-size: 15px; } svg.routemap.big .pf { font-size: 19px; }
 .sixst { margin: 12px 0 4px; padding: 12px 12px 6px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
 .sixst h4 { margin: 0 0 8px; font-size: calc(15px * var(--fs, 1)); color: var(--ink); line-height: 1.45; }
 .sixb { padding: 8px 0 6px; border-top: 1px dashed var(--line); }
@@ -3762,14 +3762,13 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
-
 /* 行程地圖：點一下放大、放大後拖曳移動、再點一下恢復 */
 .mzw { position: relative; overflow: hidden; border-radius: 10px; } .mapbox svg { cursor: zoom-in; } .mzw > svg { display: block; transform-origin: 0 0; transition: transform .35s ease; } .mapbox.mz .mzw { touch-action: none; } .mapbox.mz .mzw > svg { cursor: grab; } .mzw.mzdrag > svg { transition: none; cursor: grabbing; }
-.mapbox.mz .mzw::after { content: '可以拖曳移動・單點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; white-space: nowrap; }
+.mapbox.mz .mzw::after { content: '可以拖曳移動・單點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: calc(12px * var(--fs, 1)); font-weight: 700; pointer-events: none; white-space: nowrap; }
 
 :root { --fs: 1.12; }
 #todaylbl { --fs: 1; white-space: nowrap; }
-</style><link rel="stylesheet" href="font.css?v=b77248e6b1"></head><body>
+</style><link rel="stylesheet" href="font.css?v=2bdef49e0f"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3882,9 +3881,9 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 <div class="toast" id="toast" hidden></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab" id="grab"><span></span><button type="button" class="shx" data-close aria-label="關閉">✕<small>關閉</small></button></div><div class="sc" id="sheet-c"></div></div>
-<script src="core.js?v=69a5df2437"></script>
+<script src="core.js?v=73d2c2c70a"></script>
 <script>
-const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=3c18cb1e74"];
+const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=fe17ce0318"];
 /* ---------- trip data ---------- */
 const KC = { check: '#4B4594', sun: '#D98E12', fly: '#5B4FA0', bus: '#2E6F8E', car: '#2E6F8E', rope: '#3C6E9E', spot: '#B8325E', photo: '#D98E12', meal: '#C9761D', shop: '#3E7A55', bed: '#7A5A3C', info: '#5E6670', flag: '#1F6F6B', pass: '#2B4C7E', onsen: '#B4533A', home: '#6F6762', dot: '#8B7B6C', snow: '#3C7FB0' };
 
@@ -4229,7 +4228,7 @@ const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
 /* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
-const TOUR_V = 'e4632be2';
+const TOUR_V = 'b9f104e9';
 const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
   <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
     <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
