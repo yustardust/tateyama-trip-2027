@@ -3549,8 +3549,8 @@ const YORKIE = {
   a: ['...t..t...t..t......', '...T..T...T..T......'],
   b: ['....t..t..t.t.......', '....T..T..T.T.......'],
 };
-const SAYS = ['汪汪', '早安', '喝咖啡囉', '晚安', '出發囉', '幫我拿一下點心', '（搓手）'], SAY_KEEP = 2 * 3600e3, SAY_SHOW = 30 * 60e3;
-const sayText = v => typeof v === 'number' ? SAYS[v] : String(v);
+const SAYS = ['汪汪', '早安', '你媽媽咖好', '晚安', '出發囉', 'GOGO'], SAY_KEEP = 2 * 3600e3, SAY_SHOW = 30 * 60e3;
+const sayText = v => typeof v === 'number' ? (SAYS[v] || '汪汪') : String(v);
 const SC = { HOME: [[52, 80], [146, 82], [176, 84], [150, 164], [48, 138], [128, 224]], tap: null, mine: 0, W: 200, H: 286, YMAX: 246, RIV: 250, S: 4, bg: null, dogs: {}, raf: 0, last: 0, cv: null, spr: {} };
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S); }
 /* 白天 / 傍晚 / 晚上（依手機時間） */

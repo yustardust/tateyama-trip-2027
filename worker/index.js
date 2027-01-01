@@ -712,7 +712,7 @@ const plotNeed = p => (p.w1 && p.w !== undefined && !p.hw && !sprNight(p) ? 1 : 
 const plotNeed0 = p => p.w === undefined ? 1 : p.hw ? 0 : (p.spr || p.t < NIGHT_OLD) ? Math.min(Math.max(1, Math.ceil((p.n || 1) / 2)), Math.ceil(dayHours(p.t, plotEnd(p), p.tz) / 4)) : Math.max(1, Math.ceil((p.n || 1) / 2)); // 澆水次數減半：每 4 小時澆 1 次
 const plotDead = (p, now) => p && p.c && now >= plotEnd(p) && p.w !== undefined && p.w < plotNeed(p);
 const DROP_GAP = 6 * 60e3, DROP_DAY = 20, DROP_TTL = 10 * 60e3, GIFT_KEEP = 30;
-const SAYS = 7, SAY_MAX = 12, SAY_KEEP = 2 * 3600e3, SAY_N = 30;
+const SAYS = 6, SAY_MAX = 12, SAY_KEEP = 2 * 3600e3, SAY_N = 30;
 const GAMES = { tetris: 2000000, sokoban: 1, spot: 1, masala: 1, tower: 2000000, bubble: 2000000, merge: 2000000, stairs: 2000000, brick: 2000000, firering: 2000000, street: 2000000, swim: 2000000, peaks: 2000000, msweep: 100000, sudoku: 100000 };
 const SPOT_N = 50;
 const SOKO_OPT = [11,  7,  7,  12,  14,  14,  15,  16,  18,  20,  22,  24,  26,  27,  31,  33,  30,  31,  34,  36,  42,  44,  36,  37,  38,  39,  40,  40,  42,  50,  48,  49,  49,  51,  52,  53,  55,  55,  57,  58,  58,  60,  60,  61,  63,  65,  66,  70,  70,  73,  74,  76,  77,  79,  81,  82,  86,  89,  90,  130];
