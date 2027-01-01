@@ -3768,6 +3768,20 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 
 :root { --fs: 1.12; }
 #todaylbl { --fs: 1; white-space: nowrap; }
+
+/* 狗窩看板縮小：頭像、留白、按鈕高度都小一點（字維持看得清楚） */
+.tboard { padding: 7px 7px 6px; border-radius: 16px; }
+.tboard::before { border-radius: 16px; }
+.tboard .tme { padding: 6px 10px; gap: 9px; border-radius: 12px; }
+.tboard .tmeav svg, .tboard .tmeav img, .tboard .tmeav canvas { width: 40px !important; height: 40px !important; }
+.tboard .tmeav { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #C08A4A; padding: 1px; }
+.tboard .tme .tnick { font-size: calc(16px * var(--fs, 1)); line-height: 1.2; }
+.tboard .tme .tname { font-size: calc(11.5px * var(--fs, 1)); line-height: 1.2; }
+.tboard .tcrow { margin-top: 1px; }
+.tboard .tsay { padding: 6px 11px; font-size: calc(13px * var(--fs, 1)); }
+.tboard .ttabs { margin-top: 6px; gap: 4px; }
+.tboard .ttabs.t8 button { padding: 6px 0 5px; font-size: calc(14px * var(--fs, 1)); border-radius: 9px; }
+.tboard .ttabs.tfx .tfarmb { font-size: calc(16px * var(--fs, 1)); border-radius: 11px; }
 </style><link rel="stylesheet" href="font.css?v=e5fbc75e98"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
