@@ -338,8 +338,8 @@ function syCss() { if (document.getElementById('sycss')) return; const st = docu
 @keyframes syin{from{opacity:0}to{opacity:1}}
 .sybox{width:100%;max-width:440px;max-height:96vh;overflow:auto;background:#1E140E;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#F6EAD6;position:relative}
 .syhd{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;font-weight:800;letter-spacing:.04em}
-.syhd b{flex:1;font-size:15px}.syhd small{display:block;font-weight:500;font-size:11.5px;color:#C8A888;letter-spacing:0}
-.syx{background:rgba(255,255,255,.12);border:0;color:#F6EAD6;width:30px;height:30px;border-radius:50%;font-size:16px}
+.syhd b{flex:1;font-size: calc(15px * var(--fs, 1))}.syhd small{display:block;font-weight:500;font-size: calc(11.5px * var(--fs, 1));color:#C8A888;letter-spacing:0}
+.syx{background:rgba(255,255,255,.12);border:0;color:#F6EAD6;width:30px;height:30px;border-radius:50%;font-size: calc(16px * var(--fs, 1))}
 .sysc{position:relative;aspect-ratio:360/210;overflow:hidden;background:#24160E}
 .sysc>svg{position:absolute;inset:0;width:100%;height:100%}
 .syp{position:absolute;bottom:0;transition:filter .3s,transform .3s}.syp svg{display:block;width:100%;height:auto}
@@ -347,21 +347,21 @@ function syCss() { if (document.getElementById('sycss')) return; const st = docu
 .syp.dim{filter:brightness(.55) saturate(.8)}.syp.on{transform:translateY(-3%)}
 .sydl{margin:10px;background:#F7EEDC;color:#3A2618;border-radius:12px;padding:10px 12px 12px;min-height:112px;position:relative;cursor:pointer;display:flex;gap:10px;align-items:flex-start;border:3px solid #6A4428}
 .sydl .syfc{flex:0 0 52px;height:52px;border-radius:10px;background:#E8D4B4;overflow:hidden}.sydl .syfc svg{width:52px!important;height:52px!important}
-.sydl .sytx{flex:1;font-size:15px;line-height:1.6}.sydl .nm{font-weight:800;font-size:13px;color:#8A4A22;margin-bottom:2px}.sydl .nm small{color:#A8907A;font-weight:500;margin-left:6px}
+.sydl .sytx{flex:1;font-size: calc(15px * var(--fs, 1));line-height:1.6}.sydl .nm{font-weight:800;font-size: calc(13px * var(--fs, 1));color:#8A4A22;margin-bottom:2px}.sydl .nm small{color:#A8907A;font-weight:500;margin-left:6px}
 .sydl.nar .sytx{color:#6A5442;font-style:italic}.sydl.nar .syfc{display:none}
-.sydl .go{position:absolute;right:10px;bottom:6px;font-size:12px;color:#A87A4A;animation:sybl 1s infinite}@keyframes sybl{50%{opacity:.2}}
-.sybar{display:flex;gap:8px;justify-content:space-between;padding:0 12px 12px}.sybar button,.sybtn{border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;background:#4A3020;color:#F6EAD6}
+.sydl .go{position:absolute;right:10px;bottom:6px;font-size: calc(12px * var(--fs, 1));color:#A87A4A;animation:sybl 1s infinite}@keyframes sybl{50%{opacity:.2}}
+.sybar{display:flex;gap:8px;justify-content:space-between;padding:0 12px 12px}.sybar button,.sybtn{border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size: calc(14px * var(--fs, 1));background:#4A3020;color:#F6EAD6}
 .sybtn.y{background:#E8A23A;color:#3A1E08}.sybtn.r{background:#C8402E;color:#fff}.sybtn:disabled{opacity:.45}
 .syend{padding:4px 12px 14px}.sycard{background:#F7EEDC;color:#3A2618;border-radius:14px;overflow:hidden;border:3px solid #6A4428}
-.sycard svg{display:block;width:100%;height:auto}.sycard .in{padding:10px 12px 12px}.sycard h4{margin:0 0 4px;font-size:17px}.sycard p{margin:0 0 8px;font-size:13.5px;line-height:1.55;color:#5A4232}
-.syfx{display:inline-block;background:#3A2618;color:#FFE6B0;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+.sycard svg{display:block;width:100%;height:auto}.sycard .in{padding:10px 12px 12px}.sycard h4{margin:0 0 4px;font-size: calc(17px * var(--fs, 1))}.sycard p{margin:0 0 8px;font-size: calc(13.5px * var(--fs, 1));line-height:1.55;color:#5A4232}
+.syfx{display:inline-block;background:#3A2618;color:#FFE6B0;border-radius:999px;padding:4px 10px;font-size: calc(12.5px * var(--fs, 1));font-weight:700;margin-bottom:8px}
 .syrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.syrow .pr{flex:1;font-weight:800;color:#8A4A22}
-.sysec{margin:14px 2px 6px;font-weight:800;font-size:13.5px;color:#E8C89A}
-.sybag{display:flex;flex-direction:column;gap:6px}.sybag div{display:flex;align-items:center;gap:8px;background:#2E2016;border-radius:10px;padding:6px 8px}.sybag svg{width:64px!important;height:auto!important;border-radius:6px;flex:0 0 auto}.sybag span{flex:1;font-size:13.5px}
-.sylist{display:flex;flex-direction:column;gap:6px;padding:0 12px 14px}.sylist button{display:flex;align-items:center;gap:8px;text-align:left;background:#2E2016;border:0;border-radius:10px;padding:6px 10px;color:#F6EAD6;font-size:13.5px}.sylist button svg{width:40px!important;height:40px!important;flex:0 0 40px;background:#E8D4B4;border-radius:8px}
-.sylist .sylk{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;background:#3A2A1E;border-radius:8px;font-style:normal;font-size:20px}.sylk b{display:block;width:16px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#F2A050,#B8402A 70%);box-shadow:0 -3px 0 -1px #2A1A10,0 3px 0 -1px #2A1A10;opacity:.75}.sylist small{color:#B8987A;display:block}.sylist .lk{opacity:.4}
+.sysec{margin:14px 2px 6px;font-weight:800;font-size: calc(13.5px * var(--fs, 1));color:#E8C89A}
+.sybag{display:flex;flex-direction:column;gap:6px}.sybag div{display:flex;align-items:center;gap:8px;background:#2E2016;border-radius:10px;padding:6px 8px}.sybag svg{width:64px!important;height:auto!important;border-radius:6px;flex:0 0 auto}.sybag span{flex:1;font-size: calc(13.5px * var(--fs, 1))}
+.sylist{display:flex;flex-direction:column;gap:6px;padding:0 12px 14px}.sylist button{display:flex;align-items:center;gap:8px;text-align:left;background:#2E2016;border:0;border-radius:10px;padding:6px 10px;color:#F6EAD6;font-size: calc(13.5px * var(--fs, 1))}.sylist button svg{width:40px!important;height:40px!important;flex:0 0 40px;background:#E8D4B4;border-radius:8px}
+.sylist .sylk{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;background:#3A2A1E;border-radius:8px;font-style:normal;font-size: calc(20px * var(--fs, 1))}.sylk b{display:block;width:16px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#F2A050,#B8402A 70%);box-shadow:0 -3px 0 -1px #2A1A10,0 3px 0 -1px #2A1A10;opacity:.75}.sylist small{color:#B8987A;display:block}.sylist .lk{opacity:.4}
 .syfood{text-align:center;padding:14px}.syfood .pic{border-radius:14px;overflow:hidden;border:4px solid #6A4428;animation:sypop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes sypop{from{transform:scale(.6);opacity:0}}
-.syfood .pic svg{display:block;width:100%;height:auto}.syfood h3{margin:12px 0 4px;font-size:19px}.syfood p{margin:0 0 10px;font-size:13.5px;color:#D8C0A0;line-height:1.55}
+.syfood .pic svg{display:block;width:100%;height:auto}.syfood h3{margin:12px 0 4px;font-size: calc(19px * var(--fs, 1))}.syfood p{margin:0 0 10px;font-size: calc(13.5px * var(--fs, 1));color:#D8C0A0;line-height:1.55}
 `; document.head.appendChild(st); }
 // 店裡的樣子：木頭天花板和樑、土牆＋木板腰壁、窗外的夜巷、吊燈、手寫菜單牌、酒架、時鐘、廚房的小暖簾和冒煙的湯鍋
 function syRoom(dish) { const nm = SY_JPN[dish]; let n = 7; const R = () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
@@ -438,7 +438,7 @@ function syEnd(o, dish, today) { const V = TEAM.st.inv.sy, D = SY_DISHES[V.dish]
 async function syBuy(o) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'buy' }); sfx('coin'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有買成功，等一下再試'); } SY.busy = false;
   if (!r.free) { tToast(r.n < (TEAM.st.inv.sy.max || 3) ? '打包好了！放在「打包的料理」裡，背包也拿得到，想吃的時候再打開' : '打包好了！老闆說：這是最後一份，今天的食材用完了'); if (o.isConnected) syEnd(o, r.k, true); return; } // 用金幣買的直接打包保存
   const k = r.k, D = SY_DISHES[k], F = SY_FXI[SY_FXOF[k]], p = document.createElement('div'); p.className = 'syov'; p.style.zIndex = 9001;
-  p.innerHTML = `<div class="sybox"><div class="syfood"><div style="font-size:13px;color:#C8A888;margin-bottom:8px">${syGift(TEAM.st.inv.sy) ? `${syGift(TEAM.st.inv.sy)}請你吃的，老闆端上來了` : '老闆請客，料理端上來了'}</div><div class="pic">${syFood(k, 400)}</div><h3>${D.nm}</h3><p>${D.d}</p><span class="syfx" style="background:#F7EEDC;color:#3A2618">吃了以後 1 小時：在廣場${F[1]}</span><div class="syrow" style="justify-content:center;margin-top:6px"><button class="sybtn" data-y="keep">先打包</button><button class="sybtn y" data-y="eat">開動！</button></div></div></div>`;
+  p.innerHTML = `<div class="sybox"><div class="syfood"><div style="font-size: calc(13px * var(--fs, 1));color:#C8A888;margin-bottom:8px">${syGift(TEAM.st.inv.sy) ? `${syGift(TEAM.st.inv.sy)}請你吃的，老闆端上來了` : '老闆請客，料理端上來了'}</div><div class="pic">${syFood(k, 400)}</div><h3>${D.nm}</h3><p>${D.d}</p><span class="syfx" style="background:#F7EEDC;color:#3A2618">吃了以後 1 小時：在廣場${F[1]}</span><div class="syrow" style="justify-content:center;margin-top:6px"><button class="sybtn" data-y="keep">先打包</button><button class="sybtn y" data-y="eat">開動！</button></div></div></div>`;
   document.body.appendChild(p); p.addEventListener('click', ev => { const b = ev.target.closest('[data-y]'); if (!b) return; if (b.dataset.y === 'keep') { p.remove(); tToast('打包好了，想吃的時候到深夜食堂或背包打開來吃'); if (o.isConnected) syEnd(o, k, true); return; } syEat(r.i, o, p); }); }
 async function syEat(i, o, p) { if (SY.busy) return; SY.busy = true; let r; try { r = await api('sy', { act: 'eat', i }); sfx('eat'); await teamLoad(); } catch (er) { SY.busy = false; return tToast(ERRMSG[er.message] || '沒有成功，等一下再試'); } SY.busy = false;
   if (p) p.remove(); const F = SY_FXI[r.fx]; tToast(`好好吃！接下來 1 小時，狗狗在廣場${F[1]}`); if (o && o.isConnected) syEnd(o, r.k, true); if (!TEAM.fxOn) teamPaint(); }

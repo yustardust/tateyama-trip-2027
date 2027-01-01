@@ -623,18 +623,18 @@ h1, h2, h3, .serif { font-weight: 700; }
 
 /* font-size control */
 .fsc { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; }
-.fsc .fst { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #E7C98F; background: rgba(255,250,243,.94); color: #5A3A22; font: 700 17px/1 var(--sans); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(90,40,20,.18); padding: 0; cursor: pointer; }
+.fsc .fst { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #E7C98F; background: rgba(255,250,243,.94); color: #5A3A22; font: 700 calc(17px * var(--fs, 1))/1 var(--sans); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(90,40,20,.18); padding: 0; cursor: pointer; }
 .fsc .fst small { font-size: calc(11px * var(--fs, 1)); margin-left: 1px; vertical-align: baseline; }
 .fsc .fst { grid-auto-flow: column; align-items: baseline; justify-content: center; }
 .fsc.open .fst { background: #5A3A22; color: #FFF6EA; border-color: #5A3A22; }
 .fsc .fsp { display: none; align-items: center; gap: 2px; background: rgba(255,250,243,.96); border: 1.5px solid #E7C98F; border-radius: 999px; padding: 3px; box-shadow: 0 2px 6px rgba(90,40,20,.18); }
 .fsc.open .fsp { display: flex; }
-.fsc .fsp button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #F3DFC4; color: #5A3A22; font: 700 20px/1 var(--sans); padding: 0; cursor: pointer; }
+.fsc .fsp button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #F3DFC4; color: #5A3A22; font: 700 calc(20px * var(--fs, 1))/1 var(--sans); padding: 0; cursor: pointer; }
 .fsc .fsp button:disabled { opacity: .35; }
 .fsc .fsp b { min-width: 46px; text-align: center; font-size: calc(13px * var(--fs, 1)); color: #5A3A22; font-variant-numeric: tabular-nums; }
 
 /* hero title & tab bar keep their size */
-.hero2, .tabs { --fs: 1; }
+.hero2 { --fs: 1; } .tabs { --fs: 1.12; }
 
 /* subtle font-size toggle */
 .fsc { top: 8px; right: 8px; gap: 5px; }
@@ -713,7 +713,7 @@ h1, h2, h3, .serif { font-weight: 700; }
 .calcfab span { position: absolute; bottom: 6px; font-size: calc(9.5px * var(--fs, 1)); font-weight: 700; letter-spacing: .04em; color: #F2C14E; }
 .calc h2 { margin-bottom: 10px !important; }
 .cseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #EFE6D6; border-radius: 12px; padding: 4px; }
-.cseg button { border: 0; border-radius: 9px; padding: 9px 0; font: 700 15px/1 var(--sans); background: transparent; color: #7A6A5C; cursor: pointer; }
+.cseg button { border: 0; border-radius: 9px; padding: 9px 0; font: 700 calc(15px * var(--fs, 1))/1 var(--sans); background: transparent; color: #7A6A5C; cursor: pointer; }
 .cseg button.on { background: #fff; color: #155E63; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .cdisp { margin: 12px 0 6px; padding: 12px 14px; border-radius: 16px; background: #FBF7EF; border: 1px solid var(--line); text-align: right; }
 .cinr { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; color: #3A2E26; }
@@ -725,29 +725,29 @@ h1, h2, h3, .serif { font-weight: 700; }
 .cout b { font-size: calc(30px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
 .crt { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; font-size: calc(12.5px * var(--fs, 1)); color: #8A7A6C; }
 .crt label { display: flex; align-items: center; gap: 4px; }
-.crt input { width: 64px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: 700 14px/1 var(--sans); color: #155E63; background: #fff; text-align: center; }
+.crt input { width: 64px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: 700 calc(14px * var(--fs, 1))/1 var(--sans); color: #155E63; background: #fff; text-align: center; }
 .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.kp button { height: 54px; border: 0; border-radius: 14px; background: #F3EBDD; color: #3A2E26; font: 700 24px/1 var(--sans); touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kp button { height: 54px; border: 0; border-radius: 14px; background: #F3EBDD; color: #3A2E26; font: 700 calc(24px * var(--fs, 1))/1 var(--sans); touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .kp button:active { background: #E3D5BE; }
 .kp button[data-k="del"] { font-size: calc(22px * var(--fs, 1)); color: #7A6A5C; }
 .kp .kc { grid-column: 1 / -1; height: 44px; font-size: calc(15px * var(--fs, 1)); background: transparent; border: 1px solid var(--line); color: #7A6A5C; }
 
 /* sheet close button */
 .sheet .grab { position: relative; }
-.sheet .shx { position: absolute; right: 12px; top: 8px; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #F3EBDD; color: #5A4E45; font: 700 15px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sheet .shx { position: absolute; right: 12px; top: 8px; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #F3EBDD; color: #5A4E45; font: 700 calc(15px * var(--fs, 1))/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sheet .shx small { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; }
 .calc h2 { padding-right: 90px; }
 
 .kbar { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 8px; }
 .kbar .kc { grid-column: auto; height: 52px; border-radius: 14px; }
-.kbar .kx { height: 52px; border: 0; border-radius: 14px; background: #155E63; color: #FFF6EA; font: 700 16px/1 var(--sans); letter-spacing: .04em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kbar .kx { height: 52px; border: 0; border-radius: 14px; background: #155E63; color: #FFF6EA; font: 700 calc(16px * var(--fs, 1))/1 var(--sans); letter-spacing: .04em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .kbar .kx:active { background: #0F4A4E; }
-.kbar .kc { border: 1px solid var(--line); background: transparent; color: #7A6A5C; font: 700 15px/1 var(--sans); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kbar .kc { border: 1px solid var(--line); background: transparent; color: #7A6A5C; font: 700 calc(15px * var(--fs, 1))/1 var(--sans); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 .qamt.cq { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 10px; }
-.qamt.cq button { padding: 8px 0; border-radius: 10px; border: 1px solid #D9CBB4; background: #fff; color: #155E63; font: 700 13.5px/1 var(--sans); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.qamt.cq button { padding: 8px 0; border-radius: 10px; border: 1px solid #D9CBB4; background: #fff; color: #155E63; font: 700 calc(13.5px * var(--fs, 1))/1 var(--sans); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .qamt.cq button:active { background: #E8F1F0; }
-.calcopen { display: block; width: 100%; margin: 4px 0 14px; padding: 14px 0; border: 0; border-radius: 14px; background: #155E63; color: #FFF6EA; font: 700 16px/1 var(--sans); letter-spacing: .04em; cursor: pointer; }
+.calcopen { display: block; width: 100%; margin: 4px 0 14px; padding: 14px 0; border: 0; border-radius: 14px; background: #155E63; color: #FFF6EA; font: 700 calc(16px * var(--fs, 1))/1 var(--sans); letter-spacing: .04em; cursor: pointer; }
 
 /* 晚上 8 點後：明天預告 */
 .tmr { position: relative; margin: 14px 0 0; padding: 16px 16px 14px; border-radius: 18px; background: #FBF7EF; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(90,60,30,.06); }
@@ -802,7 +802,7 @@ h1, h2, h3, .serif { font-weight: 700; }
 /* 行前準備搜尋 */
 .psearch { position: relative; display: flex; align-items: center; margin: 12px 0 4px; }
 .psearch svg { position: absolute; left: 14px; width: 18px; height: 18px; color: #9A8C7E; pointer-events: none; }
-.psearch input { width: 100%; padding: 12px 40px 12px 42px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font: 500 15px/1.2 var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
+.psearch input { width: 100%; padding: 12px 40px 12px 42px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font: 500 calc(15px * var(--fs, 1))/1.2 var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
 .psearch input:focus { outline: none; border-color: #5A4FA0; box-shadow: 0 0 0 3px rgba(90,79,160,.15); }
 .psearch input::-webkit-search-cancel-button { display: none; }
 .psearch #psx { position: absolute; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #EFE6D6; color: #6A5E54; font-size: calc(13px * var(--fs, 1)); cursor: pointer; }
@@ -3732,8 +3732,8 @@ svg.routemap.big .lb { font-size: 19px; stroke-width: 4.6px; } svg.routemap.big 
 .tc-bus { offset-path:path("M78 70 C 76 60, 70 54, 70 46 C 80 40, 90 32, 90 24 C 72 14, 50 18, 34 28"); offset-rotate:0deg; animation:tcbus 7s linear infinite; }
 @keyframes tcbus { from { offset-distance:0%; } to { offset-distance:100%; } }
 .tc-tx { flex:1; display:flex; flex-direction:column; gap:3px; min-width:0; }
-.tc-tx b { font-size:16px; color:var(--brand-d); line-height:1.3; }
-.tc-tx small { font-size:12.5px; color:var(--muted); line-height:1.35; }
+.tc-tx b { font-size: calc(16px * var(--fs, 1)); color:var(--brand-d); line-height:1.3; }
+.tc-tx small { font-size: calc(12.5px * var(--fs, 1)); color:var(--muted); line-height:1.35; }
 .tc-go { flex:none; width:42px; height:42px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(184,50,94,.3); animation:tcgo 2.2s ease-in-out infinite; }
 .tc-go svg { width:22px; height:22px; margin-left:2px; }
 @keyframes tcgo { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.08); } }
@@ -3754,9 +3754,9 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-t { display:flex; flex-direction:column; align-items:center; gap:4px; opacity:0; transform:translateY(10px); }
 .tourov.open .to-t { animation:tot .6s .55s ease-out forwards; }
 @keyframes tot { to { opacity:1; transform:none; } }
-.to-t span { font-size:13px; color:#fff; background:var(--brand); padding:3px 12px; border-radius:12px; font-weight:700; letter-spacing:1px; }
-.to-t b { font-family:var(--serif); font-size:28px; color:var(--brand-d); letter-spacing:2px; }
-.to-t small { font-size:14px; color:var(--muted); }
+.to-t span { font-size: calc(13px * var(--fs, 1)); color:#fff; background:var(--brand); padding:3px 12px; border-radius:12px; font-weight:700; letter-spacing:1px; }
+.to-t b { font-family:var(--serif); font-size: calc(28px * var(--fs, 1)); color:var(--brand-d); letter-spacing:2px; }
+.to-t small { font-size: calc(14px * var(--fs, 1)); color:var(--muted); }
 .to-load { display:flex; gap:6px; height:10px; }
 .to-load i { width:8px; height:8px; border-radius:50%; background:#C9A877; animation:told 1s ease-in-out infinite; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
@@ -3765,8 +3765,11 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 
 /* 行程地圖：點一下放大、再點一下恢復 */
 .mzw { position: relative; overflow: hidden; border-radius: 10px; } .mapbox svg { cursor: zoom-in; } .mzw > svg { display: block; transition: transform .35s ease; } .mapbox.mz .mzw > svg { cursor: zoom-out; }
-.mapbox.mz .mzw::after { content: '再點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
-</style><link rel="stylesheet" href="font.css?v=21efc144d4"></head><body>
+.mapbox.mz .mzw::after { content: '再點一下恢復'; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(60,40,30,.72); color: #fff; font-size: calc(12px * var(--fs, 1)); font-weight: 700; pointer-events: none; }
+
+:root { --fs: 1.12; }
+#todaylbl { --fs: 1; white-space: nowrap; }
+</style><link rel="stylesheet" href="font.css?v=b77248e6b1"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3881,7 +3884,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab" id="grab"><span></span><button type="button" class="shx" data-close aria-label="關閉">✕<small>關閉</small></button></div><div class="sc" id="sheet-c"></div></div>
 <script src="core.js?v=69a5df2437"></script>
 <script>
-const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=83007664b8"];
+const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=3c18cb1e74"];
 /* ---------- trip data ---------- */
 const KC = { check: '#4B4594', sun: '#D98E12', fly: '#5B4FA0', bus: '#2E6F8E', car: '#2E6F8E', rope: '#3C6E9E', spot: '#B8325E', photo: '#D98E12', meal: '#C9761D', shop: '#3E7A55', bed: '#7A5A3C', info: '#5E6670', flag: '#1F6F6B', pass: '#2B4C7E', onsen: '#B4533A', home: '#6F6762', dot: '#8B7B6C', snow: '#3C7FB0' };
 
@@ -4226,7 +4229,7 @@ const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
 /* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
-const TOUR_V = '31eaca30';
+const TOUR_V = 'e4632be2';
 const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
   <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
     <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
@@ -4340,7 +4343,7 @@ function dayView(n) {
   </section>`;
 }
 function allView() {
-  return `<div class="psearch asearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="asq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋行程，例如：雪之大谷、午餐、4/23" aria-label="搜尋全部行程"><button type="button" id="asx" aria-label="清除搜尋" hidden>✕</button></div><div id="asr" class="asr" hidden></div>
+  return `<div class="psearch asearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="asq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋：雪之大谷、午餐、4/23…" aria-label="搜尋全部行程"><button type="button" id="asx" aria-label="清除搜尋" hidden>✕</button></div><div id="asr" class="asr" hidden></div>
   <h2 class="ititle">${KI('dot', 'hd')}一頁看全部行程${MI('daruma', -8)}</h2><div class="stats"><div><b>4/21–4/25</b><small>出發到回國</small></div><div><b>5 天</b><small>4 晚飯店（1 晚溫泉）</small></div><div><b>5 縣</b><small class="cities"><span>愛知</span>・<span>岐阜</span>・<span>長野</span>・<span>富山</span>・<span>石川</span></small></div></div>` + DAYS.map(d => `<section style="${vars(d.c)}" class="allday"><a class="drow" href="#d${d.n}" style="margin-top:12px"><span class="dnum">${d.n}</span><span class="dtx"><b>${d.date}（${d.wd}）${esc(d.route)}${d.tag ? `<em class="hol cny">${d.tag}</em>` : ''}</b><small>${d.stay[1] ? '住 ' + esc(d.stay[0]) : esc(d.stay[0])}</small></span></a><div class="tl rt">${wrapTL(d, r => `<div class="row k-${r.k}${ISSPOT(r) ? ' is-spot' : ''}"><div class="time${/^\d\d:\d\d$/.test(r.t) ? '' : ' word'}">${esc(r.t)}</div>${KI(r.k, 'sm')}<div class="what"><div class="main">${(r.spot || r.ix) && INTRO[r.spot || r.ix] ? `<button type="button" class="spot" data-intro="${r.spot || r.ix}"><span class="nm">${esc(r.m)}</span><span class="ii">i</span></button>` : esc(r.m)}${r.tag ? `<span class="tag ${r.tag[1]}">${r.tag[0]}</span>` : ''}</div></div></div>`)}</div></section>`).join('') + `<p class="foot">景點順序與時間以領隊當天安排為準。</p>`;
 }
 
@@ -4413,7 +4416,7 @@ function prepView() {
   const [a, an] = progOf(CHECK_PRE), [b, bn] = progOf(CHECK_PACK);
   return phead('prep', 'BEFORE YOU GO', '行前準備', `出發前要辦的事、要帶的東西，和在日本要注意的規矩。`,
     [['p-todo', '待辦'], ['p-pack', '行李'], ['p-wear', '穿著'], ['p-doc', '證件'], ['p-health', '高山雪地'], ['p-pace', '體力'], ['p-money', '錢・退稅'], ['p-rule', '景點規定'], ['p-manner', '禮節']]) +
-  `<div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="psq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋行前準備，例如：護照、手套、退稅" aria-label="搜尋行前準備"><button type="button" id="psx" aria-label="清除搜尋" hidden>✕</button></div><p id="psn" class="psn" hidden></p>` +
+  `<div class="psearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="psq" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜尋：護照、手套、退稅…" aria-label="搜尋行前準備"><button type="button" id="psx" aria-label="清除搜尋" hidden>✕</button></div><p id="psn" class="psn" hidden></p>` +
   `<div class="rings"><a href="#p-todo" data-jump="p-todo" class="ring" style="--p:${Math.round(a / an * 100)}"><span><b data-ring="pre">${a}</b>／${an}</span><small>出發前待辦</small></a><a href="#p-pack" data-jump="p-pack" class="ring" style="--p:${Math.round(b / bn * 100)}"><span><b data-ring="pack">${b}</b>／${bn}</span><small>行李打包</small></a></div>` +
   sec('p-todo', 'check', '出發前待辦', '最早要做的是報名和護照', checklist(CHECK_PRE, 'pre')) +
   sec('p-pack', 'shop', '行李清單', '藥品、證件、行動電源放手提', checklist(CHECK_PACK, 'pack')) +
@@ -4589,7 +4592,7 @@ function convInit() {
 const FSKEY = 'tateyama2027-fs', FSL = [0.9, 1, 1.1, 1.2, 1.3, 1.45];
 let FS = store.get(FSKEY, 1); if (!FSL.includes(FS)) FS = 1;
 let FSOPEN = false;
-function applyFS() { document.documentElement.style.setProperty('--fs', FS); document.documentElement.classList.toggle('fsbig', FS >= 1.2); document.documentElement.classList.toggle('fsmax', FS >= 1.4); } // 字放大時：行程時間軸往左移、貼圖改放下面、車程框改直排
+function applyFS() { document.documentElement.style.setProperty('--fs', +(FS * 1.12).toFixed(3)); document.documentElement.classList.toggle('fsbig', FS >= 1.2); document.documentElement.classList.toggle('fsmax', FS >= 1.4); } // 字放大時：行程時間軸往左移、貼圖改放下面、車程框改直排
 const fsCtl = () => `<div class="fsc${FSOPEN ? ' open' : ''}"><span class="fsp"><button type="button" data-fs="-1" aria-label="字變小"${FS === FSL[0] ? ' disabled' : ''}>−</button><b>${Math.round(FS * 100)}%</b><button type="button" data-fs="1" aria-label="字變大"${FS === FSL[FSL.length - 1] ? ' disabled' : ''}>＋</button></span><button type="button" class="fst" data-fs="t" aria-label="調整字體大小" aria-expanded="${FSOPEN}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 L8.5 5 L14 19 M5.2 14 H11.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19 L18 11.5 L21 19 M16.1 16.6 H19.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 
 /* ---------- 行前準備搜尋 ---------- */
