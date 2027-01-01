@@ -1840,28 +1840,6 @@ function rmNiwaBG(F, E, rn) { const Y = RM_H, W = RM_W;
 /* 和室可以按最下面的左右按鈕（或左右滑）直接去前一家、下一家：順序跟名單一樣，自己的排第一 */
 const rmList = () => { const me = TEAM.st.me; return (TEAM.st.members || []).filter(m => m.claimed && m.nick).sort((a, b) => (b.slot === me) - (a.slot === me)); };
 function rmGo(d) { const L = rmList(), i = L.findIndex(m => m.slot === (RM.who && RM.who.slot)); if (L.length < 2) return; cancelAnimationFrame(RM.raf); rmOpen(L[((i < 0 ? 0 : i) + d + L.length) % L.length], d); }
-const RM_FV = 104; // 和室最下面：樹籬外面的農場（高度，和室座標）
-const RMFV_IMG = {};
-// 農場大畫布正在畫、而且是同一個人的農場：直接把田地那一段接過來（作物、鳥、白天晚上都一樣）
-const rmFarmLive = () => !!(FMS.cv && FMS.cv.isConnected && FMS.big && FMS.raf && FMS.who && RM.who && FMS.who.slot === RM.who.slot);
-function rmFarmView(g, ts) { const S = SC.S, Y = RM_TOT, H = RM_FV, W = RM_W;
-  g.save(); g.beginPath(); g.rect(0, Y * S, W * S, H * S); g.clip();
-  if (rmFarmLive()) { g.imageSmoothingEnabled = true; g.drawImage(FMS.cv, 0, 56 * S, 200 * S, 115 * S, 0, Y * S, W * S, H * S); g.imageSmoothingEnabled = false; }
-  else { // 沒有在看農場時：照田裡現在種的東西畫
-    const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * S, (Y + y) * S, w * S, h * S); }, k = W / 200;
-    F(0, 0, W, H, '#7CB858'); let q = 7; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 500; i++) F(rn() * W, rn() * H, .6, .6, ['#6CA84C', '#8CC668', '#5E9A40'][i % 3]);
-    F(0, 9, W, 1.2, '#8A6238'); F(0, 12.2, W, .8, '#8A6238'); for (let x = 3; x < W; x += 9) F(x, 7, 1.2, 7.4, '#6E4A28'); // 田上面的柵欄
-    const P = (RM.who && RM.who.plots) || [], now = typeof srvNow === 'function' ? srvNow() : Date.now();
-    for (let i = 0; i < 4; i++) { const B = PLOTB(i), x = B.x * k, y = (B.y - 56) * k, w = B.w * k, h = B.h * k, p = P[i];
-      F(x - .6, y - .6, w + 1.2, h + 1.2, '#5A3A20'); F(x, y, w, h, '#7A5232'); for (let yy = y + 3; yy < y + h; yy += 4.6) F(x + 1, yy, w - 2, .7, '#5E3E22');
-      if (p && p.c) { let ripe = false; try { ripe = now >= pEnd(p); } catch (e) { }
-        for (let j = 0; j < 8; j++) { const cx = x + 6 + (j % 4) * (w - 12) / 3, cy = y + 9 + Math.floor(j / 4) * (h - 14);
-          if (ripe && typeof CPX !== 'undefined' && CPX[p.c]) { let im = RMFV_IMG[p.c]; if (!im) { im = RMFV_IMG[p.c] = new Image(); im.src = cpxURL('h', p.c); } if (im.complete && im.naturalWidth) g.drawImage(im, (cx - 4.5) * S, (Y + cy - 8) * S, 9 * S, 9 * S); }
-          else { F(cx - .3, cy - 4, .7, 4, '#3E7A2E'); F(cx - 2.2, cy - 4.4, 2, 1.2, '#5EA040'); F(cx + .4, cy - 5, 2, 1.2, '#6EB04A'); } } } } }
-  g.fillStyle = 'rgba(20,30,10,.28)'; g.fillRect(0, Y * S, W * S, 2 * S); // 樹籬的影子
-  g.restore(); }
-// 點庭院外面的田：關掉和室回到農場
-function rmFarmGo() { document.querySelectorAll('.rmov,.irov').forEach(o => o.remove()); cancelAnimationFrame(RM.raf); RM.cv = null; sfx('tap'); if (!rmFarmLive()) { TEAM.tab = 'farm'; teamPaint(); const nv = document.querySelector('.tbignav'); if (nv) window.scrollTo({ top: nv.getBoundingClientRect().top + scrollY - 6, behavior: 'smooth' }); } }
 // 點到房間裡的圍爐裏家具
 function rmIroriHit(x, y) { const i = rmHit(x, y); return i >= 0 && (rmState().L[i] || [])[0] === 'r_irori'; }
 
@@ -1933,22 +1911,22 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-t="t
 function rmOpen(who, slide) { if (!who) return; document.querySelectorAll('.rmov').forEach(o => o.remove()); RM.who = who; RM.hold = null; RM.sel = null; RM.prevW = RM.prevM = null; RM.edit = false; RM.dogs = null; RM.dogChk = 0; const own = who.slot === TEAM.st.me, o = document.createElement('div'); o.className = 'rmov';
   o.innerHTML = `<div class="rmbox"><div class="rmhd"><b>🏠 ${esc((who.nick || who.name || ''))}的和室</b>${own ? '<button type="button" class="rmir" data-r="irori">圍爐裏</button><button type="button" class="rmed" data-r="edit">🛠 設計</button>' : ''}<button class="rmx" data-r="x" aria-label="關閉">✕</button></div><div class="rmcw"></div>${(() => { const L = rmList(), tip = own ? '<p class="rmtip rmview">按「🛠 設計」就可以佈置家具、換牆壁和地板</p>' : '<p class="rmtip">偷偷溜進來參觀，家具不能動；點地板可以叫你的狗狗走過去</p>'; if (L.length < 2) return tip; const i = L.findIndex(m => m.slot === who.slot), nm = m => m.slot === TEAM.st.me ? '我的' : esc(m.nick), pv = L[(i - 1 + L.length) % L.length], nx = L[(i + 1) % L.length];
     return `<div class="rmfoot"><button type="button" class="rmnav rmprev" data-r="prev" aria-label="前一家"><i>‹</i><small>${nm(pv)}</small></button>${tip}<button type="button" class="rmnav rmnext" data-r="next" aria-label="下一家"><small>${nm(nx)}</small><i>›</i></button></div>`; })()}${own ? '<div class="rmpan" hidden></div>' : ''}</div>`;
-  document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = (RM_TOT + RM_FV) * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
+  document.body.appendChild(o); if (slide) o.querySelector('.rmbox').classList.add(slide > 0 ? 'rmin-r' : 'rmin-l'); const cv = RM.cv = document.createElement('canvas'); cv.width = RM_W * SC.S; cv.height = RM_TOT * SC.S; o.querySelector('.rmcw').appendChild(cv); cv.style.touchAction = 'pan-y'; sfx('tap');
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-r="x"]')) { o.remove(); cancelAnimationFrame(RM.raf); RM.cv = null; return; } if (e.target.closest('[data-r="irori"]')) { if (!RM.edit) irOpen(); return; } const nv = e.target.closest('[data-r="prev"],[data-r="next"]'); if (nv) { if (!RM.edit) rmGo(nv.dataset.r === 'next' ? 1 : -1); return; } rmClick(e); });
   { let sx = 0, sy = 0, st = 0; cv.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true }); cv.addEventListener('touchend', e => { if (RM.edit || RM.drag || !st) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; st = 0; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) rmGo(dx < 0 ? 1 : -1); }, { passive: true }); } /* 左右滑也可以換一家 */
-  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit) return; const [x, y] = rmXY(e); if (y > RM_TOT) return rmFarmGo(); if (own && rmIroriHit(x, y)) return irOpen(); if (!rmMyDog()) return; rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
+  if (own) rmInput(cv); cv.addEventListener('click', e => { if (RM.edit) return; const [x, y] = rmXY(e); if (own && rmIroriHit(x, y)) return irOpen(); if (!rmMyDog()) return; rmDogGo(x, y); }); /* 參觀時點地板：狗狗走過去 */ cancelAnimationFrame(RM.raf); RM.raf = requestAnimationFrame(rmDraw); }
 const SFX_OK = {};
 let RM_BGK = '', RM_BGC = null;
 function rmState() { const own = RM.who && RM.who.slot === TEAM.st.me, P = own ? fpMine() : fpOf(RM.who); return { L: P.room || [], wall: RM.prevW || P.wall || 'w_shoji', floor: RM.prevM || P.floor || 'm_tatami', own }; }
 function rmDraw(ts) { const cv = RM.cv; if (!cv || !cv.isConnected) return; RM.raf = requestAnimationFrame(rmDraw); const g = cv.getContext('2d'), S = SC.S, st = rmState(), key = st.wall + '|' + st.floor;
-  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); rmFarmView(g, ts || performance.now()); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
+  if (key !== RM_BGK) { RM_BGK = key; RM_BGC = rmBG(st.wall, st.floor); } g.imageSmoothingEnabled = false; g.drawImage(RM_BGC, 0, 0); if (!RM.edit) rmMarkPaint(g, ts || performance.now());
   st.L.forEach(it => { if (FP_META[it[0]]) [it[1], it[2]] = rmFix(it[0], it[1], it[2], it[4] || 1); }); /* 房間變小了：超出去的家具整個收回房間裡 */
   const zk = it => (it[5] || 0) * 1e4 + ((FP_META[it[0]] || {}).wall ? -5e3 + it[2] : it[2]), dgs = RM.edit ? [] : rmDogsTick(ts);
   const order = st.L.map((it, i) => [it, i]); dgs.forEach((d, j) => order.push([['dog', d.x, d.y, j], -1])); order.sort((a, b) => zk(a[0]) - zk(b[0]));
   order.forEach(([[k, x, y, fl, sc], i]) => { if (k === 'dog') return rmDogPaint(g, ts, dgs[fl]); sc = sc || 1; const a = fpArt(k), W = a.width / S, H = a.height / S, K = RM_K * sc; g.save(); g.translate(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2); g.scale(fl ? -K : K, K); g.drawImage(a, -W / 2 * S, -(H - 3) * S); g.restore();
     if (k === 'r_andon' || k === 'r_irori' || k === 'r_hibachi' || k === 'r_hk_kohaku') { const fl2 = .8 + .2 * Math.sin(ts / 140 + i); g.save(); g.globalAlpha = .22 * fl2; const rg = g.createRadialGradient(x * S, (y - 9) * S, 0, x * S, (y - 9) * S, 18 * S); rg.addColorStop(0, 'rgba(255,200,110,1)'); rg.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = rg; g.fillRect((x - 16) * S, (y - 23) * S, 32 * S, 32 * S); g.restore(); }
     if (st.own && RM.edit && (RM.sel === i || (RM.D && RM.D.i === i))) { const M = FP_META[k], mw = M.w * K, mh = M.h * K; g.save(); g.strokeStyle = '#E8962A'; g.lineWidth = .6 * S; g.setLineDash([1.6 * S, 1.2 * S]); g.strokeRect((x - mw / 2 - 1.5) * S, (y - mh - 1.5) * S, (mw + 3) * S, (mh + 3) * S); g.restore(); } }); }
-const rmXY = e => { const r = RM.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RM_W, (e.clientY - r.top) / r.height * (RM_TOT + RM_FV)]; };
+const rmXY = e => { const r = RM.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * RM_W, (e.clientY - r.top) / r.height * RM_TOT]; };
 const rmFix = (k, x, y, sc = 1) => { const M = FP_META[k], wall = M.wall, w = M.w * RM_K * sc, h = M.h * RM_K * sc; x = Math.max(2 + w / 2, Math.min(RM_W - 2 - w / 2, x)); y = k.startsWith('f_') ? Math.max(RM_GY + 4, Math.min(RM_TOT - 3, y)) : wall ? Math.max(6.4 + h, Math.min(RM_FLOOR - 1, y)) : Math.max(RM_FLOOR + 3, Math.min(RM_H - 2, y)); return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; };
 function rmHit(x, y) { const L = rmState().L; let best = -1, by = -1e9; L.forEach(([k, ix, iy, fl, sc, lz], i) => { const M = FP_META[k], K = RM_K * (sc || 1); const yy = (lz || 0) * 1e4 + (M.wall ? -5e3 + iy : iy); if (Math.abs(x - ix) <= Math.max(6, M.w * K / 2 + 3) && y <= iy + 4 && y >= iy - Math.max(10, M.h * K + 3) && yy > by) { best = i; by = yy; } }); return best; }
 function rmInput(cv) { cv.addEventListener('pointerdown', async e => { if (!RM.edit) return; const [x, y] = rmXY(e);
