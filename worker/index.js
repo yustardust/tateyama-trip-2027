@@ -1644,6 +1644,7 @@ async function onRequest(ctx) {
         { const mi = parseInv(u.inv); if ((mi.noSteal || 0) > now) return json({ error: 'caught', wait: Math.ceil((mi.noSteal - now) / 1000) }, 429); } // 剛被看家犬發現：15 秒內不能再偷
         if (now < oa.f + A.every * 3600e3) return bad('notyet', 409); if (oa.by.includes(u.slot)) return bad('again', 409);
         const cap = rStealCap(oa.fn); if (oa.fn - oa.left >= cap) return bad('guarded', 409);
+        if (birdOn(oi, 'fukuro', now) && twNight(now) && Math.random() < [.5, .6, .7][bhLv(oi, 'fukuro') - 1]) { birdRep(oi, now).owl++; await db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(oi), owner).run(); await addLog(db, `owl:${A.prod}`, u.slot, owner); return bad('owl', 409); }
         oa.left -= 1; oa.by.push(u.slot); oi.ranch = orr; const me2 = parseInv(u.inv); add(me2.items, A.prod, 1); statAdd(me2, 'steal'); statAdd(oi, 'stolen');
         const byDog = guardSees(owner, now, 'r', oi), seen = byDog, seenBy = byDog ? 'dog' : ''; if (byDog) me2.noSteal = now + 15000; // 獅子聞到的機制取消了，只剩看家犬
         await db.batch([db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(oi), owner), db.prepare('UPDATE members SET inv = ? WHERE slot = ?').bind(JSON.stringify(me2), u.slot)]);

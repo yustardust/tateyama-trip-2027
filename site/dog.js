@@ -4,12 +4,12 @@ const BIRD_INFO = {
   raicho: { nm: '立山雷鳥', job: '採收', eff: '作物熟了會自動幫你收進倉庫', lv: '每升一級，每塊田多收 1 份', say: ['熟了就交給我，一顆都不會漏掉！', '春天換上新羽毛，採收也特別有精神～'] },
   kawagarasu: { nm: '梓川河烏', job: '澆水', eff: '上班的日子，田裡長大中的作物都不用再澆水', lv: '', say: ['梓川的水最清了，澆起來作物都笑了。', '水壺裝滿了，今天也一塊一塊澆過去。'] },
   kitsutsuki: { nm: '大斑啄木鳥', job: '翻土', eff: '收成完的地自動翻好；這天種下的作物長快 10%', lv: '升級後長快 15%、20%', say: ['叩叩叩！土翻鬆了，種子才睡得舒服。', '安全帽戴好再上工，這是規定。'] },
-  fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜的，有一半會被牠趕跑', lv: '升級後趕跑 6 成、7 成', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
+  fukuro: { nm: '長尾林鴞', job: '夜間巡邏', eff: '晚上 10 點到早上 6 點來偷菜、偷牧場動物產品的，有一半會被牠趕跑', lv: '升級後趕跑 6 成、7 成', say: ['晚上交給我，白天我要睡覺喔……', '手電筒一照，小偷就跑掉了。'] },
   tobi: { nm: '黑鳶', job: '送貨', eff: '每天一次，把倉庫裡超過 20 個的作物載去賣（一次最多 30 個）', lv: '升級後一次載 45 個、60 個', say: ['貨箱綁好了，起飛！', '市場的價錢我很熟，放心交給我。'] },
   kamome: { nm: '黑尾鷗', job: '帳房', eff: '上班的日子，賣東西多拿 10% 金幣', lv: '升級後多拿 15%、20%', say: ['算盤打一打，一分錢都不會算錯。', '帳要清楚，大家才安心。'] },
   sekirei: { nm: '白鶺鴒', job: '廚房幫手', eff: '做料理時，有 25% 的機會多做一份', lv: '升級後 35%、45%', say: ['尾巴一翹一翹，菜就多出一份啦！', '洗菜、備料都交給我～'] },
   tsubame: { nm: '家燕', job: '郵差', eff: '每天帶回一包種子，送進你的背包', lv: '升級後每天 2 包、3 包', say: ['郵差包裡有好東西喔！', '春天回來啦，順路幫你帶了禮物。'] },
-  niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你', lv: '', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
+  niwatori: { nm: '神宮神雞', job: '早上叫人', eff: '田裡作物熟了、動物肚子餓了，會大聲提醒你（作物熟了的時候，牠會拿著大聲公在田裡叫）', lv: '', say: ['咕咕咕——！該起床看看農場囉！', '大聲公借我一下，提醒大家最拿手了。'] },
   tsuru: { nm: '日本白鶴', job: '排班經理', eff: '照「一例一休」幫大家排班；牠自己的蛋要九隻鳥都入會才會出現，孵出來以後每週日發全勤獎（兩包種子）', lv: '', say: ['一例一休，大家都要好好休息。', '休息日想請誰加班，要先問過牠本人喔。'] },
 };
 const BIRD_ORDER = ['tsuru', 'niwatori', 'tsubame', 'sekirei', 'kawagarasu', 'kamome', 'kitsutsuki', 'tobi', 'fukuro', 'raicho'];
@@ -187,8 +187,16 @@ function bwRoam(t, pts, v, pause, fly = 46) { const n = pts.length, L = []; let 
     if (u < du) { const k = u / du, e = f ? k * k * (3 - 2 * k) : k, x = a[0] + (b[0] - a[0]) * e, gy = a[1] + (b[1] - a[1]) * e, lift = f ? Math.sin(k * Math.PI) * Math.min(26, d * .32) : 0; return { x, y: gy - lift, gy, mv: 1, fl: f ? 1 : 0, left: b[0] < a[0], st: 0, wu: u, i }; } u -= du; }
   return { x: pts[0][0], y: pts[0][1], gy: pts[0][1], mv: 0, fl: 0, left: false, st: 0 }; }
 // 長尾林鴞：站在柵欄上，隔一陣子轉身，手電筒跟著掃
-const bwOwl = t => { const P = bwRoam(t, [[190, 150], [190, 118], [190, 182], [190, 236], [12, 196], [12, 150]], 5, 9, 70), left = P.mv ? P.left : (P.x > 100) === (Math.floor(t / 6) % 2 === 0), sw0 = Math.sin(t * .7) * .6 + Math.PI * .95; return { x: P.x, y: P.y, gy: P.gy, fl: P.fl, left, sw: left ? sw0 : Math.PI - sw0, bx: left ? -4 : 4 }; };
+const bwOwl = t => { const P = bwRoam(t, [[190, 150], [190, 118], [236, 112], [300, 150], [364, 196], [300, 244], [236, 262], [190, 236], [12, 196], [12, 150]], 5, 7, 90), left = P.mv ? P.left : (P.x > 100) === (Math.floor(t / 6) % 2 === 0), sw0 = Math.sin(t * .7) * .6 + Math.PI * .95; return { x: P.x, y: P.y, gy: P.gy, fl: P.fl, left, sw: left ? sw0 : Math.PI - sw0, bx: left ? -4 : 4 }; };
 const BW_HIT = []; let BW_REC = false; // 這一格畫面畫了哪些鳥、在哪裡（點鳥用）
+(() => { const st = document.createElement('style'); st.textContent = `
+.shtabs.seg { background: #EDE0CA; border-radius: 18px; padding: 6px; gap: 6px; margin-bottom: 12px; }
+.shtabs.seg button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 6px; border-radius: 14px; color: #7A5A3A; }
+.shtabs.seg button b { font-size: calc(20px * var(--fs, 1)); letter-spacing: 1px; display: inline-flex; align-items: center; font-weight: 800; }
+.shtabs.seg button small { font-size: calc(13.5px * var(--fs, 1)); font-weight: 600; color: #9A7C5C; }
+.shtabs.seg button.on { background: #FFFFFF; color: #4A3018; box-shadow: 0 2px 8px rgba(120,80,40,.16); }
+.shtabs.seg em { font-size: calc(11.5px * var(--fs, 1)); background: #E8A21E; color: #FFF; border-radius: 999px; min-width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; padding: 0 .4em; margin-left: 6px; vertical-align: 0; font-weight: 800; letter-spacing: 0; }
+`; document.head.appendChild(st); })();
 function bwHit(x, y) { for (let i = BW_HIT.length - 1; i >= 0; i--) { const [k, bx, by, H] = BW_HIT[i], w = Math.max(6, H * .5); if (Math.abs(x - bx) < w && y > by - H * 1.45 && y < by + 3) return k; } return null; }
 function bwOpen(k) { const B = bhSt(), I = BIRD_INFO[k]; if (!B || !I) return; sfx('tap');
   if (!FMS.who || FMS.who.slot !== TEAM.st.me) return tToast(`這是${FMS.who ? FMS.who.nick : '家人'}的${I.nm}`);
@@ -217,8 +225,8 @@ function bhWorkDraw0(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !
   // 白鶺鴒：在農家門口洗菜，尾巴一翹一翹
   if (on.has('sekirei')) { const P = bwRoam(t + 3, [[46, 64], [96, 64], [101, 122], [58, 150], [101, 196], [150, 214], [132, 262], [176, 240], [170, 122]], 6, 4, 110), y = P.y, hop = P.mv ? Math.abs(Math.sin(P.wu * 7)) * 1 : 0, wag = P.mv ? 0 : Math.sin(P.st * 9) * .07 * (P.st < 1.2 ? 1 : 0), peck = !P.mv && P.st > 1.2 ? Math.max(0, Math.sin((P.st - 1.2) * 10)) * .3 : 0; if (P.fl) bwFly(g, 'sekirei', P.x, y, 14, P.left, t, P.gy); else if (P.i % 2) bwWalk(g, 'sekirei', P.x, y, 14, P.left, t, P.mv, P.gy); else brbBird(g, 'sekirei', P.x, y - hop, 14, P.left, (P.left ? -1 : 1) * (wag + peck), P.gy, brbBlinkNow(ts, 4)); }
   // 神宮神雞：站在田上方的柵欄，偶爾大叫
-  if (on.has('niwatori')) { const P = bwRoam(t, [[168, 66], [150, 122], [101, 146], [124, 190], [70, 214], [101, 262], [176, 168], [140, 66]], 5, 4.5, 999), x = P.x, y = P.y, L = P.left, crow = !P.mv && P.st > .6 && P.st < 1.9 && Math.floor(t / 11) % 2 === 0, peck = !P.mv && !crow && P.st > .4 ? Math.max(0, Math.sin(P.st * 7)) * .32 : 0, step = P.mv ? Math.abs(Math.sin(P.wu * 5)) * .8 : 0, r = (crow ? -.22 : peck) * (L ? 1 : -1);
-    if (P.fl) bwFly(g, 'niwatori', x, y, 15, L, t, P.gy + .5); else if (P.i % 2 === 0) bwWalk(g, 'niwatori', x, y, 15, L, t, P.mv, P.gy + .5); else brbBird(g, 'niwatori', x, y - step, 16, L, r, P.gy + .5, brbBlinkNow(ts, 5));
+  if (on.has('niwatori')) { const P = bwRoam(t, [[168, 66], [150, 122], [101, 146], [124, 190], [70, 214], [101, 262], [176, 168], [140, 66]], 5, 4.5, 999), x = P.x, y = P.y, L = P.left, crow = ripe.length > 0 && !P.mv && P.st > .6 && P.st < 1.9, peck = !P.mv && !crow && P.st > .4 ? Math.max(0, Math.sin(P.st * 7)) * .32 : 0, step = P.mv ? Math.abs(Math.sin(P.wu * 5)) * .8 : 0, r = (crow ? -.22 : peck) * (L ? 1 : -1);
+    if (P.fl) bwFly(g, 'niwatori', x, y, 15, L, t, P.gy + .5); else if (!ripe.length) bwWalk(g, 'niwatori', x, y, 15, L, t, P.mv, P.gy + .5); else brbBird(g, 'niwatori', x, y - step, 16, L, r, P.gy + .5, brbBlinkNow(ts, 5));
     if (crow) { const cx = x + (L ? -9 : 9), a0 = L ? Math.PI * .8 : -Math.PI * .2, a1 = L ? Math.PI * 1.2 : Math.PI * .2; g.strokeStyle = 'rgba(255,240,180,.95)'; g.lineWidth = .7; for (let q = 1; q <= 3; q++) { const rr = q * 3 + ((P.st - .6) % 1.3) * 3; g.beginPath(); g.arc(cx, y - 12, rr, a0, a1); g.stroke(); } } }
   // 家燕：背著郵差包，在田和信箱之間來回飛
   if (on.has('tsubame')) { const Q = bwSit(t, 10, 18), u = Q.tf * .38, x = 300 + 230 * Math.sin(u), y = 130 + 58 * Math.sin(u * 2), dir = Math.cos(u) < 0; if (Q.m === 'rest') { if (Q.n % 2) bwWalk(g, 'tsubame', x, y + 12, 12, dir, t, 0, y + 12); else brbBird(g, 'tsubame', x, y + 12, 13, dir, 0, y + 12, brbBlinkNow(ts, 6)); } else bwFly(g, 'tsubame', x, y + 12 * Q.k, 13, dir, t, null); }
@@ -5155,7 +5163,7 @@ function shopHTML(me) {
   const sec = (kind, title, sub) => `<div class="kbox"><div class="kt">${title}<small>${sub}</small></div>${Object.entries(SH).filter(([, s]) => s.kind === kind).map(([id, s]) => item(id, s)).join('')}</div>`;
   const inv = TEAM.st.inv || { pts: 0, tools: {}, fert: {}, seeds: {} };
   const tab = TEAM.shopTab === 'sell' ? 'sell' : 'buy', nSell = Object.keys(C).filter(k => (inv.items || {})[k] > 0).length;
-  const tabs = `<div class="shtabs sign"><button class="${tab === 'buy' ? 'on' : ''}" data-t="shoptab" data-v="buy"><b>選物所</b><small>買東西</small></button><button class="${tab === 'sell' ? 'on' : ''}" data-t="shoptab" data-v="sell"><b>估價所${nSell ? `<em>${nSell}</em>` : ''}</b><small>賣東西</small></button></div>`;
+  const tabs = `<div class="shtabs seg"><button class="${tab === 'buy' ? 'on' : ''}" data-t="shoptab" data-v="buy"><b>選物所</b><small>買東西</small></button><button class="${tab === 'sell' ? 'on' : ''}" data-t="shoptab" data-v="sell"><b>估價所${nSell ? `<em>${nSell}</em>` : ''}</b><small>賣東西</small></button></div>`;
   if (tab === 'sell') return `<div class="tgames tshop">${tabs}${sellHTML(inv)}</div>`;
   return `<div class="tgames tshop">${tabs}
   ${walletHTML(me, inv)}
