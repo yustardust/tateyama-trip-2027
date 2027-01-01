@@ -4306,13 +4306,14 @@ function catAvoid(L, key) { if (CAT_AV[key]) return CAT_AV[key]; const ds = Obje
   const cws = typeof COWS !== 'undefined' ? COWS.flatMap(c => [[c.x, c.y], [c.tx, c.ty]]) : []; const ok = L.filter(([x, y]) => !ds.some(([dx, dy]) => Math.abs(dx - x) < 26 && Math.abs(dy - y) < 20) && !cws.some(([cx, cy]) => Math.abs(cx - x) < 24 && y > cy - 20 && y < cy + 12)); /* 也不要停在飛驒牛旁邊 */ const r = ok.length ? ok : L;
   const ks = Object.keys(CAT_AV); if (ks.length > 400) ks.slice(0, 200).forEach(k => delete CAT_AV[k]); return CAT_AV[key] = r; }
 const catWp = h => { catInit(); return CAT_WP[h % CAT_WP.length]; };
-function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) return { mode: 'nap', x: CAT_NAP[0], y: CAT_NAP[1] };
-  const r = h % 100, M = r < 8 ? 'hug' : r < 15 ? 'chase' : r < 19 ? 'eat' : r < 24 ? 'box' : r < 30 ? 'wand' : r < 35 ? 'lick' : 'solo';
+function catPlan(seg) { catInit(); const h = mHash(seg * 31 + 7); if (mnNight(seg * CAT_SEG + 1)) { const q = mHash(Math.floor(seg / 6) * 17 + 3) % 100; return q < 35 ? { mode: 'nap', x: CAT_NAP[0], y: CAT_NAP[1] } : { mode: 'solo', night: 1 }; } /* 晚上：大約三分之一的時間一起窩在枕頭上，其他時候各自睡（一次至少 84 秒，不會一直換） */
+  const r = h % 100, M = r < 5 ? 'hug' : r < 9 ? 'chase' : r < 11 ? 'eat' : r < 14 ? 'box' : r < 18 ? 'wand' : r < 21 ? 'lick' : 'solo'; /* 白天兩隻湊在一起的時間少一點（約兩成），多看看各自的樣子 */
   const L0 = M === 'chase' && CAT_CHASE.length ? CAT_CHASE : CAT_PAIR.length ? CAT_PAIR : CAT_WP, L = catAvoid(L0, 'p' + seg + M), p = L[(h >>> 7) % L.length];
   return M === 'solo' ? { mode: 'solo' } : { mode: M, x: p[0], y: p[1] }; }
 const CAT_IDLE = { kk: ['sit', 'stretch', 'toy', 'knead', 'drink', 'box', 'slipper', 'roll', 'pretty'], mm: ['sit', 'scratch', 'ball', 'groom', 'yawn', 'bag'] }; // 各自的小動作：伸懶腰、玩玩具、踩踩、喝水、躲紙箱…
 function catSolo(i, seg) { catInit(); const h = mHash(seg * 13 + i * 101 + 5), r = h % 100, idle = CAT_IDLE[CATS[i].k][(h >>> 12) % CAT_IDLE[CATS[i].k].length];
   const L = catAvoid(CAT_WP, 's' + seg), tp = L[(h >>> 6) % L.length];
+  if (mnNight(seg * CAT_SEG + 1)) { const b = Math.floor(seg / 6), hb = mHash(b * 29 + i * 53 + 11), sl = CATS[i].k === 'kk' ? ['sleep', 'flop', 'bed'][hb % 3] : 'sleep', np = L[(hb >>> 5) % L.length], op = L[(mHash(b * 29 + (1 - i) * 53 + 11) >>> 5) % L.length]; let q = np; if (i) for (let j = 0; j < L.length && Math.hypot(q[0] - op[0], q[1] - op[1]) < 32; j++) q = L[((hb >>> 5) + j + 1) % L.length]; return seg % 6 === 0 ? { move: 1, act: sl, p: q } : { move: 0, act: sl }; } /* 晚上各自睡：每 84 秒先各自走到不同的地方，再趴下來睡 */
   if (r < 34) return { move: 1, act: idle, p: tp }; if (r < 52) return { move: 1, act: 'walk', p: tp };
   if (r < 70) return { move: 0, act: CATS[i].k === 'kk' ? ['sleep', 'flop', 'bed'][(h >>> 9) % 3] : 'sleep' }; if (r < 80) return { move: 0, act: 'eat' }; return { move: 0, act: idle }; } // 可可睡覺有三種：縮成一團、睡翻了、窩在貓窩
 function catEnd(i, seg, depth = 0) { const pl = catPlan(seg);
