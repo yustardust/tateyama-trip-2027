@@ -1,5 +1,5 @@
-// 立山黑部雪之大谷之旅・狗窩 API（Cloudflare Workers + D1，綁定名稱 DB）
-// 從印度金三角的狗窩複製過來，改成這團的團員；其他網址交給 site 資料夾（靜態網站）
+// 立山黑部雪之大谷之旅・圓窩 API（Cloudflare Workers + D1，綁定名稱 DB）
+// 從印度金三角的圓窩複製過來，改成這團的團員；其他網址交給 site 資料夾（靜態網站）
 const SLOTS = { by: '博宇', hy: '慧玉', gp: '光平', lx: '樂嫙', th: '亭瀚', yy: '毓茵' };
 const ADMIN = 'yy';
 const DOGS = ['shiba', 'corgi', 'gsd', 'collie', 'doberman', 'husky', 'golden', 'maltese', 'dachs', 'shihtzu', 'poodle', 'beagle', 'bulldog', 'pomeranian', 'chihuahua', 'samoyed', 'bernese'];
@@ -187,7 +187,7 @@ const birdRep = (inv, now) => { const d = twDay(now); if (!inv.brep || inv.brep.
 function bhIncTick(H, now) { H.inc.forEach(e => { const from = e.c || e.t, warmEnd = Math.max(from, Math.min(now, (e.lw || 0) + BH_WARM)), warm = Math.max(0, warmEnd - from), cold = Math.max(0, now - from - warm); e.p = (e.p || 0) + warm + cold * .5; e.c = now; }); }
 // 入會面談：這隻鳥自己挑例假、休息日（挑大家放假比較少的兩天，連在一起）
 function bhPickOff(H) { const load = [0, 0, 0, 0, 0, 0, 0]; Object.values(H.own).forEach(b => { if (b.off) { load[b.off[0]]++; load[b.off[1]]++; } }); let best = null; for (let d = 0; d < 7; d++) { const v = load[d] + load[(d + 1) % 7] + Math.random() * .5; if (!best || v < best[0]) best = [v, d]; } return [best[1], (best[1] + 1) % 7]; }
-// 每次打開狗窩時結算：蛋孵化、新手蛋、白鶴蛋、鳥的工作
+// 每次打開圓窩時結算：蛋孵化、新手蛋、白鶴蛋、鳥的工作
 function bhTick(inv, now) { const H = inv.bh = bhNorm(inv.bh); let ch = false;
   if (!H.gift) { H.gift = 1; H.bag.push('niwatori'); H.news.push({ t: 'gift', k: 'niwatori', at: now }); ch = true; }
   bhIncTick(H, now);
@@ -294,7 +294,7 @@ function bpAbs(s, today) { const sk = (s.sk || []).filter(d => bpDays(d, today) 
 // 有鳥離開：其他鳥心情受影響（重感情的最難過）
 function bpOthers(H, k, base, naka) { Object.keys(H.own).forEach(x => { const o = H.own[x]; if (x === k || !o || o.pay == null) return; o.mood = Math.max(5, o.mood - (bpTy(o) === 'naka' ? naka : base)); }); }
 function bpLeave(H, k, how, day, extra) { const s = H.own[k]; H.gone[k] = Object.assign({ lv: s.lv || 1, day, how, tr: s.tr, ty: s.ty }, extra || {}); delete H.own[k]; }
-// 每次打開狗窩時結算薪水（從上次結算的隔天到昨天）；錢不夠就欠薪，有錢會先補發
+// 每次打開圓窩時結算薪水（從上次結算的隔天到昨天）；錢不夠就欠薪，有錢會先補發
 function bpTick(inv, now, coins) { const H = inv.bh, today = twDay(now), yday = bpPrev(today), P = H.pay = H.pay || {}; let ch = false, dc = 0;
   Object.keys(H.ch).forEach(k => { if (H.ch[k].fed >= BH_FEED && BW[k] && !H.ind[k]) { const G = H.gone[k]; H.ind[k] = G && G.tr ? { tr: G.tr, ty: G.ty || bpMkTy(), back: G.how } : { tr: bpMkTr(), ty: bpMkTy() }; ch = true; } });
   Object.keys(H.ind).forEach(k => { if (!H.ind[k].ty) { H.ind[k].ty = bpMkTy(); ch = true; } });

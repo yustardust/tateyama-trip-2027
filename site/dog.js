@@ -794,7 +794,7 @@ function bhRooster() { try { const B = bhSt(), me = mine(); if (!B || !me || !B.
   if (last.k === key && now - last.t < 30 * 60e3) return; localStorage.setItem('bhRooster', JSON.stringify({ k: key, t: now }));
   tToast(`🐓 神宮神雞：咕咕！${ripe ? `田裡有 ${ripe} 塊熟了` : ''}${ripe && hungry ? '、' : ''}${hungry ? `${hungry} 種動物肚子餓了` : ''}`); } catch (e) { } }
 setInterval(bhRooster, 60e3); setTimeout(bhRooster, 8000);
-// 行會裡有蛋孵出來、雛鳥可以面談：在狗窩跳一次提醒
+// 行會裡有蛋孵出來、雛鳥可以面談：在圓窩跳一次提醒
 let bhNewsSeen = ''; setInterval(() => { try { const B = bhSt(); if (!B || document.querySelector('.bhov')) return; const k = (B.news || []).filter(n => n.t !== 'gift').map(n => n.at).join(); if (k && k !== bhNewsSeen) { bhNewsSeen = k; tToast('🐣 飛羽派遣行會有新消息！到河邊點行會看看'); } } catch (e) { } }, 20e3);
 
 // ===== 深夜食堂：故事、人物、料理圖都放在 sy.js，第一次打開食堂才下載（比較不耗流量） =====
@@ -971,7 +971,7 @@ function teamHomeCard() {
 }
 async function teamBoot() {
   const box = $('#team'); if (!box) return;
-  if (!TEAM_ONLINE()) { box.innerHTML = teamFrame(`<div class="tbox center">${DOG('maltese', 72)}<h3>狗窩要用網站版打開</h3><p>聊天、農場和排行榜需要大家共用一份資料，只有網站版才有。請用手機開啟：</p><a class="tbtn" href="https://tateyama-trip-2027.yustardust.workers.dev/#team" target="_blank" rel="noopener">tateyama-trip-2027.yustardust.workers.dev</a></div>`); return; }
+  if (!TEAM_ONLINE()) { box.innerHTML = teamFrame(`<div class="tbox center">${DOG('maltese', 72)}<h3>圓窩要用網站版打開</h3><p>聊天、農場和排行榜需要大家共用一份資料，只有網站版才有。請用手機開啟：</p><a class="tbtn" href="https://tateyama-trip-2027.yustardust.workers.dev/#team" target="_blank" rel="noopener">tateyama-trip-2027.yustardust.workers.dev</a></div>`); return; }
   if (!TEAM.st) box.innerHTML = teamFrame('<div class="tbox center"><p class="tload">讀取中…</p></div>');
   await teamLoad();
   if (mine() && mine().nick) await teamChatPull();
@@ -8409,11 +8409,11 @@ function bflyDraw(g, d, sp, ts, age) { const S = SC.S, fade = Math.min(1, (BFLY_
     g.fillStyle = '#4A3A2A'; g.fillRect(X * S, Y * S, S, 2 * S); g.fillStyle = c1; if (fl) { g.fillRect((X - 2) * S, (Y - 1) * S, 2 * S, 2 * S); g.fillRect((X + 1) * S, (Y - 1) * S, 2 * S, 2 * S); } else { g.fillRect((X - 1) * S, (Y - 1) * S, S, 2 * S); g.fillRect((X + 1) * S, (Y - 1) * S, S, 2 * S); }
     g.fillStyle = c2; g.fillRect((X - (fl ? 2 : 1)) * S, (Y + 1) * S, S, S); g.fillRect((X + (fl ? 2 : 1)) * S, (Y + 1) * S, S, S); }); g.globalAlpha = 1; }
 
-/* ================= 遊戲音樂與音效：不下載音檔，用手機內建合成器即時演奏（預設關閉） ================= */
-const SND = { fx: false, on: false, gon: false, gfx: false, keep: false, ctx: null, track: null, next: 0, step: 0, timer: 0 };
-// 狗窩（on／fx）和小遊戲（gon／gfx）分開設定；keep＝小遊戲沿用狗窩音樂
+/* ================= 遊戲音樂與音效：不下載音檔，用手機內建合成器即時演奏（圓窩的音樂預設開著） ================= */
+const SND = { fx: false, on: true, gon: false, gfx: false, keep: false, ctx: null, track: null, next: 0, step: 0, timer: 0 };
+// 圓窩（on／fx）和小遊戲（gon／gfx）分開設定；keep＝小遊戲沿用圓窩音樂
 const inGame = () => document.body.classList.contains('ttlock');
-const gMusic = () => SND.keep ? SND.on : SND.gon; // 沿用狗窩音樂時，遊戲裡有沒有音樂跟著狗窩的設定
+const gMusic = () => SND.keep ? SND.on : SND.gon; // 沿用圓窩音樂時，遊戲裡有沒有音樂跟著圓窩的設定
 const musicOn = () => inGame() ? gMusic() : SND.on, fxOn = () => inGame() ? SND.gfx : SND.fx, sndAny = () => SND.on || SND.fx || SND.gon || SND.gfx;
 const BASE_T = ['park', 'sunset', 'night'];
 function sndCtx() { if (!SND.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SND.ctx = new C(); SND.out = SND.ctx.createGain(); SND.out.gain.value = .55; SND.out.connect(SND.ctx.destination); const e = SND.ctx.createDelay(1), fb = SND.ctx.createGain(), wet = SND.ctx.createGain(); e.delayTime.value = .27; fb.gain.value = .28; wet.gain.value = .22; e.connect(fb); fb.connect(e); e.connect(wet); wet.connect(SND.out); SND.echo = e; } if (SND.ctx.state === 'suspended') SND.ctx.resume(); return SND.ctx; }
@@ -8530,7 +8530,7 @@ function sndMoo() { if (!(inGame() ? (SND.gon || SND.gfx) : SND.fx) || !sndCtx()
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .12); g.gain.setValueAtTime(.3, t + .9); g.gain.linearRampToValueAtTime(0, t + 1.3);
   o.connect(f); o2.connect(f); f.connect(f2); f2.connect(g); g.connect(SND.out); [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + 1.35); }); }
 function sndStop() { SND.game = null; if (SND.keep && SND.track && BASE_T.includes(SND.track.name)) return; bgmPauseAll(); SND.track = null; clearInterval(SND.timer); SND.timer = 0; setTimeout(() => { if (!SND.track) sceneMusic(); }, 60); }
-/* 狗窩音樂：在狗窩（團員基地）任何分頁都播，白天／傍晚／晚上各一首；開小遊戲換成遊戲音樂，離開狗窩就暫停 */
+/* 圓窩音樂：在圓窩（團員基地）任何分頁都播，白天／傍晚／晚上各一首；開小遊戲換成遊戲音樂，離開圓窩就暫停 */
 const inTeam = () => location.hash === '#team';
 function sceneAudible() { return inTeam() && !document.hidden && (!inGame() || SND.keep || !SND.game); } // 沒有自己音樂的小遊戲（數獨、踩地雷、找碴…）也繼續放廣場音樂
 function sceneMusic() { if (!inTeam() || (inGame() && !SND.keep && SND.game)) return; if (syAudible()) { syTrack(); if (!(SND.track && SND.track.name === 'shokudo')) sndPlay('shokudo', syAudible); return; } const ph = scenePhase(), name = ph === 'day' ? 'park' : ph === 'night' ? 'night' : 'sunset';
@@ -8604,20 +8604,20 @@ function sfx(k, n) { if (!fxOn() || !sndCtx()) return; const c = SND.ctx, t = c.
 // 每個遊戲右上角的 🔊／🔇 按鈕
 const SND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="nt"><ellipse cx="6.3" cy="17.2" rx="3.3" ry="2.6" transform="rotate(-22 6.3 17.2)"/><rect x="8.4" y="4" width="1.9" height="13.4" rx=".9"/><path d="M9.6 4c3.2.6 4.6 2.6 3.6 5.6-.5-1.6-1.8-2.4-3.6-2.5z"/></g><g class="wv"><path d="M14.2 10a2.6 2.6 0 0 1 0 4.4"/><path d="M16.6 7.8a5.8 5.8 0 0 1 0 8.8"/><path d="M19 5.6a9 9 0 0 1 0 13.2"/></g><path class="mx" d="M15 9.5l5 5M20 9.5l-5 5"/></svg>';
 const SFX_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9.5h3.6L11.5 5v14l-4.9-4.5H3z"/><g class="wv"><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path d="M17 7a7.2 7.2 0 0 1 0 10"/></g><path class="mx" d="M14.5 9.5l5 5M19.5 9.5l-5 5"/></svg>';
-const SW_ROW = (k, ic, t) => `<button class="sndrow${sndState()[k] ? ' is' : ''}${k === 'gon' && SND.keep ? ' dis' : ''}" data-snd="${k}">${ic}<span>${t}${k === 'gon' ? '<small class="sndnote">跟著狗窩音樂設定</small>' : ''}</span><b class="sndsw"><i></i></b></button>`;
+const SW_ROW = (k, ic, t) => `<button class="sndrow${sndState()[k] ? ' is' : ''}${k === 'gon' && SND.keep ? ' dis' : ''}" data-snd="${k}">${ic}<span>${t}${k === 'gon' ? '<small class="sndnote">跟著圓窩音樂設定</small>' : ''}</span><b class="sndsw"><i></i></b></button>`;
 const KEEP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="kp" d="M4 12a5 5 0 0 1 5-5h3V4l5 4.5-5 4.5V10H9a2 2 0 0 0 0 4h2v3H9a5 5 0 0 1-5-5zm16 0a5 5 0 0 1-5 5h-1v-3h1a2 2 0 0 0 1.6-.8l2.3 1.9A5 5 0 0 0 20 12z"/></svg>';
-const GAME_ROWS = () => `<div class="sndsec">小遊戲</div>${SW_ROW('gmute', SFX_ICON, '無聲')}${SW_ROW('gon', SND_ICON, '遊戲音樂')}${SW_ROW('gfx', SFX_ICON, '遊戲音效')}${SW_ROW('keep', KEEP_ICON, '沿用狗窩音樂')}`;
-// 主按鈕是音樂（音符），右下小金扣是音效（喇叭）；狗窩標題旁的按鈕管狗窩＋小遊戲，遊戲裡的按鈕管小遊戲
-const sndBtn = id => { const base = id === 'thsndb'; const m = base ? SND.on : gMusic(), f = base ? SND.fx : SND.gfx; return `<span class="sndw${base ? ' base' : ' game'}${m ? ' on' : ''}${f ? ' fx' : ''}${!m && !f ? ' mute' : ''}"><button class="ttx ttsnd" id="${id}" aria-label="音樂與音效" aria-haspopup="true">${SND_ICON}<b class="sfxb">${SFX_ICON}</b><i class="sn1">♪</i><i class="sn2">♫</i></button><div class="sndpop" hidden>${base ? `<div class="sndsec">狗窩</div>${SW_ROW('mute', SFX_ICON, '無聲')}${SW_ROW('on', SND_ICON, '音樂')}${SW_ROW('fx', SFX_ICON, '音效')}` : ''}${GAME_ROWS()}</div></span>`; };
+const GAME_ROWS = () => `<div class="sndsec">小遊戲</div>${SW_ROW('gmute', SFX_ICON, '無聲')}${SW_ROW('gon', SND_ICON, '遊戲音樂')}${SW_ROW('gfx', SFX_ICON, '遊戲音效')}${SW_ROW('keep', KEEP_ICON, '沿用圓窩音樂')}`;
+// 主按鈕是音樂（音符），右下小金扣是音效（喇叭）；圓窩標題旁的按鈕管圓窩＋小遊戲，遊戲裡的按鈕管小遊戲
+const sndBtn = id => { const base = id === 'thsndb'; const m = base ? SND.on : gMusic(), f = base ? SND.fx : SND.gfx; return `<span class="sndw${base ? ' base' : ' game'}${m ? ' on' : ''}${f ? ' fx' : ''}${!m && !f ? ' mute' : ''}"><button class="ttx ttsnd" id="${id}" aria-label="音樂與音效" aria-haspopup="true">${SND_ICON}<b class="sfxb">${SFX_ICON}</b><i class="sn1">♪</i><i class="sn2">♫</i></button><div class="sndpop" hidden>${base ? `<div class="sndsec">圓窩</div>${SW_ROW('mute', SFX_ICON, '無聲')}${SW_ROW('on', SND_ICON, '音樂')}${SW_ROW('fx', SFX_ICON, '音效')}` : ''}${GAME_ROWS()}</div></span>`; };
 const sndState = () => ({ on: SND.on, fx: SND.fx, mute: !SND.on && !SND.fx, gon: SND.gon, gfx: SND.gfx, gmute: !gMusic() && !SND.gfx, keep: SND.keep });
 function sndPaint() { const st = sndState(); document.querySelectorAll('.sndw').forEach(w => { const base = w.classList.contains('base'), m = base ? SND.on : gMusic(), f = base ? SND.fx : SND.gfx;
   w.classList.toggle('on', m); w.classList.toggle('fx', f); w.classList.toggle('mute', !m && !f); w.querySelectorAll('.sndrow').forEach(r => { r.classList.toggle('is', !!st[r.dataset.snd]); if (r.dataset.snd === 'gon') r.classList.toggle('dis', SND.keep); }); }); }
 // 換了音樂設定後，重新決定現在要播哪一首
 function sndRefresh() { if (SND.track && !SND.timer && (SND.on || gMusic())) { const T = SND.track; return sndPlay(T.name, T.active, T.speed); } if (inGame() && SND.game && SND.game.snd) SND.game.snd(); else if (SND.track && !BASE_T.includes(SND.track.name)) { const T = SND.track; sndPlay(T.name, T.active, T.speed); } else { if (SND.track) SND.track = null; sceneMusic(); } }
 function sndSet(k) {
-  if (k === 'mute') { if (SND.on || SND.fx) SND.on = SND.fx = SND.gon = SND.gfx = false; else { SND.on = SND.fx = SND.gon = SND.gfx = true; SND.keep = false; } sndPaint(); sndRefresh(); if (SND.fx && !inGame()) sfx('coin'); return; } // 一鍵：狗窩的音樂音效、小遊戲的音樂音效一起開或一起關
+  if (k === 'mute') { if (SND.on || SND.fx) SND.on = SND.fx = SND.gon = SND.gfx = false; else { SND.on = SND.fx = SND.gon = SND.gfx = true; SND.keep = false; } sndPaint(); sndRefresh(); if (SND.fx && !inGame()) sfx('coin'); return; } // 一鍵：圓窩的音樂音效、小遊戲的音樂音效一起開或一起關
   if (k === 'gmute') { if (gMusic() || SND.gfx) SND.gon = SND.gfx = SND.keep = false; else { SND.keep = false; SND.gon = SND.gfx = true; } sndPaint(); sndRefresh(); if (SND.gfx && inGame()) sfx('coin'); return; }
-  if (k === 'gon' && SND.keep) return; // 沿用狗窩音樂時，遊戲音樂開關跟著狗窩
+  if (k === 'gon' && SND.keep) return; // 沿用圓窩音樂時，遊戲音樂開關跟著圓窩
   SND[k] = !SND[k]; sndPaint();
   if (k === 'fx' || k === 'gfx') { if (SND[k]) sfx('coin'); return; }
   if (!(SND.on || gMusic())) { clearInterval(SND.timer); SND.timer = 0; bgmPauseAll(); }

@@ -2779,7 +2779,7 @@ button.mgwool.ok { border-color: #9CCB9C; background: #F2FAF2; }
 .asi i { font-style: normal; color: #B0A496; font-size: 1.2em; }
 .asi mark { background: #FFE38A; color: inherit; border-radius: 3px; padding: 0 1px; }
 .psearch #asx { position: absolute; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #EFE6D6; color: #6A5E54; font-size: calc(13px * var(--fs, 1)); cursor: pointer; }
-/* 狗窩分頁：兩排四格，背包、藏書庫也在這裡 */
+/* 圓窩分頁：兩排四格，背包、藏書庫也在這裡 */
 .tboard .ttabs.t8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .tboard .ttabs.t8 button { font-size: calc(13.5px * var(--fs, 1)); padding: 8px 0 7px; white-space: nowrap; letter-spacing: -.2px; }
 /* 小知識：是這次行程的地方 → 點了跳到那天 */
@@ -3166,7 +3166,7 @@ button.mgwool.ok { border-color: #9CCB9C; background: #F2FAF2; }
 .bqs button:disabled { opacity: .35; }
 .bqs b { min-width: 24px; text-align: center; font-size: calc(15px * var(--fs, 1)); color: #3A2A1E; }
 
-/* ---------- 狗窩分頁：左邊六個分頁、右邊獨立的農場大按鈕 ---------- */
+/* ---------- 圓窩分頁：左邊六個分頁、右邊獨立的農場大按鈕 ---------- */
 .tboard .ttabs.t8.tfx { grid-template-columns: repeat(3, 1fr) 1.15fr; grid-template-rows: auto auto; }
 .tboard .ttabs.tfx .tfarmb { grid-column: 4; grid-row: 1 / span 2; position: relative; overflow: hidden; border-radius: 14px; padding: 0; color: #FFFBEA; font-size: calc(18px * var(--fs, 1)); letter-spacing: .12em; text-shadow: 0 2px 0 rgba(30,60,10,.45);
   background: repeating-linear-gradient(170deg, rgba(255,255,255,.0) 0 7px, rgba(40,80,20,.22) 7px 9px), linear-gradient(180deg, #8CC45A 0%, #5E9E3A 55%, #8A5A30 56%, #6E4422 100%); box-shadow: inset 0 0 0 2px #F2C14E, 0 3px 0 #3E2410; }
@@ -3762,7 +3762,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 .to-load i:nth-child(2) { animation-delay:.15s; } .to-load i:nth-child(3) { animation-delay:.3s; }
 @keyframes told { 0%, 100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(-6px); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .tourov, .tourov.closing { transition:none; } .tc-bus, .tc-rt, .tc-go { animation:none; } }
-</style><link rel="stylesheet" href="font.css?v=fe81bba022"></head><body>
+</style><link rel="stylesheet" href="font.css?v=af254d9058"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="k-fly" viewBox="1.2 3.8 22 19"><path d="M2.5 13.2c0-.9.7-1.5 1.7-1.5h12.6c2.3 0 4.3.8 5 1.5-.7.7-2.7 1.5-5 1.5H4.2c-1 0-1.7-.6-1.7-1.5zM3.6 11.6 2.2 7.4h2.2l3 4.2zM8.8 11.9l2.9-5.4h2.1l-1.2 5.4zM10 14.6l2.4 3.7h1.9l-.8-3.7z"/></symbol>
 <symbol id="k-dog" viewBox="0 0 24 24"><circle cx="6.6" cy="10" r="2.1"/><circle cx="10" cy="6.3" r="2.2"/><circle cx="14" cy="6.3" r="2.2"/><circle cx="17.4" cy="10" r="2.1"/><path d="M12 11.3c-3 0-5.6 3.3-5.6 5.8 0 1.8 1.4 2.7 3 2.5 1-.1 1.7-.6 2.6-.6s1.6.5 2.6.6c1.6.2 3-.7 3-2.5 0-2.5-2.6-5.8-5.6-5.8z"/></symbol><symbol id="k-bus" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 3 16V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></symbol>
@@ -3869,7 +3869,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
  <a href="#d1" data-tab="today" id="todaytab"><span class="td" id="todaylbl">今天</span></a>
  <a href="#carry" data-tab="carry"><span class="ki" style="--kc:#1F6F6B"><svg viewBox="0 0 24 24"><use href="#k-bus"/></svg></span>隨身</a>
  <a href="#prep" data-tab="prep"><span class="ki" style="--kc:#5B4FA0"><svg viewBox="0 0 24 24"><use href="#k-check"/></svg></span>行前</a>
- <a href="#team" data-tab="team"><span class="ki" style="--kc:#A8742A"><svg viewBox="0 0 24 24"><use href="#k-dog"/></svg></span>狗窩</a>
+ <a href="#team" data-tab="team"><span class="ki" style="--kc:#A8742A"><svg viewBox="0 0 24 24"><use href="#k-dog"/></svg></span>圓窩</a>
 </div></nav>
 <div class="zoom" id="zoom" hidden><div class="zs" id="zs"></div><div class="bar"><button type="button" id="zbig">放大／縮小</button><button type="button" id="zclose">關閉 ✕</button></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -3877,7 +3877,7 @@ html.tour-on, html.tour-on body { overflow:hidden; }
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab" id="grab"><span></span><button type="button" class="shx" data-close aria-label="關閉">✕<small>關閉</small></button></div><div class="sc" id="sheet-c"></div></div>
 <script src="core.js?v=69a5df2437"></script>
 <script>
-const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=5f4f309faf"];
+const DOG_SRC = ["dogimg.js?v=101148f3af", "dogfont.js?v=8f21b7889c", "dog.js?v=014cacc15a"];
 /* ---------- trip data ---------- */
 const KC = { check: '#4B4594', sun: '#D98E12', fly: '#5B4FA0', bus: '#2E6F8E', car: '#2E6F8E', rope: '#3C6E9E', spot: '#B8325E', photo: '#D98E12', meal: '#C9761D', shop: '#3E7A55', bed: '#7A5A3C', info: '#5E6670', flag: '#1F6F6B', pass: '#2B4C7E', onsen: '#B4533A', home: '#6F6762', dot: '#8B7B6C', snow: '#3C7FB0' };
 
@@ -4222,7 +4222,7 @@ const CNY = {};
 const CNYBAN = {};
 /* ---------- views ---------- */
 /* ---------- 行程導覽動畫：首頁一張卡片，點了從卡片的位置放大成全螢幕，飛機飛過去，再進到導覽 ---------- */
-const TOUR_V = '6576aac6';
+const TOUR_V = '973e5e6d';
 const TOURCARD = `<button class="tourcard" type="button" onclick="tourOpen(this)" aria-label="播放行程導覽動畫">
   <span class="tc-map"><svg viewBox="0 0 120 84" aria-hidden="true"><rect width="120" height="84" rx="12" fill="#F6EFE4"/><path d="M0 0 H120 V8 Q100 16 84 10 T52 14 Q36 18 22 30 T0 40Z" fill="#CFE3EE"/>
     <path d="M96 40 l6 -10 6 10z M104 46 l5 -8 5 8z" fill="#fff" stroke="#9AA9B6" stroke-width="1.1" stroke-linejoin="round"/>
@@ -4256,7 +4256,7 @@ function tourOpen(btn) {
   const onPop = () => { if (!ov.dataset.closing) { history.replaceState(null, ''); ov.dataset.popped = '1'; close(); } }; /* 手機按返回鍵也會關起來 */
   try { history.pushState({ tour:1 }, ''); } catch (e) { } addEventListener('popstate', onPop);
 }
-async function tourDogs(fr) { /* 換成家人各自選的狗：照狗窩的順序，用每個人自己的狗畫 */
+async function tourDogs(fr) { /* 換成家人各自選的狗：照圓窩的順序，用每個人自己的狗畫 */
   try { await dogLoad(); const j = await (await fetch('/api/state', { cache:'no-store' })).json(); const ms = (j.members || []).filter(m => m.dog);
     if (!ms.length || typeof dogSprite !== 'function') return;
     const list = ms.slice(0, 6).map(m => ({ a:dogSprite(m.dog, 'a').cv.toDataURL(), b:dogSprite(m.dog, 'b').cv.toDataURL(), nm:m.nick || m.name || '' }));
@@ -4685,17 +4685,17 @@ render();
 /* 網站版（Cloudflare）才註冊，讓手機能「安裝」成 app */
 if ('serviceWorker' in navigator && /(pages|workers)\.dev$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 
-/* ---------- 狗窩另外的檔案（dogimg.js、dogfont.js、dog.js）：行程先出來，狗窩晚一點才下載 ---------- */
+/* ---------- 圓窩另外的檔案（dogimg.js、dogfont.js、dog.js）：行程先出來，圓窩晚一點才下載 ---------- */
 var dogP = null;
 function dogLoad() { if (window.teamBoot) return Promise.resolve(); if (dogP) return dogP;
-  // 狗窩拆成三個檔：圖片、字型、程式；照順序執行（async=false），最後一個載完才算好。沒變的檔案手機裡有存，不用再下載
+  // 圓窩拆成三個檔：圖片、字型、程式；照順序執行（async=false），最後一個載完才算好。沒變的檔案手機裡有存，不用再下載
   dogP = new Promise((ok, no) => { const L = [].concat(DOG_SRC), ss = []; let bad = false;
     L.forEach((u, i) => { const sc = document.createElement('script'); sc.src = u; sc.async = false; if (i === L.length - 1) sc.onload = ok;
       sc.onerror = () => { if (bad) return; bad = true; dogP = null; ss.forEach(x => x.remove()); no(); }; ss.push(sc); document.body.appendChild(sc); }); }); return dogP; }
 function dogBoot() { if (window.teamBoot) return teamBoot(); const box = document.getElementById('team');
-  if (box) box.innerHTML = '<div class="dogwait"><div class="dwpaw">🐾</div><b>狗窩下載中…</b><small>網路比較慢的時候要等一下，行程、隨身、行前都可以先看</small></div>';
-  dogLoad().then(() => { if (location.hash === '#team') teamBoot(); }).catch(() => { const b2 = document.getElementById('team'); if (b2) b2.innerHTML = '<div class="dogwait"><div class="dwpaw">📶</div><b>網路太慢，狗窩還沒下載好</b><small>網路好一點再按一次下面的「狗窩」</small></div>'; }); }
-// 網路正常：行程畫面出來後，背景慢慢下載狗窩；網路很差或開了省流量：等點「狗窩」才下載
+  if (box) box.innerHTML = '<div class="dogwait"><div class="dwpaw">🐾</div><b>圓窩下載中…</b><small>網路比較慢的時候要等一下，行程、隨身、行前都可以先看</small></div>';
+  dogLoad().then(() => { if (location.hash === '#team') teamBoot(); }).catch(() => { const b2 = document.getElementById('team'); if (b2) b2.innerHTML = '<div class="dogwait"><div class="dwpaw">📶</div><b>網路太慢，圓窩還沒下載好</b><small>網路好一點再按一次下面的「圓窩」</small></div>'; }); }
+// 網路正常：行程畫面出來後，背景慢慢下載圓窩；網路很差或開了省流量：等點「圓窩」才下載
 window.addEventListener('load', () => { const c = navigator.connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return; setTimeout(() => { if ('requestIdleCallback' in window) requestIdleCallback(() => dogLoad().catch(() => {}), { timeout: 4000 }); else dogLoad().catch(() => {}); }, 1200); });
 
 /* ---------- 首頁路線圖上方的公告欄：大家共用一則公告，可以加集合地點，點了用 Google 地圖或 Apple 地圖導航 ---------- */
@@ -4714,7 +4714,7 @@ function noticePaint() { const box = document.getElementById('noticebox'); if (!
     <div class="nbrow"><button type="button" class="nbtn" data-nb="save">發布</button><button type="button" class="nbtn ghost" data-nb="cancel">取消</button>${n ? '<button type="button" class="nbtn del" data-nb="clear">清掉公告</button>' : ''}</div></div>`; return; }
   const mp = n && (n.place || n.lat !== undefined) ? nbMaps(n) : null;
   const btn = id ? `<button type="button" class="nbadd" data-nb="edit">${n ? '修改' : '＋ 發布'}</button>` : '';
-  if (!n) { box.innerHTML = `<div class="nbbar"><span class="nbtag">公告</span><span class="nbempty">${id ? '目前沒有公告' : '目前沒有公告・到狗窩認領身分就能發布'}</span>${btn}</div>`; return; }
+  if (!n) { box.innerHTML = `<div class="nbbar"><span class="nbtag">公告</span><span class="nbempty">${id ? '目前沒有公告' : '目前沒有公告・到圓窩認領身分就能發布'}</span>${btn}</div>`; return; }
   box.innerHTML = `<div class="nbcard"><div class="nbbar"><span class="nbtag">公告</span><small class="nbby">${esc(n.nick || '')}・${ago(n.ts)}</small>${btn}</div><div class="nbt"><span class="nbtx">${esc(n.text || '集合地點')}</span></div>${n.place || n.lat !== undefined ? `<div class="nbplace"><span>集合地點</span><b>${esc(n.place || '集合地點')}</b></div><div class="nbnav"><a class="nbmap g" href="${mp.g}" target="_blank" rel="noopener">Google 地圖</a><a class="nbmap a" href="${mp.a}" target="_blank" rel="noopener">Apple 地圖</a></div>` : ''}</div>`; }
 document.addEventListener('click', async e => { const b = e.target.closest('[data-nb]'); if (!b) return; const a = b.dataset.nb;
   if (a === 'edit') { NB.edit = true; NB.sty = NB_STY.some(x => x[0] === (NB.n && NB.n.sty)) ? NB.n.sty : 'paper'; NB.geo = NB.n && NB.n.lat !== undefined ? [NB.n.lat, NB.n.lng] : null; return noticePaint(); }
@@ -4724,7 +4724,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   if (a === 'geo') { if (!navigator.geolocation) return alert('這支手機不能取得位置'); b.textContent = '定位中…'; navigator.geolocation.getCurrentPosition(p => { const t = $('#nbtext').value, pl = $('#nbplace').value; NB.geo = [p.coords.latitude, p.coords.longitude]; noticePaint(); $('#nbtext').value = t; $('#nbplace').value = pl || '這裡（我現在的位置）'; }, () => { b.textContent = '📍 用我現在的位置'; alert('沒辦法取得位置，請確認有允許定位'); }, { enableHighAccuracy: true, timeout: 12000 }); return; }
   if (a === 'save' || a === 'clear') { const body = a === 'clear' ? { text: '', place: '' } : { text: $('#nbtext').value.trim(), place: $('#nbplace').value.trim(), sty: NB.sty, ...(NB.geo ? { lat: NB.geo[0], lng: NB.geo[1] } : {}) };
     if (a === 'save' && !body.text && !body.place) return alert('請寫一點公告內容');
-    b.disabled = true; try { const j = await nbApi(body); NB.n = j.notice; NB.edit = false; NB.geo = null; } catch (err) { alert(err.message === 'auth' ? '身分失效了，請到狗窩重新認領' : '沒發布成功，請檢查網路'); } b.disabled = false; noticePaint(); } });
+    b.disabled = true; try { const j = await nbApi(body); NB.n = j.notice; NB.edit = false; NB.geo = null; } catch (err) { alert(err.message === 'auth' ? '身分失效了，請到圓窩重新認領' : '沒發布成功，請檢查網路'); } b.disabled = false; noticePaint(); } });
 
 /* ---------- 全部行程最上面的搜尋：找景點、餐、時間，點結果跳到那一天那一站 ---------- */
 function allSearch(raw) { const box = $('#asr'), q = raw.trim().toLowerCase(); $('#asx').hidden = !raw; if (!box) return; if (!q) { box.hidden = true; box.innerHTML = ''; return; }
