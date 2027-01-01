@@ -132,8 +132,16 @@ function bwPace(t, pts, v, pause) { const n = pts.length; let T = 0; for (let i 
   let u = t % T; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], d = Math.abs(b - a) / v, pl = pts[(i + n - 1) % n] > a;
     if (u < pause) return { x: a, mv: 0, left: pl, st: u }; u -= pause; if (u < d) return { x: a + (b - a) * u / d, mv: 1, left: b < a, st: 0, wu: u }; u -= d; }
   return { x: pts[0], mv: 0, left: false, st: 0 }; }
+// 在幾個地點之間移動：pts 是 [x, y]；近的走過去、遠的（超過 fly 格）飛過去；每到一個點停 pause 秒
+// 回傳 x、y（畫的位置）、gy（地面，畫影子用）、mv 在走、fl 在飛、left 面向左、st 停下來多久、wu 走了多久
+function bwRoam(t, pts, v, pause, fly = 46) { const n = pts.length, L = []; let T = 0;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]), f = d > fly, du = f ? d / (v * 3.2) + .4 : d / v; L.push([a, b, d, f, du]); T += du + pause; }
+  let u = t % T; for (let i = 0; i < n; i++) { const [a, b, d, f, du] = L[i], pl = L[(i + n - 1) % n];
+    if (u < pause) return { x: a[0], y: a[1], gy: a[1], mv: 0, fl: 0, left: pl[1][0] < pl[0][0], st: u }; u -= pause;
+    if (u < du) { const k = u / du, e = f ? k * k * (3 - 2 * k) : k, x = a[0] + (b[0] - a[0]) * e, gy = a[1] + (b[1] - a[1]) * e, lift = f ? Math.sin(k * Math.PI) * Math.min(26, d * .32) : 0; return { x, y: gy - lift, gy, mv: 1, fl: f ? 1 : 0, left: b[0] < a[0], st: 0, wu: u }; } u -= du; }
+  return { x: pts[0][0], y: pts[0][1], gy: pts[0][1], mv: 0, fl: 0, left: false, st: 0 }; }
 // 長尾林鴞：站在柵欄上，隔一陣子轉身，手電筒跟著掃
-const bwOwl = t => { const left = Math.floor(t / 6) % 2 === 0, sw0 = Math.sin(t * .7) * .6 + Math.PI * .95; return { x: 190, y: 150, left, sw: left ? sw0 : Math.PI - sw0, bx: left ? -4 : 4 }; };
+const bwOwl = t => { const P = bwRoam(t, [[190, 150], [190, 104], [12, 196], [101, 70], [12, 126], [190, 236]], 14, 9, 30), left = P.mv ? P.left : (P.x > 100) === (Math.floor(t / 6) % 2 === 0), sw0 = Math.sin(t * .7) * .6 + Math.PI * .95; return { x: P.x, y: P.y, gy: P.gy, fl: P.fl, left, sw: left ? sw0 : Math.PI - sw0, bx: left ? -4 : 4 }; };
 function bhWorkDraw(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me || !FMS.big) return;
   const S = SC.S, t = ts / 1000, on = new Set(B.on || []), own = B.own || {}, plots = who.plots || [], now = srvNow();
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.scale(S, S);
@@ -155,22 +163,22 @@ function bhWorkDraw(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !w
     brbBird(g, 'kitsutsuki', x, y, 16, false, pk * .38, y, brbBlinkNow(ts, 3));
     if (pk > .6) { g.fillStyle = '#7A5232'; for (let q = 0; q < 4; q++) g.fillRect(x + 7 + q * 1.4 - 2, y - 1.6 - ((q * 7 + Math.floor(t * 22)) % 4) * .8, 1, 1); } }
   // 白鶺鴒：在農家門口洗菜，尾巴一翹一翹
-  if (on.has('sekirei')) { const P = bwPace(t + 3, [46, 96, 66, 118], 26, 1.8), y = 64, hop = P.mv ? Math.abs(Math.sin(P.wu * 16)) * 1.1 : 0, wag = P.mv ? 0 : Math.sin(P.st * 9) * .07 * (P.st < 1.2 ? 1 : 0), peck = !P.mv && P.st > 1.2 ? Math.max(0, Math.sin((P.st - 1.2) * 10)) * .3 : 0; brbBird(g, 'sekirei', P.x, y - hop, 14, P.left, (P.left ? -1 : 1) * (wag + peck), y, brbBlinkNow(ts, 4)); }
+  if (on.has('sekirei')) { const P = bwRoam(t + 3, [[46, 64], [101, 122], [58, 150], [101, 214], [150, 196], [132, 262], [30, 246], [170, 122], [96, 64]], 26, 2.2), y = P.y, hop = P.mv ? Math.abs(Math.sin(P.wu * 16)) * 1.1 : 0, wag = P.mv ? 0 : Math.sin(P.st * 9) * .07 * (P.st < 1.2 ? 1 : 0), peck = !P.mv && P.st > 1.2 ? Math.max(0, Math.sin((P.st - 1.2) * 10)) * .3 : 0; brbBird(g, 'sekirei', P.x, y - hop, 14, P.left, P.fl ? (P.left ? -1 : 1) * .12 : (P.left ? -1 : 1) * (wag + peck), P.gy, brbBlinkNow(ts, 4)); }
   // 神宮神雞：站在田上方的柵欄，偶爾大叫
-  if (on.has('niwatori')) { const P = bwPace(t, [168, 140, 186, 152], 10, 3.2), x = P.x, y = 66, L = P.left, crow = !P.mv && P.st > .6 && P.st < 1.9 && Math.floor(t / 11) % 2 === 0, peck = !P.mv && !crow && P.st > .4 ? Math.max(0, Math.sin(P.st * 7)) * .32 : 0, step = P.mv ? Math.abs(Math.sin(P.wu * 7)) * .8 : 0, r = (crow ? -.22 : peck) * (L ? 1 : -1);
-    brbBird(g, 'niwatori', x, y - step, 16, L, r, y + .5, brbBlinkNow(ts, 5));
+  if (on.has('niwatori')) { const P = bwRoam(t, [[168, 66], [150, 122], [101, 146], [124, 190], [70, 214], [101, 262], [176, 168], [140, 66]], 10, 3.4, 40), x = P.x, y = P.y, L = P.left, crow = !P.mv && P.st > .6 && P.st < 1.9 && Math.floor(t / 11) % 2 === 0, peck = !P.mv && !crow && P.st > .4 ? Math.max(0, Math.sin(P.st * 7)) * .32 : 0, step = P.mv ? Math.abs(Math.sin(P.wu * 7)) * .8 : 0, r = (crow ? -.22 : peck) * (L ? 1 : -1);
+    brbBird(g, 'niwatori', x, y - step, 16, L, P.fl ? (L ? 1 : -1) * -.1 : r, P.gy + .5, brbBlinkNow(ts, 5));
     if (crow) { const cx = x + (L ? -9 : 9), a0 = L ? Math.PI * .8 : -Math.PI * .2, a1 = L ? Math.PI * 1.2 : Math.PI * .2; g.strokeStyle = 'rgba(255,240,180,.95)'; g.lineWidth = .7; for (let q = 1; q <= 3; q++) { const rr = q * 3 + ((P.st - .6) % 1.3) * 3; g.beginPath(); g.arc(cx, y - 12, rr, a0, a1); g.stroke(); } } }
   // 家燕：背著郵差包，在田和信箱之間來回飛
   if (on.has('tsubame')) { const u = t * .38, x = 300 + 230 * Math.sin(u), y = 130 + 58 * Math.sin(u * 2), dir = Math.cos(u) < 0; brbBird(g, 'tsubame', x, y + Math.sin(t * 12) * .8, 13, dir, (dir ? 1 : -1) * Math.cos(u * 2) * .18, null, brbBlinkNow(ts, 6)); }
   // 黑鳶：抓著貨箱在牧場上空繞圈
   if (on.has('tobi')) { const u = t * .26, x = 300 + 130 * Math.cos(u), y = 64 + 26 * Math.sin(u), dir = Math.sin(u) > 0; brbBird(g, 'tobi', x, y + Math.sin(t * 5) * 1.2, 17, dir, Math.sin(t * 5) * .04, null, brbBlinkNow(ts, 7)); }
   // 黑尾鷗：在河邊的碼頭打算盤
-  if (on.has('kamome')) { const P = bwPace(t + 1, [528, 516, 538], 7, 3), x = P.x, y = 206, b = P.mv ? Math.abs(Math.sin(P.wu * 9)) * .9 : (t % 3) < .5 ? Math.abs(Math.sin(t * 18)) * .8 : 0; brbBird(g, 'kamome', x, y - b, 15, P.left, P.mv ? Math.sin(P.wu * 9) * .05 : 0, y, brbBlinkNow(ts, 8));
+  if (on.has('kamome')) { const bk = (y, s) => [400 + RV_C(y) + s * (RV_W(y) + 8), y], P = bwRoam(t + 1, [[528, 206], [516, 206], bk(150, 1), bk(262, 1), bk(236, -1), [538, 206]], 7, 3.4, 30), x = P.x, y = P.y, b = P.mv ? Math.abs(Math.sin(P.wu * 9)) * .9 : (t % 3) < .5 ? Math.abs(Math.sin(t * 18)) * .8 : 0; brbBird(g, 'kamome', x, y - b, 15, P.left, P.fl ? 0 : P.mv ? Math.sin(P.wu * 9) * .05 : 0, P.gy, brbBlinkNow(ts, 8));
     if (!P.mv && (t % 3) < .9) { g.fillStyle = '#F2D04A'; g.font = 'bold 5px sans-serif'; g.globalAlpha = 1 - (t % 3) / .9; g.fillText('+', x - 2, y - 17 - (t % 3) * 6); g.globalAlpha = 1; } }
   // 長尾林鴞：晚上 10 點到早上 6 點，站在田邊的柵欄上拿手電筒巡邏
-  if (on.has('fukuro') && brbNight()) { const O = bwOwl(t), turn = (t % 6) < .3 ? Math.sin((t % 6) / .3 * Math.PI) * 1.2 : 0; brbBird(g, 'fukuro', O.x, O.y - turn, 16, O.left, 0, O.y, brbBlinkNow(ts, 9)); }
+  if (on.has('fukuro') && brbNight()) { const O = bwOwl(t), turn = (t % 6) < .3 ? Math.sin((t % 6) / .3 * Math.PI) * 1.2 : 0; brbBird(g, 'fukuro', O.x, O.y - turn, 16, O.left, 0, O.gy, brbBlinkNow(ts, 9)); }
   // 日本白鶴：入會以後站在行會門口拿板子點名
-  if (own.tsuru) { const P = bwPace(t + 5, [548, 536, 556], 6, 4.5), y = 86, st = P.mv ? Math.abs(Math.sin(P.wu * 5)) * .9 : 0; brbBird(g, 'tsuru', P.x, y - st, 20, P.left, Math.sin(t * 1.1) * .02, y, brbBlinkNow(ts, 10)); }
+  if (own.tsuru) { const P = bwRoam(t + 5, [[548, 86], [530, 100], [560, 112], [540, 124], [566, 94]], 6, 4.5, 99), y = P.y, st = P.mv ? Math.abs(Math.sin(P.wu * 5)) * .9 : 0; brbBird(g, 'tsuru', P.x, y - st, 20, P.left, Math.sin(t * 1.1) * .02, P.gy, brbBlinkNow(ts, 10)); }
   brbDropsDraw(g, ts, B);
   g.restore(); }
 
@@ -1904,6 +1912,8 @@ document.addEventListener('click', async e => { const b = e.target.closest('.iro
 setInterval(() => { if (IR.tab === 'tk' && document.querySelector('.irov')) irRefresh(); }, 30000); // 漬物樽的倒數
 (() => { const st = document.createElement('style'); st.textContent = `
 .tkintro { margin: 2px 4px 10px; }
+.rmpan .rmbar { margin: -10px -10px 10px; padding: 8px 10px 0; background: #FFF1D6; border-bottom: 2px dashed #E8C88A; border-radius: 15px 15px 0 0; position: sticky; top: 0; z-index: 2; } .rmpan .rmbar.idle { background: #F7F0E4; border-bottom: 2px solid #EADBC2; padding-top: 0; }
+.rmpan .rmbar .dcbar { position: static; margin: 0 -10px; border-top: 0; background: transparent; border-radius: 0; }
 .tkbs { display: grid; gap: 8px; margin-bottom: 12px; }
 .tkb { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #F4E6CE; border: 2px solid #E2CBA6; }
 .tkb.done { background: #FFF1C8; border-color: #E8B84A; } .tkb.empty { opacity: .75; border-style: dashed; }
@@ -1973,7 +1983,7 @@ function rmPanel() { const p = document.querySelector('.rmov .rmpan'); if (!p) r
   const bar = sel ? `<div class="fpszr" style="padding:0 4px"><span>大小 <b>${Math.round((sel[4] || 1) * 100)}%</b></span><button data-r="size" data-d="-" aria-label="縮小">－</button><button data-r="size" data-d="+" aria-label="放大">＋</button><span>前後 <b>${(sel[5] || 0) > 0 ? '+' : ''}${sel[5] || 0}</b></span><button data-r="layer" data-d="+">⬆ 上層</button><button data-r="layer" data-d="-">⬇ 下層</button></div><div class="dcbar"><div class="t">選了：${FP_META[sel[0]].nm}<small>按住可以拖到別的地方</small></div><button class="kbtn ghost" data-r="flip">↔ 翻面</button><button class="kbtn ghost" data-r="take">收起來</button><button class="kbtn" data-r="desel">好了</button></div>`
     : RM.hold ? `<div class="dcbar"><div class="t">拿著：${FP_META[RM.hold].nm}<small>${RM.hold.startsWith('f_') ? '點下面庭院想放的地方' : '點房間裡想放的地方（掛牆上的會自動貼到牆上）'}</small></div><button class="kbtn ghost" data-r="drop">先不放</button></div>`
       : `<div class="dcbar idle"><small>點家具再點房間放下去，按住可以拖；牆和地板點一下就換。擺了 ${L.length}/72</small></div>`;
-  p.innerHTML = `<div class="dchd"><b>佈置和室</b><span>🪙 ${me.coins || 0}</span></div><div class="dctabs">${[['r', '家具'], ['f', '庭院'], ['w', '牆壁'], ['m', '地板']].map(([t, n]) => `<button class="dctab${tab === t ? ' on' : ''}" data-r="tab" data-v="${t}">${n}</button>`).join('')}</div>${rows}${bar}`; }
+  p.innerHTML = `<div class="rmbar${sel || RM.hold ? '' : ' idle'}">${bar}</div><div class="dchd"><b>佈置和室</b><span>🪙 ${me.coins || 0}</span></div><div class="dctabs">${[['r', '家具'], ['f', '庭院'], ['w', '牆壁'], ['m', '地板']].map(([t, n]) => `<button class="dctab${tab === t ? ' on' : ''}" data-r="tab" data-v="${t}">${n}</button>`).join('')}</div>${rows}`; }
 const RM_TH = {}; function rmThumb(k) { if (RM_TH[k]) return RM_TH[k]; const F = fpMine(), c = k.startsWith('w_') ? rmBG(k, F.floor || 'm_tatami') : rmBG(F.wall || 'w_shoji', k), o = document.createElement('canvas'); o.width = 144; o.height = 90; const g = o.getContext('2d'), S = SC.S;
   if (k.startsWith('w_')) g.drawImage(c, 0, 0, 60 * S, RM_FLOOR * S, 0, 0, 144, 90); else g.drawImage(c, 0, RM_FLOOR * S, 60 * S, 42 * S, 0, 0, 144, 90); return RM_TH[k] = o.toDataURL(); }
 async function rmClick(e) { const b = e.target.closest('[data-r]'); if (!b) return; const t = b.dataset.r, F = fpMine(); sfx('tap');
