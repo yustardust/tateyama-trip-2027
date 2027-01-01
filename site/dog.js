@@ -119,7 +119,7 @@ function brbIcoImg(k) { let o = BRB_ICOIMG[k]; if (!o) { o = BRB_ICOIMG[k] = new
 function brbBlinkURL(k) { return IMG['bd_' + k + '_b'] || ''; }
 
 // ---- 畫一隻鳥：腳底在 (x, y)，H 是高度（農場大畫布的座標） ----
-function brbBird(g, k, x, y, H, flip, rot, shadowY, blink) { const im = brbImg(k, blink) || brbImg(k); if (!im) return 0; H *= 1.35; const w = H * im.width / im.height;
+function brbBird(g, k, x, y, H, flip, rot, shadowY, blink) { if (BW_REC) BW_HIT.push([k, x, y, H]); const im = brbImg(k, blink) || brbImg(k); if (!im) return 0; H *= 1.35; const w = H * im.width / im.height;
   if (shadowY !== undefined && shadowY !== null) { g.fillStyle = 'rgba(30,40,20,.26)'; g.beginPath(); g.ellipse(x, shadowY, w * .26, Math.max(.8, w * .07), 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.drawImage(im, -w / 2, -H, w, H); g.restore(); return w; }
 const brbTwHr = () => new Date(Date.now() + 8 * 3600e3).getUTCHours();
@@ -145,7 +145,7 @@ const BW_FLY = {
   kitsutsuki: { b: '#1E1E22', bl: '#F2EEE6', w: '#1E1E22', wt: '#141416', h: '#F2EEE6', bk: '#3A3A3A', tl: '#1E1E22', tlen: 3.4, rate: 13, cap: '#1E1E22', red: '#C8302A', bar: '#F2EEE6', blen: 1.9 },
   tsuru: { b: '#F8F8F6', bl: '#FFFFFF', w: '#F8F8F6', wt: '#1E1E22', h: '#F8F8F6', bk: '#8A8A6A', tl: '#F8F8F6', tlen: 2.6, rate: 5, wl: 1.35, crane: 1, blen: 2.6 } };
 const BW_LEG = { sekirei: '#2A2A2A', niwatori: '#D8A040', kamome: '#E8C040', fukuro: '#C8B494', tsubame: '#3A3A3A', kawagarasu: '#8A7A6A', tobi: '#D8C050', raicho: '#F4F2EE', kitsutsuki: '#5A5A5A', tsuru: '#2A2A2A' };
-function bwWalk(g, k, x, y, H, left, t, mv, gy) { const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, hr = P.crane ? 1.3 : (P.hr || 1.9), tl = P.tlen || 4, lg = P.crane ? 6.5 : k === 'kamome' ? 2.6 : 2.2, st = mv ? Math.sin(t * 6) : 0, nod = k === 'niwatori' && mv ? Math.sin(t * 6) * .7 : 0;
+function bwWalk(g, k, x, y, H, left, t, mv, gy) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, hr = P.crane ? 1.3 : (P.hr || 1.9), tl = P.tlen || 4, lg = P.crane ? 6.5 : k === 'kamome' ? 2.6 : 2.2, st = mv ? Math.sin(t * 6) : 0, nod = k === 'niwatori' && mv ? Math.sin(t * 6) * .7 : 0;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.24)'; g.beginPath(); g.ellipse(x, gy, 3.4 * u, .9 * u, 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y - (mv ? Math.abs(st) * .35 * u : 0)); if (left) g.scale(-1, 1); g.scale(u, u);
   const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill(); }, el = (ex, ey, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); };
@@ -158,7 +158,7 @@ function bwWalk(g, k, x, y, H, left, t, mv, gy) { const P = BW_FLY[k] || BW_FLY.
   const bx = hx + hr * .88, bl = P.blen || 1.3; poly([[bx, hy - .35], [bx + bl, hy + .05], [bx, hy + .45]], P.bk); if (P.btip) el(bx + bl * .75, hy + .2, .22, .2, P.btip);
   el(hx + .65, hy - .35, P.owl ? .55 : .42, P.owl ? .55 : .42, '#1A1A1A'); el(hx + .55, hy - .5, .15, .15, '#FFFFFF'); if (P.lid) { g.fillStyle = P.lid; g.fillRect(hx + .3, hy - .95, .8, .25); }
   g.restore(); }
-function bwFly(g, k, x, y, H, left, t, gy) { const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, ph = t * P.rate + (k.length * 1.7), a = .25 + .75 * Math.sin(ph), wl = P.wl || 1, tl = P.tlen || 4, hr = P.hr || 1.9;
+function bwFly(g, k, x, y, H, left, t, gy) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, ph = t * P.rate + (k.length * 1.7), a = .25 + .75 * Math.sin(ph), wl = P.wl || 1, tl = P.tlen || 4, hr = P.hr || 1.9;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.2)'; g.beginPath(); g.ellipse(x, gy, 4.4 * u * wl, 1.1 * u, 0, 0, 7); g.fill(); }
   g.save(); g.translate(x, y - Hh * .55 - Math.sin(ph) * .45 * u); if (left) g.scale(-1, 1); g.scale(u, u);
   const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill(); }, el = (ex, ey, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); g.fill(); };
@@ -188,7 +188,13 @@ function bwRoam(t, pts, v, pause, fly = 46) { const n = pts.length, L = []; let 
   return { x: pts[0][0], y: pts[0][1], gy: pts[0][1], mv: 0, fl: 0, left: false, st: 0 }; }
 // 長尾林鴞：站在柵欄上，隔一陣子轉身，手電筒跟著掃
 const bwOwl = t => { const P = bwRoam(t, [[190, 150], [190, 118], [190, 182], [190, 236], [12, 196], [12, 150]], 5, 9, 70), left = P.mv ? P.left : (P.x > 100) === (Math.floor(t / 6) % 2 === 0), sw0 = Math.sin(t * .7) * .6 + Math.PI * .95; return { x: P.x, y: P.y, gy: P.gy, fl: P.fl, left, sw: left ? sw0 : Math.PI - sw0, bx: left ? -4 : 4 }; };
-function bhWorkDraw(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me || !FMS.big) return;
+const BW_HIT = []; let BW_REC = false; // 這一格畫面畫了哪些鳥、在哪裡（點鳥用）
+function bwHit(x, y) { for (let i = BW_HIT.length - 1; i >= 0; i--) { const [k, bx, by, H] = BW_HIT[i], w = Math.max(6, H * .5); if (Math.abs(x - bx) < w && y > by - H * 1.45 && y < by + 3) return k; } return null; }
+function bwOpen(k) { const B = bhSt(), I = BIRD_INFO[k]; if (!B || !I) return; sfx('tap');
+  if (!FMS.who || FMS.who.slot !== TEAM.st.me) return tToast(`這是${FMS.who ? FMS.who.nick : '家人'}的${I.nm}`);
+  if (!B.own[k]) return tToast(I.nm); bhOpen(); BH.tab = 'roll'; BH.det = k; BH.iv = null; BH.gift = null; BH.bonus = null; BH.fx = null; bhPaint(); }
+function bhWorkDraw(g, ts, pass) { if (pass !== 1) { BW_HIT.length = 0; BW_REC = true; } try { return bhWorkDraw0(g, ts, pass); } finally { BW_REC = false; } }
+function bhWorkDraw0(g, ts, pass) { const B = bhSt(), who = FMS.who; if (!B || !who || who.slot !== TEAM.st.me || !FMS.big) return;
   const S = SC.S, t = ts / 1000, on = new Set(B.on || []), own = B.own || {}, plots = who.plots || [], now = srvNow();
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.scale(S, S);
   if (pass === 1) { if (on.has('fukuro') && brbNight()) { const O = bwOwl(t), x = O.x, y = O.y, sw = O.sw, ox = x + O.bx; g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(ox, y - 9, 2, ox, y - 9, 80); gr.addColorStop(0, 'rgba(255,240,170,.35)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(ox, y - 9); g.arc(ox, y - 9, 80, sw - .22, sw + .22); g.closePath(); g.fill(); g.restore(); } g.restore(); return; }
@@ -3425,7 +3431,7 @@ function fsDraw(ts) { const cv = FMS.cv; if (!cv || !cv.isConnected) { FMS.raf =
 function fsMount() { const box = document.querySelector('.fscw'); if (!box) return; if (!FMS.cv) { FMS.cv = document.createElement('canvas'); FMS.cv.width = FMS.W * SC.S; FMS.cv.height = FMS.H * SC.S; FMS.cv.className = 'fscv';
     mvBind(FMS.cv);
     FMS.cv.addEventListener('click', e => { const r = FMS.cv.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * FMS.H; let x = (e.clientX - r.left) / r.width * FMS.W;
-      if (FMS.big && !TEAM.decoOpen && !TEAM.moveMode) { const bb = brbHit(x, y); if (bb >= 0) return brbTake(bb); const bi = bhSpotHit(x, y); if (bi >= 0) return bhFind(bi); }
+      if (FMS.big && !TEAM.decoOpen && !TEAM.moveMode) { const bb = brbHit(x, y); if (bb >= 0) return brbTake(bb); const bi = bhSpotHit(x, y); if (bi >= 0) return bhFind(bi); const bk = bwHit(x, y); if (bk) return bwOpen(bk); }
       if (TEAM.moveMode && FMS.big && FMS.who && FMS.who.slot === TEAM.st.me) { if (Date.now() - (FMS.dragEnd || 0) > 400) tToast('按住動物拖到想去的地方，再放開；拖到田裡會施肥'); return; }
       const anHit = FMS.big && FMS.mode === 'pasture' && !TEAM.decoOpen && (() => { const rx = x - BIG_RX; return (FMS.bubs || []).some(b => Math.abs(rx - b.x) < 9 && y > b.y - 19 && y < b.y + 2) || fsAnimals().some(a => Math.hypot(a.x - rx, (a.y - 5) - y) < 11); })(); // 動物走到田地、河邊：點動物或牠的泡泡一樣有反應，不會叫狗狗走過去
       if (FMS.big && x >= BIG_WX && !TEAM.decoOpen && !anHit) return riverClick(x - BIG_WX, y);
