@@ -176,100 +176,19 @@ function bwFlyOld(g, k, x, y, H, left, t, gy) { if (BW_REC) BW_HIT.push([k, x, y
   el(hx + .65, hy - .35, P.owl ? .55 : .42, P.owl ? .55 : .42, '#1A1A1A'); el(hx + .55, hy - .5, .15, .15, '#FFFFFF'); if (P.lid) { g.fillStyle = P.lid; g.fillRect(hx + .3, hy - .95, .8, .25); }
   wing(0, 0, P.w, P.wt); if (P.bar) poly([[1.2, -.9], [.4, -.9 - 2.4 * wl * a], [-.2, -.8 - 2.2 * wl * a], [.4, -.7]], P.bar); if (P.patch) el(-1.2 * wl - .4, -.9 - 4.8 * wl * a, .8, .35, P.patch); // 近的這一邊翅膀
   g.restore(); }
-// ---- 精緻版的鳥：走路（bwWalk）和飛（bwFly），單位跟原本一樣，腳底在 (x, y) ----
-const BW2 = {
-  raicho: { body: '#F6F4F0', belly: '#FFFFFF', wing: '#EFEBE3', wingD: '#D4CEC2', head: '#F8F6F2', tail: '#2A2A2A', tl: 'short', beak: '#2A2A2A', leg: '#F4F2EE', O: '#8A8478', brow: '#E0382E', fluffy: 1 },
-  kawagarasu: { body: '#5E4432', belly: '#52392A', wing: '#4A3426', wingD: '#30221A', head: '#6C4C38', tail: '#4A3426', tl: 'stub', beak: '#2A2A2A', leg: '#8A7A6A', O: '#24160E', lid: '#F4F0E8' },
-  kitsutsuki: { body: '#222226', belly: '#F2EEE6', wing: '#1E1E22', wingD: '#0E0E10', head: '#F2EEE6', cap: '#1E1E22', nape: '#C8302A', vent: '#C8302A', shoulder: '#F2EEE6', bars: '#F2EEE6', tail: '#1E1E22', tl: 'stiff', beak: '#44444A', leg: '#5A5A5A', O: '#0A0A0C', hat: 'helmet', blen: 1.9, moustache: '#1E1E22' },
-  fukuro: { body: '#B8A07A', belly: '#E6D8BE', wing: '#A08862', wingD: '#6A5638', head: '#C4AE8C', disc: '#EFE6D2', streak: '#8A7050', tail: '#9A8260', tl: 'stub', beak: '#D8B040', leg: '#D8C8A8', O: '#4E3C22', hat: 'police', big: 1, hr: 3.1, blen: .8 },
-  tobi: { body: '#6A4A32', belly: '#80603F', wing: '#5A3E2A', wingD: '#2E2014', head: '#8C6C4C', tail: '#5A3E2A', tl: 'fork', beak: '#3A3A3A', cere: '#D8C070', leg: '#D8C050', O: '#24160A', hat: 'goggles', streak: '#4A3020', hook: 1, patch: '#C8B08A' },
-  kamome: { body: '#F6F6F4', belly: '#FFFFFF', wing: '#A4AEB8', wingD: '#6E7882', tip: '#1E1E22', head: '#FFFFFF', tail: '#F6F6F4', tl: 'short', band: '#1E1E22', beak: '#F2D040', btip: '#D8302A', leg: '#E8C040', O: '#6A7078', hat: 'headband', blen: 1.7 },
-  sekirei: { body: '#5A5A5E', belly: '#F6F6F4', wing: '#2E2E30', wingD: '#18181A', bars: '#F4F4F2', head: '#F8F8F6', cap: '#1E1E20', eyeline: '#1E1E20', bib: '#1E1E20', tail: '#1E1E20', tailEdge: '#F4F4F2', tl: 'long', beak: '#2A2A2A', leg: '#2A2A2A', O: '#141416', hat: 'sailor' },
-  tsubame: { body: '#22305E', belly: '#F6F2EA', wing: '#1E2A52', wingD: '#121A38', head: '#263466', throat: '#C8402E', tail: '#1E2A52', tl: 'swallow', beak: '#2A2A2A', leg: '#3A3A3A', O: '#0A1030', sheen: '#4A62A8' },
-  niwatori: { body: '#C8742E', belly: '#A85A22', wing: '#8A4A22', wingD: '#5A3014', head: '#E8A040', hackle: '#F4C058', comb: '#E8302A', tail: '#1E4A3A', tailHi: '#2E7A5A', tl: 'sickle', beak: '#F0C040', leg: '#D8A040', O: '#4A2410' },
-  tsuru: { body: '#F8F8F6', belly: '#FFFFFF', wing: '#F2F2F0', wingD: '#D8D8D4', head: '#F8F8F6', tail: '#F8F8F6', tl: 'bustle', bustle: '#1E1E22', neck: '#1E1E22', crown: '#D8302A', beak: '#8A8A6A', leg: '#2A2A2A', O: '#6A6A68', crane: 1, blen: 2.6, hr: 1.7 } };
-function bwHex(c, f) { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = v => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return `rgb(${m(r)},${m(g)},${m(b)})`; }
-function bwKit(g) { const O = { g };
-  O.sh = (path, fill, ol, lw) => { g.beginPath(); path(); g.fillStyle = fill; g.fill(); if (ol) { g.lineWidth = lw || .34; g.strokeStyle = ol; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); } };
-  O.el = (x, y, rx, ry, rot = 0) => () => g.ellipse(x, y, rx, ry, rot, 0, 7);
-  O.pl = pts => () => pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-  O.gr = (x, y, r, c) => { const q = g.createRadialGradient(x - r * .38, y - r * .45, r * .08, x, y, r * 1.15); q.addColorStop(0, bwHex(c, .32)); q.addColorStop(.55, c); q.addColorStop(1, bwHex(c, -.18)); return q; };
-  O.ln = (pts, c, w) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
-  O.clip = (path, fn) => { g.save(); g.beginPath(); path(); g.clip(); fn(); g.restore(); };
-  return O; }
-// 頭：臉上的花紋、眼睛、嘴、帽子（走路和飛共用）
-function bwHead(K, P, hx, hy, hr, t, sleep) { const g = K.g, hp = K.el(hx, hy, hr, hr * .94);
-  if (P.hackle && !sleep) K.sh(K.pl([[hx - hr * .6, hy - hr * .3], [hx - hr * 1.35, hy + hr * 1.2], [hx - hr * .85, hy + hr * 1.05], [hx - hr * .55, hy + hr * 1.4], [hx - hr * .1, hy + hr * .9], [hx + hr * .1, hy + hr * .5]]), P.hackle, P.O); // 公雞後頸的羽毛
-  K.sh(hp, K.gr(hx, hy, hr, P.head), P.O);
-  K.clip(hp, () => { if (P.cap) K.sh(K.el(hx - hr * .25, hy - hr * .75, hr * 1.1, hr * .72), P.cap); if (P.nape) K.sh(K.el(hx - hr * .95, hy - hr * .1, hr * .42, hr * .5), P.nape);
-    if (P.disc) { K.sh(K.el(hx + hr * .35, hy + hr * .12, hr * .78, hr * .74), P.disc); g.strokeStyle = bwHex(P.disc, -.22); g.lineWidth = .22; g.beginPath(); g.ellipse(hx + hr * .35, hy + hr * .12, hr * .78, hr * .74, 0, 0, 7); g.stroke(); }
-    if (P.eyeline) K.ln([[hx - hr * .2, hy - hr * .02], [hx + hr * .85, hy - hr * .12]], P.eyeline, .45); if (P.bib) K.sh(K.el(hx + hr * .25, hy + hr * 1.05, hr * .8, hr * .45), P.bib);
-    if (P.throat) { K.sh(K.el(hx + hr * .55, hy + hr * .78, hr * .55, hr * .4), P.throat); K.sh(K.el(hx + hr * .92, hy - hr * .18, hr * .22, hr * .2), P.throat); }
-    if (P.moustache) K.ln([[hx + hr * .9, hy + hr * .35], [hx + hr * .05, hy + hr * .5], [hx - hr * .7, hy + hr * .2]], P.moustache, .4);
-    if (P.streak) for (let i = 0; i < 4; i++) K.ln([[hx - hr * .6 + i * .5, hy - hr * .6 + (i % 2) * .4], [hx - hr * .5 + i * .5, hy - hr * .2 + (i % 2) * .4]], P.streak, .22);
-    if (P.sheen) K.sh(K.el(hx - hr * .3, hy - hr * .5, hr * .45, hr * .22, -.4), 'rgba(140,170,240,.35)');
-    K.sh(K.el(hx - hr * .35, hy - hr * .55, hr * .35, hr * .2, -.5), 'rgba(255,255,255,.28)'); });
-  const ex = hx + hr * (P.disc ? .48 : .42), ey = hy - hr * .08, er = P.big ? .95 : .78;
-  // 嘴
-  const bx = hx + hr * .92, bl = P.blen || 1.3, by = hy + hr * .12;
-  if (P.cere) K.sh(K.el(bx - .1, by - .1, .45, .38), P.cere, P.O, .22);
-  if (P.hook) K.sh(K.pl([[bx - .1, by - .45], [bx + bl * .8, by - .3], [bx + bl, by + .1], [bx + bl * .8, by + .4], [bx + bl * .7, by + .1], [bx - .1, by + .35]]), P.beak, P.O, .26);
-  else { K.sh(K.pl([[bx - .15, by - .42], [bx + bl, by], [bx - .15, by + .08]]), P.beak, P.O, .26); K.sh(K.pl([[bx - .15, by + .08], [bx + bl * .9, by + .04], [bx - .15, by + .42]]), bwHex(P.beak, -.18), P.O, .26); if (P.btip) K.sh(K.el(bx + bl * .72, by + .18, .2, .16), P.btip); }
-  if (P.comb) { [[-.5, -1.02, .55], [.15, -1.1, .6], [.8, -.98, .5]].forEach(([dx, dy, r]) => K.sh(K.el(hx + dx * hr, hy + dy * hr, r * hr * .55, r * hr * .6), P.comb, bwHex(P.comb, -.35), .26)); K.sh(K.el(bx + .1, by + .9, .42, .62), P.comb, bwHex(P.comb, -.35), .24); }
-  if (P.crown) K.sh(K.el(hx - hr * .1, hy - hr * .72, hr * .5, hr * .3), P.crown);
-  // 眼睛
-  if (sleep) { K.ln([[ex - er * .7, ey + .1], [ex, ey + .4], [ex + er * .7, ey + .1]], '#2A2020', .3); }
-  else { K.sh(K.el(ex, ey, er * .78, er), '#FFFFFF', P.O === '#8A8478' || P.O === '#6A7078' || P.O === '#6A6A68' ? '#3A3A3A' : P.O, .2); K.sh(K.el(ex + er * .14, ey + er * .08, er * .56, er * .72), '#1E1A1A'); if (P.big) K.sh(K.el(ex + er * .14, ey + er * .1, er * .3, er * .38), '#4A3A2A');
-    K.sh(K.el(ex - er * .05, ey - er * .3, er * .22, er * .22), '#FFFFFF'); K.sh(K.el(ex + er * .35, ey + er * .35, er * .1, er * .1), '#FFFFFF'); }
-  if (P.lid && !sleep) K.sh(K.el(ex, ey - er * .7, er * .72, er * .28), P.lid);
-  if (P.brow) K.sh(K.pl([[ex - er * .9, ey - er * .95], [ex - er * .2, ey - er * 1.55], [ex + er * .8, ey - er * 1.25], [ex + er * .7, ey - er * .95], [ex - er * .2, ey - er * 1.15]]), P.brow);
-  K.sh(K.el(ex - er * .25, ey + er * 1.2, er * .55, er * .3), 'rgba(240,130,130,.4)');
-  // 帽子
-  if (P.hat === 'helmet') { K.sh(() => g.ellipse(hx - hr * .1, hy - hr * .45, hr * .98, hr * .8, 0, Math.PI, 0), K.gr(hx - hr * .1, hy - hr * .9, hr, '#F2C430'), '#6A4A08'); K.sh(K.el(hx, hy - hr * .42, hr * 1.2, hr * .2), '#E0A820', '#6A4A08', .26); K.ln([[hx - hr * .1, hy - hr * 1.2], [hx - hr * .1, hy - hr * .5]], '#C89018', .3); K.sh(K.el(hx + hr * .62, hy - hr * .8, .35, .3), '#FFFFFF', '#6A4A08', .18); }
-  if (P.hat === 'police') { K.sh(K.pl([[hx - hr * 1.05, hy - hr * .35], [hx - hr * .8, hy - hr * 1.15], [hx + hr * .75, hy - hr * 1.2], [hx + hr * 1.0, hy - hr * .4]]), K.gr(hx, hy - hr * .8, hr, '#2E3E6A'), '#141C34'); K.sh(K.el(hx + hr * .45, hy - hr * .3, hr * .85, hr * .17), '#1A1A22', '#0A0A10', .22); K.sh(K.el(hx, hy - hr * .78, .5, .45), '#E8C848', '#8A6A18', .2); }
-  if (P.hat === 'goggles') { K.ln([[hx - hr * .95, hy - hr * .35], [hx + hr * .95, hy - hr * .55]], '#5A3A1E', .5); [[.05, -.62], [.62, -.66]].forEach(([dx, dy]) => K.sh(K.el(hx + dx * hr, hy + dy * hr, .62, .58), '#A8D8F0', '#4A4A52', .3)); K.sh(K.el(hx + .2 * hr - .2, hy - .7 * hr - .2, .2, .16), '#FFFFFF'); }
-  if (P.hat === 'headband') { K.clip(hp, () => K.sh(K.pl([[hx - hr * 1.1, hy - hr * .3], [hx + hr * 1.1, hy - hr * .62], [hx + hr * 1.1, hy - hr * .32], [hx - hr * 1.1, hy + hr * .02]]), '#3A6AB8')); const kx = hx - hr * .98, ky = hy - hr * .14; K.sh(K.pl([[kx, ky], [kx - 1.3, ky - .2 + Math.sin(t * 8) * .3], [kx - 1.1, ky + .35]]), '#3A6AB8', '#1E3A70', .2); K.sh(K.pl([[kx, ky + .1], [kx - 1.1, ky + .9 + Math.sin(t * 8 + 1) * .3], [kx - .7, ky + 1.1]]), '#3A6AB8', '#1E3A70', .2); }
-  if (P.hat === 'sailor') { K.sh(K.pl([[hx - hr * .75, hy - hr * .72], [hx - hr * .6, hy - hr * 1.3], [hx + hr * .5, hy - hr * 1.35], [hx + hr * .7, hy - hr * .78]]), '#FFFFFF', '#6A6A70', .26); K.sh(K.el(hx - hr * .02, hy - hr * .72, hr * .82, hr * .2), '#F0F0F0', '#6A6A70', .24); K.ln([[hx - hr * .6, hy - hr * 1.02], [hx + hr * .55, hy - hr * 1.05]], '#3A5AA8', .22); } }
-function bwTail(K, P, x0, y0, tl, t, fly, k) { const wag = P.tl === 'long' && !fly ? Math.sin(t * 9) * .6 : 0, c = P.tail, O = P.O, dir = fly ? 0 : 1;
-  const Y = (dx, dy) => [x0 - dx, y0 + dy * (fly ? .5 : 1) + (fly ? 0 : dx * .45) + wag * dx / 6];
-  if (P.tl === 'swallow') { K.sh(K.pl([Y(0, -.5), Y(tl * .6, -.6), Y(tl * 1.25, -.9), Y(tl * .62, -.15), Y(tl * 1.2, .7), Y(tl * .55, .45), Y(0, .55)]), c, O); return; }
-  if (P.tl === 'fork') { K.sh(K.pl([Y(0, -.6), Y(tl, -1), Y(tl * .8, -.1), Y(tl, .8), Y(0, .6)]), c, O); for (let i = 1; i < 3; i++) K.ln([Y(tl * .2, -.2 + i * .25), Y(tl * .85, -.6 + i * .5)], bwHex(c, -.25), .16); return; }
-  if (P.tl === 'long') { K.sh(K.pl([Y(0, -.5), Y(tl, -.35), Y(tl + .2, .1), Y(tl, .45), Y(0, .55)]), c, O); K.ln([Y(.5, -.35), Y(tl, -.25)], P.tailEdge, .22); return; }
-  if (P.tl === 'stiff') { K.sh(K.pl([Y(0, -.6), Y(tl * .9, -.5), Y(tl * .7, -.1), Y(tl, 0), Y(tl * .7, .25), Y(tl * .85, .6), Y(0, .55)]), c, O); return; }
-  if (P.tl === 'sickle') { const sw = Math.sin(t * 3) * .2; [[0, '#143A2C'], [1, c], [2, P.tailHi]].forEach(([i, cc]) => K.sh(() => { const g = K.g, a = [x0 + .2, y0 - .4 - i * .3]; g.moveTo(...a); g.quadraticCurveTo(x0 - 1.5 - i * .6, y0 - 4.6 - i * .5 + sw, x0 - 3.4 - i * .5, y0 - 1.2 + i * .4); g.quadraticCurveTo(x0 - 1.8 - i * .4, y0 - 2.8 - i * .3 + sw, x0 - .2, y0 + .4 - i * .2); }, cc, '#0E2A20', .26)); return; }
-  if (P.tl === 'bustle') { K.sh(K.pl([Y(-.4, -1.2), Y(tl * .9, -1.3), Y(tl * 1.2, -.2), Y(tl * .95, .7), Y(-.2, .7)]), P.bustle, '#0A0A0C'); for (let i = 0; i < 3; i++) K.ln([Y(tl * .3, -.8 + i * .5), Y(tl * 1.05, -.6 + i * .45)], '#3A3A40', .16); return; }
-  const L = P.tl === 'stub' ? tl * .6 : tl; K.sh(K.pl([Y(0, -.55), Y(L, -.6), Y(L + .2, .15), Y(L, .6), Y(0, .55)]), c, O); if (P.band) K.sh(K.pl([Y(L * .7, -.58), Y(L, -.6), Y(L + .2, .15), Y(L, .6), Y(L * .7, .58)]), P.band); }
-function bwWalk(g, k, x, y, H, left, t, mv, gy, sleep) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW2[k] || BW2.sekirei, Hh = H * 1.35, u = Hh / 13, st = mv ? Math.sin(t * 6) : 0, nod = k === 'niwatori' && mv ? Math.sin(t * 6) * .7 : 0, lg = (P.crane ? 6.4 : 1.9) * (sleep ? .35 : 1), hr = P.hr || 2.75;
+// ---- 農場上走路、飛、睡覺的鳥：跟行會名冊同一套像素畫（birds_pose.py 產生的 bw_鳥_姿勢），手上不拿東西 ----
+const BW_IMG = {};
+function bwImg(k, pose) { const key = `bw_${k}_${pose}`; let o = BW_IMG[key]; if (!o) { if (!IMG[key]) return null; o = BW_IMG[key] = new Image(); o.src = IMG[key]; } return o.complete && o.naturalWidth ? o : null; }
+function bwBlit(g, im, x, y, H, left) { const Hh = H * 1.35, w = Hh * im.width / im.height; g.save(); g.translate(x, y); if (left) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.drawImage(im, -w / 2, -Hh, w, Hh); g.restore(); }
+function bwWalk(g, k, x, y, H, left, t, mv, gy, sleep) { const pose = sleep ? 's' : mv && Math.floor(t * 4) % 2 ? 'w1' : 'w0', im = bwImg(k, pose); if (!im) return bwWalkOld(g, k, x, y, H, left, t, mv, gy, sleep);
+  if (BW_REC) BW_HIT.push([k, x, y, H]); const Hh = H * 1.35, u = Hh / 13;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.24)'; g.beginPath(); g.ellipse(x, gy, 3.6 * u, .95 * u, 0, 0, 7); g.fill(); }
-  g.save(); g.translate(x, y - (mv ? Math.abs(st) * .35 * u : 0)); if (left) g.scale(-1, 1); g.scale(u, u); const K = bwKit(g), by = -lg - 2.6;
-  [[-.8, st], [.8, -st]].forEach(([dx, s]) => { const fx = dx + s * 1.1; K.ln([[dx * .6, by + 2], [fx, -.05]], P.O === '#8A8478' ? '#A8A296' : bwHex(P.leg, -.45), P.crane ? .62 : .78); K.ln([[dx * .6, by + 2], [fx, -.05]], P.leg, P.crane ? .4 : .5); [[.95, 0], [.6, .3], [-.5, .05]].forEach(([tx, ty]) => K.ln([[fx, -.05], [fx + tx, ty - .05]], bwHex(P.leg, -.2), .3)); });
-  if (P.fluffy) [[-.8, st], [.8, -st]].forEach(([dx]) => K.sh(K.el(dx * .6, by + 2.1, .7, .55), '#FFFFFF', P.O, .2));
-  bwTail(K, P, -2.5, by + .2, P.tl === 'long' ? 6 : P.tl === 'swallow' ? 5 : P.tl === 'fork' ? 4.4 : P.tl === 'bustle' ? 3 : 2.8, t, false, k);
-  const bp = K.el(-.2, by, 3.5, 2.95, -.15); K.sh(bp, K.gr(-.2, by, 3.4, P.body), P.O);
-  K.clip(bp, () => { K.sh(K.el(1.1, by + 1.15, 2.6, 1.9), K.gr(1.1, by + 1.2, 2.4, P.belly)); if (P.vent) K.sh(K.el(-2.4, by + 2.2, 1.2, .9), P.vent); if (P.streak) for (let i = 0; i < 5; i++) K.ln([[-.2 + i * .7, by + .4 + (i % 2) * .5], [-.1 + i * .7, by + 1.1 + (i % 2) * .5]], P.streak, .22); if (P.disc) for (let i = 0; i < 5; i++) K.ln([[.2 + i * .6, by + .6], [.25 + i * .6, by + 1.4]], bwHex(P.belly, -.25), .2); });
-  const wp = () => { g.moveTo(1.5, by - 1.5); g.quadraticCurveTo(-1.4, by - 2.3, -3.6, by + .5); g.quadraticCurveTo(-3.5, by + 1.2, -2.8, by + .95); g.quadraticCurveTo(-2.7, by + 1.7, -1.9, by + 1.35); g.quadraticCurveTo(-.4, by + 1.6, 1, by + 1); g.quadraticCurveTo(1.9, by + .2, 1.5, by - 1.5); };
-  K.sh(wp, K.gr(-1, by - .6, 3, P.wing), P.O); K.clip(wp, () => { if (P.shoulder) K.sh(K.el(.6, by - 1, 1.5, .9), P.shoulder); if (P.bars) for (let i = 0; i < 2; i++) K.ln([[-.6 - i * 1.1, by - 1.1 + i * .3], [-1 - i * 1.1, by + .9]], P.bars, .3); if (P.tip) K.sh(K.el(-3.4, by + 1, 1.6, 1.1), P.tip); if (P.patch) K.sh(K.el(.4, by - .6, 1, .5), P.patch);
-    [[-1.2, .2], [-2, .6]].forEach(([dx, dy]) => K.ln([[dx + 1.2, by - 1.1 + dy], [dx - .4, by + 1 + dy * .3]], bwHex(P.wing, -.3), .2)); K.sh(K.el(.2, by - 1.3, 1.6, .35, -.2), 'rgba(255,255,255,.22)'); });
-  let hx = 2.2 + nod, hy = by - 2.9; if (sleep) { hx -= .3; hy += .6; }
-  if (P.crane) { K.ln([[1.6, by - .8], [2.6, by - 3.2], [2.9, by - 5.6]], P.O, 1.35); K.ln([[1.6, by - .8], [2.6, by - 3.2], [2.9, by - 5.6]], P.neck, 1.05); hx = 3.2; hy = by - 6.6; }
-  bwHead(K, P, hx, hy, hr, t, sleep);
-  g.restore(); if (sleep) { const zz = (t * .5) % 1; g.save(); g.globalAlpha = 1 - zz; g.fillStyle = '#6A7AA8'; g.font = `bold ${(3 + zz * 2).toFixed(1)}px sans-serif`; g.fillText('z', x + (left ? -3 : 3) * u + zz * 2, y - Hh * .8 - zz * 6); g.restore(); } }
-function bwFly(g, k, x, y, H, left, t, gy) { if (BW_REC) BW_HIT.push([k, x, y, H]); const P = BW2[k] || BW2.sekirei, P0 = BW_FLY[k] || BW_FLY.sekirei, Hh = H * 1.35, u = Hh / 13, ph = t * P0.rate + (k.length * 1.7), a = .25 + .75 * Math.sin(ph), wl = P0.wl || 1, hr = (P.hr || 2.75) * .86;
+  bwBlit(g, im, x, y - (mv ? Math.abs(Math.sin(t * 6)) * .35 * u : 0), H, left);
+  if (sleep) { const zz = (t * .5) % 1; g.save(); g.globalAlpha = 1 - zz; g.fillStyle = '#6A7AA8'; g.font = `bold ${(3 + zz * 2).toFixed(1)}px sans-serif`; g.fillText('z', x + (left ? -3 : 3) * u + zz * 2, y - Hh * .8 - zz * 6); g.restore(); } }
+function bwFly(g, k, x, y, H, left, t, gy) { const P0 = BW_FLY[k] || BW_FLY.sekirei, ph = t * P0.rate + (k.length * 1.7), s = Math.sin(ph), pose = s > .35 ? 'f0' : s < -.35 ? 'f2' : 'f1', im = bwImg(k, pose); if (!im) return bwFlyOld(g, k, x, y, H, left, t, gy);
+  if (BW_REC) BW_HIT.push([k, x, y, H]); const Hh = H * 1.35, u = Hh / 13, wl = P0.wl || 1;
   if (gy !== undefined && gy !== null) { g.fillStyle = 'rgba(30,40,20,.2)'; g.beginPath(); g.ellipse(x, gy, 4.4 * u * wl, 1.1 * u, 0, 0, 7); g.fill(); }
-  g.save(); g.translate(x, y - Hh * .55 - Math.sin(ph) * .45 * u); if (left) g.scale(-1, 1); g.scale(u, u); const K = bwKit(g);
-  const wing = (dx, dy, near) => { const L = 6.6 * wl, sy = Math.sign(a) * Math.max(.3, Math.abs(a)), c = near ? P.wing : bwHex(P.wing, -.28), O = P.O, sx0 = 1.3 + dx, sy0 = -.8 + dy, T = ([px, py]) => [sx0 + (px < .6 ? px * 1.4 : px) + py * .2, sy0 + py * sy];
-    const shp = [[.6, .2], [1, -2.4], [.5, -L * .72], [-.5, -L], [-1.3, -L * .9], [-1.05, -L * .82], [-1.9, -L * .7], [-1.55, -L * .62], [-2.4, -L * .48], [-2.05, -L * .4], [-2.9, -L * .25], [-2.5, -1.2], [-3.2, .2]].map(T);
-    const wp = K.pl(shp); K.sh(wp, K.gr(sx0 - 1, sy0 - L * .45 * sy, 3.6, c), O);
-    K.clip(wp, () => { if (P.tip) K.sh(K.pl([T([1.2, -L * .62]), T([.5, -L * 1.1]), T([-2.4, -L * .9]), T([-2.2, -L * .5])]), P.tip); if (P.bars) K.ln([T([.2, -1]), T([-.6, -L * .55])], P.bars, .45); if (P.shoulder && near) K.sh(K.el(sx0, sy0 - 1.2 * sy, 1.1, .7), P.shoulder); if (P.patch) { const [px, py] = T([-.9, -L * .58]); K.sh(K.el(px, py, .9, .5), P.patch); }
-      [[-.7, -L * .32], [-1.2, -L * .5], [-1.5, -L * .68]].forEach(([qx, qy]) => K.ln([T([.5, qy * .35]), T([qx, qy])], bwHex(c, -.3), .18)); K.ln([T([.8, -.6]), T([.4, -L * .68])], 'rgba(255,255,255,.35)', .28); }); };
-  if (P.crane) { K.ln([[-3, .4], [-8.4, .9]], '#2A2A2A', .5); K.ln([[-8.4, .9], [-9.2, 1.2]], '#2A2A2A', .4); }
-  wing(.7, -.35, false);
-  bwTail(K, P, -3.2, .05, P.tl === 'long' ? 5.4 : P.tl === 'swallow' ? 5.4 : P.tl === 'fork' ? 4.6 : P.tl === 'sickle' ? 3 : 3.2, t, true, k);
-  const bp = K.el(0, 0, 4.1, 2.2); K.sh(bp, K.gr(0, -.2, 3.8, P.body), P.O); K.clip(bp, () => { K.sh(K.el(.4, .95, 3.4, 1.35), K.gr(.4, 1, 3, P.belly)); if (P.vent) K.sh(K.el(-3, .9, 1, .7), P.vent); if (P.streak) for (let i = 0; i < 5; i++) K.ln([[-1 + i * .8, .4], [-.9 + i * .8, 1.1]], P.streak, .2); });
-  let hx = 4.4, hy = -1.1; if (P.crane) { K.ln([[3.2, -.6], [5.4, -1], [6.8, -1.3]], P.O, 1.3); K.ln([[3.2, -.6], [5.4, -1], [6.8, -1.3]], P.neck, 1); hx = 7.4; hy = -1.3; }
-  bwHead(K, P, hx, hy, hr, t, false);
-  wing(0, 0, true);
-  g.restore(); }
+  bwBlit(g, im, x, y - Hh * .2 - s * .45 * u, H * 1.08, left); }
 
 function bwSit(t, flyS, restS) { const C = flyS + restS, n = Math.floor(t / C), ph = t % C, tf = n * flyS + Math.min(ph, flyS);
   if (ph < flyS - 1.2) return { tf, m: 'fly', k: 0, n }; if (ph < flyS) return { tf, m: 'land', k: (ph - flyS + 1.2) / 1.2, n }; if (ph < C - 1.2) return { tf, m: 'rest', k: 1, n }; return { tf, m: 'up', k: 1 - (ph - C + 1.2) / 1.2, n }; }
