@@ -807,7 +807,7 @@ const funKvPut = (db, k, v) => db.prepare('INSERT OR REPLACE INTO kv (k, v) VALU
 const funHonoView = H => ({ r: H.r || 1, pts: H.pts || 0, goal: FUN_HONO_GOAL, by: H.by || {}, last: (H.last || []).slice(-8), show: H.show || null, done: H.done || 0 });
 async function funView(db, u, now) { const H = await funKv(db, 'hono', {}); if (!u) return { hono: funHonoView(H), season: funSeason(now) };
   const v = parseInv(u.inv), F = v.fun || {}, notes = await funKv(db, 'note_' + u.slot, []);
-  return { hono: funHonoView(H), season: funSeason(now), tr: F.tr || [], trDue: FUN_TRK.filter((k, i) => funTripDay(now) >= i && !(F.tr || []).includes(k)), notes: notes.slice(-FUN_NOTE_MAX), ns: F.ns || 0, mb: F.mb || null, fx: F.fx || 0 }; }
+  const KJ = await funKv(db, 'kuji', {}); return { hono: funHonoView(H), season: funSeason(now), kj: F.kj || null, kujiBy: KJ.d === twDay(now) ? KJ.by || [] : [], tr: F.tr || [], trDue: FUN_TRK.filter((k, i) => funTripDay(now) >= i && !(F.tr || []).includes(k)), notes: notes.slice(-FUN_NOTE_MAX), ns: F.ns || 0, mb: F.mb || null, fx: F.fx || 0 }; }
 
 // 背包送人：一天最多送 5 次、一次最多 2 個（送瑪妮不算）
 const GIVE_DAY = 5, GIVE_N = 2, giveLeft = (inv, now) => GIVE_DAY - (inv.giveD[0] === twDay(now) ? inv.giveD[1] : 0), giveUse = (inv, now) => { const d = twDay(now); inv.giveD = [d, (inv.giveD[0] === d ? inv.giveD[1] : 0) + 1]; };
@@ -1317,6 +1317,10 @@ async function onRequest(ctx) {
       if (act === 'note') { const to = String(body.to || ''); if (!SLOTS[to] || to === u.slot) return bad('to'); const text = String(body.text || '').replace(/[<>]/g, '').trim().slice(0, 30), st = Math.max(0, Math.min(5, Math.floor(+body.st || 0)));
         const L = await funKv(db, 'note_' + to, []), day = twDay(now); if (L.filter(x => x.w === u.slot && twDay(x.t) === day).length >= 3) return bad('notemax', 409);
         L.push({ w: u.slot, t: now, x: text, s: st }); await funKvPut(db, 'note_' + to, L.slice(-FUN_NOTE_MAX)); return json({ ok: true }); }
+      if (act === 'kuji') { const day = twDay(now); if (F.kj && F.kj[0] === day) return bad('kujidone', 409); const tv = Math.max(0, Math.min(9999, Math.floor(+body.tv || 0))), roll = Math.random() * 100;
+        const [, res, c] = [[8, '大吉', 50], [28, '中吉', 30], [52, '小吉', 20], [76, '吉', 15], [96, '末吉', 10], [100, '凶', 5]].find(x => roll < x[0]); F.kj = [day, res, tv, c];
+        const K = await funKv(db, 'kuji', {}); if (K.d !== day) { K.d = day; K.by = []; } if (!K.by.includes(u.slot)) K.by.push(u.slot); await funKvPut(db, 'kuji', K);
+        await db.prepare('UPDATE members SET inv = ?, coins = coins + ? WHERE slot = ?').bind(JSON.stringify(inv), c, u.slot).run(); return json({ ok: true, res, c, kj: F.kj, by: K.by, coins: (u.coins || 0) + c }); }
       if (act === 'seen') { F.ns = now; await saveInv(inv); return json({ ok: true }); }
       if (act === 'mer') { const hi = funMerAt(now, tz); if (hi === null) return bad('mergone', 409); const k = String(body.k || ''), stock = funMerStock(hi); if (!stock.includes(k)) return bad('item');
         const mb = F.mb && F.mb[0] === hi ? F.mb : [hi, []]; if (mb[1].includes(k)) return bad('merdone', 409); const cost = FUN_MER_P[CROPS[k].r] || 999; if ((u.coins || 0) < cost) return bad('nocoin', 409);
@@ -1538,6 +1542,7 @@ async function onRequest(ctx) {
       return bad('act'); }
     if (path === 'wear' && req.method === 'POST') { const inv = parseInv(u.inv), tb = +body.tb; if (tb >= 0 && !inv.wear.own.includes(tb)) return bad('notown', 409); inv.wear.tb = tb >= 0 ? tb : -1; await saveInv(inv); return json({ ok: true }); }
     if (path === 'trivia' && req.method === 'POST') { // 藏書庫：看過的印度小知識（只會增加）
+      if (Array.isArray(body.drop)) { const inv = parseInv(u.inv); inv.fun = inv.fun && typeof inv.fun === 'object' ? inv.fun : {}; if (inv.fun.tvm === 1) return json({ ok: true, n: inv.tv.length }); const D = [142, 143, 180]; inv.tv = inv.tv.filter(x => !D.includes(x)); inv.fun.tvm = 1; await saveInv(inv); return json({ ok: true, n: inv.tv.length }); }
       const ks = (Array.isArray(body.ks) ? body.ks : [body.k]).map(x => Math.floor(+x)).filter(x => x >= 0 && x < 1000); if (!ks.length) return bad('k');
       const inv = parseInv(u.inv), S = new Set(inv.tv); ks.forEach(x => S.add(x)); inv.tv = [...S].slice(0, 1000); await saveInv(inv); return json({ ok: true, n: inv.tv.length }); }
     if (path === 'sauna' && req.method === 'POST') { const inv = parseInv(u.inv), R = inv.ranch || {};

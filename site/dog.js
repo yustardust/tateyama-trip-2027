@@ -1072,7 +1072,8 @@ async function teamBoot() {
   teamTick();
 }
 let FUN_BUSY = 0;
-async function funAfterLoad() { const f = TEAM.st && TEAM.st.fun; if (!f || FUN_BUSY || !TEAM.st.me) return; { const u = funUnseen(); if (u && !FUN_BUSY && SC.funToldN !== u) { SC.funToldN = u; tToast(`有 ${u} 則家人來和室留的腳印，進和室看看`); } }
+async function funAfterLoad() { const f = TEAM.st && TEAM.st.fun; if (!f || FUN_BUSY || !TEAM.st.me) return;
+  try { if (localStorage.getItem('tyd-tvm') !== '1') { const D = [142, 143, 180], L = JSON.parse(localStorage.getItem('tyd-tv') || '[]').filter(k => !D.includes(k)); localStorage.setItem('tyd-tv', JSON.stringify(L)); if (TEAM.st.inv && TEAM.st.inv.tv) TEAM.st.inv.tv = TEAM.st.inv.tv.filter(k => !D.includes(k)); await api('trivia', { drop: D }); localStorage.setItem('tyd-tvm', '1'); } } catch (e) { } { const u = funUnseen(); if (u && !FUN_BUSY && SC.funToldN !== u) { SC.funToldN = u; tToast(`有 ${u} 則家人來和室留的腳印，進和室看看`); } }
   if ((f.trDue || []).length) { FUN_BUSY = 1; try { const r = await api('fun', { act: 'trip' }); f.trDue = []; if (r.got && r.got.length) { await teamLoad(); funTripPop(r.got); } } catch (e) { } FUN_BUSY = 0; }
   const now = funNow(), sh = (f.hono || {}).show, day = new Date(now).toDateString(); try { if (sh && now < sh.st && new Date(sh.st).toDateString() === day && localStorage.getItem('tydog-fest') !== String(sh.r)) { localStorage.setItem('tydog-fest', String(sh.r)); tToast(`奉納箱滿了！今晚 ${new Date(sh.st).getHours()}:${String(new Date(sh.st).getMinutes()).padStart(2, '0')} 廣場有花火大會`); } } catch (e) { } }
 function funTripPop(got) { const o = document.createElement('div'); o.className = 'papop'; o.innerHTML = `<div class="papc"><button type="button" class="papx" data-pa="x" aria-label="關閉">✕</button><div class="futrp"><b>旅行紀念品送來了</b><div class="futri">${got.map(k => `<div><img src="${fpURL(k)}" alt=""><small>${FP_META[k].nm}</small></div>`).join('')}</div><small class="tfine">到和室按「設計」，在「${got.some(k => k.startsWith('r_')) ? '家具' : '庭院'}」最下面的「旅行紀念品」擺出來</small></div><div class="papb"><button type="button" class="kbtn papall" data-pa="x">好</button></div></div>`;
@@ -4629,6 +4630,18 @@ function funArt(key, W, H, ax, ay, draw) { if (FUN_ART[key]) return FUN_ART[key]
   const P = polyKit(F); draw(F, E, P, g); return FUN_ART[key] = { cv, ax, ay, W, H }; }
 function funBlit(g, a, x, y, flip) { const S = SC.S, cv = SC.ph === 'night' ? a.cv : a.cv; if (!flip) return g.drawImage(cv, Math.round((x - a.ax) * S), Math.round((y - a.ay) * S)); g.save(); g.translate(Math.round(x * S), 0); g.scale(-1, 1); g.drawImage(cv, Math.round(-a.ax * S), Math.round((y - a.ay) * S)); g.restore(); }
 const FUN_DRAW = {
+  // 御籤：紅腳小桌上的六角籤筒、綁籤用的架子（家人今天抽過幾張就綁幾張）、「御籤」小牌
+  kuji: () => funArt('kuji', 26, 24, 13, 22, (F, E, P, g) => { E(0, 0, 11.5, 1.7, 'rgba(30,40,20,.22)'); const K = '#2A1A0E', Rd = '#B8302A', Rl = '#D85040', Rs = '#861E1A', W2 = '#8A5A34', W3 = '#B07848', Wd = '#5A341A';
+    F(1.6, -14.4, 1, 14, K); F(1.8, -14.4, .6, 13.8, W2); F(1.8, -14.4, .2, 13.8, W3); F(10.4, -14.4, 1, 14, K); F(10.6, -14.4, .6, 13.8, W2); F(10.6, -14.4, .2, 13.8, W3);
+    P([[.4, -14], [1.8, -16.6], [11.2, -16.6], [12.6, -14]], K); P([[.9, -14.2], [2.1, -16.2], [10.9, -16.2], [12.1, -14.2]], '#4A4048'); for (let x = 1.3; x < 11.8; x += 1.1) F(x, -15.9, .35, 1.6, '#62585E'); F(.9, -14.5, 11.2, .35, '#7A7078');
+    [-11.6, -7.6].forEach(y => { for (let x = 2.6; x < 10.4; x += .5) F(x, y + Math.sin((x - 2.6) / 7.8 * Math.PI) * .5, .5, .35, ((x * 2) | 0) % 2 ? '#C8A860' : '#A8884A'); });
+    F(-9.6, -5.2, 9.2, 1, K); F(-9.3, -5, 8.6, .6, Rd); F(-9.3, -5, 8.6, .2, Rl); F(-9, -4.4, .8, 4.2, K); F(-8.85, -4.4, .5, 4, Rs); F(-2, -4.4, .8, 4.2, K); F(-1.85, -4.4, .5, 4, Rs); F(-9, -1.8, 7.8, .5, Rs);
+    const bx = -5.2; P([[bx - 2.6, -5.2], [bx - 2.6, -12.6], [bx - 1.3, -13.4], [bx + 1.3, -13.4], [bx + 2.6, -12.6], [bx + 2.6, -5.2]], K); P([[bx - 2.2, -5.4], [bx - 2.2, -12.4], [bx - 1.1, -13], [bx + 1.1, -13], [bx + 2.2, -12.4], [bx + 2.2, -5.4]], W2);
+    F(bx - 2.2, -12.4, .9, 7, W3); F(bx + 1.3, -12.4, .9, 7, Wd); F(bx - .9, -12.4, .25, 7, Wd); F(bx + .9, -12.4, .25, 7, '#6A4222'); F(bx - 2.2, -11.6, 4.4, .45, '#C89A3A'); F(bx - 2.2, -6.6, 4.4, .45, '#C89A3A');
+    F(bx - 1.2, -10.8, 2.4, 3.8, '#F4E8CC'); F(bx - 1.2, -10.8, 2.4, .5, Rd); F(bx - .8, -9.8, 1.6, .25, Rd); F(bx - .8, -9.1, 1.6, .25, Rd); F(bx - .8, -8.4, 1.6, .25, Rd); F(bx - .5, -7.7, 1, .25, Rd);
+    E(bx, -13.2, 1.2, .45, '#1E140C'); P([[bx + .2, -13.2], [bx + 1.6, -16.2], [bx + 2.1, -16], [bx + .7, -13]], '#E8D8A8'); F(bx + 1.5, -16.2, .5, .6, Rd);
+    F(-11.6, -3, 4.6, 3.2, K); F(-11.3, -2.7, 4, 2.6, '#F4E8CC'); F(-9.5, -.1, .5, .8, Wd); g.save(); g.fillStyle = '#A8281E'; g.font = `900 ${1.9 * SC.S}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('御籤', (13 - 9.3) * SC.S, (22 - 1.4) * SC.S); g.restore(); }),
+  kujiPaper: () => funArt('kujiP', 2, 3, 1, 2.5, (F) => { F(-.5, -2.4, 1, 2.4, '#FFFFFF'); F(-.5, -1.4, 1, .4, '#E4E0D8'); F(-.15, -2.4, .3, .25, '#D8D4CC'); }),
   // 倒數看板：高札樣式，有瓦片小屋頂、木紋柱子、石座，紙面上的字每天換
   sign: () => funArt('sign', 32, 36, 16, 33, (F, E, P) => { const K = '#2A1A0E', W1 = '#6E4226', W2 = '#925A34', W3 = '#B07848', Wd = '#4E2E16';
     E(0, 0, 12, 1.9, 'rgba(30,40,20,.22)');
@@ -4752,12 +4765,14 @@ const FUN_DRAW = {
     F(2.9, -7.8, .55, 4, '#4A2E16'); F(3, -7.8, .2, 4, '#8A6240'); F(3.1, -8.2, 3.9, .45, '#4A2E16'); F(3.1, -8.2, 3.9, .15, '#8A6240'); E(3.2, -5.8, .9, .8, O); E(3.2, -5.8, .65, .55, Ol); }),
   lantern: () => funArt('lantern', 7, 9, 3.5, 1, (F, E, P) => { F(-.15, -.6, .3, .8, '#2A2420'); F(-1.2, -.1, 2.4, .7, '#1E1A18'); F(-1, 0, 2, .25, '#5A5048'); E(0, 3.1, 2.3, 2.8, '#7A2416'); E(0, 3.1, 2, 2.5, '#E8503A'); E(0, 3, 1.4, 1.9, '#F88A60'); E(0, 2.9, .8, 1.1, '#FFC8A0');
     for (let y = .9; y < 5.4; y += .75) { const w = 2 * Math.sqrt(Math.max(0, 1 - ((y - 3.1) / 2.5) ** 2)); F(-w, y, w * 2, .18, 'rgba(120,30,20,.5)'); } F(-1.2, 5.5, 2.4, .7, '#1E1A18'); F(-1, 5.6, 2, .25, '#5A5048'); F(-.2, 6.2, .4, .9, '#C8402E'); E(0, 7.2, .35, .35, '#E8C848'); }) };
-const FUN_SPOT = { sign: [66, 215], bags: [47, 216], snowman: [82, 227], hono: [129, 163], pile: [142, 164], tanuki: [40, 130], goza: [59, 131] };
+const FUN_SPOT = { kuji: [165, 171], sign: [66, 215], bags: [47, 216], snowman: [82, 227], hono: [129, 163], pile: [142, 164], tanuki: [40, 130], goza: [59, 131] };
 function funSignText(g, x, y) { const T = funTrip(), S = SC.S; let a, b; if (T.left !== undefined) { a = T.left === 1 ? '明天出發！' : '出發倒數'; b = T.left === 1 ? '立山黑部' : `${T.left} 天`; } else if (T.day) { a = `旅行第 ${T.day} 天`; b = FUN_PLACE[T.day - 1]; } else { a = '歡迎回家'; b = '辛苦了'; }
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#6A3A1E'; g.font = `800 ${3.2 * S}px sans-serif`; g.fillText(a, x * S, (y - 19.6) * S); g.fillStyle = '#B8302A'; g.font = `900 ${5 * S}px sans-serif`; g.fillText(b, x * S, (y - 14.6) * S); g.restore(); }
 function funObjs(ts) { const L = [], T = funTrip(), now = funNow(), on = (k, show, draw, tap, box) => { if (!show) return; const [x, y] = FUN_SPOT[k] || [0, 0]; L.push({ funo: 1, k, x, y, draw: draw || (g => funBlit(g, FUN_DRAW[k](), x, y)), tap, box }); };
   const pre = T.left !== undefined, trip = !!T.day;
   on('sign', (pre && T.left <= 200) || trip || (T.after !== undefined && T.after <= 14), g => { const [x, y] = FUN_SPOT.sign; funBlit(g, FUN_DRAW.sign(), x, y); funSignText(g, x, y); }, () => { const T2 = funTrip(); tToast(T2.left !== undefined ? (T2.left === 1 ? '明天就出發了！行李都整理好了嗎？' : `離 4/21 出發還有 ${T2.left} 天`) : T2.day ? `旅行第 ${T2.day} 天，今天在${FUN_PLACE[T2.day - 1]}` : '歡迎回家！旅行的紀念品都放在和室的家具裡'); }, [12, 30]);
+  on('kuji', true, g => { const [x, y] = FUN_SPOT.kuji; funBlit(g, FUN_DRAW.kuji(), x, y); const n = Math.min(12, (((TEAM.st.fun || {}).kujiBy) || []).length), P = FUN_DRAW.kujiPaper(); for (let i = 0; i < n; i++) { const row = i % 2, c = (i / 2) | 0, px = x + 3.6 + c * 1.35 + row * .6, py = y - (row ? 7.6 : 11.6) + Math.sin((px - x - 2.6) / 7.8 * Math.PI) * .5 + 2.6; funBlit(g, P, px, py); } }, () => funKujiOpen(), [12, 17]);
+  { const ib = funIdea(ts); if (ib) L.push(ib); }
   on('bags', (pre && T.left <= 30) || trip, null, () => tToast(['行李箱都打包好了，護照記得放隨身包包', '四月的立山還很冷，外套要帶厚一點', '雪牆很亮，記得帶太陽眼鏡'][Math.floor(Math.random() * 3)]), [10, 16]);
   on('snowman', (pre && T.left <= 7) || trip, null, () => tToast(pre ? `再 ${T.left} 天就要去看雪牆了！` : '雪之大谷的雪牆就在眼前！'), [10, 18]);
   if ((pre && T.left <= 60) || trip) L.push({ funo: 1, k: 'banner', y: 161.5, draw: g => { const S = SC.S; funBlit(g, FUN_DRAW.banner(), 100, 121.6); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#C8402E'; g.font = `900 ${4.4 * S}px sans-serif`; g.fillText(trip ? '出發囉！北陸之旅' : '目標　雪之大谷', 100 * S, 126.3 * S); g.restore(); } });
@@ -4792,6 +4807,23 @@ function funWx(g, ts, W = SC.W, H = SC.H, n0 = 1) { const se = funSeason(); if (
   if (se === 'snow') { g.fillStyle = nt ? 'rgba(220,228,255,.75)' : 'rgba(255,255,255,.92)'; const N = Math.round(56 * n0 * W / 200); for (let i = 0; i < N; i++) { const sp = 7 + (i % 5) * 2.2, x = ((i * 37.7 + Math.sin(t * .6 + i) * 4 + t * 1.5) % W + W) % W, y = (i * 53.3 + t * sp) % (H + 4) - 2, z = i % 3 ? .6 : .9; g.fillRect(Math.round(x * 2) * S / 2, Math.round(y * 2) * S / 2, z * S, z * S); } }
   else { const N = Math.round(26 * n0 * W / 200); for (let i = 0; i < N; i++) { const x = (i * 41.3 + t * (6 + i % 4 * 1.5)) % (W + 16) - 8, y = (i * 29.1 + t * (5 + i % 3 * 1.6)) % (H + 10) - 6 + Math.sin(t * 1.7 + i) * 2; g.save(); g.translate(x * S, y * S); g.rotate(t * 1.8 + i); g.fillStyle = nt ? ['#B890A8', '#A8849C'][i % 2] : ['#F8C8D8', '#F4B0C6', '#FFE0EA'][i % 3]; g.beginPath(); g.ellipse(0, 0, .95 * S, .5 * S, 0, 0, 7); g.fill(); g.restore(); } }
   g.restore(); }
+// 小知識卡片：角色講的時候從下面跳出來，看過就收進藏書庫
+function funTvCard(who, lead) { document.querySelectorAll('.futv').forEach(x => x.remove()); const o = document.createElement('div'); o.className = 'futv'; o.innerHTML = `<div class="futvh"><b>${who}</b><span>${lead || '你知道嗎？'}</span><button type="button" aria-label="關閉">✕</button></div>${triviaHTML()}`;
+  o.addEventListener('click', e => { if (e.target.closest('button') || !e.target.closest('a')) { o.classList.add('out'); setTimeout(() => o.remove(), 260); } }); document.body.appendChild(o); sfx('pop'); clearTimeout(funTvCard.t); funTvCard.t = setTimeout(() => { if (o.isConnected) { o.classList.add('out'); setTimeout(() => o.remove(), 260); } }, 12000); }
+// 自己的狗偶爾頭上冒「？」：點一下講一則小知識（在廣場待一陣子才會冒出來，冒出來 40 秒）
+function funIdea(ts) { const me = TEAM.st.me, d = SC.dogs && SC.dogs[me]; if (!d || d.ride || d.hop) return null; const now = Date.now(); if (!SC.ideaNext) SC.ideaNext = now + 90e3; if (now < SC.ideaNext) return null; if (now > SC.ideaNext + 40e3) { SC.ideaNext = now + 240e3; return null; }
+  const x = d.x, y = d.y, bob = Math.sin(ts / 260) * .6; return { funo: 1, k: 'idea', x, y: y + .5, box: [7, 30], draw: g => { const S = SC.S, bx = x + 5, by = y - 25 + bob; g.save(); g.fillStyle = '#FFFDF6'; g.strokeStyle = '#6A4A2A'; g.lineWidth = .5 * S; g.beginPath(); g.arc(bx * S, by * S, 3.4 * S, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc((bx - 2.6) * S, (by + 3.6) * S, .9 * S, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc((bx - 3.8) * S, (by + 5.2) * S, .5 * S, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#C8642E'; g.font = `900 ${4.4 * S}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('？', bx * S, (by + .3) * S); g.restore(); }, tap: () => { SC.ideaNext = Date.now() + 240e3; const m = memberOf(me); funTvCard(`${esc((m && m.nick) || '狗狗')}想到一件事`); } }; }
+const FUN_KUJI = { 大吉: ['一定會實現', '雪牆下拍出最美的照片', '元氣滿滿走完全程', '會遇到好東西'], 中吉: ['努力就會實現', '天氣站在你這邊', '多喝水就很好', '小有收穫'], 小吉: ['慢慢來會成功', '跟緊隊伍就順利', '早點睡就好', '買東西記得比價'], 吉: ['穩穩前進', '路上會遇到好吃的', '注意保暖', '不要亂花'], 末吉: ['再等一下下', '多帶一件外套', '小心不要著涼', '錢包收好'], 凶: ['先休息一下', '把籤綁在架子上，運氣就會轉好', '多穿一點', '今天先省著'] };
+function funKujiHTML(kj) { const [, res, tv, c] = kj, L = FUN_KUJI[res] || FUN_KUJI['吉'], t = TRIVIA[tv] || TRIVIA[0], no = ((funHr(tv * 31 + res.length) % 98) + 1);
+  return `<div class="fukj"><div class="fukjp"><div class="fukjh">御神籤</div><small>第 ${no} 番</small><b class="fukjr${res === '凶' ? ' k' : ''}">${res}</b><dl>${['願望', '旅行', '健康', '金運'].map((h, i) => `<dt>${h}</dt><dd>${L[i]}</dd>`).join('')}</dl></div>
+    <div class="trivia fukjt"><small>籤的背面：今天的小知識</small><b>${t[0]}</b><span>${t[1]}</span>${triviaDayLink(t[0])}</div><p class="tfine">${c ? `拿到 ${c} 金幣・` : ''}一人一天抽一次，明天再來</p></div>`; }
+function funKujiOpen() { const f = TEAM.st.fun || {}, day = new Date(funNow() + 8 * 3600e3).toISOString().slice(0, 10);
+  if (f.kj && f.kj[0] === day) return funSheet('今天的御籤', '已經抽過了，籤就綁在架子上', funKujiHTML(f.kj), async () => { });
+  funSheet('神社御籤', '一人一天抽一次，籤的背面有一則小知識', `<div class="fukjs"><div class="fukjbox"></div><p class="tfine">搖一搖籤筒，抽一支今天的籤</p><button type="button" class="kbtn" data-fu="draw">搖籤筒</button></div>`, async (b, o) => { if (b.dataset.fu !== 'draw') return; b.disabled = true; o.querySelector('.fukjbox').classList.add('shake'); sfx('tap');
+    const S = tvSeen(), un = TRIVIA.map((_, i) => i).filter(i => !S.has(i)), tv = un.length ? un[Math.floor(Math.random() * un.length)] : Math.floor(Math.random() * TRIVIA.length);
+    try { const [r] = await Promise.all([api('fun', { act: 'kuji', tv }), new Promise(res => setTimeout(res, 900))]); tvMark(tv); f.kj = r.kj; f.kujiBy = r.by; sfx(r.res === '大吉' ? 'sparkle' : 'coin'); o.querySelector('.irhd b').textContent = '今天的御籤'; o.querySelector('.irbody').innerHTML = funKujiHTML(r.kj); teamLoad(); }
+    catch (err) { b.disabled = false; o.querySelector('.fukjbox').classList.remove('shake'); tToast(err.message === 'kujidone' ? '今天已經抽過了，明天再來' : ERRMSG[err.message] || '沒有成功，等一下再試'); } }); }
 function funSheet(title, sub, body, onClick) { document.querySelectorAll('.funov').forEach(x => x.remove()); const o = document.createElement('div'); o.className = 'irov funov';
   o.innerHTML = `<div class="irbox"><div class="irhd"><div><b>${title}</b><small>${sub}</small></div><button type="button" class="irx" data-fu="x" aria-label="關閉">✕</button></div><div class="irbody">${body}</div></div>`; document.body.appendChild(o); sfx('tap');
   o.addEventListener('click', async e => { if (e.target === o || e.target.closest('[data-fu="x"]')) { o.remove(); return; } const b = e.target.closest('[data-fu]'); if (!b || b.disabled) return; e.stopPropagation(); if (o._busy) return; o._busy = 1; try { await onClick(b, o); } finally { o._busy = 0; } }); return o; }
@@ -4809,20 +4841,35 @@ function funHonoOpen() { const o = funSheet('神社奉納箱', '大家一起奉�
   try { const r = await api('fun', { act: 'hono', k: b.dataset.k, n: +b.dataset.n, tz: funTz() }); sfx('coin'); TEAM.st.fun = Object.assign(TEAM.st.fun || {}, { hono: r.hono }); await teamLoad();
     if (r.fin) { sfx('sparkle'); tToast(`奉納箱滿了！你拿到 ${r.fin.pay[TEAM.st.me] || 0} 金幣，晚上廣場有花火大會`); } else tToast(`奉納了 ${r.pts} 點，謝謝！`); }
   catch (err) { tToast(ERRMSG[err.message] || '沒有成功，等一下再試'); } o.querySelector('.irbody').innerHTML = funHonoHTML(); }); }
+function funMerTv(hi) { const S = tvSeen(), un = TRIVIA.map((_, i) => i).filter(i => !S.has(i)), pool = un.length ? un : TRIVIA.map((_, i) => i), k = pool[funHr(hi * 17 + 3) % pool.length], t = TRIVIA[k]; tvMark(k);
+  return `<div class="trivia fumtv"><small>商人：「我在路上聽說的⋯⋯」</small><b>${t[0]}</b><span>${t[1]}</span>${triviaDayLink(t[0])}</div>`; }
 const FUN_RN = { 1: '稀有', 2: '珍貴', 3: '傳說' }, FUN_MP = { 1: 60, 2: 160, 3: 420 };
 function funMerHTML() { const hi = funMerAt(); if (hi === null) return '<p class="tfine">商人已經收攤走了，下次在廣場看到他再來逛</p>'; const C = TEAM.st.crops, f = TEAM.st.fun || {}, mb = f.mb && f.mb[0] === hi ? f.mb[1] : [], coins = (mine() || {}).coins || 0, left = Math.ceil(((hi + 1) * 3600e3 - (funNow() + funTz() * 60e3)) / 60000);
-  return `<p class="tfine tkintro">「今天帶了幾包平常撿不到的種子，每一種只能買一包喔。」還會在廣場待 ${left} 分鐘。</p><div class="kbox">` + funMerStock(hi).map(k => { const c = C[k], p = FUN_MP[c.r], done = mb.includes(k);
+  return `<p class="tfine tkintro">「今天帶了幾包平常撿不到的種子，每一種只能買一包喔。」還會在廣場待 ${left} 分鐘。</p>${funMerTv(hi)}<div class="kbox">` + funMerStock(hi).map(k => { const c = C[k], p = FUN_MP[c.r], done = mb.includes(k);
     return `<div class="tkr">${seedIco(k, 36)}<div class="tki"><b>${c.name}種子</b><small>${FUN_RN[c.r]}・長成要 ${c.h} 小時・一次收 ${c.n} 個</small></div><button class="kbtn" data-fu="buy" data-k="${k}" ${done || coins < p ? 'disabled' : ''}>${done ? '買過了' : coins < p ? `差 ${p - coins}` : `🪙 ${p}`}</button></div>`; }).join('') + '</div>'; }
 function funMerOpen() { funSheet('狸貓行腳商人', '背著一大箱種子到處走的商人', funMerHTML(), async (b, o) => { if (b.dataset.fu !== 'buy') return;
   try { const r = await api('fun', { act: 'mer', k: b.dataset.k, tz: funTz() }); sfx('coin'); TEAM.st.fun = Object.assign(TEAM.st.fun || {}, { mb: r.mb }); await teamLoad(); tToast(`買到了${TEAM.st.crops[r.k].name}種子，去農場種種看`); }
   catch (err) { tToast(err.message === 'mergone' ? '商人剛好收攤走了' : err.message === 'merdone' ? '這一種已經買過了' : ERRMSG[err.message] || '沒有成功，等一下再試'); } o.querySelector('.irbody').innerHTML = funMerHTML(); }); }
 async function funFoxTap() { const fx = funFoxAt(); if (!fx) return; const f = TEAM.st.fun || {}; if (f.fx === fx.fi) return tToast('狐狸們向你點點頭，繼續往前走了');
-  try { const r = await api('fun', { act: 'fox', tz: funTz() }); f.fx = fx.fi; sfx('sparkle'); tToast(`狐狸燈籠隊送你 ${r.c} 金幣${r.gift ? '，還有一片油豆皮' : ''}！`); await teamLoad(); }
+  try { const r = await api('fun', { act: 'fox', tz: funTz() }); f.fx = fx.fi; sfx('sparkle'); tToast(`狐狸燈籠隊送你 ${r.c} 金幣${r.gift ? '，還有一片油豆皮' : ''}！`); await teamLoad(); setTimeout(() => funTvCard('帶頭的狐狸', '臨走前小聲說：你知道嗎？'), 1800); }
   catch (err) { if (err.message === 'foxdone') { f.fx = fx.fi; tToast('狐狸們向你點點頭，繼續往前走了'); } else if (err.message !== 'foxgone') tToast(ERRMSG[err.message] || '沒有成功'); } }
 function funFest(g, ts) { const sh = ((TEAM.st.fun || {}).hono || {}).show, now = funNow(); if (!sh || now < sh.st || now >= sh.en || SC.off) return;
   if (!SC.festT || ts - SC.festT > 9000) { if (!FW.shows.length) { SC.festT = ts; FW.shows.push({ t0: performance.now(), L: fwPlan('l', (Math.floor(now / 1000) % 100000) + 17), done: {} }); if (!SC.festTold) { SC.festTold = 1; tToast('奉納箱滿了！花火大會開始囉'); } } } }
 (() => { const st = document.createElement('style'); st.textContent = `
 .funov .irbox { max-height: 82vh; max-height: 82dvh; }
+.futv { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 420px); z-index: 9400; background: #FFFCF4; border: 2px solid #E2CBA6; border-radius: 18px; box-shadow: 0 10px 30px rgba(60,40,20,.28); padding: 10px 12px 12px; animation: futvIn .3s ease-out; }
+.futv.out { opacity: 0; transform: translate(-50%, 16px); transition: .25s; } @keyframes futvIn { from { opacity: 0; transform: translate(-50%, 20px); } }
+.futvh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .futvh b { color: #1E4E8A; } .futvh span { color: #8A5A2E; font-weight: 700; flex: 1; } .futvh button { border: 0; background: #F1E4CC; color: #6A4A2E; border-radius: 999px; width: 28px; height: 28px; font-size: calc(14px * var(--fs, 1)); cursor: pointer; }
+.futv .trivia { margin: 0; }
+.fukjs { text-align: center; padding: 8px 0 4px; } .fukjbox { width: 74px; height: 118px; margin: 4px auto 10px; border-radius: 10px 10px 6px 6px; background: linear-gradient(90deg, #6A4222 0 14%, #9A6236 14% 30%, #B07848 30% 46%, #9A6236 46% 70%, #7A4A28 70% 86%, #5A341A 86%); border: 3px solid #2A1A0E; position: relative; box-shadow: 0 8px 0 -2px #B8302A; }
+.fukjbox::before { content: '御神籤'; position: absolute; left: 50%; top: 22px; transform: translateX(-50%); writing-mode: vertical-rl; background: #F4E8CC; color: #A8281E; font-weight: 900; padding: 6px 3px; border-radius: 3px; font-size: calc(15px * var(--fs, 1)); letter-spacing: 2px; }
+.fukjbox::after { content: ''; position: absolute; left: 44px; top: -22px; width: 6px; height: 28px; background: #E8D8A8; border: 2px solid #2A1A0E; border-radius: 2px; transform: rotate(18deg); }
+.fukjbox.shake { animation: fukjShake .22s ease-in-out 4; } @keyframes fukjShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+.fukj { display: grid; gap: 10px; } .fukjp { background: #FFFDF8; border: 2px solid #E8DCC4; border-radius: 6px; padding: 0 14px 14px; text-align: center; box-shadow: 0 2px 0 #E8DCC4; position: relative; }
+.fukjh { margin: 0 -14px 8px; background: #B8302A; color: #FFF4E4; font-weight: 900; letter-spacing: 6px; padding: 6px 0; border-radius: 4px 4px 0 0; } .fukjp small { color: #9A7A5A; }
+.fukjr { display: block; font-family: serif; font-size: calc(46px * var(--fs, 1)); color: #B8302A; letter-spacing: 4px; margin: 2px 0 8px; } .fukjr.k { color: #4A4A58; }
+.fukjp dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 0; text-align: left; border-top: 1px dashed #E2CBA6; padding-top: 10px; } .fukjp dt { background: #F4E6CE; color: #8A4A1E; font-weight: 800; border-radius: 6px; padding: 1px 8px; font-size: calc(13px * var(--fs, 1)); align-self: start; } .fukjp dd { margin: 0; color: #4A3020; }
+.fukjt, .fumtv { margin: 0 0 10px; }
 .fubar { background: #F4E6CE; border: 2px solid #E2CBA6; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; } .fubart { display: flex; justify-content: space-between; color: #5A3A22; } .fubart span { font-weight: 800; color: #8A4A1E; }
 .fubar .tkbar { height: 10px; } .fubys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .fuby { background: #FFF8EC; border-radius: 999px; padding: 2px 9px; font-size: calc(12.5px * var(--fs, 1)); color: #6A4A2E; } .fuby.me { background: #5A3A22; color: #FFE8C8; }
 .fulast { margin: 4px 0 0; padding-left: 18px; color: #6A4A2E; font-size: calc(13px * var(--fs, 1)); line-height: 1.7; } .fushow { background: #2A2050; color: #FFE8A0; border-radius: 12px; padding: 9px 12px; margin: 0 0 10px; font-weight: 800; text-align: center; }
@@ -4960,7 +5007,7 @@ const CATSAY = {};
 function catHit(wx, wy) { for (let j = CATN.length - 1; j >= 0; j--) { const o = CATN[j], b = o.box; if (b && wx >= b[0] - 1 && wx <= b[2] + 1 && wy >= b[1] && wy <= b[3] + 2) return o; } return null; }
 function catTap(o) { const L = o.pair ? CAT_LINES.pair : CAT_LINES[o.catk], sleepy = o.pose === 'sleep' || o.pose === 'pair_nap' || o.pose === 'flop' || o.pose === 'bed', POSE_L = { slipper: ['咬拖鞋！', '這隻拖鞋是我的！', '（咬咬咬）'], flop: ['睡翻了…', '（四腳朝天）', '（打呼）'], bed: ['伸懶腰…', '貓窩最舒服了', '（翻肚肚）'], roll: ['地上滾滾～', '摸我肚子！', '（滾過來滾過去）'], pretty: ['乖乖坐好', '我很乖喔', '有點心嗎？'] }[o.pose];
   const text = POSE_L ? POSE_L[Math.floor(Math.random() * POSE_L.length)] : sleepy ? ['（呼嚕…呼嚕…）', '（翻身）', '（夢到小魚乾）'][Math.floor(Math.random() * 3)] : L[Math.floor(Math.random() * L.length)];
-  CATSAY[o.catk] = { text, until: Date.now() + 3200 }; try { sfx('tap'); } catch (e) { } return true; }
+  CATSAY[o.catk] = { text, until: Date.now() + 3200 }; try { sfx('tap'); } catch (e) { } if (!sleepy && Math.random() < .3 && Date.now() - (catTap.tvT || 0) > 60e3) { catTap.tvT = Date.now(); CATSAY[o.catk] = { text: '你知道嗎？', until: Date.now() + 3200 }; setTimeout(() => funTvCard(o.pair ? '可可和美美' : o.catk === 'mm' ? '美美' : '可可'), 500); } return true; }
 function sceneLoop(ts) {
   const cv = SC.cv; if (!cv || !document.contains(cv)) { SC.raf = 0; return; }
   const dt = Math.min(0.1, (ts - SC.last) / 1000); SC.last = ts;
@@ -9786,7 +9833,7 @@ const TRIVIA = [
   ['中部國際機場', '中部國際機場 2005 年啟用，整座機場蓋在伊勢灣裡的人工島上，暱稱「Centrair」。'],
   ['伊勢灣', '伊勢灣被愛知縣和三重縣包圍，中部國際機場就在灣裡的人工島上。'],
   ['愛知縣', '愛知縣是豐田汽車的大本營，汽車工業非常發達。'],
-  ['蝦仙貝', '愛知縣三河灣一帶盛產蝦子，蝦仙貝（えびせんべい）是名古屋有名的伴手禮。'],
+  ['蝦仙貝', '愛知縣三河灣一帶盛產蝦子，蝦仙貝是名古屋有名的伴手禮。'],
   ['蝦仙貝', '做蝦仙貝要把蝦子連殼磨碎，和澱粉一起壓成薄片烤出來，所以吃得到整隻蝦的香味。'],
   ['熱田神宮', '熱田神宮供奉日本三神器之一的「草薙劍」，起源大約在 1900 年前。'],
   ['熱田神宮', '熱田神宮和伊勢神宮、平安神宮並列為日本三大神宮。'],
@@ -9797,10 +9844,10 @@ const TRIVIA = [
   ['鳥居', '鳥居是神社的入口，代表從這裡開始就是神明住的地方，走路盡量不要走正中間。'],
   ['御守', '神社的御守是保平安、考試、健康用的，習慣上大約一年換一次，舊的可以拿回神社收。'],
   ['繪馬', '繪馬是畫著圖案的小木牌，把願望寫在背面掛在神社裡。'],
-  ['鰻魚飯三吃', '名古屋的鰻魚飯三吃（ひつまぶし）：第一碗吃原味、第二碗加蔥和海苔、第三碗淋上高湯變成茶泡飯。'],
+  ['鰻魚飯三吃', '名古屋的鰻魚飯三吃：第一碗吃原味、第二碗加蔥和海苔、第三碗淋上高湯變成茶泡飯。'],
   ['味噌豬排', '名古屋人很愛用八丁味噌，連炸豬排都淋上濃濃的味噌醬。'],
   ['手羽先', '名古屋的炸雞翅「手羽先」又鹹又辣，配上芝麻，是居酒屋的人氣下酒菜。'],
-  ['天むす', '「天むす」是包著炸蝦天婦羅的飯糰，名古屋的名物。'],
+  ['炸蝦飯糰', '包著一整隻炸蝦天婦羅的小飯糰是名古屋的名物，一口一個剛剛好。'],
   ['榮町', '榮是名古屋最熱鬧的鬧區，有百貨公司、地下街和電視塔。'],
   // ---- 4/22 飛驒高山・上高地・長野 ----
   ['飛驒高山', '飛驒高山保留很多江戶時代的老街，所以有「小京都」的稱號。'],
@@ -9880,7 +9927,7 @@ const TRIVIA = [
   ['天門橋', '環水公園的天門橋兩邊各有一座塔，上面是展望台，晚上會點燈。'],
   ['鬱金香', '富山縣是日本鬱金香球根產量最多的地方，礪波市每年四月底辦鬱金香花展。'],
   // ---- 4/24 新湊・白川鄉・金澤 ----
-  ['新湊 kittokito', '新湊 kittokito 市場的「きっときと」是富山方言，意思是「新鮮、活跳跳」。'],
+  ['新湊 kittokito', '新湊 kittokito 市場就在新湊漁港旁邊，可以買到富山灣的白蝦和紅楚蟹。'],
   ['新湊', '新湊有一條叫內川的運河，兩邊停著漁船，被叫做「日本的威尼斯」。'],
   ['新湊大橋', '新湊大橋是日本海側最大的斜張橋，下層還有讓行人走的步道。'],
   ['白川鄉', '白川鄉的荻町合掌集落 1995 年和五箇山一起列入世界文化遺產。'],
@@ -9929,8 +9976,8 @@ const TRIVIA = [
   ['日圓', '日圓 2024 年換了新鈔，一萬圓上面是澀澤榮一，五千圓是津田梅子，一千圓是北里柴三郎。'],
   ['消費稅', '日本的消費稅是 10%，食物外帶是 8%，所以內用和外帶價錢可能不一樣。'],
   ['小費', '日本平常不用給小費，餐廳、計程車都不用。'],
-  ['いただきます', '日本人吃飯前會說「いただきます」，吃完說「ごちそうさまでした」。'],
-  ['謝謝', '日文的謝謝是「ありがとうございます」，比較輕鬆的說法是「ありがとう」。'],
+  ['白川鄉是住家', '白川鄉的合掌屋大多還有人住，不要擅自走進院子、開門窗或往屋裡拍照。'],
+  ['拍人先問', '在老街看到穿和服的人，不要追著拍或擋住路，想拍人要先比手勢問對方可不可以。'],
   ['黃金週', '日本 4 月底到 5 月初有一連串國定假日，叫「黃金週」，觀光地會很多人。'],
   ['櫻花前線', '日本的櫻花從南往北開，四月下旬北陸平地大多已經開完，高山上才剛要開。'],
   ['北陸', '北陸指的是日本海這一側的富山、石川、福井三縣，有時也包含新潟。'],
@@ -9946,11 +9993,11 @@ const TRIVIA = [
   ['廁所拖鞋', '日本家裡和旅館的廁所常放著專用拖鞋，上完廁所記得換回來，別穿著走出去。'],
   ['榻榻米', '走在榻榻米上不要踩榻榻米的布邊（疊緣）和門檻，被認為是沒禮貌的動作。'],
   ['筷子禁忌', '筷子不能直直插在飯上，那是供奉往生者的樣子；也不要用筷子把食物傳給別人的筷子。'],
-  ['筷架', '吃到一半要放筷子時放在筷架上，橫擺在碗上叫「渡し箸」，在日本被認為不太好看。'],
+  ['筷架', '吃到一半要放筷子時放在筷架上，直接橫擺在碗上，在日本被認為不太好看。'],
   ['吃麵出聲', '在日本吃拉麵、蕎麥麵發出「咻咻」的吸麵聲沒關係，代表吃得很香。'],
   ['端碗', '日本人吃飯習慣把飯碗、湯碗端起來吃，彎腰低頭靠近桌子吃反而不好看。'],
   ['邊走邊吃', '日本一般不太邊走邊吃，在老街買小吃，店家常會請你在店門口吃完再走。'],
-  ['電車靜音', '搭電車、巴士時不講電話，手機要切成靜音，日文叫「マナーモード」（禮貌模式）。'],
+  ['電車靜音', '搭電車、巴士時不講電話，手機要切成靜音。'],
   ['排隊上車', '日本人搭電車會照月台地上的標示排隊，車門打開先讓車上的人下來，再依序上車。'],
   ['後背包', '電車很擠的時候，日本人會把後背包背到胸前或放到行李架上，免得撞到別人。'],
   ['結帳托盤', '日本店家結帳時櫃台常放一個小托盤，錢放在托盤上就好，不用直接交到店員手上。'],
@@ -9964,13 +10011,40 @@ const TRIVIA = [
   ['小聲說話', '在電車、餐廳和旅館走廊講話要放低音量，日本人很在意不要吵到別人。'],
   ['禁止拍照', '有些寺廟、神社的殿內禁止拍照，看到「撮影禁止」的牌子要遵守，佛像前也別開閃光燈。'],
   ['參道', '走進神社鳥居前先輕輕鞠個躬；參道正中間是留給神明走的路，人要靠兩邊走。'],
-  ['おしぼり', '日本餐廳坐下時給的濕毛巾叫「おしぼり」，是用來擦手的，不要拿來擦臉或擦桌子。'],
+  ['濕毛巾', '日本餐廳坐下時給的濕毛巾是用來擦手的，不要拿來擦臉或擦桌子。'],
   ['倒酒', '日本人喝酒會互相幫對方倒，不自己倒自己的；別人幫你倒時把杯子拿起來接。'],
   ['餐廳結帳', '日本餐廳大多是吃完拿著帳單到門口櫃台付錢，不在座位上結帳。'],
   ['計程車門', '日本計程車的後門是司機用開關自動開關的，上下車不用自己去拉門或關門。'],
-  ['いらっしゃいませ', '走進店裡店員會喊「いらっしゃいませ」（歡迎光臨），客人不用回話，點頭微笑就好。'],
+  ['浴衣別穿出房間', '溫泉旅館的浴衣可以穿去館內和溫泉街；一般飯店附的浴衣只在房間裡穿，不要穿去大廳或餐廳。'],
   ['衛生紙', '日本的廁所衛生紙可以直接丟進馬桶沖掉，馬桶旁邊的小垃圾桶是丟生理用品的。'],
   ['雨傘', '下雨天進店前，先把濕雨傘放進門口的傘架或套上傘袋，不要帶著滴水的傘走進去。'],
+  ['自助餐', '飯店早餐吃到飽，吃多少拿多少，盤子裡剩一大堆會被認為很浪費。'],
+  ['試吃', '市場和伴手禮店的試吃嘗一兩個就好，不要一直拿；吃了覺得好吃，買一點店家會很開心。'],
+  ['不殺價', '日本的商店、市場大多不二價，一般不殺價。'],
+  ['商品別亂摸', '市場裡的海鮮、水果不要隨手拿起來摸或捏，想看清楚可以請店家拿給你。'],
+  ['不插隊', '日本人很重視排隊，看到隊伍要排到最後面，不要請朋友幫你佔位置插進去。'],
+  ['優先席', '電車上的優先席是留給老人、孕婦、身障者的，旁邊有需要的人要記得讓座。'],
+  ['電車化妝', '在電車上化妝，很多日本人會覺得不太禮貌。'],
+  ['電車吃東西', '一般通勤電車上不太吃東西；新幹線和特急列車上吃便當就很平常。'],
+  ['抽菸', '日本很多城市禁止邊走邊抽菸，要到有標示的吸菸區才能抽。'],
+  ['擤鼻涕', '在餐桌上大聲擤鼻涕被認為不太禮貌，可以先離開座位再擤。'],
+  ['椅背往後倒', '搭新幹線或巴士要把椅背往後倒之前，先回頭跟後面的人點個頭打聲招呼。'],
+  ['送禮避開四', '送禮時避免四個一組，因為「四」在日文裡跟「死」同音。'],
+  ['寺廟脫帽', '進寺廟、神社的殿內參拜時，記得把帽子和太陽眼鏡拿下來。'],
+  ['香油錢', '投香油錢時輕輕放進賽錢箱就好，不要從遠遠的地方用力丟。'],
+  ['御神木', '綁著粗草繩的大樹和大石頭是神明寄宿的地方，不要去摸、爬或靠著拍照。'],
+  ['寺廟不拍手', '在寺廟參拜是雙手合十、不拍手；拍手是神社的參拜方式。'],
+  ['浴池裡', '泡溫泉時不要在浴池裡游泳、潛水或搓洗身體，安安靜靜泡就好。'],
+  ['浴場禁止拍照', '溫泉大浴場裡禁止拍照，手機最好留在更衣室的置物櫃。'],
+  ['坐著洗澡', '大浴場洗身體要坐在小椅子上洗，蓮蓬頭別噴到旁邊的人，用完把椅子和水桶沖乾淨放回去。'],
+  ['旅館用餐時間', '溫泉旅館的晚餐和早餐時間是事先約好的，要準時到，遲到會讓廚房很困擾。'],
+  ['行李箱與榻榻米', '行李箱的輪子不要直接在榻榻米上拖，要提起來，或放在房間門口的木頭地板上。'],
+  ['床之間', '和室裡稍微墊高、掛著字畫的那一格叫「床之間」，是最尊貴的位置，不要把行李放上去或坐在上面。'],
+  ['剩菜打包', '日本餐廳大多不提供剩菜打包，點菜適量就好。'],
+  ['壽司沾醬油', '吃握壽司時用魚肉那一面輕輕沾醬油，不要把整塊飯泡進醬油裡。'],
+  ['拉麵店不久坐', '要排隊的拉麵店吃完就起身離開，不要坐著聊天太久，讓後面的人可以進來。'],
+  ['呼叫鈴', '很多日本餐廳桌上有呼叫鈴，按一下店員就會過來，不用大聲喊人。'],
+  ['等綠燈', '就算馬路上沒有車，日本人也會等綠燈才過馬路。'],
 ];
 // 行程裡已經有的景點照片：小知識是這些景點時一起顯示
 const TRIVIA_PH = { '雪之大谷': ['otani'], '室堂': ['otani'], '黑部水壩': ['kurobedam', 'kurobedam2'], '黑部湖': ['kurobedam2'], '黑部的太陽': ['kurobedam'], '兼六園': ['kenrokuen', 'kenrokuen2'], '徽軫燈籠': ['kenrokuen'], '兼六園的噴水': ['kenrokuen2'], '雪吊': ['kenrokuen2'], '白川鄉': ['shirakawa', 'shirakawa2'], '合掌造': ['shirakawa', 'shirakawa2'], '荻町城跡展望台': ['shiroyama'], '上三之町': ['sanmachi'], '飛驒高山': ['sanmachi'], '杉玉': ['sanmachi'], '東茶屋街': ['higashi'], '環水公園': ['kansui'], '天門橋': ['kansui'], '金澤車站': ['kanazawast'], '鼓門': ['kanazawast'], '香林坊': ['kanazawast2'], '黑部地下纜車': ['kurobeko'], '黑部平': ['kurobeko'], '立山隧道': ['tunnel'], '高原巴士': ['bijodaira'], '立山空中纜車': ['ropeway'], '大觀峰': ['ropeway'], '立山纜車': ['cablecar'], '御庫裏池': ['murodo'], '立山三山': ['murodo'], '新湊 kittokito': ['kittokito'], '白蝦': ['kittokito'] };
