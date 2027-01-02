@@ -10567,7 +10567,7 @@ function fishOv() { const wr = document.querySelector('#team .tbwide'); if (!wr)
 // 點河邊叫狗狗：狗狗還在路上時，下面顯示「狗狗奔跑中」
 function rvRunSync() { const wr = document.querySelector('#team .tbwide'); if (!wr) return; let e = wr.querySelector('.rvrun'); const od = FMS.od, RV = FMS.rv || {}, own = FMS.who && FMS.who.slot === TEAM.st.me;
   const fi = FMS.fish, fst = own && fi && fi.st, run = !!(own && RV.tap && od && (od.moving || (od.wp && od.wp.length) || (od.route && od.route.length)) && !fi);
-  const html = own && RV.boat && RV.boat.mode === 'ride' ? '⛵ 點河面划船・點岸上下船' : run && od.toBoat ? '🐕 狗狗跑去坐船<i>.</i><i>.</i><i>.</i>' : run ? '🐕 狗狗奔跑中<i>.</i><i>.</i><i>.</i>' : fst === 'bite' ? '❗ 快點水花！' : ['cast', 'wait', 'nibble'].includes(fst) ? '🎣 等魚漂沉下去<i>.</i><i>.</i><i>.</i>' : ''; // 釣魚等待時也在下面提示
+  const html = own && RV.boat && RV.boat.mode === 'ride' ? '⛵ 點河面划船・點岸上下船' : run && od.toBoat ? '🐕 狗狗跑去坐船<i>.</i><i>.</i><i>.</i>' : run ? '🐕 狗狗奔跑中<i>.</i><i>.</i><i>.</i>' : fst === 'bite' ? '點水花拉竿！' : ['cast', 'wait', 'nibble'].includes(fst) ? '🎣 等魚漂沉下去<i>.</i><i>.</i><i>.</i>' : ''; // 釣魚等待時也在下面提示
   if (!html) { if (e) e.classList.remove('on'); return; }
   if (!e) { e = document.createElement('div'); e.className = 'rvrun'; wr.appendChild(e); }
   if (e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } e.classList.toggle('hot', fst === 'bite'); e.classList.add('on'); }
