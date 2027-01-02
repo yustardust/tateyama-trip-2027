@@ -794,7 +794,7 @@ const GIVE_DAY = 5, GIVE_N = 2, giveLeft = (inv, now) => GIVE_DAY - (inv.giveD[0
 const TREES = { banana: { cost: 400, grow: 24, every: 2, cap: 6 }, mango: { cost: 600, grow: 36, every: 3, cap: 6 }, litchi: { cost: 700, grow: 40, every: 3, cap: 6 }, pomegran: { cost: 700, grow: 40, every: 3, cap: 6 }, coconut: { cost: 800, grow: 48, every: 4, cap: 5 } }, TREE_SPOTS = 4;
 const treeN = (t, now) => { const D = t && TREES[t.k]; if (!D) return 0; const gr = D.grow * 3600e3; if (now - t.t < gr) return 0; return Math.min(D.cap, Math.floor((now - Math.max(t.t + gr, t.s || 0)) / (D.every * 3600e3))); };
 // 流動攤販：白天、傍晚（當地 7～19 點）才會來，每 2 小時換一批；兩攤同時出現，兩天最多一次
-const STALLS = ['fw', 'food', 'cloth'];
+const STALLS = ['fw', 'food'] /* 頭巾布莊先不開（屋子留著） */;
 const stGem = (slot, si, o) => { if (strHash(slot + 'gem' + si) % 100 >= 30) return o; if (o.length >= 3) o.splice(strHash(slot + 'gb' + si) % 3, 1); return o.concat(['gem']); }; // 流動珠寶攤跟其他攤販一起隨機出現
 function stallsOpen(slot, now, tz) { const lt = now + tz * 60e3, h = new Date(lt).getUTCHours(); if (h < 7 || h >= 19) return []; const si = Math.floor(lt / 7200e3), blk = Math.floor(si / 24), full = blk * 24 + (strHash(slot + 'f' + blk) % 2) * 12 + 4 + strHash(slot + 'g' + blk) % 5;
   if (si === full) return stGem(slot, si, STALLS.slice()); let o = STALLS.filter(k => strHash(slot + k + si) % 100 < 42); if (o.length === STALLS.length) o.splice(strHash(slot + 'x' + si) % STALLS.length, 1); return stGem(slot, si, o); }

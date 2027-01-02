@@ -10582,7 +10582,7 @@ function fishStart() { if (FMS.fish) return; const inv = TEAM.st.inv || {}; if (
 
 /* ================= 第三區：流動攤販（白天、傍晚才來；只能在自己農場買，別人的攤販點了會用印地語說「只給主人」） ================= */
 const stHash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const STALLS = ['fw', 'food', 'cloth'];
+const STALLS = ['fw', 'food']; // 頭巾布莊先不開（屋子留著）
 function stallsOpen(slot, now) { const tz = -new Date().getTimezoneOffset(), lt = now + tz * 60e3, h = new Date(lt).getUTCHours(); if (h < 7 || h >= 19) return []; const si = Math.floor(lt / 7200e3), blk = Math.floor(si / 24), full = blk * 24 + (stHash(slot + 'f' + blk) % 2) * 12 + 4 + stHash(slot + 'g' + blk) % 5;
   if (si === full) return stGem(slot, si, STALLS.slice()); let o = STALLS.filter(k => stHash(slot + k + si) % 100 < 42); if (o.length === STALLS.length) o.splice(stHash(slot + 'x' + si) % STALLS.length, 1); return stGem(slot, si, o); }
 const STALL_POS = RV_SHOP; // 左岸小市集（河邊座標）
