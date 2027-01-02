@@ -4391,7 +4391,11 @@ function chanFlow(g, ts) { const S = SC.S, t = ts / 1000, k = SC.ph === 'night' 
   g.save(); g.lineWidth = .5 * S;
   for (let i = 0; i < 3; i++) { const u = (t * .3 * sp + i / 3) % 1, y = SC.RIV + 7; g.strokeStyle = `rgba(220,245,240,${.55 * (1 - u) * k})`; g.beginPath(); g.ellipse((150 + 4.5 * Math.sin(46 / 7.5) - 46 * .08) * S, (y + 1 + u * 1.5) * S, (2 + u * 7) * S, (.8 + u * 2.4) * S, 0, 0, Math.PI * 2); g.stroke(); }
   g.restore(); }
-function plzRiver(g, ts) { const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t = ts / 1000; let c = SC.rvC;
+function plzLakeMask() { const m = document.createElement('canvas'); m.width = SC.W * SC.S; m.height = SC.H * SC.S; const mg = m.getContext('2d'); mg.fillStyle = '#fff';
+  for (let x = 0; x < SC.W; x += .5) { const tp = PLZ_RV_TOP(x) + .8; mg.fillRect(Math.round(x * 2) * SC.S / 2, Math.round(tp * 2) * SC.S / 2, SC.S / 2, (SC.H - tp) * SC.S); }
+  mg.globalCompositeOperation = 'destination-out'; const cut = (x, y, w, h) => mg.fillRect(x * SC.S, y * SC.S, w * SC.S, h * SC.S);
+  cut(0, PLZ_RV_TOP(25) - 8, 75, SC.H); cut(52, 270, 28, 10); cut(110, SC.RIV, 30, 14); cut(88, SC.RIV, 26, 10); return SC.lakeM = m; }
+function plzRiver(g, ts) { if (!SC.lakeM || SC.lakeM.width !== SC.W * SC.S) plzLakeMask(); const S = SC.S, W = SC.W, y0 = SC.RIV + 3, HH = 34, t = ts / 1000; let c = SC.rvC;
   if (!c || c.width !== W * S) { c = SC.rvC = document.createElement('canvas'); c.width = W * S; c.height = HH * S; }
   const q = c.getContext('2d'), Q = S / 2; q.clearRect(0, 0, c.width, c.height); q.globalAlpha = 1;
   const F = (x, y, w, h, col) => { q.fillStyle = col; q.fillRect(Math.round(x * 2) * Q, Math.round((y - y0) * 2) * Q, Math.max(1, Math.round(w * 2)) * Q, Math.max(1, Math.round(h * 2)) * Q); };
