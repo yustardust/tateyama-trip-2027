@@ -4657,6 +4657,23 @@ function funArt(key, W, H, ax, ay, draw) { if (FUN_ART[key]) return FUN_ART[key]
   const P = polyKit(F); draw(F, E, P, g); return FUN_ART[key] = { cv, ax, ay, W, H }; }
 function funBlit(g, a, x, y, flip) { const S = SC.S, cv = SC.ph === 'night' ? a.cv : a.cv; if (!flip) return g.drawImage(cv, Math.round((x - a.ax) * S), Math.round((y - a.ay) * S)); g.save(); g.translate(Math.round(x * S), 0); g.scale(-1, 1); g.drawImage(cv, Math.round(-a.ax * S), Math.round((y - a.ay) * S)); g.restore(); }
 const FUN_DRAW = {
+  sign2: () => funArt('sign2', 36, 44, 18, 40, (F, E, P) => { const K = '#24160C', W1 = '#6E4226', W2 = '#925A34', W3 = '#B27A4A', Wd = '#4A2A14', Gd = '#C89A3A', Gl = '#F4D880', rn = i => (funHr(i * 7 + 11) % 1000) / 1000;
+    E(0, 0, 13, 2, 'rgba(30,40,20,.24)');
+    [-10.5, 10.5].forEach((x, s) => { E(x, -.7, 3, 1.35, '#3E3A34'); E(x, -1, 2.7, 1.05, '#7E7A70'); E(x - .5, -1.3, 1.6, .5, '#A8A498'); for (let i = 0; i < 4; i++) F(x - 2 + rn(i + s * 9) * 4, -1.4 + rn(i + 20 + s) * .6, .25, .25, '#5E5A52');
+      F(x - 1.15, -24.6, 2.3, 23.8, K); F(x - .85, -24.6, 1.7, 23.6, W2); F(x - .85, -24.6, .45, 23.6, W3); F(x + .4, -24.6, .45, 23.6, Wd);
+      for (let i = 0; i < 7; i++) F(x - .6 + rn(i + s * 30) * .8, -23 + i * 3.1 + rn(i + 50) * 1.2, .25, 1.1 + rn(i + 70) * .8, Wd); E(x + .1, -15 + s * 4, .35, .5, '#3A2010');
+      [[-1.8, -.3, '#4E7A30'], [1.4, -.4, '#6A9A40'], [-.6, -.2, '#5E8A38']].forEach(([dx, dy, c]) => { P([[x + dx, dy], [x + dx - .5, dy - 1.7], [x + dx + .2, dy]], c); P([[x + dx + .3, dy], [x + dx + .8, dy - 1.3], [x + dx + .8, dy]], c); }); });
+    F(-12, -8.4, 24, 1.8, K); F(-11.7, -8.2, 23.4, 1.3, W2); F(-11.7, -8.2, 23.4, .4, W3); F(-11.7, -7.25, 23.4, .3, Wd); [-10.5, 10.5].forEach(x => { F(x - .75, -8.5, 1.5, 2, '#7A5A1A'); F(x - .55, -8.3, 1.1, 1.6, Gd); F(x - .4, -8.1, .4, .4, Gl); });
+    F(-11.6, -22, 23.2, 1.5, K); F(-11.3, -21.8, 22.6, 1, W2); F(-11.3, -21.8, 22.6, .3, W3);
+    F(-9.4, -27.4, 18.8, 5.6, K); F(-9, -27, 18, 4.8, '#5A3418'); F(-9, -27, 18, .45, '#7A4C2A'); F(-9, -22.65, 18, .45, '#3A200E'); F(-8.3, -26.3, 16.6, 3.4, '#4A2A12'); [[-8.7, -26.7], [8.1, -26.7], [-8.7, -23.2], [8.1, -23.2]].forEach(([x, y]) => { F(x, y, .6, .6, Gd); F(x + .1, y + .1, .25, .25, Gl); });
+    P([[-16, -27.4], [-12.2, -32.6], [12.2, -32.6], [16, -27.4]], K); P([[-15.4, -27.7], [-11.9, -32.2], [11.9, -32.2], [15.4, -27.7]], '#48404A');
+    for (let x = -14.8; x < 15; x += 1.35) { const t = x / 15.4; P([[x, -27.7], [t * 11.9 - .05, -32.2], [t * 11.9 + .4, -32.2], [x + .55, -27.7]], '#625A64'); P([[x + .55, -27.7], [t * 11.9 + .4, -32.2], [t * 11.9 + .55, -32.2], [x + .75, -27.7]], '#342E36'); }
+    for (let r = 0; r < 3; r++) { const y = -31.1 + r * 1.2, hw = 12.2 + r * 1.1; F(-hw, y, hw * 2, .25, '#2C262E'); }
+    F(-15.4, -28, 30.8, .55, '#7A727C'); for (let x = -15; x < 15.2; x += 1.35) { E(x + .3, -27.6, .5, .5, '#48404A'); E(x + .3, -27.65, .28, .28, '#8A828C'); }
+    F(-12.6, -33.5, 25.2, 1.2, K); F(-12.3, -33.3, 24.6, .7, '#5E5660'); F(-12.3, -33.3, 24.6, .25, '#8A828C'); [-12.8, 12.8].forEach(x => { E(x, -33, 1.3, 1.2, K); E(x, -33.1, .9, .85, '#5E5660'); E(x - .3, -33.4, .35, .3, '#8A828C'); });
+    [-13.8, 13.8].forEach(x => { F(x - .12, -27.4, .25, 1.6, '#2A2420'); F(x - 1, -25.9, 2, .6, '#1E1A18'); E(x, -24, 1.55, 1.95, '#7A2416'); E(x, -24, 1.3, 1.7, '#E8503A'); E(x, -24.1, .8, 1.1, '#F88A60'); E(x - .2, -24.3, .35, .5, '#FFC8A0'); for (let y = -25.3; y < -22.6; y += .6) F(x - 1.2, y, 2.4, .15, 'rgba(120,30,20,.5)'); F(x - 1, -22.2, 2, .6, '#1E1A18'); F(x - .15, -21.6, .3, .8, '#C8402E'); });
+    }),
+
   // 御籤：紅腳小桌上的六角籤筒、綁籤用的架子（家人今天抽過幾張就綁幾張）、「御籤」小牌
   kuji: () => funArt('kuji', 26, 24, 13, 22, (F, E, P, g) => { E(0, 0, 11.5, 1.7, 'rgba(30,40,20,.22)'); const K = '#2A1A0E', Rd = '#B8302A', Rl = '#D85040', Rs = '#861E1A', W2 = '#8A5A34', W3 = '#B07848', Wd = '#5A341A';
     F(1.6, -14.4, 1, 14, K); F(1.8, -14.4, .6, 13.8, W2); F(1.8, -14.4, .2, 13.8, W3); F(10.4, -14.4, 1, 14, K); F(10.6, -14.4, .6, 13.8, W2); F(10.6, -14.4, .2, 13.8, W3);
@@ -4792,12 +4809,12 @@ const FUN_DRAW = {
     F(2.9, -7.8, .55, 4, '#4A2E16'); F(3, -7.8, .2, 4, '#8A6240'); F(3.1, -8.2, 3.9, .45, '#4A2E16'); F(3.1, -8.2, 3.9, .15, '#8A6240'); E(3.2, -5.8, .9, .8, O); E(3.2, -5.8, .65, .55, Ol); }),
   lantern: () => funArt('lantern', 7, 9, 3.5, 1, (F, E, P) => { F(-.15, -.6, .3, .8, '#2A2420'); F(-1.2, -.1, 2.4, .7, '#1E1A18'); F(-1, 0, 2, .25, '#5A5048'); E(0, 3.1, 2.3, 2.8, '#7A2416'); E(0, 3.1, 2, 2.5, '#E8503A'); E(0, 3, 1.4, 1.9, '#F88A60'); E(0, 2.9, .8, 1.1, '#FFC8A0');
     for (let y = .9; y < 5.4; y += .75) { const w = 2 * Math.sqrt(Math.max(0, 1 - ((y - 3.1) / 2.5) ** 2)); F(-w, y, w * 2, .18, 'rgba(120,30,20,.5)'); } F(-1.2, 5.5, 2.4, .7, '#1E1A18'); F(-1, 5.6, 2, .25, '#5A5048'); F(-.2, 6.2, .4, .9, '#C8402E'); E(0, 7.2, .35, .35, '#E8C848'); }) };
-const FUN_SPOT = { kuji: [165, 171], sign: [66, 215], bags: [47, 216], snowman: [82, 227], hono: [129, 163], pile: [142, 164], tanuki: [40, 130], goza: [59, 131] };
+const FUN_SPOT = { kuji: [165, 171], sign: [68, 215], bags: [47, 216], snowman: [82, 227], hono: [129, 163], pile: [142, 164], tanuki: [40, 130], goza: [59, 131] };
 function funSignText(g, x, y) { const T = funTrip(), S = SC.S; let a, b; if (T.left !== undefined) { a = T.left === 1 ? '明天出發！' : '出發倒數'; b = T.left === 1 ? '立山黑部' : `${T.left} 天`; } else if (T.day) { a = `旅行第 ${T.day} 天`; b = FUN_PLACE[T.day - 1]; } else { a = '歡迎回家'; b = '辛苦了'; }
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#6A3A1E'; g.font = `800 ${3.2 * S}px sans-serif`; g.fillText(a, x * S, (y - 19.6) * S); g.fillStyle = '#B8302A'; g.font = `900 ${5 * S}px sans-serif`; g.fillText(b, x * S, (y - 14.6) * S); g.restore(); }
 function funObjs(ts) { const L = [], T = funTrip(), now = funNow(), on = (k, show, draw, tap, box) => { if (!show) return; const [x, y] = FUN_SPOT[k] || [0, 0]; L.push({ funo: 1, k, x, y, draw: draw || (g => funBlit(g, FUN_DRAW[k](), x, y)), tap, box }); };
   const pre = T.left !== undefined, trip = !!T.day;
-  on('sign', (pre && T.left <= 200) || trip || (T.after !== undefined && T.after <= 14), g => { const [x, y] = FUN_SPOT.sign; funBlit(g, FUN_DRAW.sign(), x, y); funSignText(g, x, y); }, () => { const T2 = funTrip(); tToast(T2.left !== undefined ? (T2.left === 1 ? '明天就出發了！行李都整理好了嗎？' : `離 4/21 出發還有 ${T2.left} 天`) : T2.day ? `旅行第 ${T2.day} 天，今天在${FUN_PLACE[T2.day - 1]}` : '歡迎回家！旅行的紀念品都放在和室的家具裡'); }, [12, 30]);
+  on('sign', (pre && T.left <= 200) || trip || (T.after !== undefined && T.after <= 14), g => { const [x, y] = FUN_SPOT.sign; funSign2(g, x, y, ts); }, () => { const T2 = funTrip(); tToast(T2.left !== undefined ? (T2.left === 1 ? '明天就出發了！行李都整理好了嗎？' : `離 4/21 出發還有 ${T2.left} 天`) : T2.day ? `旅行第 ${T2.day} 天，今天在${FUN_PLACE[T2.day - 1]}` : '歡迎回家！旅行的紀念品都放在和室的家具裡'); }, [15, 34]);
   on('kuji', true, g => { const [x, y] = FUN_SPOT.kuji; funBlit(g, FUN_DRAW.kuji(), x, y); const n = Math.min(12, (((TEAM.st.fun || {}).kujiBy) || []).length), P = FUN_DRAW.kujiPaper(); for (let i = 0; i < n; i++) { const row = i % 2, c = (i / 2) | 0, px = x + 3.6 + c * 1.35 + row * .6, py = y - (row ? 7.6 : 11.6) + Math.sin((px - x - 2.6) / 7.8 * Math.PI) * .5 + 2.6; funBlit(g, P, px, py); } }, () => funKujiOpen(), [12, 17]);
   { const ib = funIdea(ts); if (ib) L.push(ib); }
   on('bags', (pre && T.left <= 30) || trip, null, () => tToast(['行李箱都打包好了，護照記得放隨身包包', '四月的立山還很冷，外套要帶厚一點', '雪牆很亮，記得帶太陽眼鏡'][Math.floor(Math.random() * 3)]), [10, 16]);
@@ -4941,6 +4958,23 @@ function funFest(g, ts) { const sh = ((TEAM.st.fun || {}).hono || {}).show, now 
 .funin { width: 100%; box-sizing: border-box; border: 2px solid #E2CBA6; border-radius: 12px; padding: 10px 12px; font: inherit; background: #FFFDF8; margin-bottom: 12px; } .funsend { width: 100%; }
 .funotes { display: grid; gap: 8px; } .funote { background: #F4E6CE; border-radius: 14px; padding: 10px 12px; border: 2px solid transparent; } .funote.new { border-color: #E8B84A; background: #FFF1C8; } .funote b { color: #1E4E8A; margin-right: 8px; } .fust { background: #FFF8EC; border-radius: 999px; padding: 1px 9px; color: #8A4A1E; font-weight: 700; font-size: calc(12.5px * var(--fs, 1)); } .funote p { margin: 6px 0 0; color: #4A3020; } .funote small { display: block; color: #9A7A5A; margin-top: 4px; font-size: calc(12px * var(--fs, 1)); }
 `; document.head.appendChild(st); })();
+function funSignTxt() { const T = funTrip(); if (T.left !== undefined) return T.left === 1 ? ['明天出發！', ['1', '天']] : ['出發倒數', [...String(T.left), '天']]; if (T.day) return [`旅行第 ${T.day} 天`, [...FUN_PLACE[T.day - 1]]]; return ['歡迎回家', [...'辛苦了']]; }
+const FUN_SIGNC = {}; try { document.fonts.ready.then(() => { FUN_SIGNC.key = null; }); document.fonts.load('600 12px KleeOne', '出發倒數天'); document.fonts.load('900 12px Huninn', '0123456789'); } catch (e) { }
+function funSignCv() { const [head, tiles] = funSignTxt(), key = head + '|' + tiles.join(''); if (FUN_SIGNC.key === key && FUN_SIGNC.cv) return FUN_SIGNC; const base = FUN_DRAW.sign2(), S = SC.S, cv = document.createElement('canvas'); cv.width = base.cv.width; cv.height = base.cv.height; const g = cv.getContext('2d'), ax = base.ax, ay = base.ay, X = x => (x + ax) * S, Y = y => (y + ay) * S;
+  g.drawImage(base.cv, 0, 0);
+  const txt = (s, x, y, size, fill, stroke, font, R = S) => { const w = Math.ceil(size * (s.length + 1) * R), h = Math.ceil(size * 1.6 * R), c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.font = font.replace('%', size * R); q.textAlign = 'center'; q.textBaseline = 'middle'; if (stroke) { q.lineWidth = Math.max(1, R * .5); q.strokeStyle = stroke; q.lineJoin = 'round'; q.strokeText(s, w / 2, h / 2 + R * .2); } q.fillStyle = fill; q.fillText(s, w / 2, h / 2 + R * .2);
+    if (R !== S) { const A = q.getImageData(0, 0, w, h), d = A.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0; q.putImageData(A, 0, 0); } g.save(); g.imageSmoothingEnabled = R === S; g.drawImage(c, X(x) - w / 2 * S / R, Y(y) - h / 2 * S / R, w * S / R, h * S / R); g.restore(); };
+  txt(head, 0, -24.6, head.length > 5 ? 2.6 : 3, '#F6E6C0', '#2A160A', '600 %px KleeOne, "Huninn", serif');
+  const n = tiles.length, gap = .6, tw = Math.min(5.6, (20 - (n - 1) * gap) / n), th = 8.2, x0 = -(n * tw + (n - 1) * gap) / 2;
+  tiles.forEach((ch, i) => { const x = x0 + i * (tw + gap), cx = x + tw / 2, sw = ch === '天' && n > 1 && /\d/.test(tiles[0]), y0 = -19.7 + (i % 2 ? .2 : 0);
+    g.fillStyle = '#8A7A5A'; g.fillRect(X(cx - .9), Y(-20.5), Math.max(1, .25 * S), (y0 + 20.5) * S); g.fillRect(X(cx + .65), Y(-20.5), Math.max(1, .25 * S), (y0 + 20.5) * S);
+    g.fillStyle = '#24160C'; g.fillRect(X(x - .3), Y(y0 - .3), (tw + .6) * S, (th + .6) * S); g.fillStyle = sw ? '#B8302A' : '#F6ECD2'; g.fillRect(X(x), Y(y0), tw * S, th * S);
+    g.fillStyle = sw ? '#D84A3A' : '#FFF8E8'; g.fillRect(X(x), Y(y0), tw * S, .5 * S); g.fillStyle = sw ? '#8A1E18' : '#E0CCA4'; g.fillRect(X(x), Y(y0 + th - .5), tw * S, .5 * S); g.fillRect(X(x + tw - .4), Y(y0), .4 * S, th * S);
+    g.fillStyle = sw ? 'rgba(255,220,200,.35)' : 'rgba(184,48,42,.5)'; g.fillRect(X(x + .5), Y(y0 + .9), (tw - 1) * S, .22 * S); g.fillRect(X(x + .5), Y(y0 + th - 1.15), (tw - 1) * S, .22 * S);
+    g.fillStyle = '#C89A3A'; g.fillRect(X(cx - 1.05), Y(y0 + .2), .5 * S, .5 * S); g.fillRect(X(cx + .55), Y(y0 + .2), .5 * S, .5 * S);
+    const big = /\d/.test(ch); txt(ch, cx, y0 + th / 2 + .15, big ? Math.min(6, tw * 1.15) : Math.min(4.4, tw * .9), sw ? '#FFF4E0' : '#B8302A', sw ? '#6A140E' : '#5A140E', big ? '900 %px "Huninn", sans-serif' : '600 %px KleeOne, "Huninn", serif', big ? 3 : S); });
+  FUN_SIGNC.key = key; FUN_SIGNC.cv = cv; FUN_SIGNC.ax = ax; FUN_SIGNC.ay = ay; return FUN_SIGNC; }
+function funSign2(g, x, y, ts) { const a = funSignCv(); funBlit(g, a, x, y); [-13.8, 13.8].forEach(dx => (SC.funGl = SC.funGl || []).push([x + dx, y - 24])); }
 function plztDraw(g, o) { const a = plztArt(o.k), c0 = o.k === 'saku' && funSeason() === 'snow' ? funSnowy(a.cv) : a.cv, cv = SC.ph === 'night' ? nightCv(c0) : c0; /* 冬天櫻花樹積雪 */ g.drawImage(cv, Math.round((o.x - a.ax) * SC.S), Math.round((o.y - a.ay) * SC.S)); }
 // 傍晚、晚上：櫓台和石燈籠的燈籠亮起來（畫在夜色上面）
 function plztGlow(g, ts) { if (SC.ph !== 'night' && SC.ph !== 'dusk') return; const S = SC.S, n = SC.ph === 'night';
