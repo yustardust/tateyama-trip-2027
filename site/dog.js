@@ -9867,10 +9867,10 @@ document.addEventListener('click', e => { const b = e.target.closest('#team [dat
 document.addEventListener('click', e => { const b = e.target.closest('#team [data-t="mailopen"]'); if (b) mailShow(); });
 /* ---- 排行榜：農場神偷手、農場慈善家、牧場好鄰居、田園黃金王 ---- */
 function farmRankHTML(me) { const ms = TEAM.st.members.filter(m => m.claimed && m.nick), md = ['🥇', '🥈', '🥉'];
-  const RS = TEAM.st.rankSnap, SD = RS && RS.d; // 一天更新一次的那份紀錄（沒有就用即時的）
+  const RS = TEAM.st.rankSnap, SD = RS && RS.d; // 一天更新一次：算的是上次更新到這次的次數，更新後重新從 0 算
   const box = (title, sub, key, unit, ico) => { const L = ms.map(m => ({ m, v: ((SD ? SD[m.slot] : m.stat) || {})[key] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
     return `<div class="trank in frk"><div class="trt">${ico} ${title}<small>${sub}</small></div>${L.length ? `<ol class="rkslim">${L.map((x, i) => `<li class="${x.m.slot === me.slot ? 'me' : ''}"><span class="rkn">${md[i] || i + 1}</span>${DOG(x.m.dog || 'shiba', 22)}<span class="rknk">${esc(x.m.nick)}</span><span class="rks">${x.v} ${unit}</span></li>`).join('')}</ol>` : '<p class="tfine">還沒有紀錄</p>'}</div>`; };
-  const upd = RS && RS.t ? (() => { const d = new Date(RS.t); return `<p class="tfine rkupd">🕛 四大排行榜每天更新一次・這次更新：${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</p>`; })() : '';
+  const upd = RS && RS.t ? (() => { const d = new Date(RS.t); return `<p class="tfine rkupd">🕛 四大排行榜每天更新一次，算前一天的次數，更新後重新從 0 開始・這次更新：${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</p>`; })() : '';
   return upd + box('農場神偷手', '偷東西次數最多', 'steal', '次', '🦹') + box('農場慈善家', '被偷最慘的苦主', 'stolen', '次', '😭') + box('牧場好鄰居', '幫忙餵飼料最多', 'help', '次', '🤝') + box('田園黃金王', '在別人家大便尿尿最多', 'potty', '次', '💩'); }
 
 /* ================= 遊戲結束：一起出現一則這次行程的印度小知識（推箱子除外） ================= */
