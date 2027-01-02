@@ -2235,6 +2235,7 @@ function houseAsk(go) { document.querySelectorAll('.papop').forEach(x => x.remov
   o.addEventListener('click', e => { if (e.target === o) return o.remove(); const b = e.target.closest('[data-pa]'); if (!b) return; sfx('tap'); o.remove(); if (b.dataset.pa === 'room') rmOpen(who); else if (b.dataset.pa === 'sauna') go(); });
   document.body.appendChild(o); }
 document.head.insertAdjacentHTML('beforeend', `<style>
+.rmov ~ .bhov { z-index: 9350; } .rmov ~ .bhpop { z-index: 9360; } /* 在和室點鳥：鳥的資料要蓋在和室上面 */
 .rmov { position: fixed; inset: 0; z-index: 9200; background: rgba(30,20,10,.6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 14px 10px 90px; animation: tfade .2s forwards; }
 .rmbox { width: min(560px, 100%); background: #FFF8EC; border: 3px solid #8A6A44; border-radius: 18px; padding: 10px 10px 0; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .rmhd { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; } .rmhd b { flex: 1; font-size: calc(17px * var(--fs, 1)); color: #4A2E1A; }
