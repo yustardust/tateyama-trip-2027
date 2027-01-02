@@ -807,7 +807,9 @@ const funKvPut = (db, k, v) => db.prepare('INSERT OR REPLACE INTO kv (k, v) VALU
 const funHonoView = H => ({ r: H.r || 1, pts: H.pts || 0, goal: FUN_HONO_GOAL, by: H.by || {}, last: (H.last || []).slice(-8), show: H.show || null, done: H.done || 0 });
 async function funView(db, u, now) { const H = await funKv(db, 'hono', {}); if (!u) return { hono: funHonoView(H), season: funSeason(now) };
   const v = parseInv(u.inv), F = v.fun || {}, notes = await funKv(db, 'note_' + u.slot, []);
-  const KJ = await funKv(db, 'kuji', {}); return { hono: funHonoView(H), season: funSeason(now), kj: F.kj || null, kujiBy: KJ.d === twDay(now) ? KJ.by || [] : [], tr: F.tr || [], trDue: FUN_TRK.filter((k, i) => funTripDay(now) >= i && !(F.tr || []).includes(k)), notes: notes.slice(-FUN_NOTE_MAX), ns: F.ns || 0, mb: F.mb || null, fx: F.fx || 0 }; }
+  const KJ = await funKv(db, 'kuji', {}), QZ = await funKv(db, 'quiz', {}); return { qz: F.qz || null, qs: F.qs || null, qh: F.qh || [], quizBy: funQuizBy(QZ, now), hono: funHonoView(H), season: funSeason(now), kj: F.kj || null, kujiBy: KJ.d === twDay(now) ? KJ.by || [] : [], tr: F.tr || [], trDue: FUN_TRK.filter((k, i) => funTripDay(now) >= i && !(F.tr || []).includes(k)), notes: notes.slice(-FUN_NOTE_MAX), ns: F.ns || 0, mb: F.mb || null, fx: F.fx || 0 }; }
+
+const funQuizBy = (Q, now) => { const o = {}, yd = twDay(now - 864e5), td = twDay(now); for (const [k, v] of Object.entries(Q.by || {})) o[k] = { n: v.n || 0, s: v.d === td || v.d === yd ? v.s || 0 : 0 }; return o; };
 
 // 背包送人：一天最多送 5 次、一次最多 2 個（送瑪妮不算）
 const GIVE_DAY = 5, GIVE_N = 2, giveLeft = (inv, now) => GIVE_DAY - (inv.giveD[0] === twDay(now) ? inv.giveD[1] : 0), giveUse = (inv, now) => { const d = twDay(now); inv.giveD = [d, (inv.giveD[0] === d ? inv.giveD[1] : 0) + 1]; };
@@ -1321,6 +1323,10 @@ async function onRequest(ctx) {
         const [, res, c] = [[8, '大吉', 50], [28, '中吉', 30], [52, '小吉', 20], [76, '吉', 15], [96, '末吉', 10], [100, '凶', 5]].find(x => roll < x[0]); F.kj = [day, res, tv, c];
         const K = await funKv(db, 'kuji', {}); if (K.d !== day) { K.d = day; K.by = []; } if (!K.by.includes(u.slot)) K.by.push(u.slot); await funKvPut(db, 'kuji', K);
         await db.prepare('UPDATE members SET inv = ?, coins = coins + ? WHERE slot = ?').bind(JSON.stringify(inv), c, u.slot).run(); return json({ ok: true, res, c, kj: F.kj, by: K.by, coins: (u.coins || 0) + c }); }
+      if (act === 'quiz') { const day = twDay(now); if (F.qz && F.qz[0] === day) return bad('quizdone', 409); const tv = Math.max(0, Math.min(9999, Math.floor(+body.tv || 0))), ok = body.ok ? 1 : 0, pick = String(body.pick || '').slice(0, 30), opts = (Array.isArray(body.opts) ? body.opts : []).slice(0, 4).map(x => String(x).slice(0, 30));
+        const yd = twDay(now - 864e5), qs = F.qs && F.qs.d === yd ? { d: day, n: (F.qs.n || 0) + 1 } : { d: day, n: 1 }, c = ok ? 20 + Math.min(30, (qs.n - 1) * 5) : 5; F.qs = qs; F.qn = (F.qn || 0) + ok; F.qh = (Array.isArray(F.qh) ? F.qh : []).concat([day]).slice(-14); F.qz = [day, tv, ok, c, opts, pick];
+        const Q = await funKv(db, 'quiz', {}); Q.by = Q.by || {}; Q.by[u.slot] = { n: F.qn, s: qs.n, d: day }; await funKvPut(db, 'quiz', Q);
+        await db.prepare('UPDATE members SET inv = ?, coins = coins + ? WHERE slot = ?').bind(JSON.stringify(inv), c, u.slot).run(); return json({ ok: true, c, qz: F.qz, qs, qh: F.qh, by: funQuizBy(Q, now), coins: (u.coins || 0) + c }); }
       if (act === 'seen') { F.ns = now; await saveInv(inv); return json({ ok: true }); }
       if (act === 'mer') { const hi = funMerAt(now, tz); if (hi === null) return bad('mergone', 409); const k = String(body.k || ''), stock = funMerStock(hi); if (!stock.includes(k)) return bad('item');
         const mb = F.mb && F.mb[0] === hi ? F.mb : [hi, []]; if (mb[1].includes(k)) return bad('merdone', 409); const cost = FUN_MER_P[CROPS[k].r] || 999; if ((u.coins || 0) < cost) return bad('nocoin', 409);
